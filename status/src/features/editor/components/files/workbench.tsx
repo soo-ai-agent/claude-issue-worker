@@ -18,14 +18,7 @@ import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { findCommitBlock, LOADING_NEW_CODE } from "@/features/editor/utils/commit-block";
 import { getDraftPaths } from "@/features/editor/utils/drafts";
-import {
-  canShowFile,
-  findFileEntry,
-  findTabAfterClose,
-  getChangedPaths,
-  getFilePaths,
-  getTabPaths,
-} from "@/features/editor/utils/file-list";
+import { canShowFile, findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
 import { loadFolded, saveFolded } from "@/lib/fold";
 import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
 import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
@@ -85,9 +78,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
 
   const draftPaths = getDraftPaths(drafts);
   const tabs = getTabPaths(openPaths, draftPaths, selectedPath, knownPaths);
-  const commitBlock = treeQuery.isPlaceholderData
-    ? LOADING_NEW_CODE
-    : findCommitBlock(detail, headQuery.data, codeRef);
+  const commitBlock = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, headQuery.data, codeRef);
 
   function openFile(path: string) {
     const isImpactShown = address.view === CodeView.IMPACT;
@@ -109,24 +100,23 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
 
   return (
     <>
-      {detail !== null && <SentRequests comments={detail.comments} />}
-      <WorkbenchIntro
-        issueNumber={detail?.issue.number ?? null}
-        codeRef={codeRef}
-        isChangesCut={changes.length === CHANGED_FILES_MAX}
-      />
-      {treeQuery.data.truncated && (
+      {detail !== null ? <SentRequests comments={detail.comments} /> : <></>}
+      <WorkbenchIntro issueNumber={detail?.issue.number ?? null} codeRef={codeRef} isChangesCut={changes.length === CHANGED_FILES_MAX} />
+      {treeQuery.data.truncated ? (
         <p className={styles.saveFailed} role="status">
           저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.
         </p>
+      ) : (
+        <></>
       )}
-      {changesQuery.error !== null && <QueryErrorNotice error={changesQuery.error} />}
-      {headQuery.error !== null && <QueryErrorNotice error={headQuery.error} />}
-      {isSaveFailed && (
+      {changesQuery.error !== null ? <QueryErrorNotice error={changesQuery.error} /> : <></>}
+      {headQuery.error !== null ? <QueryErrorNotice error={headQuery.error} /> : <></>}
+      {isSaveFailed ? (
         <p className={styles.saveFailed} role="alert">
-          고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에
-          커밋으로 올려 주세요.
+          고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에 커밋으로 올려 주세요.
         </p>
+      ) : (
+        <></>
       )}
       <CommitNotice
         branch={branch}
@@ -136,7 +126,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
         isFocusedOnShow={uploaded !== undefined}
         onDismiss={() => setDrafts((set) => ({ ...set, committed: null }))}
       />
-      {draftPaths.length > 0 && (
+      {draftPaths.length > 0 ? (
         <CommitPanel
           branch={branch}
           issueNumber={detail?.issue.number ?? null}
@@ -152,6 +142,8 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           }}
           onLastDraftRemoved={() => previewRef.current?.focus()}
         />
+      ) : (
+        <></>
       )}
       <div className={styles.columns} data-list-folded={isListFolded ? "" : undefined}>
         <FileList
@@ -165,15 +157,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           onAllFilesShownChange={setIsAllFilesShown}
         />
         <section ref={previewRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
-          <TabBar
-            isListFolded={isListFolded}
-            onToggleList={toggleList}
-            tabs={tabs}
-            selectedPath={selectedPath}
-            draftPaths={draftPaths}
-            onSelect={openFile}
-            onClose={closeTab}
-          />
+          <TabBar isListFolded={isListFolded} onToggleList={toggleList} tabs={tabs} selectedPath={selectedPath} draftPaths={draftPaths} onSelect={openFile} onClose={closeTab} />
           {selectedPath === null ? (
             <NoFilePicked isListFolded={isListFolded} />
           ) : (
@@ -228,8 +212,7 @@ function NoBranch({ branch }: { branch: string }) {
       title="이 코드를 찾지 못했어요."
       description={
         <>
-          저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은
-          저장소일 수 있어요.
+          저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은 저장소일 수 있어요.
         </>
       }
     />
@@ -242,13 +225,7 @@ function NoFilePicked({ isListFolded }: { isListFolded: boolean }) {
       <EmptyState
         compact
         title="파일 목록에서 파일을 골라 주세요."
-        description={
-          isListFolded ? (
-            <span className={styles.foldHint}>
-              파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.
-            </span>
-          ) : undefined
-        }
+        description={isListFolded ? <span className={styles.foldHint}>파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.</span> : undefined}
       />
     </div>
   );

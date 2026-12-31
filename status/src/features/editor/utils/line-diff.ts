@@ -76,15 +76,8 @@ export function compareLines(before: string[], after: string[]): ComparedLine[] 
   const endCount = countSameEnd(before, after, shorterLength - startCount);
   const left = before.slice(startCount, before.length - endCount);
   const right = after.slice(startCount, after.length - endCount);
-  const middle = findShortestEdit(left, right) ?? [
-    ...makeComparedLines("del", left),
-    ...makeComparedLines("add", right),
-  ];
-  return [
-    ...makeComparedLines("ctx", before.slice(0, startCount)),
-    ...middle,
-    ...makeComparedLines("ctx", after.slice(after.length - endCount)),
-  ];
+  const middle = findShortestEdit(left, right) ?? [...makeComparedLines("del", left), ...makeComparedLines("add", right)];
+  return [...makeComparedLines("ctx", before.slice(0, startCount)), ...middle, ...makeComparedLines("ctx", after.slice(after.length - endCount))];
 }
 
 function makeComparedLines(kind: ComparedLine["kind"], texts: string[]): ComparedLine[] {
@@ -117,23 +110,12 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
   const farthestLeftByDiagonal = new Int32Array(2 * zeroDiagonalIndex + 1);
   const steps: Int32Array[] = [];
   for (let editCount = 0; editCount <= maxEdits; editCount += 1) {
-    steps.push(
-      farthestLeftByDiagonal.slice(
-        zeroDiagonalIndex - editCount - 1,
-        zeroDiagonalIndex + editCount + 2,
-      ),
-    );
+    steps.push(farthestLeftByDiagonal.slice(zeroDiagonalIndex - editCount - 1, zeroDiagonalIndex + editCount + 2));
     for (let diagonal = -editCount; diagonal <= editCount; diagonal += 2) {
       const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
-      let leftIndex = isAdding
-        ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
-        : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
+      let leftIndex = isAdding ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1] : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
       let rightIndex = leftIndex - diagonal;
-      while (
-        leftIndex < left.length &&
-        rightIndex < right.length &&
-        left[leftIndex] === right[rightIndex]
-      ) {
+      while (leftIndex < left.length && rightIndex < right.length && left[leftIndex] === right[rightIndex]) {
         leftIndex += 1;
         rightIndex += 1;
       }
@@ -146,22 +128,14 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
   return null;
 }
 
-function isAddingStep(
-  farthestLeftByDiagonal: Int32Array,
-  zeroDiagonalIndex: number,
-  diagonal: number,
-  editCount: number,
-): boolean {
+function isAddingStep(farthestLeftByDiagonal: Int32Array, zeroDiagonalIndex: number, diagonal: number, editCount: number): boolean {
   if (diagonal === -editCount) {
     return true;
   }
   if (diagonal === editCount) {
     return false;
   }
-  return (
-    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] <
-    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
-  );
+  return farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] < farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1];
 }
 
 function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]): ComparedLine[] {

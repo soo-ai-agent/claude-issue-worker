@@ -30,14 +30,10 @@ test("쓰던 글이 있으면 추천 주소는 요청 글을 그 위에 얹고, 
   const savedDraft = { message: "비밀번호 보기 버튼", title: "", body: "", runId: 0 };
   const storage = { getItem: () => JSON.stringify(savedDraft) };
   vi.stubGlobal("window", { localStorage: storage });
-  expect(renderHtml(RECOMMEND_ISSUE_PATH)).toContain(
-    `${RECOMMEND_REQUEST}\n비밀번호 보기 버튼</textarea>`,
-  );
+  expect(renderHtml(RECOMMEND_ISSUE_PATH)).toContain(`${RECOMMEND_REQUEST}\n비밀번호 보기 버튼</textarea>`);
 
   savedDraft.message = `${RECOMMEND_REQUEST}\n비밀번호 보기 버튼`;
-  expect(renderHtml(RECOMMEND_ISSUE_PATH)).toContain(
-    `>${RECOMMEND_REQUEST}\n비밀번호 보기 버튼</textarea>`,
-  );
+  expect(renderHtml(RECOMMEND_ISSUE_PATH)).toContain(`>${RECOMMEND_REQUEST}\n비밀번호 보기 버튼</textarea>`);
   expect(renderHtml(RECOMMEND_ISSUE_PATH)).not.toContain("추천받기</button>");
   vi.unstubAllGlobals();
   expect(renderHtml(NEW_ISSUE_PATH)).toContain("추천받기</button>");

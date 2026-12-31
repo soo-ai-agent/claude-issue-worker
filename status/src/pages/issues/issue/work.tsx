@@ -6,13 +6,8 @@ import { Section } from "@/components/ui/section";
 import { getIssuePath } from "@/config/paths";
 import commitStyles from "@/features/dashboard/components/commit-item.module.css";
 import styles from "@/features/dashboard/components/work-round-section.module.css";
-import {
-  Progress,
-  Stage,
-  TaskState,
-  type WorkRound,
-  type WorkTask,
-} from "@/features/dashboard/types";
+import { Progress, Stage, TaskState } from "@/features/dashboard/types";
+import type { WorkRound, WorkTask } from "@/features/dashboard/types";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
@@ -34,11 +29,10 @@ export function IssueWorkRoute() {
   const rounds = getWorkRounds(detail);
   return (
     <Section card={false} divided title="할 일과 커밋">
-      {rounds.length === 0 && (
-        <EmptyState
-          title={isClosed ? "작업 기록 없이 닫힌 이슈예요." : "아직 작업 기록이 없어요."}
-          description={isClosed ? undefined : "일꾼이 첫 커밋을 올리면 쌓여요."}
-        />
+      {rounds.length === 0 ? (
+        <EmptyState title={isClosed ? "작업 기록 없이 닫힌 이슈예요." : "아직 작업 기록이 없어요."} description={isClosed ? undefined : "일꾼이 첫 커밋을 올리면 쌓여요."} />
+      ) : (
+        <></>
       )}
       {rounds.map((round) => (
         <RoundSection key={round.round} round={round} issueNumber={detail.issue.number} />
@@ -66,7 +60,7 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
     <section className={styles.round}>
       <h4>
         <span className="data">{round.round}</span>회차
-        {round.tasks.length > 0 && (
+        {round.tasks.length > 0 ? (
           <>
             {" "}
             · 할 일{" "}
@@ -74,6 +68,8 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
               {countDoneTasks(round)}/{round.tasks.length}
             </span>
           </>
+        ) : (
+          <></>
         )}
       </h4>
       <ol className={styles.tasks}>
@@ -81,7 +77,7 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
           <TaskItem key={task.number} task={task} issueNumber={issueNumber} />
         ))}
       </ol>
-      {round.otherCommits.length > 0 && <h5>할 일에 묶이지 않은 커밋</h5>}
+      {round.otherCommits.length > 0 ? <h5>할 일에 묶이지 않은 커밋</h5> : <></>}
       {round.otherCommits.map((commit) => (
         <CommitRow key={commit.sha} commit={commit} issueNumber={issueNumber} />
       ))}
@@ -114,11 +110,7 @@ function CommitRow({ commit, issueNumber }: { commit: Commit; issueNumber: numbe
         <code>{commit.sha.slice(0, 7)}</code>
       </a>
       <span className={commitStyles.message}>{subject}</span>
-      <Link
-        className={commitStyles.page}
-        to={getIssuePath(issueNumber, `commits/${commit.sha}`)}
-        aria-label={`변경 보기: ${subject}`}
-      >
+      <Link className={commitStyles.page} to={getIssuePath(issueNumber, `commits/${commit.sha}`)} aria-label={`변경 보기: ${subject}`}>
         변경 보기
       </Link>
     </div>

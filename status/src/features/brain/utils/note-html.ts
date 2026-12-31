@@ -4,12 +4,7 @@ import { findNotePath } from "@/features/brain/utils/graph";
 import { splitWikilinks } from "@/features/brain/utils/note";
 import { type BrainNote, CalloutTone, LinkPartKind } from "@/features/brain/types";
 
-export function makeNoteHtml(
-  html: string,
-  noteName: string,
-  hasProperties: boolean,
-  notes: BrainNote[],
-): string {
+export function makeNoteHtml(html: string, noteName: string, hasProperties: boolean, notes: BrainNote[]): string {
   // body 를 먼저 열지 않으면 HTML 맨 앞의 style 이나 meta 가 head 로 옮겨져 사라진다
   const page = new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html");
   removeProperties(page, hasProperties);
@@ -24,9 +19,7 @@ function getContent(page: Document): Element {
 }
 
 function removeProperties(page: Document, hasProperties: boolean) {
-  page.body
-    .querySelectorAll("table[data-table-type='yaml-metadata']")
-    .forEach((table) => table.remove());
+  page.body.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table) => table.remove());
   // GitHub 은 앞머리를 머리줄(thead) 없는 표로 맨 앞에 그린다
   const first = getContent(page).firstElementChild;
   const isTable = first?.matches("markdown-accessiblity-table, table");

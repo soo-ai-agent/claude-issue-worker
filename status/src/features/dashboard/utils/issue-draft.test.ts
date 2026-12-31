@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  removeDraftFromReply,
-  findDraftInReply,
-  removeAttachments,
-  addCurrentDraft,
-  addIssueList,
-  makeIssueList,
-} from "./issue-draft";
+import { removeDraftFromReply, findDraftInReply, removeAttachments, addCurrentDraft, addIssueList, makeIssueList } from "./issue-draft";
 import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { Issue } from "@/types/github";
 
@@ -21,8 +14,7 @@ describe("findDraftInReply", () => {
   });
 
   it("마지막 초안의 제목과 본문을 꺼낸다", () => {
-    const reply =
-      "<issue>\n# 옛 제목\n## 목표\n옛\n</issue>\n고쳤어요\n<issue>\n# 새 제목\n## 목표\n새\n\n## 완료 기준\n- [ ] 된다\n</issue>";
+    const reply = "<issue>\n# 옛 제목\n## 목표\n옛\n</issue>\n고쳤어요\n<issue>\n# 새 제목\n## 목표\n새\n\n## 완료 기준\n- [ ] 된다\n</issue>";
     expect(findDraftInReply(reply)).toEqual({
       title: "새 제목",
       body: "## 목표\n새\n\n## 완료 기준\n- [ ] 된다",
@@ -30,9 +22,7 @@ describe("findDraftInReply", () => {
   });
 
   it("대화창에는 블록을 빼고 말만 남긴다", () => {
-    expect(
-      removeDraftFromReply("정리했어요.\n\n<issue>\n# 제목\n본문\n</issue>\n\n확인해 주세요."),
-    ).toBe("정리했어요.\n\n확인해 주세요.");
+    expect(removeDraftFromReply("정리했어요.\n\n<issue>\n# 제목\n본문\n</issue>\n\n확인해 주세요.")).toBe("정리했어요.\n\n확인해 주세요.");
   });
 });
 
@@ -61,12 +51,7 @@ describe("makeIssueList", () => {
 
   it("열린 이슈는 모두 지금 상태와 함께, 닫힌 이슈는 제목만 10개까지 적는다", () => {
     const closedCards = Array.from({ length: 12 }, (_none, index) => card(100 + index, CLOSED));
-    const cards = [
-      card(11, HALTED),
-      card(12, HALTED),
-      card(17, { progress: Progress.WAITING, stage: Stage.QUEUE }),
-      ...closedCards,
-    ];
+    const cards = [card(11, HALTED), card(12, HALTED), card(17, { progress: Progress.WAITING, stage: Stage.QUEUE }), ...closedCards];
     const guide = {
       cause: PersonCause.TEST_ROUNDS,
       whatHappened: "테스트가 3번 통과하지 못해 멈췄어요.",

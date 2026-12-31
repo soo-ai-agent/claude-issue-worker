@@ -49,15 +49,8 @@ export function makePlainLine(text: string): RelayLine {
   return { text, isFromRecord: false };
 }
 
-export function findQueueCard(
-  comments: Comment[],
-  workingLabelTime: string | null,
-): RelayCard | null {
-  const startComment = comments.findLast(
-    (comment) =>
-      comment.body.startsWith(CommentStart.DISPATCH) ||
-      comment.body.startsWith(CommentStart.QUESTION),
-  );
+export function findQueueCard(comments: Comment[], workingLabelTime: string | null): RelayCard | null {
+  const startComment = comments.findLast((comment) => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
   if (startComment === undefined && workingLabelTime === null) {
     return null;
   }
@@ -81,11 +74,7 @@ export function findQueueCard(
   };
 }
 
-export function makeWorkCard(
-  commits: Commit[],
-  report: Comment | undefined,
-  nextStepText: string,
-): RelayCard {
+export function makeWorkCard(commits: Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
   const lastCommit = commits.at(-1);
   const doneLines = [makeDataLine(`커밋 ${commits.length}개`)];
   if (lastCommit !== undefined) {
@@ -200,10 +189,7 @@ export function makeCiCard(comment: Comment): RelayCard {
   return {
     role: Stage.CI,
     status: RelayStatus.PASSED,
-    doneLines: [
-      makePlainLine("CI 통과"),
-      makeDataLine(`병합 관문 ${passedCount}/${totalCount} 지남`),
-    ],
+    doneLines: [makePlainLine("CI 통과"), makeDataLine(`병합 관문 ${passedCount}/${totalCount} 지남`)],
     nextStepText: isAutoMerge ? "통과 → 자동 병합" : "통과 → 사람이 병합",
     time: comment.created_at,
     url: comment.html_url,

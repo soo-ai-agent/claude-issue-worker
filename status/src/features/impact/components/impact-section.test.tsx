@@ -49,9 +49,7 @@ describe("ImpactSection", () => {
   it("이전 커밋 기준이면 알리고, 닫힌 PR 에서는 테스터가 다시 돈다고 말하지 않는다", () => {
     const old = json({ sha: "b".repeat(40) });
     expect(renderText(json())).not.toContain("이전 커밋");
-    expect(renderText(old)).toContain(
-      "이전 커밋 bbbbbbb 기준이에요. 테스터가 다시 돌면 새로 계산돼요.",
-    );
+    expect(renderText(old)).toContain("이전 커밋 bbbbbbb 기준이에요. 테스터가 다시 돌면 새로 계산돼요.");
     expect(renderText(old, false)).toContain("이전 커밋 bbbbbbb 기준이에요.");
     expect(renderText(old, false)).not.toContain("다시 돌면");
     expect(renderText(null)).toContain("테스터가 아직 돌지 않았어요.");

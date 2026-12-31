@@ -38,14 +38,7 @@ const LANE: TimelineLane = {
 
 function renderLane(path: string): string {
   const start = Date.parse(TIME);
-  const row = (
-    <TimelineLaneRow
-      lane={LANE}
-      axis={{ startTime: start, unitLength: HOUR_MS, columnCount: 2 }}
-      now={start}
-      minMarkerGapMs={0}
-    />
-  );
+  const row = <TimelineLaneRow lane={LANE} axis={{ startTime: start, unitLength: HOUR_MS, columnCount: 2 }} now={start} minMarkerGapMs={0} />;
   return renderToString(
     <MemoryRouter initialEntries={[path]}>
       <Routes>

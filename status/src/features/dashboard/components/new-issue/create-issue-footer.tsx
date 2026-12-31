@@ -27,17 +27,7 @@ interface CreateIssueFooterProps {
   onRemoveSavedDraft: () => void;
 }
 
-export function CreateIssueFooter({
-  threadId,
-  threadIssue,
-  title,
-  body,
-  checklistCount,
-  isReady,
-  isLoading,
-  isBusy,
-  onRemoveSavedDraft,
-}: CreateIssueFooterProps) {
+export function CreateIssueFooter({ threadId, threadIssue, title, body, checklistCount, isReady, isLoading, isBusy, onRemoveSavedDraft }: CreateIssueFooterProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const choice = usePromptChoice();
@@ -110,7 +100,7 @@ export function CreateIssueFooter({
             이슈로 맡기기
           </Button>
         </footer>
-        {creation.error !== null && <QueryErrorNotice error={creation.error} />}
+        {creation.error !== null ? <QueryErrorNotice error={creation.error} /> : <></>}
       </>
     );
   }
@@ -126,8 +116,7 @@ export function CreateIssueFooter({
           </Link>
         </footer>
         <p role="alert">
-          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub
-          에서 claude 라벨을 붙여 주세요.{" "}
+          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub 에서 claude 라벨을 붙여 주세요.{" "}
           <a href={createdIssue.html_url} target="_blank" rel="noopener noreferrer">
             GitHub 에서 이슈 열기(새 탭)
           </a>
@@ -138,8 +127,7 @@ export function CreateIssueFooter({
   return (
     <footer className={styles.panelFoot}>
       <span className={styles.hint} role="status">
-        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해
-        주세요.
+        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
       </span>
       <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
         진행 상황 보기
@@ -152,12 +140,7 @@ function focusNotice(notice: HTMLElement | null) {
   notice?.focus();
 }
 
-function getCreateHint(
-  title: string,
-  body: string,
-  checklistCount: number,
-  isBusy: boolean,
-): string {
+function getCreateHint(title: string, body: string, checklistCount: number, isBusy: boolean): string {
   if (isBusy) {
     return "Claude 가 답하는 중이에요. 답을 받은 뒤 고치거나 맡길 수 있어요.";
   }

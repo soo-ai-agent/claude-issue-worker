@@ -17,12 +17,7 @@ export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {
       <ol className={styles.steps}>
         {stageCounts.map(({ stage, count }) => (
           <li key={stage}>
-            <Link
-              className={styles.step}
-              to={getFlowStagePath(stage)}
-              data-busy={count > 0}
-              aria-current={stage === currentStage ? "page" : undefined}
-            >
+            <Link className={styles.step} to={getFlowStagePath(stage)} data-busy={count > 0} aria-current={stage === currentStage ? "page" : undefined}>
               <span className={styles.name}>{STAGE_TEXT[stage]} </span>
               <span className={styles.count}>
                 {count}

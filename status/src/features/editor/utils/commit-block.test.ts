@@ -51,12 +51,8 @@ describe("findCommitBlock", () => {
       isLasting: true,
       reason: expect.stringContaining("닫힌 이슈"),
     });
-    expect(
-      findCommitBlock(detail({ pr: { state: "closed", merged: true } }), HEAD, HEAD)?.reason,
-    ).toContain("병합");
-    expect(findCommitBlock(detail({ pr: { state: "closed" } }), HEAD, HEAD)?.reason).toContain(
-      "닫혀",
-    );
+    expect(findCommitBlock(detail({ pr: { state: "closed", merged: true } }), HEAD, HEAD)?.reason).toContain("병합");
+    expect(findCommitBlock(detail({ pr: { state: "closed" } }), HEAD, HEAD)?.reason).toContain("닫혀");
     expect(findCommitBlock(detail({ pr: null }), null, "HEAD")).toMatchObject({
       isLasting: true,
       reason: expect.stringContaining("아직 이 이슈의 작업 브랜치가 없어요"),
@@ -75,9 +71,7 @@ describe("findCommitBlock", () => {
         isLasting: false,
       });
     }
-    expect(
-      findCommitBlock(detail({ pr: { labels: [EngineLabel.PASSED] } }), HEAD, HEAD),
-    ).toBeNull();
+    expect(findCommitBlock(detail({ pr: { labels: [EngineLabel.PASSED] } }), HEAD, HEAD)).toBeNull();
     expect(findCommitBlock(detail(), "b".repeat(40), HEAD)?.reason).toContain("그 사이 새 커밋");
   });
 });

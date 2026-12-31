@@ -87,11 +87,7 @@ function getEvalFile(path: string): Promise<string | null> {
 }
 
 // 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다
-type RawPoint = Partial<EvalPoint> &
-  Pick<
-    EvalPoint,
-    "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria"
-  >;
+type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "criteria" | "failures">;
 type RawSummary = RawPoint & Partial<EvalSummary> & { cases: RawCase[] };
 

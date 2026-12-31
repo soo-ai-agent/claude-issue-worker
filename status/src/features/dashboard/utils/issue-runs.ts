@@ -48,24 +48,12 @@ export function getPullRequestNumbers(pullRequest: PullRequest | null): number[]
   return pullRequest === null ? [] : [pullRequest.number];
 }
 
-export function getIssueTestRuns(
-  runs: WorkflowRun[],
-  issueNumber: number,
-  prNumbers: number[],
-): WorkflowRun[] {
-  return runs.filter(
-    (run) => findRunRole(run) === Stage.TEST && isRunOfIssue(run, issueNumber, prNumbers),
-  );
+export function getIssueTestRuns(runs: WorkflowRun[], issueNumber: number, prNumbers: number[]): WorkflowRun[] {
+  return runs.filter((run) => findRunRole(run) === Stage.TEST && isRunOfIssue(run, issueNumber, prNumbers));
 }
 
-export function findUnfinishedRun(
-  runs: WorkflowRun[],
-  issueNumber: number,
-  prNumbers: number[],
-): WorkflowRun | null {
-  const unfinishedRuns = runs.filter(
-    (run) => run.status !== "completed" && isRunOfIssue(run, issueNumber, prNumbers),
-  );
+export function findUnfinishedRun(runs: WorkflowRun[], issueNumber: number, prNumbers: number[]): WorkflowRun | null {
+  const unfinishedRuns = runs.filter((run) => run.status !== "completed" && isRunOfIssue(run, issueNumber, prNumbers));
   const activeRun = unfinishedRuns.find((run) => run.status === "in_progress");
   return activeRun ?? unfinishedRuns[0] ?? null;
 }

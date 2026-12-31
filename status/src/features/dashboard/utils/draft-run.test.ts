@@ -1,24 +1,12 @@
 import { expect, test } from "vitest";
 
-import {
-  findDraftProgressText,
-  findUnfinishedDraftRun,
-  readDraftThreadId,
-  isAnsweringDraft,
-  isStoppedDraftTurn,
-  getRunsWithoutReply,
-} from "./draft-run";
+import { findDraftProgressText, findUnfinishedDraftRun, readDraftThreadId, isAnsweringDraft, isStoppedDraftTurn, getRunsWithoutReply } from "./draft-run";
 import type { WorkflowRun } from "@/types/github";
 import { type Turn, TurnState } from "@/types/shared";
 
 const NOW = Date.parse("2026-01-01T00:10:00Z");
 
-function run(
-  id: number,
-  thread: string,
-  status: string,
-  updatedAt: string = "2026-01-01T00:05:00Z",
-): WorkflowRun {
+function run(id: number, thread: string, status: string, updatedAt: string = "2026-01-01T00:05:00Z"): WorkflowRun {
   return {
     id,
     name: "claude-workspace",
@@ -59,15 +47,8 @@ test("실행이 끝났거나 너무 오래된 「하는 중」 차례는 멈춤�
 });
 
 test("차례를 남기지 못한 실행만 잃은 것으로 보고, 막 끝난 실행은 기다린다", () => {
-  const runs: WorkflowRun[] = [
-    run(1, "a", "completed"),
-    run(2, "a", "completed"),
-    run(3, "a", "completed", "2026-01-01T00:09:50Z"),
-    run(4, "b", "completed"),
-  ];
-  expect(
-    getRunsWithoutReply(runs, "a", [turn(1, TurnState.DONE)], NOW).map((found) => found.id),
-  ).toEqual([2]);
+  const runs: WorkflowRun[] = [run(1, "a", "completed"), run(2, "a", "completed"), run(3, "a", "completed", "2026-01-01T00:09:50Z"), run(4, "b", "completed")];
+  expect(getRunsWithoutReply(runs, "a", [turn(1, TurnState.DONE)], NOW).map((found) => found.id)).toEqual([2]);
 });
 
 test("주소의 대화 id 는 새 대화 id 모양만 받는다", () => {
@@ -78,8 +59,7 @@ test("주소의 대화 id 는 새 대화 id 모양만 받는다", () => {
 
 test("보낸 말이 답으로 오기까지 지금 단계를 알려 준다", () => {
   const progress = { threadId: "a", now: NOW, turns: [], isSending: false, isWaiting: true };
-  const getText = (runs: WorkflowRun[], changes = {}) =>
-    findDraftProgressText({ ...progress, runs, ...changes });
+  const getText = (runs: WorkflowRun[], changes = {}) => findDraftProgressText({ ...progress, runs, ...changes });
 
   expect(getText([], { isSending: true })).toContain("1/4 단계");
   expect(getText([run(1, "b", "in_progress")])).toContain("실행을 만드는 중");

@@ -26,10 +26,7 @@ export function checksOptions(sha: string) {
 // GitHub 은 검사 결과를 새 방식(check-runs)과 옛 방식(status) 두 곳에 나눠 둔다
 async function getChecks(sha: string): Promise<CheckRun[]> {
   const commitPath = `/commits/${encodeURIComponent(sha)}`;
-  const [list, combined] = await Promise.all([
-    api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`),
-    api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`),
-  ]);
+  const [list, combined] = await Promise.all([api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`), api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`)]);
   return [...list.check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 

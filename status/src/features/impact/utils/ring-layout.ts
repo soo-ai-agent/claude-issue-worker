@@ -1,11 +1,4 @@
-import type {
-  Ring,
-  RingDot,
-  RingLayout,
-  RingLine,
-  Spread,
-  SpreadFile,
-} from "@/features/impact/types";
+import type { Ring, RingDot, RingLayout, RingLine, Spread, SpreadFile } from "@/features/impact/types";
 
 const FULL_CIRCLE = 2 * Math.PI;
 const TOP_ANGLE = -Math.PI / 2;
@@ -81,11 +74,7 @@ function sortByViaAngle(files: SpreadFile[], angleByPath: Map<string, number>): 
   return files.toSorted((left, right) => getViaAngle(left) - getViaAngle(right));
 }
 
-function makeAnglesNearVia(
-  files: SpreadFile[],
-  angleByPath: Map<string, number>,
-  minGap: number,
-): number[] {
+function makeAnglesNearVia(files: SpreadFile[], angleByPath: Map<string, number>, minGap: number): number[] {
   const wantedAngles = files.map((file, index) => {
     const firstSibling = files.findIndex((other) => other.via === file.via);
     const lastSibling = files.findLastIndex((other) => other.via === file.via);

@@ -1,9 +1,5 @@
-import {
-  createHashRouter,
-  type LoaderFunctionArgs,
-  redirect,
-  type RouteObject,
-} from "react-router-dom";
+import { createHashRouter, redirect } from "react-router-dom";
+import type { LoaderFunctionArgs, RouteObject } from "react-router-dom";
 
 import { RouteError } from "@/components/errors/error-boundaries";
 import { parseIssueNumber } from "@/config/dashboard";
@@ -121,8 +117,7 @@ const oneIssueRoutes: RouteObject = {
     },
     {
       path: "code",
-      loader: ({ params, request }) =>
-        redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
+      loader: ({ params, request }) => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
     },
     {
       path: "test",
@@ -369,8 +364,7 @@ const oldAddressRoutes: RouteObject[] = [
   { path: "board/person", loader: makeRedirect(ISSUES_PERSON_PATH) },
   {
     path: "board/issue/:issueNumber/:tab?",
-    loader: ({ params }) =>
-      redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
+    loader: ({ params }) => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
   },
   { path: "board/timeline", loader: makeRedirect(TIMELINE_PATH) },
   { path: "control", loader: makeRedirect(AUTOMATION_PATH) },

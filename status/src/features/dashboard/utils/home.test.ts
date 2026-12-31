@@ -24,13 +24,9 @@ const CLOSED = card(4, { progress: Progress.WAITING, stage: Stage.CLOSED });
 const MERGE = card(5, { progress: Progress.WAITING, stage: Stage.MERGE });
 
 test("꺼짐, 사람 확인, 도는 중, 대기, 쉼 순으로 먼저 걸리는 것을 고른다", () => {
-  expect(makeHomeHeadline([QUEUED, RUNNING], [], false).text).toBe(
-    "자동화가 꺼져 있어 대기 중인 이슈 1개를 맡지 않아요.",
-  );
+  expect(makeHomeHeadline([QUEUED, RUNNING], [], false).text).toBe("자동화가 꺼져 있어 대기 중인 이슈 1개를 맡지 않아요.");
   expect(makeHomeHeadline([QUEUED, PERSON, RUNNING], [PERSON], true).label).toBe("사람 확인");
-  expect(makeHomeHeadline([QUEUED, RUNNING], [], true).text).toBe(
-    "#3 이슈에서 일꾼 실행이 돌고 있어요.",
-  );
+  expect(makeHomeHeadline([QUEUED, RUNNING], [], true).text).toBe("#3 이슈에서 일꾼 실행이 돌고 있어요.");
   expect(makeHomeHeadline([QUEUED], [], null).label).toBe("대기");
   expect(makeHomeHeadline([CLOSED], [], true).label).toBe("쉬는 중");
 });
@@ -54,23 +50,15 @@ test("한도로 쉬는 이슈가 있어도 내가 할 일을 먼저 알린다", 
 });
 
 test("맡긴 이슈가 하나도 없으면 마쳤다고 하지 않고 첫 이슈를 맡기라고 한다", () => {
-  expect(makeHomeHeadline([], [], true).text).toBe(
-    "아직 맡긴 이슈가 없어요. 첫 이슈를 맡겨 보세요.",
-  );
-  expect(makeHomeHeadline([CLOSED], [], true).text).toBe(
-    "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
-  );
+  expect(makeHomeHeadline([], [], true).text).toBe("아직 맡긴 이슈가 없어요. 첫 이슈를 맡겨 보세요.");
+  expect(makeHomeHeadline([CLOSED], [], true).text).toBe("맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.");
 });
 
 function workflow(file: string, state: string): Workflow {
   return { path: `.github/workflows/${file}`, state };
 }
 
-const REQUIRED_WORKFLOWS = [
-  workflow("claude-dispatch.yml", "active"),
-  workflow("claude-work.yml", "active"),
-  workflow("claude-review.yml", "active"),
-];
+const REQUIRED_WORKFLOWS = [workflow("claude-dispatch.yml", "active"), workflow("claude-work.yml", "active"), workflow("claude-review.yml", "active")];
 
 function install(workflows: Workflow[], hasSecret: boolean | null): InstallCheck {
   return { workflows, hasSettings: true, hasLabel: true, hasSecret };
@@ -78,9 +66,7 @@ function install(workflows: Workflow[], hasSecret: boolean | null): InstallCheck
 
 test("꼭 필요한 파일이 없을 때만 설치가 덜 됐다고 알리고, 꺼진 것과 선택 파일은 세지 않는다", () => {
   const withoutReview = REQUIRED_WORKFLOWS.slice(0, 2);
-  expect(findInstallProblem(install(withoutReview, true), [])).toBe(
-    "엔진을 돌리는 데 꼭 필요한 파일 1개가 없어요.",
-  );
+  expect(findInstallProblem(install(withoutReview, true), [])).toBe("엔진을 돌리는 데 꼭 필요한 파일 1개가 없어요.");
 
   const dispatchOff = [workflow("claude-dispatch.yml", "disabled_manually")];
   const turnedOff = [...dispatchOff, ...REQUIRED_WORKFLOWS.slice(1)];

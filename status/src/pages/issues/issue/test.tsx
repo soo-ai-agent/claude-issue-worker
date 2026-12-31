@@ -25,13 +25,7 @@ export function IssueTestRoute() {
   const canOpenTests = prNumber !== undefined && testRuns.length > 0;
   return (
     <>
-      <Section
-        card={false}
-        divided
-        title="테스트 결과"
-        hideTitle
-        description="테스터가 완료 기준마다 확인한 결과예요."
-      >
+      <Section card={false} divided title="테스트 결과" hideTitle description="테스터가 완료 기준마다 확인한 결과예요.">
         <div className={styles.results}>
           {latestComments.map((comment) => (
             <FailedTests key={comment.html_url} report={comment.body} />
@@ -39,13 +33,9 @@ export function IssueTestRoute() {
           <CommentList
             comments={latestComments}
             emptyTitle={isClosed ? "테스트 기록 없이 닫힌 이슈예요." : "아직 테스트 결과가 없어요."}
-            emptyDescription={
-              isClosed
-                ? "테스트 단계에 오기 전에 닫히거나 병합됐어요."
-                : "일꾼이 PR 을 올리면 테스터가 결과를 남겨요."
-            }
+            emptyDescription={isClosed ? "테스트 단계에 오기 전에 닫히거나 병합됐어요." : "일꾼이 PR 을 올리면 테스터가 결과를 남겨요."}
           />
-          {earlierComments.length > 0 && (
+          {earlierComments.length > 0 ? (
             <details className={styles.earlier}>
               <summary>
                 앞선 테스트 결과 <span className="data">{earlierComments.length}</span>개
@@ -54,27 +44,32 @@ export function IssueTestRoute() {
                 <CommentCard key={comment.html_url} comment={comment} />
               ))}
             </details>
+          ) : (
+            <></>
           )}
         </div>
       </Section>
-      {testerCommits.length > 0 && (
+      {testerCommits.length > 0 ? (
         <p className={styles.more}>
-          테스터가 올린 커밋 <span className="data">{testerCommits.length}</span>개는{" "}
-          <Link to={getIssuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>
-            커밋 탭에서 보기
-          </Link>
+          테스터가 올린 커밋 <span className="data">{testerCommits.length}</span>개는 <Link to={getIssuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>커밋 탭에서 보기</Link>
         </p>
+      ) : (
+        <></>
       )}
-      {canOpenTests && (
+      {canOpenTests ? (
         <p className={styles.more}>
           E2E 테스트에서 <Link to={`${TESTS_PATH}/captures?pr=${prNumber}`}>화면 캡처 보기</Link>
-          {testComments.length > 0 && (
+          {testComments.length > 0 ? (
             <>
               {" · "}
               <Link to={`${TESTS_PATH}/reports?pr=${prNumber}`}>검사 명령 출력 보기</Link>
             </>
+          ) : (
+            <></>
           )}
         </p>
+      ) : (
+        <></>
       )}
     </>
   );

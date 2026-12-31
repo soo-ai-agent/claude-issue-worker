@@ -15,13 +15,8 @@ import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView, type LineHistoryView } from "@/features/editor/types";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
-import {
-  type Draft,
-  type FileSource,
-  getIndent,
-  hasOldMacLineEnd,
-  makeEditorText,
-} from "@/features/editor/utils/drafts";
+import { getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
+import type { Draft, FileSource } from "@/features/editor/utils/drafts";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/shared";
 import { readAddedLines } from "@/utils/diff-lines";
@@ -54,19 +49,7 @@ interface FileTextProps {
   onToggleHistory: () => void;
 }
 
-export function FileText({
-  detail,
-  codeRef,
-  path,
-  sourceQuery,
-  patch,
-  view,
-  draft,
-  readOnlyReason,
-  onEdit,
-  isHistoryShown,
-  onToggleHistory,
-}: FileTextProps) {
+export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draft, readOnlyReason, onEdit, isHistoryShown, onToggleHistory }: FileTextProps) {
   const { range: linkedRange, jumpKey } = useFileAddress();
   const [askedRange, setAskedRange] = useState<LineRange | null>(null);
   const [askText, setAskText] = useState("");
@@ -80,13 +63,7 @@ export function FileText({
     return <QueryLoading />;
   }
   if (sourceQuery.isLoadingError && isNotFound(sourceQuery.error)) {
-    return (
-      <EmptyState
-        compact
-        title="이 파일을 찾지 못했어요."
-        description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요."
-      />
-    );
+    return <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />;
   }
   if (sourceQuery.isLoadingError) {
     return <QueryErrorNotice error={sourceQuery.error} />;
@@ -153,7 +130,7 @@ export function FileText({
           hasMarkedLines={markedLines.size > 0}
         />
       </CodeEditor>
-      {detail !== null && askedRange !== null && hasSameLineNumbers && (
+      {detail !== null && askedRange !== null && hasSameLineNumbers ? (
         <AskDialog
           detail={detail}
           codeRef={codeRef}
@@ -166,6 +143,8 @@ export function FileText({
           onRangeChange={openAskDialog}
           onClose={() => setAskedRange(null)}
         />
+      ) : (
+        <></>
       )}
     </Suspense>
   );
@@ -180,46 +159,41 @@ interface EditorNotesProps {
   hasMarkedLines: boolean;
 }
 
-function EditorNotes({
-  issueState,
-  readOnlyReason,
-  hasDraft,
-  hasSameLineNumbers,
-  missingRange,
-  hasMarkedLines,
-}: EditorNotesProps) {
+function EditorNotes({ issueState, readOnlyReason, hasDraft, hasSameLineNumbers, missingRange, hasMarkedLines }: EditorNotesProps) {
   const isIssueOpen = issueState === "open";
   const isIssueClosed = issueState !== undefined && !isIssueOpen;
   return (
     <>
-      {readOnlyReason !== null && (
+      {readOnlyReason !== null ? (
         <p className={styles.noEdit} role="status">
           <strong>읽기만 할 수 있어요.</strong> {readOnlyReason}
-          {isIssueClosed && (
+          {isIssueClosed ? (
             <>
               {" "}
               <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
             </>
+          ) : (
+            <></>
           )}
         </p>
+      ) : (
+        <></>
       )}
-      {isIssueOpen && hasDraft && (
-        <p className={styles.note}>Claude 에게 요청하려면 먼저 고친 것을 올리거나 되돌려 주세요.</p>
-      )}
-      {isIssueOpen && !hasDraft && !hasSameLineNumbers && (
-        <p className={styles.note}>
-          이 파일은 줄 번호가 올라가 있는 코드와 달라서, 줄을 골라 Claude 에게 요청할 수 없어요.
-        </p>
-      )}
-      {missingRange !== null && (
+      {isIssueOpen && hasDraft ? <p className={styles.note}>Claude 에게 요청하려면 먼저 고친 것을 올리거나 되돌려 주세요.</p> : <></>}
+      {isIssueOpen && !hasDraft && !hasSameLineNumbers ? <p className={styles.note}>이 파일은 줄 번호가 올라가 있는 코드와 달라서, 줄을 골라 Claude 에게 요청할 수 없어요.</p> : <></>}
+      {missingRange !== null ? (
         <p className={styles.note} role="status">
           그 뒤로 코드가 바뀌어 {getRangeLabel(missingRange)}을 찾지 못했어요.
         </p>
+      ) : (
+        <></>
       )}
-      {hasMarkedLines && (
+      {hasMarkedLines ? (
         <p className={styles.note}>
           <span className={styles.legend}>초록 줄</span>은 이 이슈에서 바뀐 줄이에요.
         </p>
+      ) : (
+        <></>
       )}
     </>
   );

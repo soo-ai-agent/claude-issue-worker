@@ -75,9 +75,7 @@ function encodeOwner(owner: string): string {
 
 async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
   const query = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
-  const found = await api.get<{ items: RepositoryRow[] }>(
-    `${GITHUB_API}/search/repositories?q=${query}&per_page=20`,
-  );
+  const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
   return makeCandidates(found.items);
 }
 
@@ -93,10 +91,7 @@ function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
 
 async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
   const url = makeRepositoryUrl(repo);
-  const [branches, tags] = await Promise.all([
-    api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
-    api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`),
-  ]);
+  const [branches, tags] = await Promise.all([api.get<{ name: string }[]>(`${url}/branches?per_page=100`), api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`)]);
   return {
     branches: branches.map((branch) => branch.name),
     tags: tags.map((tag) => ({ name: tag.name, sha: tag.commit.sha })),

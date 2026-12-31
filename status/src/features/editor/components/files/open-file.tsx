@@ -10,13 +10,8 @@ import { ImpactPane } from "@/features/editor/components/files/impact-pane";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
-import {
-  type DraftSet,
-  type FileSource,
-  findEditBlock,
-  getDraftPaths,
-  updateDraft,
-} from "@/features/editor/utils/drafts";
+import { findEditBlock, getDraftPaths, updateDraft } from "@/features/editor/utils/drafts";
+import type { DraftSet, FileSource } from "@/features/editor/utils/drafts";
 import { canShowFile } from "@/features/editor/utils/file-list";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
@@ -49,25 +44,14 @@ export function OpenFile({ path, entry, changes, ...props }: OpenFileProps) {
     <>
       <div className={styles.previewHead}>
         <h3 className={styles.path}>{path}</h3>
-        {entry !== null && change !== undefined && (
-          <span className={styles.changed}>이 이슈에서 바뀜</span>
-        )}
-        <a
-          className={styles.external}
-          href={getGitHubFileUrl(props.codeRef, path)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        {entry !== null && change !== undefined ? <span className={styles.changed}>이 이슈에서 바뀜</span> : <></>}
+        <a className={styles.external} href={getGitHubFileUrl(props.codeRef, path)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 보기(새 탭)
         </a>
       </div>
       {entry === null ? (
         <div className={styles.blank}>
-          <EmptyState
-            compact
-            title="이 파일을 찾지 못했어요."
-            description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요."
-          />
+          <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />
         </div>
       ) : (
         <FileContent entry={entry} change={change} {...props} />
@@ -81,19 +65,7 @@ interface FileContentProps extends Omit<OpenFileProps, "path" | "entry" | "chang
   change: ChangedFile | undefined;
 }
 
-function FileContent({
-  detail,
-  codeRef,
-  entry,
-  sourceQuery,
-  change,
-  knownPaths,
-  drafts,
-  setDrafts,
-  commitBlock,
-  isHistoryShown,
-  onToggleHistory,
-}: FileContentProps) {
+function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps) {
   const address = useFileAddress();
   const isCommitting = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
   const { path } = entry;
@@ -135,30 +107,21 @@ function FileContent({
             key={option}
             aria-pressed={view === option}
             disabled={option === CodeView.DIFF && !canShowDiff}
-            onClick={() =>
-              address.open(path, option, option === CodeView.IMPACT && address.isAllEdited)
-            }
+            onClick={() => address.open(path, option, option === CodeView.IMPACT && address.isAllEdited)}
           >
             {VIEW_LABEL[option]}
           </Button>
         ))}
       </div>
-      {view === CodeView.IMPACT && (
-        <ImpactPane
-          detail={detail}
-          codeRef={codeRef}
-          path={path}
-          draftPaths={getDraftPaths(drafts)}
-          knownPaths={knownPaths}
-          canRunTester={commitBlock === null}
-        />
-      )}
-      {view !== CodeView.IMPACT && !canShow && (
+      {view === CodeView.IMPACT ? <ImpactPane detail={detail} codeRef={codeRef} path={path} draftPaths={getDraftPaths(drafts)} knownPaths={knownPaths} canRunTester={commitBlock === null} /> : <></>}
+      {view !== CodeView.IMPACT && !canShow ? (
         <div className={styles.blank}>
           <CannotShow codeRef={codeRef} path={path} />
         </div>
+      ) : (
+        <></>
       )}
-      {view !== CodeView.IMPACT && canShow && (
+      {view !== CodeView.IMPACT && canShow ? (
         <FileText
           key={path}
           detail={detail}
@@ -173,6 +136,8 @@ function FileContent({
           isHistoryShown={isHistoryShown}
           onToggleHistory={onToggleHistory}
         />
+      ) : (
+        <></>
       )}
     </>
   );

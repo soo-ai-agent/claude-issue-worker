@@ -1,24 +1,7 @@
-import {
-  CaseFilter,
-  CellChange,
-  ColumnKind,
-  Criterion,
-  Grade,
-  type CaseDiff,
-  type CriterionScores,
-  type EvalCase,
-  type EvalGrader,
-  type EvalSummary,
-  type MatrixCell,
-  type MatrixColumn,
-  type RateRow,
-} from "@/features/eval/types";
+import { CaseFilter, CellChange, ColumnKind, Criterion, Grade } from "@/features/eval/types";
+import type { CaseDiff, CriterionScores, EvalCase, EvalGrader, EvalSummary, MatrixCell, MatrixColumn, RateRow } from "@/features/eval/types";
 
-export const CRITERIA: Criterion[] = [
-  Criterion.DETECT,
-  Criterion.FALSE_POSITIVE,
-  Criterion.EVIDENCE,
-];
+export const CRITERIA: Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
 
 export const ROUNDING_ERROR = 1e-9;
 const STRONG_FROM = 0.8;
@@ -50,14 +33,8 @@ function sumNumbers(values: number[]): number {
 }
 
 export function makeColumns(candidate: EvalSummary, baseline: EvalSummary | null): MatrixColumn[] {
-  const graderColumns = makeGraderColumns([
-    ...getAllGraders(candidate),
-    ...getAllGraders(baseline),
-  ]);
-  const scoredCriteria = CRITERIA.filter(
-    (criterion) =>
-      hasCriterionScore(candidate, criterion) || hasCriterionScore(baseline, criterion),
-  );
+  const graderColumns = makeGraderColumns([...getAllGraders(candidate), ...getAllGraders(baseline)]);
+  const scoredCriteria = CRITERIA.filter((criterion) => hasCriterionScore(candidate, criterion) || hasCriterionScore(baseline, criterion));
   const criterionColumns = scoredCriteria.map((criterion) => ({
     kind: ColumnKind.CRITERION,
     name: criterion,
@@ -97,17 +74,11 @@ function hasCriterionScore(summary: EvalSummary | null, criterion: Criterion): b
   return summary !== null && getCriterionScore(summary.criteria, criterion) !== null;
 }
 
-export function compareCases(
-  candidate: EvalSummary,
-  baseline: EvalSummary | null,
-  columns: MatrixColumn[],
-): CaseDiff[] {
+export function compareCases(candidate: EvalSummary, baseline: EvalSummary | null, columns: MatrixColumn[]): CaseDiff[] {
   return candidate.cases.map((evalCase) => {
     const baselineCase = baseline?.cases.find((found) => found.name === evalCase.name) ?? null;
     const cells = columns.map((column) => compareCell(column, evalCase, baselineCase));
-    const graderCells = cells.filter(
-      (cell) => cell.column.kind === ColumnKind.GRADER && cell.candidate !== null,
-    );
+    const graderCells = cells.filter((cell) => cell.column.kind === ColumnKind.GRADER && cell.candidate !== null);
     const criterionCells = cells.filter((cell) => cell.column.kind === ColumnKind.CRITERION);
     return {
       evalCase,
@@ -122,11 +93,7 @@ export function compareCases(
   });
 }
 
-function compareCell(
-  column: MatrixColumn,
-  candidate: EvalCase,
-  baseline: EvalCase | null,
-): MatrixCell {
+function compareCell(column: MatrixColumn, candidate: EvalCase, baseline: EvalCase | null): MatrixCell {
   const current = readCell(column, candidate);
   const previous = readCell(column, baseline);
   return {
@@ -158,11 +125,7 @@ function readCell(column: MatrixColumn, evalCase: EvalCase | null): CellValue {
   return { value: grader.passRate, runs: grader.runs };
 }
 
-function getCellChange(
-  kind: ColumnKind,
-  candidate: number | null,
-  baseline: number | null,
-): CellChange {
+function getCellChange(kind: ColumnKind, candidate: number | null, baseline: number | null): CellChange {
   if (candidate === null) {
     return CellChange.SAME;
   }
@@ -170,10 +133,7 @@ function getCellChange(
     return CellChange.NEW;
   }
   // 평가 항목의 점수는 조금씩 흔들려서 등급이 바뀔 때만 달라졌다고 본다
-  const difference =
-    kind === ColumnKind.CRITERION
-      ? GRADE_RANK[getGrade(candidate)] - GRADE_RANK[getGrade(baseline)]
-      : candidate - baseline;
+  const difference = kind === ColumnKind.CRITERION ? GRADE_RANK[getGrade(candidate)] - GRADE_RANK[getGrade(baseline)] : candidate - baseline;
   if (Math.abs(difference) < ROUNDING_ERROR) {
     return CellChange.SAME;
   }
@@ -211,11 +171,7 @@ export function getRegressionHotspots(diffs: CaseDiff[]): Hotspot[] {
   return [...hotspotByColumn.values()].sort((left, right) => right.count - left.count);
 }
 
-export function makeGraderRateRows(
-  candidate: EvalSummary,
-  baseline: EvalSummary | null,
-  columns: MatrixColumn[],
-): RateRow[] {
+export function makeGraderRateRows(candidate: EvalSummary, baseline: EvalSummary | null, columns: MatrixColumn[]): RateRow[] {
   const graderColumns = columns.filter((column) => column.kind === ColumnKind.GRADER);
   return graderColumns.map((column) => ({
     name: column.name,

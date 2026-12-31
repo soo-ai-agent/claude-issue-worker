@@ -20,9 +20,7 @@ export function SkillOntologyRoute() {
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
   }
-  return (
-    <Ontology repo={connected.repo} readRef={connected.readRef} sharedSkills={connected.skills} />
-  );
+  return <Ontology repo={connected.repo} readRef={connected.readRef} sharedSkills={connected.skills} />;
 }
 
 interface OntologyProps {
@@ -35,10 +33,7 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
   const { groups } = useSkillsConnection();
   const inputsQuery = useQuery(ontologyInputsOptions(repo, readRef));
   const inputs = inputsQuery.data;
-  const ontology = useMemo(
-    () => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)),
-    [inputs, sharedSkills],
-  );
+  const ontology = useMemo(() => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)), [inputs, sharedSkills]);
 
   if (inputsQuery.isLoadingError) {
     return <QueryErrorNotice error={inputsQuery.error} />;
@@ -49,7 +44,7 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
   const { vocabulary, skills, problems, recommendation } = ontology;
   return (
     <>
-      {problems.length > 0 && (
+      {problems.length > 0 ? (
         <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요.">
           <ul className={styles.problems}>
             {problems.map((problem) => (
@@ -57,26 +52,16 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
             ))}
           </ul>
         </Section>
+      ) : (
+        <></>
       )}
       {vocabulary === null ? (
         <NoVocabulary repo={repo} />
       ) : (
         <>
-          <OntologyRecommendation
-            vocabulary={vocabulary}
-            recommendation={recommendation}
-            currentGroups={groups}
-          />
-          <Section
-            title="분류 그래프"
-            description="작은 점을 누르면 그 스킬을 열어요."
-            card={false}
-          >
-            <OntologyGraph
-              vocabulary={vocabulary}
-              skills={skills}
-              recommendation={recommendation}
-            />
+          <OntologyRecommendation vocabulary={vocabulary} recommendation={recommendation} currentGroups={groups} />
+          <Section title="분류 그래프" description="작은 점을 누르면 그 스킬을 열어요." card={false}>
+            <OntologyGraph vocabulary={vocabulary} skills={skills} recommendation={recommendation} />
           </Section>
         </>
       )}

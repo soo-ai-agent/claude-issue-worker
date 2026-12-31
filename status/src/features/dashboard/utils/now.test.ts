@@ -57,9 +57,7 @@ test("사람이 봐야 하는 이슈는 코멘트에서 읽은 까닭을 적는�
   };
   const guides = new Map([[5, { guide, reasonComment: null, reason: null }]]);
 
-  expect(makeNowLine([person], [], guides).text).toBe(
-    "#5 이슈5 — 테스트가 3번 통과하지 못해 멈췄어요.",
-  );
+  expect(makeNowLine([person], [], guides).text).toBe("#5 이슈5 — 테스트가 3번 통과하지 못해 멈췄어요.");
 });
 
 test("답을 남겨 일꾼을 기다리는 이슈는 사람 확인이 아니라 기다림으로, 도는 일 뒤에 적는다", () => {

@@ -18,18 +18,14 @@ export function IssueBodyRoute() {
     <>
       <Section card={false} divided title="이슈 본문">
         {body === "" ? (
-          <EmptyState
-            compact
-            title="본문이 없어요."
-            description={isClosed ? undefined : "목표와 완료 기준을 적어 주세요."}
-          />
+          <EmptyState compact title="본문이 없어요." description={isClosed ? undefined : "목표와 완료 기준을 적어 주세요."} />
         ) : (
           <div className={styles.body}>
             <MarkdownView text={body} />
           </div>
         )}
       </Section>
-      {!hasChecklistInBody && <ChecklistSection comments={detail.comments} isClosed={isClosed} />}
+      {!hasChecklistInBody ? <ChecklistSection comments={detail.comments} isClosed={isClosed} /> : <></>}
     </>
   );
 }
@@ -42,20 +38,13 @@ function ChecklistSection({ comments, isClosed }: { comments: Comment[]; isClose
         <EmptyState
           compact
           title={isClosed ? "완료 기준 없이 닫힌 이슈예요." : "완료 기준이 없어요."}
-          description={
-            isClosed ? undefined : "본문에 '## 완료 기준' 절을 두고 '- ' 목록으로 적어 주세요."
-          }
+          description={isClosed ? undefined : "본문에 '## 완료 기준' 절을 두고 '- ' 목록으로 적어 주세요."}
         />
       </Section>
     );
   }
   return (
-    <Section
-      card={false}
-      divided
-      title="완료 기준"
-      description="본문에 없어 코멘트로 단 기준을 써요."
-    >
+    <Section card={false} divided title="완료 기준" description="본문에 없어 코멘트로 단 기준을 써요.">
       <ul className={styles.checklist}>
         {items.map((item) => (
           <li key={item}>

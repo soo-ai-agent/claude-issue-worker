@@ -6,11 +6,7 @@ import { api } from "@/lib/api-client";
 import { getAllPages, getComments } from "@/lib/github/comments";
 import { getRepository } from "@/lib/github/repository";
 import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
-import {
-  JOB_WAIT_INTERVAL_MS,
-  LIVE_INTERVAL_MS,
-  RELOAD_INTERVAL_MS,
-} from "@/config/refresh-interval";
+import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile, IssueDetail, NewIssue, PersonComments } from "@/types/shared";
 import type { Comment, Commit, Issue, IssueEvent, PullRequest } from "@/types/github";
@@ -28,10 +24,8 @@ export const issueQueryKeys = {
   comment: (id: number) => ["comment", id] as const,
   jobUrl: (runId: number) => ["job-url", runId] as const,
   codeTree: (ref: string) => ["code-tree", ref] as const,
-  changedFiles: (issueNumber: number, ref: string) =>
-    ["issue-changed-files", issueNumber, ref] as const,
-  personComments: (issueNumber: number, changedAt: string) =>
-    ["person-comments", issueNumber, changedAt] as const,
+  changedFiles: (issueNumber: number, ref: string) => ["issue-changed-files", issueNumber, ref] as const,
+  personComments: (issueNumber: number, changedAt: string) => ["person-comments", issueNumber, changedAt] as const,
 };
 
 function getComment(id: number): Promise<Comment> {
@@ -43,14 +37,8 @@ async function getJobUrl(runId: number): Promise<string> {
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
-async function getPersonComments(
-  issueNumber: number,
-  pullRequestNumber: number | null,
-): Promise<PersonComments> {
-  const [comments, pullRequestComments] = await Promise.all([
-    getComments(issueNumber),
-    pullRequestNumber === null ? [] : getComments(pullRequestNumber),
-  ]);
+async function getPersonComments(issueNumber: number, pullRequestNumber: number | null): Promise<PersonComments> {
+  const [comments, pullRequestComments] = await Promise.all([getComments(issueNumber), pullRequestNumber === null ? [] : getComments(pullRequestNumber)]);
   return { comments, pullRequestComments };
 }
 
@@ -59,10 +47,7 @@ function getEvents(number: number): Promise<IssueEvent[]> {
 }
 
 type IssueParts = Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs">;
-type PullRequestParts = Pick<
-  IssueDetail,
-  "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits"
->;
+type PullRequestParts = Pick<IssueDetail, "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits">;
 
 async function getPullRequestParts(pullRequestNumber: number): Promise<PullRequestParts> {
   const [pullRequest, comments, events, commits] = await Promise.all([
@@ -83,9 +68,7 @@ async function getIssueDetail(issueNumber: number): Promise<IssueDetail> {
     api.get<Issue>(`/issues/${issueNumber}`),
     getComments(issueNumber),
     getEvents(issueNumber),
-    api.get<PullRequest[]>(
-      `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
-    ),
+    api.get<PullRequest[]>(`/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`),
     getRoleRuns(),
     getRepository(),
   ]);
@@ -113,9 +96,7 @@ export const CHANGED_FILES_MAX = 100;
 
 async function getIssueChangedFiles(detail: IssueDetail): Promise<ChangedFile[]> {
   if (detail.pullRequest !== null) {
-    return api.get<ChangedFile[]>(
-      `/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`,
-    );
+    return api.get<ChangedFile[]>(`/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`);
   }
   if (detail.commits.length === 0) {
     return [];
@@ -201,11 +182,7 @@ export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string
   });
 }
 
-export function personCommentsOptions(
-  issueNumber: number,
-  pullRequestNumber: number | null,
-  changedAt: string,
-) {
+export function personCommentsOptions(issueNumber: number, pullRequestNumber: number | null, changedAt: string) {
   return queryOptions({
     queryKey: issueQueryKeys.personComments(issueNumber, changedAt),
     queryFn: () => getPersonComments(issueNumber, pullRequestNumber),

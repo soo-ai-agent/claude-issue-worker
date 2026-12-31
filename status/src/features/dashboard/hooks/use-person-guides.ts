@@ -1,9 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 
-import {
-  getCardsNeedingComments,
-  makePersonGuides,
-} from "@/features/dashboard/utils/person-guides";
+import { getCardsNeedingComments, makePersonGuides } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { personCommentsOptions } from "@/lib/github/issue";

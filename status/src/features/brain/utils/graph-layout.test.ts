@@ -11,11 +11,7 @@ const EDGES = [
   { source: "d", target: "e" },
 ];
 
-function distance(
-  points: Map<string, { x: number; y: number }>,
-  left: string,
-  right: string,
-): number {
+function distance(points: Map<string, { x: number; y: number }>, left: string, right: string): number {
   const one = points.get(left)!;
   const two = points.get(right)!;
   return Math.hypot(one.x - two.x, one.y - two.y);

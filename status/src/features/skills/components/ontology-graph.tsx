@@ -4,11 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { getSkillPath } from "@/config/paths";
 import { OntologyPicture } from "@/features/skills/components/ontology-picture";
-import {
-  makeOntologyDrawing,
-  makeOntologyTermRows,
-  type OntologyTermRow,
-} from "@/features/skills/utils/ontology-drawing";
+import { makeOntologyDrawing, makeOntologyTermRows } from "@/features/skills/utils/ontology-drawing";
+import type { OntologyTermRow } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, EdgeKind } from "@/features/skills/utils/ontology-graph";
 import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
@@ -25,10 +22,7 @@ interface OntologyGraphProps {
 export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {
   const navigate = useNavigate();
   const [isTermsOnly, setIsTermsOnly] = useState(false);
-  const projectTermIds = useMemo(
-    () => new Set(recommendation.projectTerms.map((match) => match.termId)),
-    [recommendation],
-  );
+  const projectTermIds = useMemo(() => new Set(recommendation.projectTerms.map((match) => match.termId)), [recommendation]);
   const drawing = useMemo(() => {
     const recommended = recommendation.skills;
     const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
@@ -37,9 +31,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
 
   const skillCount = isTermsOnly ? 0 : skills.length;
   const nodeCount = vocabulary.terms.length + skillCount;
-  const summary =
-    `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` +
-    `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
+  const summary = `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` + `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
 
   function openSkill(skill: SkillNode) {
     void navigate(getSkillPath(skill.group, skill.name));
@@ -57,15 +49,13 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
       )}
       <div className={styles.footer}>
         <Legend />
-        {skills.length > 0 && (
+        {skills.length > 0 ? (
           <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={isTermsOnly}
-              onChange={(event) => setIsTermsOnly(event.target.checked)}
-            />
+            <input type="checkbox" checked={isTermsOnly} onChange={(event) => setIsTermsOnly(event.target.checked)} />
             용어만 보기
           </label>
+        ) : (
+          <></>
         )}
       </div>
       <details className={styles.details}>
@@ -131,9 +121,7 @@ function TermTable({ rows }: { rows: OntologyTermRow[] }) {
               </td>
               <td>{row.parentLabels.length === 0 ? "-" : row.parentLabels.join(", ")}</td>
               <td>{row.skills.length}</td>
-              <td className={tableStyles.wrap}>
-                {row.skills.length === 0 ? "-" : <SkillLinks skills={row.skills} />}
-              </td>
+              <td className={tableStyles.wrap}>{row.skills.length === 0 ? "-" : <SkillLinks skills={row.skills} />}</td>
               <td>{row.isInProject ? "맞음" : "-"}</td>
             </tr>
           ))}

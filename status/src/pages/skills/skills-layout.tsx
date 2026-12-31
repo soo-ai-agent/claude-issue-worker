@@ -6,10 +6,7 @@ import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { NEW_SKILL_PATH, SETTINGS_SKILLS_PATH, SKILLS_PATH } from "@/config/paths";
-import {
-  SkillsConnectionContext,
-  useReadSkillsConnection,
-} from "@/features/skills/hooks/use-skills-connection";
+import { SkillsConnectionContext, useReadSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { settingsFileOptions } from "@/lib/github/settings";
 
 const TABS: SubMenuItem[] = [
@@ -23,8 +20,7 @@ export function SkillsLayout() {
   const settingsQuery = useQuery(settingsFileOptions());
   const connection = useReadSkillsConnection(settingsQuery.data?.values ?? {});
   const { repository } = connection;
-  const canWrite =
-    repository.status === "success" && repository.data?.repository.permissions?.push === true;
+  const canWrite = repository.status === "success" && repository.data?.repository.permissions?.push === true;
 
   return (
     <SkillsConnectionContext.Provider value={connection}>
@@ -33,16 +29,18 @@ export function SkillsLayout() {
           <Link className="button" to={SETTINGS_SKILLS_PATH}>
             늘 읽을 스킬 고르기
           </Link>
-          {canWrite && (
+          {canWrite ? (
             <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>
               새 스킬
             </Link>
+          ) : (
+            <></>
           )}
         </PageHeader>
         <SubMenu items={TABS} />
-        {settingsQuery.isPending && <QueryLoading />}
-        {settingsQuery.isLoadingError && <QueryErrorNotice error={settingsQuery.error} />}
-        {settingsQuery.data !== undefined && <Outlet />}
+        {settingsQuery.isPending ? <QueryLoading /> : <></>}
+        {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : <></>}
+        {settingsQuery.data !== undefined ? <Outlet /> : <></>}
       </section>
     </SkillsConnectionContext.Provider>
   );

@@ -22,38 +22,31 @@ interface PersonTodoProps {
   openPullRequestNumber: number | null;
 }
 
-export function PersonTodo({
-  guide,
-  issueNumber,
-  head,
-  reason,
-  reasonComment,
-  isOnOverview,
-  openPullRequestNumber,
-}: PersonTodoProps) {
-  const links = isOnOverview
-    ? makeIssuePersonLinks(guide.actions, issueNumber, reasonComment)
-    : makePersonLinks(guide.actions, issueNumber);
-  const canRerunChecks =
-    openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
+export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, isOnOverview, openPullRequestNumber }: PersonTodoProps) {
+  const links = isOnOverview ? makeIssuePersonLinks(guide.actions, issueNumber, reasonComment) : makePersonLinks(guide.actions, issueNumber);
+  const canRerunChecks = openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
   return (
     <div className={styles.todo}>
-      {head !== null && <div className={styles.head}>{head}</div>}
+      {head !== null ? <div className={styles.head}>{head}</div> : <></>}
       <div className={styles.row}>
         <span className={styles.label}>무슨 일</span>
         <p className={styles.what}>{guide.whatHappened}</p>
       </div>
-      {reason !== null && (
+      {reason !== null ? (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
           <Reason reason={reason} issueNumber={issueNumber} isOnOverview={isOnOverview} />
         </div>
+      ) : (
+        <></>
       )}
-      {reason === null && reasonComment !== null && (
+      {reason === null && reasonComment !== null ? (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
           <CommentCard comment={reasonComment} />
         </div>
+      ) : (
+        <></>
       )}
       <div className={styles.row}>
         <span className={styles.label}>할 일</span>
@@ -63,23 +56,17 @@ export function PersonTodo({
           ))}
         </ol>
       </div>
-      {(links.length > 0 || canRerunChecks) && (
+      {links.length > 0 || canRerunChecks ? (
         <div className={styles.actions}>
           {links.map((link, index) => (
-            <Link
-              key={link.label}
-              className="button"
-              data-variant={index === 0 ? "primary" : undefined}
-              to={link.path}
-              state={link.state}
-            >
+            <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state}>
               {link.label}
             </Link>
           ))}
-          {canRerunChecks && (
-            <RunChecks pr={openPullRequestNumber} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} />
-          )}
+          {canRerunChecks ? <RunChecks pr={openPullRequestNumber} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} /> : <></>}
         </div>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -96,23 +83,29 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
   const hasFullLink = !isOnOverview || reason.tab !== "overview";
   return (
     <div className={styles.why}>
-      {reason.text !== null && (
+      {reason.text !== null ? (
         // 마크다운이 안에 p 를 그려서 바깥을 p 로 두면 HTML 규칙에 어긋난다
         <div className={styles.whyText}>
           <MarkdownView text={reason.text} inline />
         </div>
+      ) : (
+        <></>
       )}
       <ReasonItems reason={reason} />
-      {(hasMore || hasFullLink) && (
+      {hasMore || hasFullLink ? (
         <p className={styles.whyMore}>
-          {hasMore && (
+          {hasMore ? (
             <>
               그 밖에 <span className="data">{reason.moreCount}</span>개
             </>
+          ) : (
+            <></>
           )}
           {hasMore && hasFullLink && " · "}
-          {hasFullLink && <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>}
+          {hasFullLink ? <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link> : <></>}
         </p>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -120,7 +113,7 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
 
 export function ReasonItems({ reason }: { reason: PersonReason }) {
   if (reason.items.length === 0) {
-    return null;
+    return <></>;
   }
   return (
     <>

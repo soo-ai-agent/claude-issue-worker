@@ -38,10 +38,7 @@ export function getAutomationSettingsPath(part: AutomationPart): string {
   return `${SETTINGS_AUTOMATION_PATH}?part=${part}`;
 }
 
-export function getFilesPath(
-  branch: string | null,
-  params: string | Record<string, string> = "",
-): string {
+export function getFilesPath(branch: string | null, params: string | Record<string, string> = ""): string {
   const query = new URLSearchParams();
   if (branch !== null) {
     query.append("branch", branch);

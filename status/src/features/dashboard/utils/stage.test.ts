@@ -1,12 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  makeIssueCards,
-  getPersonTodoCandidates,
-  getPullRequestsWithoutCard,
-  getIssueStage,
-  makeStageSentence,
-} from "./stage";
+import { makeIssueCards, getPersonTodoCandidates, getPullRequestsWithoutCard, getIssueStage, makeStageSentence } from "./stage";
 import { findUnfinishedRun, isRunOfIssue } from "./issue-runs";
 import { type IssueCard, PersonCause, Stage, Progress } from "@/features/dashboard/types";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
@@ -28,10 +22,7 @@ function createRun(path: string, displayTitle: string): WorkflowRun {
 test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", () => {
   const workRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
   const testRun = createRun(".github/workflows/claude-test.yml", "claude-test PR #10");
-  const dispatchRun = createRun(
-    ".github/workflows/claude-dispatch.yml",
-    "claude-dispatch issue #5",
-  );
+  const dispatchRun = createRun(".github/workflows/claude-dispatch.yml", "claude-dispatch issue #5");
 
   expect(isRunOfIssue(workRun, 5, [])).toBe(true);
   expect(isRunOfIssue(workRun, 50, [])).toBe(false);
@@ -186,11 +177,7 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     base: { ref: "main" },
     labels: [],
   });
-  const pullRequests: PullRequest[] = [
-    pullRequestOf(10, "claude/issue-5"),
-    pullRequestOf(11, "claude/issue-99"),
-    pullRequestOf(12, "feature/by-hand"),
-  ];
+  const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
   const cards = makeIssueCards({
     issues: [issue],
     pullRequests,
@@ -198,9 +185,7 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     repliedIssueNumbers: [],
   });
 
-  expect(
-    getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number),
-  ).toEqual([11]);
+  expect(getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number)).toEqual([11]);
 });
 
 test("내가 할 일은 멈춘 이슈를 앞에, 병합만 남은 이슈를 뒤에 두고 한도로 쉬는 이슈는 뺀다", () => {

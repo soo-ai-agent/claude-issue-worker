@@ -30,7 +30,7 @@ export function LogDownloadButton({ name, text, isTool = false }: LogDownloadBut
       <Button className={isTool ? styles.foldAll : undefined} onClick={download}>
         다운로드
       </Button>
-      {url !== null && <a ref={linkRef} href={url} download={name} hidden />}
+      {url !== null ? <a ref={linkRef} href={url} download={name} hidden /> : <></>}
     </>
   );
 }

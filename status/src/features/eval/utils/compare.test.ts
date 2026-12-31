@@ -1,27 +1,11 @@
 import { expect, test } from "vitest";
 
-import {
-  makeColumns,
-  compareCases,
-  filterCases,
-  makeGraderRateRows,
-  makeJudgeRateRows,
-  getRegressionHotspots,
-} from "./compare";
+import { makeColumns, compareCases, filterCases, makeGraderRateRows, makeJudgeRateRows, getRegressionHotspots } from "./compare";
 import { makeCellTitle } from "./cell";
 import { findPreviousPoint, removeRepeatedCommits } from "./history";
 import { getSignal, makeKpis } from "./kpi";
-import {
-  CaseFilter,
-  CellChange,
-  ColumnKind,
-  type EvalCase,
-  type EvalGrader,
-  type EvalPoint,
-  type EvalSummary,
-  KpiKey,
-  Signal,
-} from "@/features/eval/types";
+import { CaseFilter, CellChange, ColumnKind, KpiKey, Signal } from "@/features/eval/types";
+import type { EvalCase, EvalGrader, EvalPoint, EvalSummary } from "@/features/eval/types";
 
 function makeGrader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
   return {
@@ -36,11 +20,7 @@ function makeGrader(name: string, passRate: number, unanimous: number = 1): Eval
   };
 }
 
-function makeEvalCase(
-  name: string,
-  graders: EvalGrader[],
-  criteria: EvalCase["criteria"],
-): EvalCase {
+function makeEvalCase(name: string, graders: EvalGrader[], criteria: EvalCase["criteria"]): EvalCase {
   return {
     name,
     description: "",
@@ -83,11 +63,7 @@ const BASELINE = makeSummary([
 ]);
 const CANDIDATE = makeSummary(
   [
-    makeEvalCase(
-      "detect-bug",
-      [makeGrader("detect-bug", 0, 0), makeGrader("evidence-grounded", 1)],
-      { detect: 0, evidence: 1 },
-    ),
+    makeEvalCase("detect-bug", [makeGrader("detect-bug", 0, 0), makeGrader("evidence-grounded", 1)], { detect: 0, evidence: 1 }),
     makeEvalCase("fp-clean", [makeGrader("fp-verdict", 1)], { fp: 1 }),
     makeEvalCase("detect-name", [makeGrader("detect-name", 1)], { detect: 1 }),
   ],
@@ -121,9 +97,7 @@ test("채점기 열을 기준 순서로 두고 사례마다 칸의 회귀와 개
   expect(filterCases(diffs, CaseFilter.REGRESSED)).toEqual([bug]);
   expect(filterCases(diffs, CaseFilter.IMPROVED)).toEqual([clean]);
   expect(filterCases(diffs, CaseFilter.FAILED)).toEqual([bug]);
-  expect(
-    getRegressionHotspots(diffs).map((spot) => [spot.column.kind, spot.column.name, spot.count]),
-  ).toEqual([
+  expect(getRegressionHotspots(diffs).map((spot) => [spot.column.kind, spot.column.name, spot.count])).toEqual([
     [ColumnKind.GRADER, "detect-bug", 1],
     [ColumnKind.CRITERION, "detect", 1],
   ]);
@@ -167,10 +141,7 @@ test("여유 안의 차이는 흔들림, 넘으면 신호이고 반복이나 추
 });
 
 test("지표는 기준 결과와 견주고, 기록에 없는 후보는 추이 끝에 붙인다", () => {
-  const kpis = makeKpis(CANDIDATE, BASELINE, [
-    BASELINE,
-    makeSummary([], { sha: "c", allGatesPass: 0.5 }),
-  ]);
+  const kpis = makeKpis(CANDIDATE, BASELINE, [BASELINE, makeSummary([], { sha: "c", allGatesPass: 0.5 })]);
   const allPass = kpis.find((kpi) => kpi.key === KpiKey.ALL_GATES_PASS)!;
   expect(allPass.baseline).toBe(1);
   expect(allPass.trend).toEqual([1, 0.5, 2 / 3]);

@@ -8,8 +8,7 @@ export function QueryErrorNotice({ error }: { error: Error }) {
   const isTokenScreen = useLocation().pathname === TOKEN_PATH;
   return (
     <p className={styles.error} role="alert">
-      {getErrorMessage(error)}{" "}
-      {canTokenHelp(error) && !isTokenScreen && <Link to={TOKEN_PATH}>토큰 다시 넣기</Link>}
+      {getErrorMessage(error)} {canTokenHelp(error) && !isTokenScreen ? <Link to={TOKEN_PATH}>토큰 다시 넣기</Link> : <></>}
     </p>
   );
 }

@@ -1,10 +1,5 @@
-import {
-  REASON_PATTERN,
-  type RoleSummary,
-  VERDICT_PATTERN,
-  findLastValue,
-  getLastLine,
-} from "@/features/logs/utils/role-summary/shared";
+import { REASON_PATTERN, VERDICT_PATTERN, findLastValue, getLastLine } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 import { readReviewFindings } from "@/utils/review-findings";

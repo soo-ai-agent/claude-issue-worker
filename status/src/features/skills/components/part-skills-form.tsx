@@ -6,11 +6,7 @@ import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { filterSkills, hasSameNames } from "@/features/skills/utils/shared-skills";
-import {
-  AGENT_PARTS,
-  getChosenNames,
-  isHelpfulSkill,
-} from "@/features/skills/utils/skill-settings";
+import { AGENT_PARTS, getChosenNames, isHelpfulSkill } from "@/features/skills/utils/skill-settings";
 import styles from "./part-skills.module.css";
 import { type AgentPart, type SkillRow, SkillSource } from "@/features/skills/types";
 
@@ -63,14 +59,8 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps) {
         {names.map((name) => (
           <li key={name} className={styles.chip}>
             <span className={styles.chipName}>{name}</span>
-            <span className={styles.mark}>
-              {getSourceLabel(skills.find((skill) => skill.name === name))}
-            </span>
-            <Button
-              className={styles.remove}
-              aria-label={`${name} 빼기`}
-              onClick={() => changeSkill(name, false)}
-            >
+            <span className={styles.mark}>{getSourceLabel(skills.find((skill) => skill.name === name))}</span>
+            <Button className={styles.remove} aria-label={`${name} 빼기`} onClick={() => changeSkill(name, false)}>
               ×
             </Button>
           </li>
@@ -78,25 +68,17 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps) {
       </ul>
       <SkillPicker part={part} skills={skills} names={names} onToggle={changeSkill} />
       <div className={styles.saveBar}>
-        <span
-          className={styles.saveStatus}
-          data-saved={save.isSuccess && !hasChanges}
-          role="status"
-        >
+        <span className={styles.saveStatus} data-saved={save.isSuccess && !hasChanges} role="status">
           {getStatusText()}
         </span>
         <Button disabled={!hasChanges} onClick={() => setEdited(null)}>
           되돌리기
         </Button>
-        <Button
-          data-variant="primary"
-          disabled={!hasChanges || save.isPending}
-          onClick={saveChanges}
-        >
+        <Button data-variant="primary" disabled={!hasChanges || save.isPending} onClick={saveChanges}>
           저장
         </Button>
       </div>
-      {save.isError && <QueryErrorNotice error={save.error} />}
+      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
       <LeaveConfirm unsavedCount={hasChanges ? 1 : 0} />
     </>
   );
@@ -117,14 +99,8 @@ function SkillPicker({ part, skills, names, onToggle }: SkillPickerProps) {
   const others = found.filter((skill) => !helpful.includes(skill));
   return (
     <div className={styles.picker}>
-      <input
-        type="search"
-        aria-label={`${partName} 스킬 찾기`}
-        placeholder="이름, 설명으로 찾기"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-      />
-      {found.length === 0 && <p className={styles.empty}>찾는 스킬이 없어요.</p>}
+      <input type="search" aria-label={`${partName} 스킬 찾기`} placeholder="이름, 설명으로 찾기" value={filter} onChange={(event) => setFilter(event.target.value)} />
+      {found.length === 0 ? <p className={styles.empty}>찾는 스킬이 없어요.</p> : <></>}
       <OptionGroup title="도움되는 스킬" skills={helpful} names={names} onToggle={onToggle} />
       <OptionGroup title="그 밖의 스킬" skills={others} names={names} onToggle={onToggle} />
     </div>
@@ -140,7 +116,7 @@ interface OptionGroupProps {
 
 function OptionGroup({ title, skills, names, onToggle }: OptionGroupProps) {
   if (skills.length === 0) {
-    return null;
+    return <></>;
   }
   return (
     <section>
@@ -151,12 +127,7 @@ function OptionGroup({ title, skills, names, onToggle }: OptionGroupProps) {
         {skills.map((skill) => (
           <li key={skill.name}>
             <label className={styles.option}>
-              <input
-                type="checkbox"
-                aria-label={`${skill.name} 늘 읽기`}
-                checked={names.includes(skill.name)}
-                onChange={(event) => onToggle(skill.name, event.target.checked)}
-              />
+              <input type="checkbox" aria-label={`${skill.name} 늘 읽기`} checked={names.includes(skill.name)} onChange={(event) => onToggle(skill.name, event.target.checked)} />
               <span className={styles.optionName}>{skill.name}</span>
               <span className={styles.mark}>{getSourceLabel(skill)}</span>
               <span className={styles.optionDescription} title={skill.description}>

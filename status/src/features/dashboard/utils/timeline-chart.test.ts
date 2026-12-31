@@ -1,21 +1,9 @@
 import { expect, test } from "vitest";
 
-import {
-  getColumnStart,
-  getDefaultUnit,
-  getLaneName,
-  groupNearEvents,
-  makeTimelineLanes,
-} from "./timeline-chart";
+import { getColumnStart, getDefaultUnit, getLaneName, groupNearEvents, makeTimelineLanes } from "./timeline-chart";
 import { makeRepositoryTimelineEvents } from "./timeline-events";
-import {
-  Stage,
-  type IssueCard,
-  Progress,
-  type TimelineEvent,
-  TimeUnit,
-  Actor,
-} from "@/features/dashboard/types";
+import { Stage, Progress, TimeUnit, Actor } from "@/features/dashboard/types";
+import type { IssueCard, TimelineEvent } from "@/features/dashboard/types";
 import type { Comment, Issue, PullRequest, WorkflowRun } from "@/types/github";
 
 function event(at: string, numberText: string): TimelineEvent {
@@ -50,12 +38,7 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
     pullRequest,
     state: { progress: Progress.WAITING, stage: Stage.TEST },
   };
-  const events: TimelineEvent[] = [
-    event("2026-12-18T03:00:00Z", "#10"),
-    event("2026-12-18T01:00:00Z", "#5"),
-    event("2026-12-18T02:00:00Z", ""),
-    event("2026-12-18T00:00:00Z", "#3"),
-  ];
+  const events: TimelineEvent[] = [event("2026-12-18T03:00:00Z", "#10"), event("2026-12-18T01:00:00Z", "#5"), event("2026-12-18T02:00:00Z", ""), event("2026-12-18T00:00:00Z", "#3")];
 
   const lanes = makeTimelineLanes(events, [card]);
 
@@ -121,12 +104,7 @@ test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄�
     branchCommits: [],
   });
 
-  expect(makeTimelineLanes(events, []).map(getLaneName)).toEqual([
-    "PR #10",
-    "PR #11",
-    "#5",
-    "PR #12",
-  ]);
+  expect(makeTimelineLanes(events, []).map(getLaneName)).toEqual(["PR #10", "PR #11", "#5", "PR #12"]);
 });
 
 test("가까운 기록은 한 묶음이 되고, 묶음의 첫 기록에서 간격만큼 떨어지면 새 묶음이 된다", () => {

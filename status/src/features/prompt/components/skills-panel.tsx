@@ -18,15 +18,7 @@ interface SkillsPanelProps {
   onCall: (name: string) => void;
 }
 
-export function SkillsPanel({
-  part,
-  alwaysNames,
-  calledNames,
-  skills,
-  isPending,
-  error,
-  onCall,
-}: SkillsPanelProps) {
+export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending, error, onCall }: SkillsPanelProps) {
   const usedNames = [...alwaysNames, ...calledNames];
   const unusedSkills = skills.filter((skill) => !usedNames.includes(skill.name));
   const helpfulSkills = unusedSkills.filter((skill) => isHelpfulSkill(skill.name, part));
@@ -44,29 +36,35 @@ export function SkillsPanel({
           <SkillLine key={name} name={name} skills={skills} />
         ))}
       </SkillGroup>
-      {calledNames.length > 0 && (
+      {calledNames.length > 0 ? (
         <SkillGroup title="이번 요청에서 불렀어요">
           {calledNames.map((name) => (
             <SkillLine key={name} name={name} skills={skills} />
           ))}
         </SkillGroup>
+      ) : (
+        <></>
       )}
-      {helpfulSkills.length > 0 && (
+      {helpfulSkills.length > 0 ? (
         <SkillGroup title={`${partName} · 도움되는 스킬. 누르면 이번 요청에서 불러요`}>
           {helpfulSkills.map(({ name }) => (
             <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
           ))}
         </SkillGroup>
+      ) : (
+        <></>
       )}
-      {otherSkills.length > 0 && (
+      {otherSkills.length > 0 ? (
         <SkillGroup title="그 밖의 스킬. 누르면 이번 요청에서 불러요">
           {otherSkills.map(({ name }) => (
             <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
           ))}
         </SkillGroup>
+      ) : (
+        <></>
       )}
-      {isPending && <p role="status">쓸 수 있는 스킬을 읽는 중이에요.</p>}
-      {error !== null && <QueryErrorNotice error={error} />}
+      {isPending ? <p role="status">쓸 수 있는 스킬을 읽는 중이에요.</p> : <></>}
+      {error !== null ? <QueryErrorNotice error={error} /> : <></>}
     </div>
   );
 }
@@ -102,12 +100,7 @@ function SkillLine({ name, skills, onCall }: SkillLineProps) {
   }
   return (
     <li>
-      <Button
-        className={styles.item}
-        aria-label={`/${name} 부르기`}
-        aria-describedby={textId}
-        onClick={() => onCall(name)}
-      >
+      <Button className={styles.item} aria-label={`/${name} 부르기`} aria-describedby={textId} onClick={() => onCall(name)}>
         {line}
       </Button>
     </li>

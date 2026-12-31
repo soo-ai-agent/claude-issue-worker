@@ -4,14 +4,7 @@ import { Link, Outlet } from "react-router-dom";
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import {
-  AUTOMATION_PATH,
-  getFilesPath,
-  SETTINGS_AUTOMATION_PATH,
-  SETTINGS_PATH,
-  SKILLS_REPO_PATH,
-  TESTS_PATH,
-} from "@/config/paths";
+import { AUTOMATION_PATH, getFilesPath, SETTINGS_AUTOMATION_PATH, SETTINGS_PATH, SKILLS_REPO_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 import { SETTINGS_FILE_PATH, settingsFileOptions } from "@/lib/github/settings";
 
@@ -44,10 +37,8 @@ function SettingsElsewhere() {
   const hasNoFile = settingsQuery.data?.text === "";
   return (
     <p className={styles.elsewhere}>
-      여기에 없는 설정도 있어요. 검사 명령과 테스트 경로는{" "}
-      <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>, 공유 스킬 저장소는{" "}
-      <Link to={SKILLS_REPO_PATH}>스킬 › 저장소</Link>, 자동화 켜고 끄기는{" "}
-      <Link to={AUTOMATION_PATH}>자동화</Link>에 있어요. 리뷰 통과 기준, 허용 명령, 커밋 규칙은{" "}
+      여기에 없는 설정도 있어요. 검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>, 공유 스킬 저장소는 <Link to={SKILLS_REPO_PATH}>스킬 › 저장소</Link>, 자동화
+      켜고 끄기는 <Link to={AUTOMATION_PATH}>자동화</Link>에 있어요. 리뷰 통과 기준, 허용 명령, 커밋 규칙은{" "}
       {hasNoFile ? (
         <>
           설정 파일에 직접 적어요. 아직 파일이 없으니{" "}
@@ -58,8 +49,7 @@ function SettingsElsewhere() {
         </>
       ) : (
         <>
-          <Link to={getFilesPath(null, { path: SETTINGS_FILE_PATH })}>설정 파일</Link>에서 직접
-          고쳐요.
+          <Link to={getFilesPath(null, { path: SETTINGS_FILE_PATH })}>설정 파일</Link>에서 직접 고쳐요.
         </>
       )}
     </p>

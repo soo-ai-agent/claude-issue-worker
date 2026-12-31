@@ -35,12 +35,7 @@ export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuPr
           );
         }
         return (
-          <Link
-            key={item.to}
-            className={styles.link}
-            to={item.to}
-            aria-current={item.isActive(pathname) ? "page" : undefined}
-          >
+          <Link key={item.to} className={styles.link} to={item.to} aria-current={item.isActive(pathname) ? "page" : undefined}>
             {item.label}
           </Link>
         );

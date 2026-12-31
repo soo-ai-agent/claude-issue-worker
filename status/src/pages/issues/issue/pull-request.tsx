@@ -66,25 +66,12 @@ export function IssuePullRequestRoute() {
   const ciFixes = pullRequestComments.filter(isCiFailedComment);
   const gates = pullRequestComments.filter(isGateComment);
   const isLeftToPerson = phase === "open" && gates.length > 0;
-  const mergeSettingsLink = (
-    <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>
-  );
+  const mergeSettingsLink = <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
-      <Section
-        card={false}
-        divided
-        title="병합 관문"
-        description="병합해도 되는지 마지막으로 살핀 결과예요."
-        actions={isLeftToPerson ? mergeSettingsLink : undefined}
-      >
-        <CommentList
-          comments={gates}
-          compactEmpty
-          emptyTitle={text.noGate.title}
-          emptyDescription={text.noGate.description}
-        />
+      <Section card={false} divided title="병합 관문" description="병합해도 되는지 마지막으로 살핀 결과예요." actions={isLeftToPerson ? mergeSettingsLink : undefined}>
+        <CommentList comments={gates} compactEmpty emptyTitle={text.noGate.title} emptyDescription={text.noGate.description} />
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
       <Section card={false} divided title="자동 검사" description="PR 에서 돌린 검사(CI)예요.">
@@ -109,11 +96,7 @@ function NoPullRequest({ isClosed }: { isClosed: boolean }) {
     <Section card={false} divided title="연결된 PR">
       <EmptyState
         title={isClosed ? "PR 없이 닫힌 이슈예요." : "아직 PR 이 없어요."}
-        description={
-          isClosed
-            ? "일꾼이 커밋을 올리기 전에 닫혀 PR 이 열리지 않았어요."
-            : "일꾼이 첫 커밋을 올리면 PR 이 열려요."
-        }
+        description={isClosed ? "일꾼이 커밋을 올리기 전에 닫혀 PR 이 열리지 않았어요." : "일꾼이 첫 커밋을 올리면 PR 이 열려요."}
       />
     </Section>
   );
@@ -149,38 +132,39 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         <StatusBadge tone={badge.tone} label={badge.label} />
         <span className={styles.branch}>
           <code>{pullRequest.head.ref}</code> → <code>{pullRequest.base.ref}</code>
-          {mergedAt !== null && (
+          {mergedAt !== null ? (
             <span className={styles.merged}>
               {" · "}
               <TimeText time={mergedAt} />
               {" 병합"}
             </span>
+          ) : (
+            <></>
           )}
         </span>
-        {phase === "open" && (
+        {phase === "open" ? (
           <div className={styles.action}>
             <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
-            <MergeButton
-              pullRequest={pullRequest}
-              isUnreviewed={unreviewedSha !== null}
-              isIssueClosedToo={isIssueClosedToo}
-              onMerged={closeMergedIssue}
-            />
+            <MergeButton pullRequest={pullRequest} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
           </div>
+        ) : (
+          <></>
         )}
       </div>
-      {closing.isError && detail.issue.state === "open" && (
+      {closing.isError && detail.issue.state === "open" ? (
         <>
-          <p role="alert">
-            병합은 됐지만 이슈를 닫지 못했어요. 위의 「이슈 닫기」로 직접 닫을 수 있어요.
-          </p>
+          <p role="alert">병합은 됐지만 이슈를 닫지 못했어요. 위의 「이슈 닫기」로 직접 닫을 수 있어요.</p>
           <QueryErrorNotice error={closing.error} />
         </>
+      ) : (
+        <></>
       )}
-      {unreviewedSha !== null && (
+      {unreviewedSha !== null ? (
         <div className={styles.unchecked}>
           <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />
         </div>
+      ) : (
+        <></>
       )}
     </Section>
   );

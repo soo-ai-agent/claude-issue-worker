@@ -41,11 +41,7 @@ export function getDraftThreadPath(threadId: string): string {
   return `${NEW_ISSUE_PATH}?thread=${threadId}`;
 }
 
-export function makeDraftSummaries(
-  threads: Thread[],
-  runs: WorkflowRun[],
-  now: number,
-): DraftSummary[] {
+export function makeDraftSummaries(threads: Thread[], runs: WorkflowRun[], now: number): DraftSummary[] {
   const startedThreads = threads.filter((thread) => thread.turns.length > 0);
   const summaries = startedThreads.map((thread) => makeDraftSummary(thread, runs, now));
   return summaries.toSorted((left, right) => right.lastAt.localeCompare(left.lastAt));
@@ -68,12 +64,7 @@ function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): Dra
   };
 }
 
-function getDraftState(
-  thread: Thread,
-  runs: WorkflowRun[],
-  now: number,
-  checklistCount: number,
-): DraftState {
+function getDraftState(thread: Thread, runs: WorkflowRun[], now: number, checklistCount: number): DraftState {
   const hasUnfinishedRun = findUnfinishedDraftRun(runs, thread.id) !== null;
   if (hasUnfinishedRun || isAnsweringDraft(thread.turns, runs, now)) {
     return DraftState.ANSWERING;

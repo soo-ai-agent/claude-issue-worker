@@ -28,8 +28,7 @@ export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: Workbench
           이슈 <span className="data">#{issueNumber}</span> 로 가기
         </Link>
       )}
-      {isChangesCut &&
-        ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
+      {isChangesCut && ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
     </p>
   );
 }

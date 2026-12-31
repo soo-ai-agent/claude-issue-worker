@@ -1,11 +1,6 @@
 import { getClockText } from "@/utils/time";
-import {
-  type IssueCard,
-  type TimelineEvent,
-  type TimelineLane,
-  TimeUnit,
-  Actor,
-} from "@/features/dashboard/types";
+import { TimeUnit, Actor } from "@/features/dashboard/types";
+import type { IssueCard, TimelineEvent, TimelineLane } from "@/features/dashboard/types";
 
 const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;

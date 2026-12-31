@@ -18,21 +18,14 @@ export function LogResultCell({ item }: { item: LogListItem }) {
     <ul className={listStyles.periodicResults}>
       {results.map(({ file, summaryState }) => (
         <li key={file.role}>
-          <span className={listStyles.periodicRole}>{getRoleName(file.role)}</span>{" "}
-          <SummaryStateText state={summaryState} isHandoffShown={false} />
+          <span className={listStyles.periodicRole}>{getRoleName(file.role)}</span> <SummaryStateText state={summaryState} isHandoffShown={false} />
         </li>
       ))}
     </ul>
   );
 }
 
-function SummaryStateText({
-  state,
-  isHandoffShown,
-}: {
-  state: SummaryState;
-  isHandoffShown: boolean;
-}) {
+function SummaryStateText({ state, isHandoffShown }: { state: SummaryState; isHandoffShown: boolean }) {
   if (state.status === "unread") {
     return <span className={styles.hint}>안 읽음</span>;
   }
@@ -45,13 +38,7 @@ function SummaryStateText({
   return <SummaryText summary={state.summary} isHandoffShown={isHandoffShown} />;
 }
 
-function SummaryText({
-  summary,
-  isHandoffShown,
-}: {
-  summary: LogSummary;
-  isHandoffShown: boolean;
-}) {
+function SummaryText({ summary, isHandoffShown }: { summary: LogSummary; isHandoffShown: boolean }) {
   const { doneText, handoff, isLastLogLine } = summary;
   if (doneText !== "") {
     return (
@@ -59,9 +46,7 @@ function SummaryText({
         <span className={listStyles.didText} title={doneText}>
           {doneText}
         </span>
-        {isHandoffShown && handoff !== "" && !isLastLogLine && (
-          <span className={listStyles.handoff}>{handoff}</span>
-        )}
+        {isHandoffShown && handoff !== "" && !isLastLogLine ? <span className={listStyles.handoff}>{handoff}</span> : <></>}
       </span>
     );
   }

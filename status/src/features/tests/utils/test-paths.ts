@@ -65,9 +65,7 @@ function pickPatterns(rules: PatternRule[], paths: string[]): string[] {
 export function makeTestPaths(paths: string[]): string {
   const tests = paths.filter(isTestFile);
   const folderPatterns = pickPatterns(FOLDER_RULES, tests);
-  const testsOutsideFolders = tests.filter(
-    (path) => !isInTestPaths(path, folderPatterns.join(" ")),
-  );
+  const testsOutsideFolders = tests.filter((path) => !isInTestPaths(path, folderPatterns.join(" ")));
   const filePatterns = pickPatterns(FILE_RULES, testsOutsideFolders);
   return [...folderPatterns, ...filePatterns].join(" ");
 }

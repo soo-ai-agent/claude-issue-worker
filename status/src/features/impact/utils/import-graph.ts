@@ -74,12 +74,7 @@ function hasNoRepeats(list: unknown[]): boolean {
 }
 
 function isFileList(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) &&
-    value.length <= MAX_FILES &&
-    hasNoRepeats(value) &&
-    value.every(isFilePath)
-  );
+  return Array.isArray(value) && value.length <= MAX_FILES && hasNoRepeats(value) && value.every(isFilePath);
 }
 
 function isFilePath(value: unknown): boolean {
@@ -91,32 +86,17 @@ function isIndex(value: unknown, fileCount: number): boolean {
 }
 
 function isIndexList(value: unknown, fileCount: number): value is FileIndex[] {
-  return (
-    Array.isArray(value) &&
-    value.length <= fileCount &&
-    hasNoRepeats(value) &&
-    value.every((index) => isIndex(index, fileCount))
-  );
+  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index) => isIndex(index, fileCount));
 }
 
 function isImporterTable(value: unknown, fileCount: number): value is FileIndex[][] {
-  return (
-    Array.isArray(value) &&
-    value.length === fileCount &&
-    value.every((importers) => isIndexList(importers, fileCount))
-  );
+  return Array.isArray(value) && value.length === fileCount && value.every((importers) => isIndexList(importers, fileCount));
 }
 
 function isUnresolvedTable(value: unknown, fileCount: number): value is [FileIndex, number][] {
-  return (
-    Array.isArray(value) &&
-    value.length <= fileCount &&
-    value.every((pair) => isUnresolvedPair(pair, fileCount))
-  );
+  return Array.isArray(value) && value.length <= fileCount && value.every((pair) => isUnresolvedPair(pair, fileCount));
 }
 
 function isUnresolvedPair(value: unknown, fileCount: number): boolean {
-  return (
-    Array.isArray(value) && value.length === 2 && isIndex(value[0], fileCount) && isCount(value[1])
-  );
+  return Array.isArray(value) && value.length === 2 && isIndex(value[0], fileCount) && isCount(value[1]);
 }

@@ -64,10 +64,12 @@ function BranchPicker({ defaultBranch, branch }: BranchProps) {
       <label htmlFor="files-branch">어느 코드를 볼까요?</label>
       <select id="files-branch" value={branch} onChange={(event) => openBranch(event.target.value)}>
         <option value={defaultBranch}>기본 코드 ({defaultBranch})</option>
-        {!isDefault && issueNumber === null && (
+        {!isDefault && issueNumber === null ? (
           <option value={branch} disabled>
             볼 수 없는 코드
           </option>
+        ) : (
+          <></>
         )}
         {options.map((option) => (
           <option key={option.branch} value={option.branch}>
@@ -75,7 +77,7 @@ function BranchPicker({ defaultBranch, branch }: BranchProps) {
           </option>
         ))}
       </select>
-      {boardQuery.error !== null && <QueryErrorNotice error={boardQuery.error} />}
+      {boardQuery.error !== null ? <QueryErrorNotice error={boardQuery.error} /> : <></>}
     </div>
   );
 }
@@ -118,8 +120,7 @@ function IssueFiles({ issueNumber }: { issueNumber: number }) {
         title="이 이슈를 찾지 못했어요."
         description={
           <>
-            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른
-            코드를 골라 주세요.
+            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.
           </>
         }
       />

@@ -1,12 +1,5 @@
-import {
-  type RoleSummary,
-  findLastValue,
-  getLastLine,
-  makeCommitFact,
-  makeToolErrorFact,
-  readCommitTitles,
-  readValues,
-} from "@/features/logs/utils/role-summary/shared";
+import { findLastValue, getLastLine, makeCommitFact, makeToolErrorFact, readCommitTitles, readValues } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 

@@ -10,10 +10,7 @@ const BULLET_IN_LINE = /(?<!\d)\s+[-*+]\s+(?!\d)/;
 // 맞는 예: "했어요 1. 정리" 의 " 1. ". "버전 2. 다음" 은 맞지 않는다
 const NUMBER_AFTER_SENTENCE = /(?<=[.!?:요다])\s+\d+\.\s+/;
 // 하나씩 바꾸면 앞에서 바꾼 자리가 다시 걸리므로 한 번에 찾는다
-const MARKDOWN_IN_LINE = new RegExp(
-  `${HEADING_IN_LINE.source}|${BULLET_IN_LINE.source}|${NUMBER_AFTER_SENTENCE.source}`,
-  "g",
-);
+const MARKDOWN_IN_LINE = new RegExp(`${HEADING_IN_LINE.source}|${BULLET_IN_LINE.source}|${NUMBER_AFTER_SENTENCE.source}`, "g");
 // 맞는 예: "**중요**", "__중요__"
 const BOLD = /(\*\*|__)(.+?)\1/g;
 const REPEATED_DOT = /(?:\s*·\s*)+/g;

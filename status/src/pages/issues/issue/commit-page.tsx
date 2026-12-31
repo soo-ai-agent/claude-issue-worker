@@ -7,14 +7,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { TimeText } from "@/components/ui/time-text";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
-import {
-  findTaskNumberText,
-  getBodyWithoutTask,
-  getCommitsAround,
-  getCommitSubject,
-  getCommitTypeLabel,
-  isBigCommit,
-} from "@/features/dashboard/utils/commits";
+import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
 import type { Commit } from "@/types/github";
@@ -62,28 +55,14 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
   const neighbors = getCommitsAround(detail.commits, sha);
   return (
     <article ref={articleRef} className={styles.commit} aria-labelledby="commit-page-title">
-      <CommitHeader
-        commit={commit}
-        order={detail.commits.indexOf(commit) + 1}
-        files={files}
-        titleRef={titleRef}
-      />
-      {body !== "" && <p className={styles.body}>{body}</p>}
-      {filesQuery.isPending && <QueryLoading />}
-      {filesQuery.isError && <QueryErrorNotice error={filesQuery.error} />}
-      {files?.length === 0 && <p className={styles.noPatch}>바뀐 파일이 없어요.</p>}
-      {files !== undefined && files.length > 0 && (
-        <RequestGuide isIssueOpen={detail.issue.state === "open"} />
-      )}
+      <CommitHeader commit={commit} order={detail.commits.indexOf(commit) + 1} files={files} titleRef={titleRef} />
+      {body !== "" ? <p className={styles.body}>{body}</p> : <></>}
+      {filesQuery.isPending ? <QueryLoading /> : <></>}
+      {filesQuery.isError ? <QueryErrorNotice error={filesQuery.error} /> : <></>}
+      {files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : <></>}
+      {files !== undefined && files.length > 0 ? <RequestGuide isIssueOpen={detail.issue.state === "open"} /> : <></>}
       {files?.map((file) => (
-        <CommitFileCard
-          key={file.filename}
-          detail={detail}
-          commit={commit}
-          file={file}
-          range={getPickedLines(file.filename)}
-          onRangeChange={(range) => pickLines(file.filename, range)}
-        />
+        <CommitFileCard key={file.filename} detail={detail} commit={commit} file={file} range={getPickedLines(file.filename)} onRangeChange={(range) => pickLines(file.filename, range)} />
       ))}
       <nav className={styles.neighbors} aria-label="이전 커밋과 다음 커밋">
         <NeighborLink issueNumber={issueNumber} commit={neighbors.previous} label="← 이전 커밋" />
@@ -116,40 +95,41 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
         {subject}
       </h3>
       <p className={styles.meta}>
-        <a
-          className={styles.sha}
-          href={commit.html_url}
-          aria-label={`GitHub 에서 커밋 ${shortSha} 보기`}
-        >
+        <a className={styles.sha} href={commit.html_url} aria-label={`GitHub 에서 커밋 ${shortSha} 보기`}>
           <code>{shortSha}</code>
         </a>
-        {taskNumberText !== null && (
+        {taskNumberText !== null ? (
           <span>
             할 일 <span className="data">{taskNumberText}</span>
           </span>
+        ) : (
+          <></>
         )}
-        {files !== undefined && (
+        {files !== undefined ? (
           <>
             <span>
               파일 <span className="data">{files.length}</span>개
             </span>
-            <CommitCounts
-              additions={sumNumbers(files.map((file) => file.additions))}
-              deletions={sumNumbers(files.map((file) => file.deletions))}
-            />
+            <CommitCounts additions={sumNumbers(files.map((file) => file.additions))} deletions={sumNumbers(files.map((file) => file.deletions))} />
           </>
+        ) : (
+          <></>
         )}
         <TimeText className="data" time={commit.commit.committer.date} />
       </p>
-      {files !== undefined && isBigCommit(files) && (
+      {files !== undefined && isBigCommit(files) ? (
         <p className={styles.big} role="note">
           변경이 커요. 할 일을 더 잘게 나눠야 해요.
         </p>
+      ) : (
+        <></>
       )}
-      {files?.length === GITHUB_FILES_MAX && (
+      {files?.length === GITHUB_FILES_MAX ? (
         <p className={styles.partial} role="note">
           파일이 많아 처음 {GITHUB_FILES_MAX}개만 보여요. 파일 수와 줄 수도 그만큼만 센 값이에요.
         </p>
+      ) : (
+        <></>
       )}
     </header>
   );
@@ -170,11 +150,7 @@ function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }) {
   return (
     <p className={styles.howTo}>
       고칠 줄의 <strong>번호</strong>를 누르면 Claude 에게 고쳐 달라고 요청할 수 있어요.
-      <span className="sr-only">
-        {" "}
-        키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.
-      </span>{" "}
-      지운 줄은 고를 수 없어요.
+      <span className="sr-only"> 키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.</span> 지운 줄은 고를 수 없어요.
     </p>
   );
 }

@@ -48,15 +48,10 @@ function texts(card: RelayCard): string[] {
   return card.doneLines.map((line) => line.text);
 }
 
-const REVIEW_FAILED =
-  "## 🔍 Claude 코드 리뷰 — ❌ 수정 필요 (1/3)\n\n## 지적\n\n1. `a.ts:1` 문제\n2. `b.ts:2` 문제\n\n## 확인하지 못한 것\n\n- 없음";
+const REVIEW_FAILED = "## 🔍 Claude 코드 리뷰 — ❌ 수정 필요 (1/3)\n\n## 지적\n\n1. `a.ts:1` 문제\n2. `b.ts:2` 문제\n\n## 확인하지 못한 것\n\n- 없음";
 
 test("착수한 적이 없으면 빈 목록이다", () => {
-  expect(
-    makeRelayRounds(
-      createSource({ comments: [createComment("사람 코멘트", "2026-01-01T00:00:00Z")] }),
-    ),
-  ).toEqual([]);
+  expect(makeRelayRounds(createSource({ comments: [createComment("사람 코멘트", "2026-01-01T00:00:00Z")] }))).toEqual([]);
 });
 
 test("리뷰 수정 요청으로 회차가 나뉘고 두 번째 회차는 CI 통과와 병합 대기로 끝난다", () => {
@@ -65,25 +60,13 @@ test("리뷰 수정 요청으로 회차가 나뉘고 두 번째 회차는 CI 통
       comments: [
         createComment("🤖 착수했어요", "2026-01-01T00:00:00Z"),
         createComment("🤖 Claude 실행 결과 (노드: code):\n\n보고", "2026-01-01T01:30:00Z"),
-        createComment(
-          "## 🧪 Claude 테스트 — ✅ 통과\n\n## 테스트 명령\n\n`npm test` 종료 코드 0.",
-          "2026-01-01T02:00:00Z",
-        ),
+        createComment("## 🧪 Claude 테스트 — ✅ 통과\n\n## 테스트 명령\n\n`npm test` 종료 코드 0.", "2026-01-01T02:00:00Z"),
         createComment(REVIEW_FAILED, "2026-01-01T03:00:00Z"),
         createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-01-01T05:00:00Z"),
-        createComment(
-          "## 🔍 Claude 코드 리뷰 — ✅ 통과 (2/3)\n\n## 지적\n\n없음",
-          "2026-01-01T06:00:00Z",
-        ),
-        createComment(
-          "## 🚦 병합 관문 (observe)\n\n- ✅ 하나\n- ❌ 둘\n\n걸린 항목이 있어 병합는 사람이 해요.",
-          "2026-01-01T07:00:00Z",
-        ),
+        createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과 (2/3)\n\n## 지적\n\n없음", "2026-01-01T06:00:00Z"),
+        createComment("## 🚦 병합 관문 (observe)\n\n- ✅ 하나\n- ❌ 둘\n\n걸린 항목이 있어 병합는 사람이 해요.", "2026-01-01T07:00:00Z"),
       ],
-      commits: [
-        createCommit("a", "feat: 첫째", "2026-01-01T01:00:00Z"),
-        createCommit("b", "fix: 지적 고침", "2026-01-01T04:00:00Z"),
-      ],
+      commits: [createCommit("a", "feat: 첫째", "2026-01-01T01:00:00Z"), createCommit("b", "fix: 지적 고침", "2026-01-01T04:00:00Z")],
       prLabels: ["claude-passed"],
     }),
   );
@@ -104,18 +87,13 @@ test("테스트가 없으면 건너뜀, 멈춤 코멘트는 앞 회차 카드를
       comments: [
         createComment("🤖 착수했어요", "2026-01-01T00:00:00Z"),
         createComment(REVIEW_FAILED.replace("(1/3)", "(3/3)"), "2026-01-01T03:00:00Z"),
-        createComment(
-          "⚠️ 리뷰 3회 후에도 지적이 남아 자동 재작업을 멈춰요.",
-          "2026-01-01T03:01:00Z",
-        ),
+        createComment("⚠️ 리뷰 3회 후에도 지적이 남아 자동 재작업을 멈춰요.", "2026-01-01T03:01:00Z"),
       ],
       commits: [createCommit("a", "feat: 첫째", "2026-01-01T01:00:00Z")],
       prLabels: ["claude-halted"],
     }),
   );
-  expect(summary(rounds)).toEqual([
-    ["queue:done", "work:done", "test:skipped", "review:halted", "person:waiting"],
-  ]);
+  expect(summary(rounds)).toEqual([["queue:done", "work:done", "test:skipped", "review:halted", "person:waiting"]]);
   expect(rounds[0].cards[3].nextStepText).toBe("멈춤 → 사람 확인");
 });
 
@@ -150,21 +128,13 @@ const FIRST_COMMIT = createCommit("a", "feat: 첫째", "2026-01-01T01:00:00Z");
 test("테스터가 죽으면 일꾼이 아니라 테스터 카드가 멈춘다", () => {
   const rounds = makeRelayRounds(
     createSource({
-      comments: [
-        START,
-        createComment(
-          "⚠️ 테스트가 끝까지 가지 못했어요 (잡 상태: failure). 사람이 확인해 주세요.\n로그: x",
-          "2026-01-01T02:00:00Z",
-        ),
-      ],
+      comments: [START, createComment("⚠️ 테스트가 끝까지 가지 못했어요 (잡 상태: failure). 사람이 확인해 주세요.\n로그: x", "2026-01-01T02:00:00Z")],
       commits: [FIRST_COMMIT],
       prLabels: ["claude-halted"],
     }),
   );
   expect(summary(rounds)).toEqual([["queue:done", "work:done", "test:halted", "person:waiting"]]);
-  expect(texts(rounds[0].cards[2])).toEqual([
-    "테스트가 끝까지 가지 못했어요 (잡 상태: failure). 사람이 확인해 주세요.",
-  ]);
+  expect(texts(rounds[0].cards[2])).toEqual(["테스트가 끝까지 가지 못했어요 (잡 상태: failure). 사람이 확인해 주세요."]);
 });
 
 test("CI 고치기를 다 쓰면 리뷰어가 아니라 CI 카드가 멈춘다", () => {
@@ -172,22 +142,14 @@ test("CI 고치기를 다 쓰면 리뷰어가 아니라 CI 카드가 멈춘다",
     createSource({
       comments: [
         START,
-        createComment(
-          "## 🔍 Claude 코드 리뷰 — ✅ 통과 (1/3)\n\n## 지적\n\n없음",
-          "2026-01-01T02:00:00Z",
-        ),
-        createComment(
-          "⚠️ CI 가 실패했어요(build). 고치기를 2번 했으니 사람이 이어받아 주세요.",
-          "2026-01-01T03:00:00Z",
-        ),
+        createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과 (1/3)\n\n## 지적\n\n없음", "2026-01-01T02:00:00Z"),
+        createComment("⚠️ CI 가 실패했어요(build). 고치기를 2번 했으니 사람이 이어받아 주세요.", "2026-01-01T03:00:00Z"),
       ],
       commits: [FIRST_COMMIT],
       prLabels: ["claude-halted"],
     }),
   );
-  expect(summary(rounds)).toEqual([
-    ["queue:done", "work:done", "test:skipped", "review:passed", "ci:halted", "person:waiting"],
-  ]);
+  expect(summary(rounds)).toEqual([["queue:done", "work:done", "test:skipped", "review:passed", "ci:halted", "person:waiting"]]);
 });
 
 test("수정 회차에 일꾼이 설정 파일을 고쳐 멈추면 그 회차의 일꾼 카드가 멈춘다", () => {
@@ -196,10 +158,7 @@ test("수정 회차에 일꾼이 설정 파일을 고쳐 멈추면 그 회차의
       comments: [
         START,
         createComment(REVIEW_FAILED, "2026-01-01T02:00:00Z"),
-        createComment(
-          "⚠️ 일꾼이 설정 파일을 고쳐 push 하지 않았어요: .github/claude.yml\n설정 파일은 사람이 직접 고쳐 주세요.",
-          "2026-01-01T03:00:00Z",
-        ),
+        createComment("⚠️ 일꾼이 설정 파일을 고쳐 push 하지 않았어요: .github/claude.yml\n설정 파일은 사람이 직접 고쳐 주세요.", "2026-01-01T03:00:00Z"),
         createComment("🤖 Claude 실행 결과 (노드: fix):\n\n보고", "2026-01-01T03:01:00Z"),
       ],
       commits: [FIRST_COMMIT],
@@ -213,11 +172,8 @@ test("수정 회차에 일꾼이 설정 파일을 고쳐 멈추면 그 회차의
 });
 
 test("종료 코드는 엔진의 테스트 명령 줄에서 읽는다", () => {
-  const body =
-    "## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n\n## 실행한 명령과 결과\n\n- `npm test` 종료 코드 0\n\n## 테스트 명령\n\n`npm test` 종료 코드 1. 출력의 마지막 50줄:";
-  const rounds = makeRelayRounds(
-    createSource({ comments: [START, createComment(body, "2026-01-01T02:00:00Z")] }),
-  );
+  const body = "## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n\n## 실행한 명령과 결과\n\n- `npm test` 종료 코드 0\n\n## 테스트 명령\n\n`npm test` 종료 코드 1. 출력의 마지막 50줄:";
+  const rounds = makeRelayRounds(createSource({ comments: [START, createComment(body, "2026-01-01T02:00:00Z")] }));
   expect(texts(rounds[0].cards[1])).toEqual(["결과 ❌ 실패 (1/3)", "종료 코드 1"]);
   expect(rounds[0].cards[1].status).toBe(RelayStatus.FAILED);
 });
@@ -225,10 +181,7 @@ test("종료 코드는 엔진의 테스트 명령 줄에서 읽는다", () => {
 test("사람이 push 한 변경의 테스트 실패(회차 표시 없음)는 사람에게 넘긴다", () => {
   const rounds = makeRelayRounds(
     createSource({
-      comments: [
-        START,
-        createComment("## 🧪 Claude 테스트 — ❌ 실패\n\n보고", "2026-01-01T02:00:00Z"),
-      ],
+      comments: [START, createComment("## 🧪 Claude 테스트 — ❌ 실패\n\n보고", "2026-01-01T02:00:00Z")],
     }),
   );
   expect(rounds[0].cards[1].status).toBe(RelayStatus.HALTED);
@@ -236,11 +189,8 @@ test("사람이 push 한 변경의 테스트 실패(회차 표시 없음)는 사
 });
 
 test("CI 실패 수는 로그 절이 아니라 검사 목록 줄로 센다", () => {
-  const body =
-    "## 🛠 CI 실패 (1/2)\n\nPR 의 CI 가 실패했어요. 아래 실패만 고쳐 주세요.\n\n- build: https://x/1\n- lint: https://x/2\n- ext: \n\n### build 로그 끝\n\n````text\n- a: b\n````";
-  const rounds = makeRelayRounds(
-    createSource({ comments: [START, createComment(body, "2026-01-01T02:00:00Z")] }),
-  );
+  const body = "## 🛠 CI 실패 (1/2)\n\nPR 의 CI 가 실패했어요. 아래 실패만 고쳐 주세요.\n\n- build: https://x/1\n- lint: https://x/2\n- ext: \n\n### build 로그 끝\n\n````text\n- a: b\n````";
+  const rounds = makeRelayRounds(createSource({ comments: [START, createComment(body, "2026-01-01T02:00:00Z")] }));
   expect(texts(rounds[0].cards[1])).toEqual(["실패한 검사 3개"]);
 });
 
@@ -248,10 +198,7 @@ test("사용량 한도에 걸리면 마지막 카드가 기다림이 되고 병�
   const rounds = makeRelayRounds(
     createSource({
       comments: [START],
-      commits: [
-        FIRST_COMMIT,
-        createCommit("m", "Merge remote-tracking branch 'origin/main'", "2026-01-01T01:10:00Z"),
-      ],
+      commits: [FIRST_COMMIT, createCommit("m", "Merge remote-tracking branch 'origin/main'", "2026-01-01T01:10:00Z")],
       issueLabels: ["claude-limit"],
     }),
   );
@@ -261,13 +208,8 @@ test("사용량 한도에 걸리면 마지막 카드가 기다림이 되고 병�
 });
 
 test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작한 같은 역할의 실행과 짝지어요", () => {
-  const run = (id: number, file: string, startedAt: string): WorkflowRun =>
-    ({ id, path: `.github/workflows/${file}`, run_started_at: startedAt }) as WorkflowRun;
-  const runs: WorkflowRun[] = [
-    run(1, "claude-work.yml", "2026-01-01T00:00:00Z"),
-    run(2, "claude-review.yml", "2026-01-01T00:02:00Z"),
-    run(3, "claude-work.yml", "2026-01-01T00:05:00Z"),
-  ];
+  const run = (id: number, file: string, startedAt: string): WorkflowRun => ({ id, path: `.github/workflows/${file}`, run_started_at: startedAt }) as WorkflowRun;
+  const runs: WorkflowRun[] = [run(1, "claude-work.yml", "2026-01-01T00:00:00Z"), run(2, "claude-review.yml", "2026-01-01T00:02:00Z"), run(3, "claude-work.yml", "2026-01-01T00:05:00Z")];
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:04:00Z")?.id).toBe(1);
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:09:00Z")?.id).toBe(3);
   expect(findCardRun(runs, Stage.REVIEW, "2026-01-01T00:01:00Z")).toBeNull();
@@ -277,9 +219,7 @@ test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작
 test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다", () => {
   const comments: Comment[] = [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")];
   const limited = makeRelayRounds(createSource({ comments, issueLabels: ["claude-limit"] }));
-  const closed = makeRelayRounds(
-    createSource({ comments, issueLabels: ["claude-limit"], isClosed: true }),
-  );
+  const closed = makeRelayRounds(createSource({ comments, issueLabels: ["claude-limit"], isClosed: true }));
   expect(limited[0].cards.at(-1)?.nextStepText).toBe("한도가 풀리면 다시 돌아요");
   expect(closed[0].cards.at(-1)?.nextStepText).toBe("끝");
 });
@@ -304,7 +244,5 @@ test("멈춘 뒤 다시 착수했으면 지난 멈춤을 카드에 남기지 않
       createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과 (1/3)", "2026-01-01T07:00:00Z"),
     ],
   });
-  expect(summary(makeRelayRounds(finished))).toEqual([
-    ["queue:done", "work:done", "test:passed", "review:passed"],
-  ]);
+  expect(summary(makeRelayRounds(finished))).toEqual([["queue:done", "work:done", "test:passed", "review:passed"]]);
 });

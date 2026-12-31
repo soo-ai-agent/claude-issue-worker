@@ -5,13 +5,7 @@ export class ApiError extends Error {
   reason: string;
   resetAt: string | null;
 
-  constructor(
-    status: number,
-    method: string,
-    path: string,
-    reason = "",
-    resetAt: string | null = null,
-  ) {
+  constructor(status: number, method: string, path: string, reason = "", resetAt: string | null = null) {
     super(`${method} ${path} -> ${status}`);
     this.status = status;
     this.reason = reason;

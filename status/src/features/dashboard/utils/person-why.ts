@@ -43,11 +43,7 @@ function cutLongItem(item: string): string {
   return item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item;
 }
 
-export function findPersonReason(
-  cause: PersonCause,
-  reasonComment: Comment | null,
-  comments: Comment[],
-): PersonReason | null {
+export function findPersonReason(cause: PersonCause, reasonComment: Comment | null, comments: Comment[]): PersonReason | null {
   if (reasonComment === null) {
     return null;
   }
@@ -136,12 +132,7 @@ function makeCriterionLine(criterion: { name: string; why: string }): string {
 
 const FINDINGS_TITLE = "지적";
 
-function findReviewReason(
-  sectionTitle: string,
-  itemsTitle: string,
-  stopText: string | null,
-  comments: Comment[],
-): PersonReason | null {
+function findReviewReason(sectionTitle: string, itemsTitle: string, stopText: string | null, comments: Comment[]): PersonReason | null {
   const report = comments.findLast(isReviewComment);
   if (report === undefined) {
     return makePersonReason({ tab: STOP_TAB, text: stopText, itemsTitle, items: [] });

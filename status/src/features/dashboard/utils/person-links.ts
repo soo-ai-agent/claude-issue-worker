@@ -18,11 +18,7 @@ export function makePersonLinks(actions: PersonAction[], issueNumber: number): P
   return links.filter((link) => link !== null);
 }
 
-export function makeIssuePersonLinks(
-  actions: PersonAction[],
-  issueNumber: number,
-  reasonComment: Comment | null,
-): PersonLink[] {
+export function makeIssuePersonLinks(actions: PersonAction[], issueNumber: number, reasonComment: Comment | null): PersonLink[] {
   const otherActions = actions.filter((action) => action !== PersonAction.REASON);
   const links = makePersonLinks(otherActions, issueNumber);
   if (!actions.includes(PersonAction.REASON) || reasonComment !== null) {

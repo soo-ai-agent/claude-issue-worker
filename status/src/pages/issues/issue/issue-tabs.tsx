@@ -48,9 +48,7 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
   return (
     <>
       <SubMenu items={groupItems} label="이슈 메뉴" />
-      {openGroup !== undefined && tabItems.length > 1 && (
-        <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} />
-      )}
+      {openGroup !== undefined && tabItems.length > 1 ? <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} /> : <></>}
     </>
   );
 }

@@ -4,7 +4,6 @@ import {
   makeCommitMessage,
   getConflictPaths,
   readFileSource,
-  type DraftSet,
   getDraftKey,
   getIssueDraftKey,
   findEditBlockByMode,
@@ -19,6 +18,7 @@ import {
   removeDrafts,
   removeUploadedDrafts,
 } from "@/features/editor/utils/drafts";
+import type { DraftSet } from "@/features/editor/utils/drafts";
 
 const SET: DraftSet = {
   base: "c1",
@@ -33,16 +33,7 @@ describe("parseDraftSet", () => {
   });
 
   it("없거나 모양이 다르면 빈 묶음이다", () => {
-    for (const text of [
-      null,
-      "",
-      "{",
-      "[]",
-      "3",
-      '{"base":1,"files":{}}',
-      '{"base":"c","files":[]}',
-      '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}',
-    ]) {
+    for (const text of [null, "", "{", "[]", "3", '{"base":1,"files":{}}', '{"base":"c","files":[]}', '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}']) {
       expect(parseDraftSet(text)).toEqual(EMPTY_DRAFTS);
     }
   });
@@ -111,9 +102,7 @@ describe("글 다듬기", () => {
 
   it("커밋 메시지를 <type>:<제목> 으로 만들고 설명은 빈 줄 뒤에 붙인다", () => {
     expect(makeCommitMessage("fix", "  안내 문구\n고침 ", "")).toBe("fix:안내 문구 고침");
-    expect(makeCommitMessage("docs", "설명 보탬", " 왜 고쳤는지\n둘째 줄 \n")).toBe(
-      "docs:설명 보탬\n\n왜 고쳤는지\n둘째 줄",
-    );
+    expect(makeCommitMessage("docs", "설명 보탬", " 왜 고쳤는지\n둘째 줄 \n")).toBe("docs:설명 보탬\n\n왜 고쳤는지\n둘째 줄");
   });
 
   it("파일이 탭으로 들여 쓰면 탭을, 아니면 빈칸 둘을 넣는다", () => {

@@ -1,9 +1,4 @@
-import {
-  getCriterionLabel,
-  getDeltaSign,
-  makeDeltaText,
-  makeValueText,
-} from "@/features/eval/utils/eval";
+import { getCriterionLabel, getDeltaSign, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
 import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
 
@@ -46,24 +41,13 @@ function RateBar({ row, unit, isCodeName }: RateBarProps) {
   const candidateText = makeValueText(row.candidate, unit);
   const baselineText = makeValueText(row.baseline, unit);
   return (
-    <li
-      className={styles.row}
-      tabIndex={0}
-      title={`${label} · 후보 ${candidateText} · 기준 ${baselineText}`}
-    >
-      <span
-        className={styles.name}
-        data-kind={isCodeName ? ColumnKind.GRADER : ColumnKind.CRITERION}
-      >
+    <li className={styles.row} tabIndex={0} title={`${label} · 후보 ${candidateText} · 기준 ${baselineText}`}>
+      <span className={styles.name} data-kind={isCodeName ? ColumnKind.GRADER : ColumnKind.CRITERION}>
         {label}
       </span>
       <span className={styles.track}>
-        {row.candidate !== null && (
-          <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} />
-        )}
-        {row.baseline !== null && (
-          <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} />
-        )}
+        {row.candidate !== null ? <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} /> : <></>}
+        {row.baseline !== null ? <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} /> : <></>}
       </span>
       <span className={styles.value}>{candidateText}</span>
       <span className={styles.delta} data-sign={getDeltaSign(row.candidate, row.baseline, unit)}>

@@ -2,39 +2,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
-import {
-  LIVE_INTERVAL_MS,
-  RELOAD_INTERVAL_MS,
-  RUNNING_INTERVAL_MS,
-} from "@/config/refresh-interval";
+import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interval";
 import { DraftConversation } from "@/features/dashboard/components/new-issue/draft-conversation";
 import { DraftEditor } from "@/features/dashboard/components/new-issue/draft-editor";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { loadSavedDraft, saveDraft } from "@/features/dashboard/components/new-issue/saved-draft";
 import { BodyMode } from "@/features/dashboard/types";
-import {
-  findDraftProgressText,
-  findUnfinishedDraftRun,
-  getRunsWithoutReply,
-  isAnsweringDraft,
-  isStoppedDraftTurn,
-} from "@/features/dashboard/utils/draft-run";
-import {
-  RECOMMEND_REQUEST,
-  addCurrentDraft,
-  addIssueList,
-  findLastDraft,
-} from "@/features/dashboard/utils/issue-draft";
+import { findDraftProgressText, findUnfinishedDraftRun, getRunsWithoutReply, isAnsweringDraft, isStoppedDraftTurn } from "@/features/dashboard/utils/draft-run";
+import { RECOMMEND_REQUEST, addCurrentDraft, addIssueList, findLastDraft } from "@/features/dashboard/utils/issue-draft";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
-import {
-  getThreadById,
-  sendMessage,
-  workspaceQueryKeys,
-  workspaceRunsOptions,
-} from "@/lib/github/workspace";
+import { getThreadById, sendMessage, workspaceQueryKeys, workspaceRunsOptions } from "@/lib/github/workspace";
 import { loadStoredText, saveStoredText } from "@/lib/storage";
 
 interface SentPrompt {
@@ -53,15 +33,7 @@ interface DraftChatProps {
   onStartThread: () => void;
 }
 
-export function DraftChat({
-  threadId,
-  isThreadInUrl,
-  isAskingRecommend,
-  issueList,
-  onStarted,
-  onOpenThread,
-  onStartThread,
-}: DraftChatProps) {
+export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueList, onStarted, onOpenThread, onStartThread }: DraftChatProps) {
   const [sentPrompt, setSentPrompt] = useState<SentPrompt | null>(null);
   const isWaiting = sentPrompt !== null;
   const queryClient = useQueryClient();
@@ -77,9 +49,7 @@ export function DraftChat({
   const draftKey = isStarted ? getIssueDraftKey(REPOSITORY, threadId) : newDraftKey;
   const isDraftKeyUnknown = !isStarted && sending.isPending;
   const [savedDraft] = useState(() => loadSavedDraft(draftKey));
-  const [message, setMessage] = useState(
-    isAskingRecommend ? addRecommendRequest(savedDraft.message) : savedDraft.message,
-  );
+  const [message, setMessage] = useState(isAskingRecommend ? addRecommendRequest(savedDraft.message) : savedDraft.message);
   const [title, setTitle] = useState(savedDraft.title);
   const [body, setBody] = useState(savedDraft.body);
   const [bodyMode, setBodyMode] = useState(BodyMode.PREVIEW);
@@ -156,12 +126,7 @@ export function DraftChat({
   }
   const canSend = message.trim() !== "" && !isBusy && !sending.isPending;
   const isLoadingThread = isThreadInUrl && threadQuery.isPending;
-  const hasMessages =
-    turns.length > 0 ||
-    isWaiting ||
-    hasUnfinishedRun ||
-    lostRuns.length > 0 ||
-    progressText !== null;
+  const hasMessages = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0 || progressText !== null;
 
   // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
   function takeNewDraftText(): string {

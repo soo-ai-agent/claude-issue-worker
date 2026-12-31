@@ -5,11 +5,7 @@ import { MarkdownView } from "@/components/ui/markdown";
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import type { DraftTurnRow } from "@/features/dashboard/types";
-import {
-  findDraftInReply,
-  removeAttachments,
-  removeDraftFromReply,
-} from "@/features/dashboard/utils/issue-draft";
+import { findDraftInReply, removeAttachments, removeDraftFromReply } from "@/features/dashboard/utils/issue-draft";
 import { makeOptionsText, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { jobUrlOptions } from "@/lib/github/issue";
 import type { WorkflowRun } from "@/types/github";
@@ -23,27 +19,23 @@ interface DraftMessagesProps {
   lostRuns: WorkflowRun[];
 }
 
-export function DraftMessages({
-  turnRows,
-  waitingPrompt,
-  progressText,
-  lostRuns,
-}: DraftMessagesProps) {
+export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns }: DraftMessagesProps) {
   return (
     <ol className={styles.messages} aria-live="polite">
       {turnRows.map((row) => (
         <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
       ))}
-      {waitingPrompt !== null && <UserMessage text={waitingPrompt} at={null} choice="" />}
-      {progressText !== null && (
+      {waitingPrompt !== null ? <UserMessage text={waitingPrompt} at={null} choice="" /> : <></>}
+      {progressText !== null ? (
         <ClaudeMessage at={null}>
           <Typing text={progressText} />
         </ClaudeMessage>
+      ) : (
+        <></>
       )}
       {lostRuns.map((run) => (
         <ClaudeMessage key={run.id} at={null} tone="danger">
-          실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요.{" "}
-          <a href={run.html_url}>GitHub 에서 보기</a>
+          실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
         </ClaudeMessage>
       ))}
     </ol>
@@ -53,11 +45,7 @@ export function DraftMessages({
 function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   return (
     <>
-      <UserMessage
-        text={removeAttachments(turn.prompt)}
-        at={turn.at}
-        choice={makeOptionsText(readPromptOptions(turn.prompt).options)}
-      />
+      <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} choice={makeOptionsText(readPromptOptions(turn.prompt).options)} />
       {isStopped ? (
         <ClaudeMessage at={null} tone="danger">
           실행이 중간에 멈췄어요. 다시 보내 주세요.
@@ -78,13 +66,8 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
     return (
       <ClaudeMessage at={null}>
         <Typing text="4/4 단계 · Claude 가 코드를 읽고 답을 쓰는 중이에요. 몇 분 걸려요." />
-        {lastActivity !== "" && <code className={styles.activity}>{lastActivity}</code>}
-        <a
-          className={styles.liveLog}
-          href={jobUrlQuery.data ?? getRunUrl(turn.run)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        {lastActivity !== "" ? <code className={styles.activity}>{lastActivity}</code> : <></>}
+        <a className={styles.liveLog} href={jobUrlQuery.data ?? getRunUrl(turn.run)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 실시간 로그 보기(새 탭)
         </a>
       </ClaudeMessage>
@@ -95,8 +78,8 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
   const hasDraft = findDraftInReply(turn.reply) !== null;
   return (
     <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
-      {reply !== "" && <MarkdownView text={reply} compact />}
-      {hasDraft && <span className={styles.draftChip}>이슈 초안을 고쳤어요</span>}
+      {reply !== "" ? <MarkdownView text={reply} compact /> : <></>}
+      {hasDraft ? <span className={styles.draftChip}>이슈 초안을 고쳤어요</span> : <></>}
     </ClaudeMessage>
   );
 }
@@ -139,7 +122,7 @@ function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {
 
 function MessageTime({ at }: { at: string | null }) {
   if (at === null) {
-    return null;
+    return <></>;
   }
   return (
     <>

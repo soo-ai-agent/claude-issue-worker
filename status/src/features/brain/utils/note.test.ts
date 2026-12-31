@@ -46,11 +46,7 @@ test("글을 링크 조각으로 나누고 별칭을 보일 글로 쓴다", () =
 
 test("끼워 넣은 그림은 노트 링크로 세지 않고, 끼워 넣은 노트와 점이 든 노트 이름은 센다", () => {
   const text = "![[그림.png]] ![[assets/흐름.svg|300]] ![[주문]] [[Next.js]] [[결제.md]]";
-  expect(parseNote({ path: "brain/Main.md", text }).linkedNames).toEqual([
-    "주문",
-    "Next.js",
-    "결제",
-  ]);
+  expect(parseNote({ path: "brain/Main.md", text }).linkedNames).toEqual(["주문", "Next.js", "결제"]);
 });
 
 test("속성이 비었으면 본문의 가로줄까지를 속성으로 읽지 않는다", () => {

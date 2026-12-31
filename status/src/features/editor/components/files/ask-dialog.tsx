@@ -19,18 +19,7 @@ interface AskDialogProps {
   onClose: () => void;
 }
 
-export function AskDialog({
-  detail,
-  codeRef,
-  path,
-  lines,
-  range,
-  focus,
-  text,
-  onTextChange,
-  onRangeChange,
-  onClose,
-}: AskDialogProps) {
+export function AskDialog({ detail, codeRef, path, lines, range, focus, text, onTextChange, onRangeChange, onClose }: AskDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // 안의 요청 칸이 포커스를 잡기 전에 열어야, 닫을 때 포커스가 누른 버튼으로 돌아간다
   useLayoutEffect(() => {

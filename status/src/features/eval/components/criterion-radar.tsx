@@ -24,12 +24,7 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
   const baselineScores = rows.map((row) => row.baseline);
   return (
     <figure className={styles.figure}>
-      <svg
-        className={styles.radar}
-        viewBox={`0 0 ${WIDTH} ${getChartHeight(rows.length, hasBaseline)}`}
-        role="img"
-        aria-label="항목별 점수 방사형 차트"
-      >
+      <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${getChartHeight(rows.length, hasBaseline)}`} role="img" aria-label="항목별 점수 방사형 차트">
         {RINGS.map((ring) => (
           <polygon
             key={ring}
@@ -43,35 +38,12 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
         ))}
         {rows.map((row, index) => {
           const end = getRadarPoint(index, rows.length, 1, CENTER, RADIUS);
-          return (
-            <line
-              key={row.name}
-              className={styles.axis}
-              x1={CENTER.x}
-              y1={CENTER.y}
-              x2={end.x}
-              y2={end.y}
-            />
-          );
+          return <line key={row.name} className={styles.axis} x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />;
         })}
-        {hasBaseline && (
-          <polygon
-            className={styles.baselineShape}
-            points={makeRadarPolygon(baselineScores, CENTER, RADIUS)}
-          />
-        )}
-        <polygon
-          className={styles.candidateShape}
-          points={makeRadarPolygon(candidateScores, CENTER, RADIUS)}
-        />
+        {hasBaseline ? <polygon className={styles.baselineShape} points={makeRadarPolygon(baselineScores, CENTER, RADIUS)} /> : <></>}
+        <polygon className={styles.candidateShape} points={makeRadarPolygon(candidateScores, CENTER, RADIUS)} />
         {rows.map((row, index) => (
-          <CriterionScore
-            key={row.name}
-            row={row}
-            index={index}
-            count={rows.length}
-            hasBaseline={hasBaseline}
-          />
+          <CriterionScore key={row.name} row={row} index={index} count={rows.length} hasBaseline={hasBaseline} />
         ))}
       </svg>
       <figcaption className={styles.legend}>
@@ -79,11 +51,13 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
           <span className={styles.keyCandidate} />
           후보
         </span>
-        {hasBaseline && (
+        {hasBaseline ? (
           <span>
             <span className={styles.keyBaseline} />
             기준
           </span>
+        ) : (
+          <></>
         )}
       </figcaption>
     </figure>
@@ -116,33 +90,14 @@ function CriterionScore({ row, index, count, hasBaseline }: CriterionScoreProps)
       <circle className={styles.hit} cx={dot.x} cy={dot.y} r={12}>
         <title>{title}</title>
       </circle>
-      <text
-        className={styles.label}
-        x={label.x}
-        y={label.y}
-        textAnchor={getLabelAnchor(label)}
-        dominantBaseline="middle"
-      >
+      <text className={styles.label} x={label.x} y={label.y} textAnchor={getLabelAnchor(label)} dominantBaseline="middle">
         <tspan>{name}</tspan>
-        <tspan
-          className={styles.score}
-          x={label.x}
-          dy={LINE_HEIGHT}
-          data-change={droppedPoints > 0 ? "regressed" : undefined}
-        >
+        <tspan className={styles.score} x={label.x} dy={LINE_HEIGHT} data-change={droppedPoints > 0 ? "regressed" : undefined}>
           {candidateText}
           {droppedPoints > 0 && ` (▼${droppedPoints})`}
         </tspan>
-        {hasBaseline && !isBaselineBelow && (
-          <tspan className={styles.baseline}>{` · 기준 ${baselineText}`}</tspan>
-        )}
-        {isBaselineBelow && (
-          <tspan
-            className={styles.baseline}
-            x={label.x}
-            dy={LINE_HEIGHT}
-          >{`기준 ${baselineText}`}</tspan>
-        )}
+        {hasBaseline && !isBaselineBelow ? <tspan className={styles.baseline}>{` · 기준 ${baselineText}`}</tspan> : <></>}
+        {isBaselineBelow ? <tspan className={styles.baseline} x={label.x} dy={LINE_HEIGHT}>{`기준 ${baselineText}`}</tspan> : <></>}
       </text>
     </g>
   );

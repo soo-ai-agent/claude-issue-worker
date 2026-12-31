@@ -25,9 +25,7 @@ export function getTreeAt(ref: string): Promise<CodeTree> {
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
 export async function getChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
   try {
-    const comparison = await api.get<{ files?: ChangedFile[] }>(
-      `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
-    );
+    const comparison = await api.get<{ files?: ChangedFile[] }>(`/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`);
     return comparison.files ?? [];
   } catch (error) {
     const isMissing = error instanceof ApiError && error.status === 404;

@@ -1,19 +1,6 @@
-import {
-  findUnittestOption,
-  makeNodeAndScreenOption,
-  makeNodeOption,
-  makePytestOption,
-  makeScreenOption,
-  NEW_TEST_FOLDER,
-  type RepoFacts,
-  type SetupOption,
-} from "@/features/tests/utils/setup-options";
-import {
-  getFileName,
-  isInTestPaths,
-  isPythonTest,
-  makeTestPaths,
-} from "@/features/tests/utils/test-paths";
+import { findUnittestOption, makeNodeAndScreenOption, makeNodeOption, makePytestOption, makeScreenOption, NEW_TEST_FOLDER } from "@/features/tests/utils/setup-options";
+import type { RepoFacts, SetupOption } from "@/features/tests/utils/setup-options";
+import { getFileName, isInTestPaths, isPythonTest, makeTestPaths } from "@/features/tests/utils/test-paths";
 import type { RepoSurvey } from "@/types/shared";
 
 export interface SetupAdvice {
@@ -25,13 +12,7 @@ export interface SetupAdvice {
 }
 
 const NODE_FILES = ["package.json", "package-lock.json", "npm-shrinkwrap.json"];
-const OTHER_NODE_TOOLS = [
-  "pnpm-lock.yaml",
-  "pnpm-workspace.yaml",
-  "yarn.lock",
-  "bun.lock",
-  "bun.lockb",
-];
+const OTHER_NODE_TOOLS = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb"];
 const PYTHON_FILES = ["pyproject.toml", "requirements.txt", "setup.py"];
 const PYTEST_FILES = ["pytest.ini", "conftest.py"];
 // 맞는 글의 보기: [tool.pytest.ini_options]
@@ -54,15 +35,11 @@ export function makeSetupAdvice(survey: RepoSurvey | null): SetupAdvice {
 
 function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
   if (OTHER_NODE_TOOLS.some((name) => repo.paths.includes(name))) {
-    return makeUnknownAdvice(repo, [
-      "npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요.",
-    ]);
+    return makeUnknownAdvice(repo, ["npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요."]);
   }
   const notes: string[] = [];
   if (!repo.hasTestScript) {
-    notes.push(
-      "package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.",
-    );
+    notes.push("package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.");
   }
   const playwrightConfig = repo.paths.find((path) => PLAYWRIGHT_CONFIG.test(path));
   const options = pickNodeOptions(repo, playwrightConfig !== undefined);
@@ -102,9 +79,7 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
   const hasPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
   const option = hasPytest ? makePytestOption(repo) : findUnittestOption(repo);
   if (option === null) {
-    return makeUnknownAdvice(repo, [
-      "파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요.",
-    ]);
+    return makeUnknownAdvice(repo, ["파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요."]);
   }
   const pythonFiles = PYTHON_FILES.filter((name) => repo.paths.includes(name));
   return {
@@ -117,12 +92,7 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
 }
 
 function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
-  const options = [
-    makeNodeOption(repo),
-    findUnittestOption(repo),
-    makePytestOption(repo),
-    makeScreenOption(repo),
-  ];
+  const options = [makeNodeOption(repo), findUnittestOption(repo), makePytestOption(repo), makeScreenOption(repo)];
   return {
     project: null,
     evidence: [],
@@ -146,9 +116,7 @@ function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
   const testPaths = hasTests ? foundTestPaths : `${NEW_TEST_FOLDER}/*`;
   const noTestsNotes: string[] = [];
   if (survey !== null && !hasTests) {
-    noTestsNotes.push(
-      `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`,
-    );
+    noTestsNotes.push(`테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`);
   }
   return {
     ...readPackageFacts(manifest),

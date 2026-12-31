@@ -26,16 +26,7 @@ interface CodeRequest {
 export function buildCodeRequest(request: CodeRequest): string {
   const { start, end } = request.range;
   const rangeText = start === end ? `${start}` : `${start}~${end}`;
-  const head = [
-    CODE_REQUEST_TITLE,
-    "",
-    `- 파일: ${makeInlineCode(request.path)}`,
-    `- 줄: ${rangeText}`,
-    `- 기준 커밋: ${makeInlineCode(request.baseCommit)}`,
-    "",
-    "고른 코드:",
-    "",
-  ].join("\n");
+  const head = [CODE_REQUEST_TITLE, "", `- 파일: ${makeInlineCode(request.path)}`, `- 줄: ${rangeText}`, `- 기준 커밋: ${makeInlineCode(request.baseCommit)}`, "", "고른 코드:", ""].join("\n");
   const text = breakCommentMarks(cutText(request.text.trim(), REQUEST_TEXT_MAX));
   const cutNote = `_(고른 코드가 길어 앞뒤만 실었어요. 전체는 파일의 ${rangeText}번째 줄이에요.)_`;
 
@@ -59,10 +50,7 @@ interface ShortCode {
   removedLineCount: number;
 }
 
-export function makeShortCode(
-  lines: string[],
-  maxLength: number = SHORT_CODE_MAX_LENGTH,
-): ShortCode {
+export function makeShortCode(lines: string[], maxLength: number = SHORT_CODE_MAX_LENGTH): ShortCode {
   const cutLines = lines.map(cutLongLine);
   let keptCount = Math.min(cutLines.length, SHORT_CODE_MAX_LINES);
   while (keptCount > 1 && keepBothEnds(cutLines, keptCount, []).join("\n").length > maxLength) {
@@ -129,9 +117,7 @@ interface SentCodeRequest {
 }
 
 export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
-  const lastStartIndex = comments.findLastIndex((comment) =>
-    comment.body.startsWith(CommentStart.DISPATCH),
-  );
+  const lastStartIndex = comments.findLastIndex((comment) => comment.body.startsWith(CommentStart.DISPATCH));
   const requests: SentCodeRequest[] = [];
   for (const [index, comment] of comments.entries()) {
     const request = parseCodeRequest(comment.body);

@@ -31,14 +31,7 @@ interface EvalCompareProps {
   history: EvalPoint[];
 }
 
-export function EvalCompare({
-  skill,
-  candidate,
-  candidateSource,
-  baseline,
-  baselineSource,
-  history,
-}: EvalCompareProps) {
+export function EvalCompare({ skill, candidate, candidateSource, baseline, baselineSource, history }: EvalCompareProps) {
   const [searchParams] = useSearchParams();
   const [openedCaseName, setOpenedCaseName] = useState<string | null>(null);
 
@@ -86,41 +79,11 @@ export function EvalCompare({
         level={2}
       />
 
-      {tab === "summary" && (
-        <CompareSummaryTab
-          candidate={candidate}
-          baseline={comparedBaseline}
-          columns={columns}
-          history={history}
-        />
-      )}
-      {tab === "cases" && (
-        <CompareCasesTab
-          candidate={candidate}
-          baseline={comparedBaseline}
-          columns={columns}
-          diffs={diffs}
-          onOpen={setOpenedCaseName}
-        />
-      )}
-      {tab === "trend" && (
-        <CompareTrendTab
-          skill={skill}
-          candidate={candidate}
-          candidateSource={candidateSource}
-          baselineSource={baselineSource}
-          history={history}
-        />
-      )}
+      {tab === "summary" ? <CompareSummaryTab candidate={candidate} baseline={comparedBaseline} columns={columns} history={history} /> : <></>}
+      {tab === "cases" ? <CompareCasesTab candidate={candidate} baseline={comparedBaseline} columns={columns} diffs={diffs} onOpen={setOpenedCaseName} /> : <></>}
+      {tab === "trend" ? <CompareTrendTab skill={skill} candidate={candidate} candidateSource={candidateSource} baselineSource={baselineSource} history={history} /> : <></>}
 
-      {openedCase !== undefined && (
-        <CaseDrawer
-          diff={openedCase}
-          baselineLabel={baselineLabel}
-          candidateLabel={candidateLabel}
-          onClose={() => setOpenedCaseName(null)}
-        />
-      )}
+      {openedCase !== undefined ? <CaseDrawer diff={openedCase} baselineLabel={baselineLabel} candidateLabel={candidateLabel} onClose={() => setOpenedCaseName(null)} /> : <></>}
     </div>
   );
 }

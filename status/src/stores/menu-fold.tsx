@@ -19,9 +19,7 @@ export function MenuFoldProvider({ children }: { children: ReactNode }) {
     saveFolded(MENU_FOLD_KEY, !isFolded);
   }
 
-  return (
-    <MenuFoldContext.Provider value={{ isFolded, toggle }}>{children}</MenuFoldContext.Provider>
-  );
+  return <MenuFoldContext.Provider value={{ isFolded, toggle }}>{children}</MenuFoldContext.Provider>;
 }
 
 export function useMenuFold(): MenuFold {

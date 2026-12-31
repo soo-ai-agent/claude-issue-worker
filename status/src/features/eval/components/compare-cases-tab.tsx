@@ -4,12 +4,8 @@ import { RateBars } from "@/features/eval/components/rate-bars";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import { getRegressionHotspots, makeJudgeRateRows } from "@/features/eval/utils/compare";
 import matrixStyles from "./case-matrix.module.css";
-import {
-  type CaseDiff,
-  type EvalSummary,
-  type MatrixColumn,
-  MetricUnit,
-} from "@/features/eval/types";
+import { MetricUnit } from "@/features/eval/types";
+import type { CaseDiff, EvalSummary, MatrixColumn } from "@/features/eval/types";
 
 const MAX_HOTSPOTS = 3;
 
@@ -21,13 +17,7 @@ interface CompareCasesTabProps {
   onOpen: (name: string) => void;
 }
 
-export function CompareCasesTab({
-  candidate,
-  baseline,
-  columns,
-  diffs,
-  onOpen,
-}: CompareCasesTabProps) {
+export function CompareCasesTab({ candidate, baseline, columns, diffs, onOpen }: CompareCasesTabProps) {
   return (
     <>
       <Section title="사례 × 채점기" description="사례를 누르면 답과 채점 근거를 봐요.">
@@ -44,7 +34,7 @@ export function CompareCasesTab({
 function RegressionHotspots({ diffs }: { diffs: CaseDiff[] }) {
   const hotspots = getRegressionHotspots(diffs).slice(0, MAX_HOTSPOTS);
   if (hotspots.length === 0) {
-    return null;
+    return <></>;
   }
   const texts = hotspots.map((hotspot) => `${getColumnLabel(hotspot.column)} ${hotspot.count}칸`);
   return (

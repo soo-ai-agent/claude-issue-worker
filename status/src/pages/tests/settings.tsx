@@ -19,12 +19,7 @@ export function TestSettingsRoute() {
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
       <TesterStatus />
-      <SettingsForm
-        title="테스터"
-        description="아래 칸은 직접 고치고 싶을 때만 써요."
-        fields={[...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD]}
-        hasQuickSetup
-      />
+      <SettingsForm title="테스터" description="아래 칸은 직접 고치고 싶을 때만 써요." fields={[...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD]} hasQuickSetup />
       <SavedMeaning />
       <PlaywrightGuide />
     </div>
@@ -38,7 +33,7 @@ function TesterStatus() {
   const settingsQuery = useQuery(settingsFileOptions());
   const surveyQuery = useQuery(repoSurveyOptions());
   if (settingsQuery.data === undefined) {
-    return null;
+    return <></>;
   }
   const missingLabels = getMissingLabels(settingsQuery.data.values);
   const paths = surveyQuery.data?.paths;
@@ -46,17 +41,8 @@ function TesterStatus() {
   const isOn = missingLabels.length === 0 && !isWorkflowMissing;
   return (
     <p className={`${styles.headline} ${styles.body}`} role="status">
-      <StatusBadge
-        tone={isOn ? StatusTone.OK : StatusTone.WAITING}
-        label={isOn ? "테스터가 켜져 있어요" : "테스터가 꺼져 있어요"}
-      />
-      <span>
-        {isWorkflowMissing ? (
-          <WorkflowGuide hasMissingValue={missingLabels.length > 0} />
-        ) : (
-          getStatusText(missingLabels)
-        )}
-      </span>
+      <StatusBadge tone={isOn ? StatusTone.OK : StatusTone.WAITING} label={isOn ? "테스터가 켜져 있어요" : "테스터가 꺼져 있어요"} />
+      <span>{isWorkflowMissing ? <WorkflowGuide hasMissingValue={missingLabels.length > 0} /> : getStatusText(missingLabels)}</span>
     </p>
   );
 }
@@ -72,10 +58,7 @@ function getStatusText(missingLabels: string[]): string {
 function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }) {
   return (
     <>
-      {hasMissingValue
-        ? "켜려면 두 가지가 필요해요. ① 아래 「빠른 설정」으로 값을 채워 저장해요. ②"
-        : " 값은 다 적혀 있고, 남은 것은"}{" "}
-      테스터를 돌리는 파일(<code>claude-test.yml</code>)을 이 저장소의{" "}
+      {hasMissingValue ? "켜려면 두 가지가 필요해요. ① 아래 「빠른 설정」으로 값을 채워 저장해요. ②" : " 값은 다 적혀 있고, 남은 것은"} 테스터를 돌리는 파일(<code>claude-test.yml</code>)을 이 저장소의{" "}
       <code>.github/workflows</code> 폴더에 넣어요.{" "}
       <a href={TEST_WORKFLOW_URL} target="_blank" rel="noreferrer">
         넣을 파일 보기(새 탭)
@@ -89,7 +72,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }) {
 function SavedMeaning() {
   const settingsQuery = useQuery(settingsFileOptions());
   if (settingsQuery.data === undefined) {
-    return null;
+    return <></>;
   }
   const { values } = settingsQuery.data;
   const command = values.CLAUDE_TEST_COMMAND ?? "";
@@ -116,13 +99,10 @@ function SavedMeaning() {
           </dt>
           <dd>
             {captureFolder === "" ? (
-              <span className={meaningStyles.muted}>
-                모으지 않아요. 화면 테스트를 쓸 때만 정해요.
-              </span>
+              <span className={meaningStyles.muted}>모으지 않아요. 화면 테스트를 쓸 때만 정해요.</span>
             ) : (
               <p>
-                테스트가 <code className="data">{captureFolder}</code> 폴더에 남긴 화면 사진을 모아
-                「캡처」 탭에서 보여 줘요.
+                테스트가 <code className="data">{captureFolder}</code> 폴더에 남긴 화면 사진을 모아 「캡처」 탭에서 보여 줘요.
               </p>
             )}
           </dd>
@@ -133,9 +113,7 @@ function SavedMeaning() {
 }
 
 function NotSet() {
-  return (
-    <span className={meaningStyles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>
-  );
+  return <span className={meaningStyles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>;
 }
 
 function CommandMeaning({ command }: { command: string }) {
@@ -170,13 +148,9 @@ function PlaywrightGuide() {
     <details className={`${styles.body} ${styles.devNote}`}>
       <summary>개발자용: 화면 테스트(Playwright)를 직접 설정하려면</summary>
       <p className={styles.body}>검사 명령은 이렇게 써요.</p>
-      <pre className={styles.command}>
-        {"npm ci && npx playwright install --with-deps chromium && npx playwright test"}
-      </pre>
+      <pre className={styles.command}>{"npm ci && npx playwright install --with-deps chromium && npx playwright test"}</pre>
       <p className={styles.body}>
-        <code>playwright.config.ts</code> 의 <code>use.screenshot</code> 을 <code>"on"</code> 으로
-        두고 <code>outputDir</code> 을 캡처 폴더와 같게 하면, 테스트마다 남은 그림을 캡처 탭에서
-        봐요.
+        <code>playwright.config.ts</code> 의 <code>use.screenshot</code> 을 <code>"on"</code> 으로 두고 <code>outputDir</code> 을 캡처 폴더와 같게 하면, 테스트마다 남은 그림을 캡처 탭에서 봐요.
       </p>
     </details>
   );

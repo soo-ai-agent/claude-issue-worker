@@ -1,12 +1,7 @@
 import { CLAUDE_MODELS } from "@/config/claude";
 import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
-import {
-  checkNonNegativeNumber,
-  checkPositiveInteger,
-  checkRatio,
-  checkTimeZone,
-} from "@/features/settings/utils/setting-checks";
+import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
 interface AutomationGroup {
   part: AutomationPart;
@@ -17,10 +12,7 @@ interface AutomationGroup {
 }
 
 function makeModelOptions(defaultModel: string): SettingOption[] {
-  return [
-    { value: "", label: `${defaultModel} (기본)` },
-    ...CLAUDE_MODELS.map(({ value }) => ({ value, label: value })),
-  ];
+  return [{ value: "", label: `${defaultModel} (기본)` }, ...CLAUDE_MODELS.map(({ value }) => ({ value, label: value }))];
 }
 
 const BEFORE_PR_FIELDS: SettingField[] = [
@@ -198,8 +190,7 @@ export const AUTOMATION_GROUPS: AutomationGroup[] = [
     part: "merge",
     tab: "자동 병합",
     title: "자동 병합",
-    description:
-      "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요. 병합하기 전에 바뀐 양, 고친 경로 같은 조건을 살피는데, 이 검사를 「병합 관문」이라고 해요.",
+    description: "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요. 병합하기 전에 바뀐 양, 고친 경로 같은 조건을 살피는데, 이 검사를 「병합 관문」이라고 해요.",
     fields: MERGE_FIELDS,
   },
   {

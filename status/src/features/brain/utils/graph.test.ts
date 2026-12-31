@@ -9,10 +9,7 @@ function note(path: string, linkedNames: string[]): BrainNote {
 }
 
 test("이름으로 링크를 찾고, 없는 노트는 유령 노드로, 양쪽 링크는 선 하나로 만든다", () => {
-  const graph = buildGraph([
-    note("brain/Main.md", ["adr-001", "없는 노트"]),
-    note("brain/ADR/ADR-001.md", ["Main", "ADR-001"]),
-  ]);
+  const graph = buildGraph([note("brain/Main.md", ["adr-001", "없는 노트"]), note("brain/ADR/ADR-001.md", ["Main", "ADR-001"])]);
   expect(graph.edges).toEqual([
     { source: "brain/Main.md", target: "brain/ADR/ADR-001.md" },
     { source: "brain/Main.md", target: "ghost:없는 노트" },

@@ -3,12 +3,8 @@ import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { FixSkillButton } from "@/features/eval/components/fix-skill-button";
 import styles from "./eval-board.module.css";
-import {
-  type CaseDiff,
-  type EvalSource,
-  EvalSourceKind,
-  type EvalSummary,
-} from "@/features/eval/types";
+import { EvalSourceKind } from "@/features/eval/types";
+import type { CaseDiff, EvalSource, EvalSummary } from "@/features/eval/types";
 import { StatusTone } from "@/types/shared";
 
 interface CompareSummaryProps {
@@ -24,18 +20,7 @@ interface CompareSummaryProps {
   casesTabTo: string | null;
 }
 
-export function CompareSummary({
-  skill,
-  candidate,
-  candidateSource,
-  candidateLabel,
-  baseline,
-  baselineSource,
-  baselineLabel,
-  canCompare,
-  diffs,
-  casesTabTo,
-}: CompareSummaryProps) {
+export function CompareSummary({ skill, candidate, candidateSource, candidateLabel, baseline, baselineSource, baselineLabel, canCompare, diffs, casesTabTo }: CompareSummaryProps) {
   const regressionCount = countRegressions(diffs);
   const isReviewNeeded = regressionCount > 0 || candidate.partial;
   // 실패 로그는 기본 브랜치의 최신 결과에만 있다
@@ -49,42 +34,45 @@ export function CompareSummary({
         <div className={styles.summaryMain}>
           <h3>
             <code>{skill}</code>
-            {isBaselineLatest && baseline !== null && (
+            {isBaselineLatest && baseline !== null ? (
               <span className={styles.route}>
                 기준 <code>{baselineLabel}</code>
               </span>
+            ) : (
+              <></>
             )}
-            {isLatest && (
+            {isLatest ? (
               <span className={styles.route}>
                 후보 <code>{candidateLabel}</code>
               </span>
+            ) : (
+              <></>
             )}
           </h3>
           <div className={styles.summaryMeta}>
-            <StatusBadge
-              tone={isReviewNeeded ? StatusTone.FAILED : StatusTone.OK}
-              label={isReviewNeeded ? `검토 필요 · 회귀 ${regressionCount}` : "통과"}
-            />
+            <StatusBadge tone={isReviewNeeded ? StatusTone.FAILED : StatusTone.OK} label={isReviewNeeded ? `검토 필요 · 회귀 ${regressionCount}` : "통과"} />
             <span className={styles.condition}>
               {candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회
             </span>
           </div>
         </div>
-        {isLatest && hasFailure && (
+        {isLatest && hasFailure ? (
           <span className={styles.fix}>
             <FixSkillButton skill={skill} />
           </span>
+        ) : (
+          <></>
         )}
       </div>
-      {canCompare && (
-        <Verdict diffs={diffs} baselineLabel={baselineLabel} casesTabTo={casesTabTo} />
-      )}
-      {candidate.partial && (
+      {canCompare ? <Verdict diffs={diffs} baselineLabel={baselineLabel} casesTabTo={casesTabTo} /> : <></>}
+      {candidate.partial ? (
         <p className={styles.warn}>
           <strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.
         </p>
+      ) : (
+        <></>
       )}
-      {!canCompare && <CannotCompareNotice candidate={candidate} baseline={baseline} />}
+      {!canCompare ? <CannotCompareNotice candidate={candidate} baseline={baseline} /> : <></>}
     </section>
   );
 }
@@ -111,14 +99,14 @@ function Verdict({ diffs, baselineLabel, casesTabTo }: VerdictProps) {
   const caseNames = regressedDiffs.map((diff) => diff.evalCase.name).join(", ");
   return (
     <p className={styles.verdictLine}>
-      기준 <code>{baselineLabel}</code> 결과보다{" "}
-      <span className="data">{countRegressions(diffs)}</span>칸 떨어졌어요:{" "}
-      <span className="data">{caseNames}</span>.
-      {casesTabTo !== null && (
+      기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{countRegressions(diffs)}</span>칸 떨어졌어요: <span className="data">{caseNames}</span>.
+      {casesTabTo !== null ? (
         <>
           {" "}
           <Link to={casesTabTo}>사례 탭에서 근거 보기</Link>
         </>
+      ) : (
+        <></>
       )}
     </p>
   );
@@ -136,15 +124,13 @@ function CannotCompareNotice({ candidate, baseline }: CannotCompareNoticeProps) 
   if (candidate.partial || baseline.partial) {
     return (
       <p className={styles.warn}>
-        <strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라
-        일부 사례만 돌았어요.
+        <strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.
       </p>
     );
   }
   return (
     <p className={styles.warn}>
-      <strong>주의</strong>조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점{" "}
-      {baseline.judgeModel} · {baseline.runs}회예요.
+      <strong>주의</strong>조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점 {baseline.judgeModel} · {baseline.runs}회예요.
     </p>
   );
 }

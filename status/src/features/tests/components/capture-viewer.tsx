@@ -1,11 +1,5 @@
-import {
-  type KeyboardEvent,
-  type SyntheticEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, SyntheticEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import styles from "@/features/tests/components/capture-viewer.module.css";
@@ -97,13 +91,7 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.dialog}
-      aria-labelledby={titleId}
-      onCancel={closeByEscape}
-      onKeyDown={moveByArrowKey}
-    >
+    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={closeByEscape} onKeyDown={moveByArrowKey}>
       <header className={styles.head}>
         <div className={styles.names}>
           <h3 id={titleId} className={styles.title}>
@@ -121,14 +109,9 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
             ← 이전
           </Button>
           <span className={styles.count} aria-live="polite">
-            <span className="data-muted">{index + 1}</span> /{" "}
-            <span className="data-muted">{images.length}</span>
+            <span className="data-muted">{index + 1}</span> / <span className="data-muted">{images.length}</span>
           </span>
-          <Button
-            disabled={index === images.length - 1}
-            onClick={() => move(1)}
-            aria-label="다음 그림"
-          >
+          <Button disabled={index === images.length - 1} onClick={() => move(1)} aria-label="다음 그림">
             다음 →
           </Button>
         </div>
@@ -140,11 +123,7 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
             실제 크기
           </Button>
           {/* 끝에서 disabled 로 바꾸면 키보드 포커스가 버튼에서 떨어진다 */}
-          <Button
-            aria-disabled={isSmallest}
-            onClick={() => zoomBy(1 / ZOOM_STEP)}
-            aria-label="더 작게"
-          >
+          <Button aria-disabled={isSmallest} onClick={() => zoomBy(1 / ZOOM_STEP)} aria-label="더 작게">
             −
           </Button>
           <span className={styles.count} aria-live="polite">
@@ -154,28 +133,16 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
             +
           </Button>
         </div>
-        {url !== null && (
+        {url !== null ? (
           <a className={styles.origin} href={url} target="_blank" rel="noopener noreferrer">
             새 탭에서 원본 열기
           </a>
+        ) : (
+          <></>
         )}
       </div>
-      <div
-        ref={stageRef}
-        className={styles.stage}
-        data-fit={getStageFit()}
-        tabIndex={0}
-        role="group"
-        aria-label="그림. 크게 볼 때는 방향키로 움직여요"
-      >
-        {url !== null && (
-          <img
-            ref={imageRef}
-            src={url}
-            alt={`${image.title} 화면 캡처`}
-            style={zoom === null ? undefined : { width: image.width * zoom }}
-          />
-        )}
+      <div ref={stageRef} className={styles.stage} data-fit={getStageFit()} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
+        {url !== null ? <img ref={imageRef} src={url} alt={`${image.title} 화면 캡처`} style={zoom === null ? undefined : { width: image.width * zoom }} /> : <></>}
       </div>
     </dialog>
   );

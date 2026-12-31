@@ -1,10 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import {
-  disableAutomation,
-  dispatchWorkflowOptions,
-  enableAutomation,
-} from "@/features/dashboard/api/automation";
+import { disableAutomation, dispatchWorkflowOptions, enableAutomation } from "@/features/dashboard/api/automation";
 import { installCheckOptions } from "@/lib/github/setup";
 
 export function useChangeAutomation() {

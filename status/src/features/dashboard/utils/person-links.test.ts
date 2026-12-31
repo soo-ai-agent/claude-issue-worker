@@ -2,12 +2,8 @@ import { expect, test } from "vitest";
 
 import { findPersonGuide } from "./person";
 import { PersonAction } from "./person-guide-text";
-import {
-  type PersonLink,
-  findFirstPersonLink,
-  makeIssuePersonLinks,
-  makePersonLinks,
-} from "./person-links";
+import { findFirstPersonLink, makeIssuePersonLinks, makePersonLinks } from "./person-links";
+import type { PersonLink } from "./person-links";
 import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
 
@@ -28,10 +24,7 @@ function labels(links: PersonLink[]): string[] {
 
 test("목록에서는 이유 보기를, 이슈 화면에서는 이유가 없을 때만 역할별 기록을 둔다", () => {
   expect(labels(makePersonLinks(ACTIONS, 7))).toEqual(["이유 보기", "코멘트 남기기"]);
-  expect(labels(makeIssuePersonLinks(ACTIONS, 7, null))).toEqual([
-    "역할별 기록 보기",
-    "코멘트 남기기",
-  ]);
+  expect(labels(makeIssuePersonLinks(ACTIONS, 7, null))).toEqual(["역할별 기록 보기", "코멘트 남기기"]);
   expect(labels(makeIssuePersonLinks(ACTIONS, 7, WHY))).toEqual(["코멘트 남기기"]);
 });
 

@@ -6,13 +6,8 @@ import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
-import {
-  DRAFT_STATE_TEXT,
-  DraftState,
-  type DraftSummary,
-  canRemoveDraft,
-  getDraftThreadPath,
-} from "@/features/dashboard/utils/draft-threads";
+import { DRAFT_STATE_TEXT, DraftState, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
+import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { StatusTone } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
@@ -61,13 +56,7 @@ export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTab
         <thead>
           <tr>
             <th scope="col" className={styles.check}>
-              <input
-                type="checkbox"
-                aria-label="보이는 대화 모두 고르기"
-                checked={isAllPicked}
-                disabled={removableIds.length === 0}
-                onChange={switchAllPicks}
-              />
+              <input type="checkbox" aria-label="보이는 대화 모두 고르기" checked={isAllPicked} disabled={removableIds.length === 0} onChange={switchAllPicks} />
             </th>
             <th scope="col">제목</th>
             <th scope="col">상태</th>
@@ -81,16 +70,11 @@ export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTab
         </thead>
         <tbody>
           {drafts.map((draft) => (
-            <DraftRow
-              key={draft.id}
-              draft={draft}
-              isPicked={pickedIds.includes(draft.id)}
-              onToggle={() => switchPick(draft.id)}
-            />
+            <DraftRow key={draft.id} draft={draft} isPicked={pickedIds.includes(draft.id)} onToggle={() => switchPick(draft.id)} />
           ))}
         </tbody>
       </table>
-      {drafts.length === 0 && <div className={tableStyles.empty}>{emptyMessage}</div>}
+      {drafts.length === 0 ? <div className={tableStyles.empty}>{emptyMessage}</div> : <></>}
     </div>
   );
 }
@@ -132,9 +116,7 @@ function DraftRow({ draft, isPicked, onToggle }: DraftRowProps) {
       </td>
       <td>
         <div className={tableStyles.actions}>
-          {draft.issueNumber !== null && (
-            <Link to={getIssuePath(draft.issueNumber, "overview")}>#{draft.issueNumber} 보기</Link>
-          )}
+          {draft.issueNumber !== null ? <Link to={getIssuePath(draft.issueNumber, "overview")}>#{draft.issueNumber} 보기</Link> : <></>}
           <Link to={getDraftThreadPath(draft.id)}>{OPEN_LINK_TEXT[draft.state]}</Link>
         </div>
       </td>

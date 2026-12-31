@@ -1,13 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  getDeltaSign,
-  makeChangeText,
-  makeDeltaText,
-  makeFixIssue,
-  makePercentText,
-  makeValueText,
-} from "./eval";
+import { getDeltaSign, makeChangeText, makeDeltaText, makeFixIssue, makePercentText, makeValueText } from "./eval";
 import { MetricUnit } from "@/features/eval/types";
 
 test("점수와 변화를 %, %p 로 적는다", () => {

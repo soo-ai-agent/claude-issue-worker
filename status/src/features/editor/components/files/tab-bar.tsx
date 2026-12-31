@@ -12,16 +12,11 @@ interface TabBarProps extends OpenTabsProps {
 export function TabBar({ isListFolded, onToggleList, ...tabsProps }: TabBarProps) {
   return (
     <div className={styles.tabBar}>
-      <Button
-        className={styles.fold}
-        aria-expanded={!isListFolded}
-        aria-controls="files-list"
-        onClick={onToggleList}
-      >
+      <Button className={styles.fold} aria-expanded={!isListFolded} aria-controls="files-list" onClick={onToggleList}>
         <Icon name={isListFolded ? IconName.UNFOLD : IconName.FOLD} />
         {isListFolded ? "파일 목록 펴기" : "파일 목록 접기"}
       </Button>
-      {tabsProps.tabs.length > 0 && <OpenTabs {...tabsProps} />}
+      {tabsProps.tabs.length > 0 ? <OpenTabs {...tabsProps} /> : <></>}
     </div>
   );
 }
@@ -113,33 +108,20 @@ interface OpenTabProps {
   onClose: () => void;
 }
 
-function OpenTab({
-  path,
-  isSelected,
-  hasDraft,
-  canClose,
-  itemRef,
-  buttonRef,
-  onSelect,
-  onClose,
-}: OpenTabProps) {
+function OpenTab({ path, isSelected, hasDraft, canClose, itemRef, buttonRef, onSelect, onClose }: OpenTabProps) {
   const fileName = path.slice(path.lastIndexOf("/") + 1);
   return (
     <li ref={itemRef} data-current={isSelected ? "" : undefined}>
-      <Button
-        ref={buttonRef}
-        className={styles.tab}
-        title={path}
-        aria-current={isSelected ? "true" : undefined}
-        onClick={onSelect}
-      >
+      <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected ? "true" : undefined} onClick={onSelect}>
         <span className="data">{fileName}</span>
-        {hasDraft && <span className={styles.editing}>고치는 중</span>}
+        {hasDraft ? <span className={styles.editing}>고치는 중</span> : <></>}
       </Button>
-      {canClose && (
+      {canClose ? (
         <Button className={styles.close} aria-label={`${path} 탭 닫기`} onClick={onClose}>
           ×
         </Button>
+      ) : (
+        <></>
       )}
     </li>
   );

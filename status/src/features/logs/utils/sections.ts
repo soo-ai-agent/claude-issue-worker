@@ -14,16 +14,7 @@ export enum LineKind {
 }
 
 const SECTION_START = "── ";
-const GIT_LINE_STARTS = [
-  "To ",
-  "From ",
-  "remote:",
-  "Switched to ",
-  "Already up to date",
-  "branch '",
-  " * branch",
-  " * [new",
-];
+const GIT_LINE_STARTS = ["To ", "From ", "remote:", "Switched to ", "Already up to date", "branch '", " * branch", " * [new"];
 // 예: 「   0c8f190..d35ca74  claude/issue-7 -> claude/issue-7」
 export const COMMIT_RANGE_PATTERN = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
 const TEST_LINE_STARTS = ["✔", "ℹ", "> ", "테스트 명령 종료 코드"];

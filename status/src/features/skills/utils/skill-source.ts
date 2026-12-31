@@ -1,12 +1,6 @@
 import { hasSameNames, isRefName } from "@/features/skills/utils/shared-skills";
-import {
-  type RankedCandidate,
-  type RepoCandidate,
-  type SkillConnection,
-  type VersionChoice,
-  VersionKind,
-  type VersionTag,
-} from "@/features/skills/types";
+import { VersionKind } from "@/features/skills/types";
+import type { RankedCandidate, RepoCandidate, SkillConnection, VersionChoice, VersionTag } from "@/features/skills/types";
 
 export const CANDIDATE_PAGE_SIZE = 100;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
@@ -70,12 +64,7 @@ export function isSameConnection(saved: SkillConnection, picked: SkillConnection
   return saved.ref === picked.ref && hasSameNames(saved.groups, picked.groups);
 }
 
-export function getVersionKind(
-  value: string,
-  defaultBranch: string,
-  branches: string[],
-  tags: string[],
-): VersionKind {
+export function getVersionKind(value: string, defaultBranch: string, branches: string[], tags: string[]): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }

@@ -97,9 +97,9 @@ function PrCaptures({ pr }: { pr: number }) {
   return (
     <>
       <RefetchFailure isRefetchError={resultQuery.isRefetchError} />
-      {result !== null && <ResultHead result={result} />}
-      {hasNoCapture && <NoCaptures title="이 PR 에는 볼 캡처가 없어요." />}
-      {result !== null && <CaptureList pr={pr} result={result} />}
+      {result !== null ? <ResultHead result={result} /> : <></>}
+      {hasNoCapture ? <NoCaptures title="이 PR 에는 볼 캡처가 없어요." /> : <></>}
+      {result !== null ? <CaptureList pr={pr} result={result} /> : <></>}
     </>
   );
 }
@@ -115,15 +115,19 @@ function ResultHead({ result }: { result: TestResult }) {
           {getShortTimeText(result.at)}
         </time>
       </span>
-      {result.captures.length > 0 && (
+      {result.captures.length > 0 ? (
         <span className={styles.muted}>
           캡처 <span className="data-muted">{result.captures.length}장</span> · 누르면 크게 봐요
         </span>
+      ) : (
+        <></>
       )}
-      {result.run !== null && (
+      {result.run !== null ? (
         <a href={getRunUrl(result.run)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 보기(새 탭)
         </a>
+      ) : (
+        <></>
       )}
     </div>
   );

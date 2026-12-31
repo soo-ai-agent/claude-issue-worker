@@ -22,11 +22,7 @@ export function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
-export function getContentsPath(
-  path: string,
-  ref: string | null,
-  repositoryApiUrl: string = "",
-): string {
+export function getContentsPath(path: string, ref: string | null, repositoryApiUrl: string = ""): string {
   const query = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
   return `${repositoryApiUrl}/contents/${encodePath(path)}${query}`;
 }
@@ -36,8 +32,7 @@ export function getGitHubFileUrl(ref: string, path: string): string {
 }
 
 // 예: logo.png
-const BINARY_PATTERN =
-  /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
+const BINARY_PATTERN = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
 
 export function isBinaryPath(path: string): boolean {
   return BINARY_PATTERN.test(path);
@@ -70,11 +65,7 @@ async function readTextFile(request: Promise<FileContent>): Promise<TextFile | n
   return { text: readBase64Text(file.content), sha: file.sha };
 }
 
-export async function getTextFile(
-  path: string,
-  ref: string | null,
-  repositoryApiUrl: string = "",
-): Promise<TextFile | null> {
+export async function getTextFile(path: string, ref: string | null, repositoryApiUrl: string = ""): Promise<TextFile | null> {
   return readTextFile(api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl)));
 }
 

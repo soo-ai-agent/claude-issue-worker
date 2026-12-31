@@ -17,15 +17,7 @@ interface SelectableCodeProps {
   onRangeChange: (range: LineRange | null) => void;
 }
 
-export function SelectableCode({
-  detail,
-  path,
-  codeVersion,
-  rows,
-  label,
-  range,
-  onRangeChange,
-}: SelectableCodeProps) {
+export function SelectableCode({ detail, path, codeVersion, rows, label, range, onRangeChange }: SelectableCodeProps) {
   // 줄을 바꿔 고르면 요청 칸이 새로 열리므로 쓰던 글을 여기서 지킨다
   const [requestText, setRequestText] = useState("");
   const [formFocus, setFormFocus] = useState<FormFocus>("field");
@@ -85,24 +77,20 @@ export function SelectableCode({
   return (
     <div className={styles.code} role="group" aria-label={label}>
       <p className="sr-only" role="status">
-        {foundRange !== null &&
-          `${getRangeLabel(foundRange)}을 골랐어요. 바로 아래 칸에 어떻게 고칠지 적어 주세요.`}
+        {foundRange !== null && `${getRangeLabel(foundRange)}을 골랐어요. 바로 아래 칸에 어떻게 고칠지 적어 주세요.`}
       </p>
-      {range !== null && !isRangeFound && (
+      {range !== null && !isRangeFound ? (
         <p className={styles.missing} role="status">
-          그 뒤로 코드가 바뀌어 {getRangeLabel(range)}을 찾지 못했어요. 지금 코드에서 다시 골라
-          주세요.
+          그 뒤로 코드가 바뀌어 {getRangeLabel(range)}을 찾지 못했어요. 지금 코드에서 다시 골라 주세요.
         </p>
+      ) : (
+        <></>
       )}
       {rows.map((row, index) => {
         const isPicked = isRowInRange(row, foundRange);
         return (
           <Fragment key={index}>
-            <div
-              className={styles.row}
-              data-diff={row.kind}
-              data-picked={isPicked ? "" : undefined}
-            >
+            <div className={styles.row} data-diff={row.kind} data-picked={isPicked ? "" : undefined}>
               {row.lineNumber === null || !canPick ? (
                 <span className={styles.number} data-line={row.lineNumber ?? undefined}>
                   {row.lineNumber}
@@ -119,7 +107,7 @@ export function SelectableCode({
               )}
               <span className={styles.text}>{row.shownText}</span>
             </div>
-            {foundRange !== null && row.lineNumber === foundRange.end && (
+            {foundRange !== null && row.lineNumber === foundRange.end ? (
               <CodeRequestForm
                 key={getRangeParam(foundRange)}
                 detail={detail}
@@ -134,6 +122,8 @@ export function SelectableCode({
                 onGrowDown={makeRangeChange({ ...foundRange, end: foundRange.end + 1 }, "down")}
                 onClose={closeForm}
               />
+            ) : (
+              <></>
             )}
           </Fragment>
         );
@@ -151,14 +141,7 @@ interface LineNumberButtonProps {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-function LineNumberButton({
-  ref,
-  lineNumber,
-  isPicked,
-  isTabStop,
-  onPick,
-  onKeyDown,
-}: LineNumberButtonProps) {
+function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick, onKeyDown }: LineNumberButtonProps) {
   return (
     <Button
       ref={ref}

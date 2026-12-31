@@ -10,11 +10,7 @@ import styles from "@/features/skills/components/skills-card.module.css";
 import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import {
-  getNewNameProblem,
-  makePurposeTemplate,
-  makeSkillTemplate,
-} from "@/features/skills/utils/shared-skills";
+import { getNewNameProblem, makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 import { SkillAction } from "@/features/skills/types";
 
 const DEFAULT_GROUP = "common";
@@ -89,36 +85,20 @@ export function NewSkillRoute() {
         </label>
         <label className={styles.field}>
           이름
-          <input
-            required
-            placeholder="예: my-skill"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
+          <input required placeholder="예: my-skill" value={name} onChange={(event) => setName(event.target.value)} />
         </label>
       </div>
       <label className={styles.field}>
         설명
-        <input
-          required
-          placeholder="언제 이 스킬을 쓰는지 한 줄로 적어요."
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
+        <input required placeholder="언제 이 스킬을 쓰는지 한 줄로 적어요." value={description} onChange={(event) => setDescription(event.target.value)} />
       </label>
-      <span className={styles.description}>
-        틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.
-      </span>
-      {nameProblem !== null && <p role="alert">{nameProblem}</p>}
+      <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
+      {nameProblem !== null ? <p role="alert">{nameProblem}</p> : <></>}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
         <Link className="button" to={SKILLS_LIST_PATH}>
           {saving.isSuccess ? "목록으로 돌아가기" : "취소"}
         </Link>
-        <Button
-          type="submit"
-          data-variant="primary"
-          disabled={saving.isPending || saving.isSuccess}
-        >
+        <Button type="submit" data-variant="primary" disabled={saving.isPending || saving.isSuccess}>
           PR 올리기
         </Button>
       </div>

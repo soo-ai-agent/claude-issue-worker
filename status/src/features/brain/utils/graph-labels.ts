@@ -13,11 +13,7 @@ interface LabelBox {
   height: number;
 }
 
-export function pickLabelledIds(
-  nodes: GraphNode[],
-  points: Map<string, Point>,
-  hubId: string | undefined,
-): Set<string> {
+export function pickLabelledIds(nodes: GraphNode[], points: Map<string, Point>, hubId: string | undefined): Set<string> {
   // brain-graph.module.css 의 .label 글자 크기와 같아야 한다
   const isNarrowScreen = window.matchMedia("(max-width: 600px)").matches;
   const normalSize = isNarrowScreen ? 26 : 12;

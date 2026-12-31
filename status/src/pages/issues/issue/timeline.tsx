@@ -5,10 +5,7 @@ import { TimelineEventList } from "@/features/dashboard/components/timeline/time
 import { TimelineList } from "@/features/dashboard/components/timeline/timeline-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
-import {
-  groupEventsByDay,
-  makeIssueTimelineEvents,
-} from "@/features/dashboard/utils/timeline-events";
+import { groupEventsByDay, makeIssueTimelineEvents } from "@/features/dashboard/utils/timeline-events";
 import type { IssueDetail } from "@/types/shared";
 
 export function IssueTimelineRoute() {
@@ -20,13 +17,7 @@ export function IssueTimelineRoute() {
     state: getDetailStage(detail),
   };
   return (
-    <Section
-      card={false}
-      divided
-      hideTitle
-      title="타임라인"
-      description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요."
-    >
+    <Section card={false} divided hideTitle title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
       <TimelineList days={days} cards={[card]} />
       <div className={styles.days}>
         {days.map((day) => (

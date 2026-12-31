@@ -12,10 +12,7 @@ const SLASH_BEFORE_CURSOR = /(?:^|\n)\/([A-Za-z0-9_.-]*)$/;
 // 명령만 적은 글. 예: "/model opus", "/clear"
 const COMMAND_ONLY = /^\/(model|effort|skills|clear)(?:\s+(\S+))?$/;
 
-export function makeSlashItems(
-  skills: { name: string; description: string }[],
-  canClear: boolean,
-): SlashItem[] {
+export function makeSlashItems(skills: { name: string; description: string }[], canClear: boolean): SlashItem[] {
   const commands = COMMANDS.filter((item) => canClear || item.command !== CommandName.CLEAR);
   const skillItems = skills.map(({ name, description }) => ({ name, description, command: null }));
   return [...commands, ...skillItems];
@@ -37,11 +34,7 @@ export function filterSlashItems(items: SlashItem[], word: string): SlashItem[] 
   return [...starting, ...others];
 }
 
-export function replaceSlashWord(
-  text: string,
-  cursor: number,
-  replacement: string,
-): { text: string; cursor: number } {
+export function replaceSlashWord(text: string, cursor: number, replacement: string): { text: string; cursor: number } {
   const word = findSlashWord(text, cursor) ?? "";
   const start = cursor - word.length - 1;
   return {

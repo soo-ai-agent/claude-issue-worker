@@ -1,10 +1,7 @@
 import { makeSpentTimeText } from "@/features/logs/utils/logs";
 import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
-import {
-  readFailedTests,
-  readUnmetCriteria,
-  type TestStep,
-} from "@/features/tests/utils/test-report";
+import { readFailedTests, readUnmetCriteria } from "@/features/tests/utils/test-report";
+import type { TestStep } from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -85,16 +82,13 @@ export function readVerdict(word: string): TestVerdict {
 
 export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
-  const marked = comments.findLast((comment) =>
-    comment.body.includes(`<!-- claude-run:${run.id} -->`),
-  );
+  const marked = comments.findLast((comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
   return marked ?? findOldCommentByTime(run, comments);
 }
 
 function findOldCommentByTime(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   const start = Date.parse(run.run_started_at);
-  const end =
-    run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
+  const end = run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
   return comments.find((comment) => {
     const hasMark = comment.body.includes("<!-- claude-run:");
     const createdTime = Date.parse(comment.created_at);

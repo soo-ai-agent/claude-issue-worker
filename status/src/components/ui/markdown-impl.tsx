@@ -40,10 +40,7 @@ const ALLOWED_HTML: SanitizeSchema = {
   },
 };
 
-type PreviewOptions = Pick<
-  ComponentProps<typeof MDEditor.Markdown>,
-  "pluginsFilter" | "urlTransform"
->;
+type PreviewOptions = Pick<ComponentProps<typeof MDEditor.Markdown>, "pluginsFilter" | "urlTransform">;
 
 const SAFE_PREVIEW: PreviewOptions = {
   pluginsFilter: (type, plugins) => {
@@ -68,12 +65,7 @@ function getSafeUrl(url: string, attribute: string): string | undefined {
 
 export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
   return (
-    <div
-      className={styles.view}
-      data-compact={compact ? "" : undefined}
-      data-inline={inline ? "" : undefined}
-      onClick={openLink}
-    >
+    <div className={styles.view} data-compact={compact ? "" : undefined} data-inline={inline ? "" : undefined} onClick={openLink}>
       <MDEditor.Markdown source={text} {...SAFE_PREVIEW} />
     </div>
   );

@@ -24,14 +24,9 @@ const ROLE_WORKFLOWS = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow
 const DISPATCH_RUN_COUNT = 10;
 
 export async function getRoleRuns(): Promise<WorkflowRun[]> {
-  const requests = [
-    ...ROLE_WORKFLOWS.map((workflow) => getWorkflowRuns(workflow, ROLE_RUN_COUNT)),
-    getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT),
-  ];
+  const requests = [...ROLE_WORKFLOWS.map((workflow) => getWorkflowRuns(workflow, ROLE_RUN_COUNT)), getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT)];
   const lists = await Promise.all(requests);
-  return lists
-    .flat()
-    .toSorted((left, right) => right.run_started_at.localeCompare(left.run_started_at));
+  return lists.flat().toSorted((left, right) => right.run_started_at.localeCompare(left.run_started_at));
 }
 
 function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
@@ -50,10 +45,7 @@ async function checkPersonReply(issue: Issue): Promise<boolean> {
   return hasPersonReply(comments);
 }
 
-async function getRepliedIssueNumbers(
-  issues: Issue[],
-  pullRequests: PullRequest[],
-): Promise<number[]> {
+async function getRepliedIssueNumbers(issues: Issue[], pullRequests: PullRequest[]): Promise<number[]> {
   const waitingIssues = issues.filter((issue) => isWaitingForReply(issue, pullRequests));
   const hasReplies = await Promise.all(waitingIssues.map(checkPersonReply));
   const repliedIssues = waitingIssues.filter((_issue, index) => hasReplies[index]);
@@ -63,9 +55,7 @@ async function getRepliedIssueNumbers(
 export async function getBoard(): Promise<Board> {
   const [open, closed, pullRequests, runs] = await Promise.all([
     api.get<Issue[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100"),
-    api.get<Issue[]>(
-      `/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`,
-    ),
+    api.get<Issue[]>(`/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`),
     api.get<PullRequest[]>("/pulls?state=open&per_page=100"),
     getRoleRuns(),
   ]);

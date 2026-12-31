@@ -9,12 +9,8 @@ import styles from "@/features/dashboard/components/timeline/timeline-list.modul
 import { Progress, type TimelineEvent, type TimelineLane } from "@/features/dashboard/types";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
-import {
-  type TimeAxis,
-  getAxisPercent,
-  getLaneName,
-  groupNearEvents,
-} from "@/features/dashboard/utils/timeline-chart";
+import { getAxisPercent, getLaneName, groupNearEvents } from "@/features/dashboard/utils/timeline-chart";
+import type { TimeAxis } from "@/features/dashboard/utils/timeline-chart";
 import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
 
@@ -37,27 +33,14 @@ export function TimelineLaneRow({ lane, axis, now, minMarkerGapMs }: TimelineLan
     <div className={styles.lane}>
       <LaneLabel lane={lane} />
       <div className={styles.track}>
-        <span
-          className={styles.now}
-          style={{ left: getAxisPercent(axis, now) }}
-          aria-hidden="true"
-        />
-        <span
-          className={styles.bar}
-          data-tone={state === undefined ? undefined : getStageTone(state)}
-          style={{ left: barLeft, width: `calc(${barRight} - ${barLeft})` }}
-        />
+        <span className={styles.now} style={{ left: getAxisPercent(axis, now) }} aria-hidden="true" />
+        <span className={styles.bar} data-tone={state === undefined ? undefined : getStageTone(state)} style={{ left: barLeft, width: `calc(${barRight} - ${barLeft})` }} />
         {groupNearEvents(lane.events, minMarkerGapMs).map((events) => {
           const left = getAxisPercent(axis, Date.parse(events[0].time));
           return events.length === 1 ? (
             <EventMarker key={getEventKey(events[0])} event={events[0]} left={left} />
           ) : (
-            <EventGroupMarker
-              key={getEventKey(events[0])}
-              events={events}
-              left={left}
-              laneName={getLaneName(lane)}
-            />
+            <EventGroupMarker key={getEventKey(events[0])} events={events} left={left} laneName={getLaneName(lane)} />
           );
         })}
       </div>
@@ -91,11 +74,7 @@ function LaneLabel({ lane }: { lane: TimelineLane }) {
   }
   return (
     <span className={styles.label}>
-      <Link
-        className={styles.issueLink}
-        to={getIssuePath(issue.number, "overview")}
-        aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
-      >
+      <Link className={styles.issueLink} to={getIssuePath(issue.number, "overview")} aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}>
         {name}
         {title}
       </Link>
@@ -106,16 +85,7 @@ function LaneLabel({ lane }: { lane: TimelineLane }) {
 
 function EventMarker({ event, left }: { event: TimelineEvent; left: string }) {
   const text = `${getClockText(event.time)} ${event.actor} - ${event.text}`;
-  return (
-    <a
-      className={styles.marker}
-      data-actor={event.actor}
-      href={event.url}
-      style={{ left }}
-      title={text}
-      aria-label={text}
-    />
-  );
+  return <a className={styles.marker} data-actor={event.actor} href={event.url} style={{ left }} title={text} aria-label={text} />;
 }
 
 interface EventGroupMarkerProps {
@@ -129,25 +99,13 @@ function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps) {
   const summary = `${getClockText(events[0].time)}부터 기록 ${events.length}개`;
   return (
     <>
-      <Button
-        className={styles.group}
-        style={{ left }}
-        title={summary}
-        aria-label={`${summary} 보기`}
-        popoverTarget={popoverId}
-      >
+      <Button className={styles.group} style={{ left }} title={summary} aria-label={`${summary} 보기`} popoverTarget={popoverId}>
         {events.length}
       </Button>
-      <div
-        id={popoverId}
-        className={styles.popover}
-        popover="auto"
-        aria-label={`${laneName} ${summary}`}
-      >
+      <div id={popoverId} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
         <div className={styles.popoverHead}>
           <strong>
-            <span className="data">{laneName}</span> 기록{" "}
-            <span className="data">{events.length}</span>개
+            <span className="data">{laneName}</span> 기록 <span className="data">{events.length}</span>개
           </strong>
           <Button popoverTarget={popoverId} popoverTargetAction="hide">
             닫기

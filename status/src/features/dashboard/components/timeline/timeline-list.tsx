@@ -4,22 +4,10 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TimelineLaneRow } from "@/features/dashboard/components/timeline/timeline-lane-row";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
-import {
-  Actor,
-  type IssueCard,
-  type TimelineDay,
-  type TimelineEvent,
-  TimeUnit,
-} from "@/features/dashboard/types";
-import {
-  type TimeAxis,
-  getAxisPercent,
-  getAxisRatio,
-  getDefaultUnit,
-  makeColumnText,
-  makeTimeAxis,
-  makeTimelineLanes,
-} from "@/features/dashboard/utils/timeline-chart";
+import { Actor, TimeUnit } from "@/features/dashboard/types";
+import type { IssueCard, TimelineDay, TimelineEvent } from "@/features/dashboard/types";
+import { getAxisPercent, getAxisRatio, getDefaultUnit, makeColumnText, makeTimeAxis, makeTimelineLanes } from "@/features/dashboard/utils/timeline-chart";
+import type { TimeAxis } from "@/features/dashboard/utils/timeline-chart";
 
 const COLUMN_WIDTH_PX = 96;
 const MIN_MARKER_GAP_PX = 24;
@@ -64,12 +52,7 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: Issu
         <ActorLegend />
         <div className={styles.units} role="group" aria-label="시간 단위">
           {Object.values(TimeUnit).map((option) => (
-            <Button
-              key={option}
-              className={styles.unitButton}
-              aria-pressed={unit === option}
-              onClick={() => setUnit(option)}
-            >
+            <Button key={option} className={styles.unitButton} aria-pressed={unit === option} onClick={() => setUnit(option)}>
               {option}
             </Button>
           ))}
@@ -82,13 +65,7 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: Issu
             <AxisLabels axis={axis} unit={unit} />
           </div>
           {makeTimelineLanes(events, cards).map((lane) => (
-            <TimelineLaneRow
-              key={lane.key}
-              lane={lane}
-              axis={axis}
-              now={now}
-              minMarkerGapMs={minMarkerGapMs}
-            />
+            <TimelineLaneRow key={lane.key} lane={lane} axis={axis} now={now} minMarkerGapMs={minMarkerGapMs} />
           ))}
         </div>
       </div>

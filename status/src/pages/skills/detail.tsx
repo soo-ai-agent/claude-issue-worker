@@ -66,24 +66,12 @@ export function SkillDetailRoute() {
       <div className={styles.documents}>
         <Section title="SKILL.md" description="Claude 가 읽고 따르는 규칙이에요.">
           <div className={documentStyles.body}>
-            <SkillFile
-              repo={repo}
-              readRef={readRef}
-              folder={skill.path}
-              fileName="SKILL.md"
-              editPath={editPath}
-            />
+            <SkillFile repo={repo} readRef={readRef} folder={skill.path} fileName="SKILL.md" editPath={editPath} />
           </div>
         </Section>
         <Section title="PURPOSE.md" description="사람이 읽는 근거예요.">
           <div className={documentStyles.body}>
-            <SkillFile
-              repo={repo}
-              readRef={readRef}
-              folder={skill.path}
-              fileName="PURPOSE.md"
-              editPath={editPath}
-            />
+            <SkillFile repo={repo} readRef={readRef} folder={skill.path} fileName="PURPOSE.md" editPath={editPath} />
           </div>
         </Section>
       </div>
@@ -107,32 +95,17 @@ function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
 
   return (
     <>
-      <Button
-        data-variant="danger"
-        disabled={saving.isPending || saving.isSuccess}
-        onClick={() => setIsConfirming(true)}
-      >
+      <Button data-variant="danger" disabled={saving.isPending || saving.isSuccess} onClick={() => setIsConfirming(true)}>
         지우기
       </Button>
       <SkillPullLink saving={saving} />
-      {isConfirming && (
-        <ConfirmDialog
-          title={`${skill.name} 스킬을 지울까요?`}
-          confirmLabel="지우기 PR 올리기"
-          isPending={saving.isPending}
-          onClose={closeConfirm}
-          onConfirm={openPull}
-        >
-          <p>
-            {skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로
-            써요.
-          </p>
-          {usingParts.length > 0 && (
-            <p className={cardStyles.warn}>
-              늘 읽는 곳: {usingParts.join(", ")}. 설정 › 스킬에서도 빼 주세요.
-            </p>
-          )}
+      {isConfirming ? (
+        <ConfirmDialog title={`${skill.name} 스킬을 지울까요?`} confirmLabel="지우기 PR 올리기" isPending={saving.isPending} onClose={closeConfirm} onConfirm={openPull}>
+          <p>{skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로 써요.</p>
+          {usingParts.length > 0 ? <p className={cardStyles.warn}>늘 읽는 곳: {usingParts.join(", ")}. 설정 › 스킬에서도 빼 주세요.</p> : <></>}
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </>
   );
@@ -160,13 +133,7 @@ function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps
   }
   const title = file === null ? `${fileName} 파일이 없어요.` : `${fileName} 파일이 비어 있어요.`;
   if (editPath === undefined) {
-    return (
-      <EmptyState
-        compact
-        title={title}
-        description="스킬 저장소에서 이 파일을 채우면 여기에 보여요."
-      />
-    );
+    return <EmptyState compact title={title} description="스킬 저장소에서 이 파일을 채우면 여기에 보여요." />;
   }
   return (
     <EmptyState

@@ -12,11 +12,7 @@ function makeWorkflow(file: string, state: string): Workflow {
   return { id: 1, name: file, path: `.github/workflows/${file}`, state } as Workflow;
 }
 
-const REQUIRED_WORKFLOWS = [
-  makeWorkflow("claude-dispatch.yml", "active"),
-  makeWorkflow("claude-work.yml", "active"),
-  makeWorkflow("claude-review.yml", "active"),
-];
+const REQUIRED_WORKFLOWS = [makeWorkflow("claude-dispatch.yml", "active"), makeWorkflow("claude-work.yml", "active"), makeWorkflow("claude-review.yml", "active")];
 
 const TESTER_ON = makeWorkflow("claude-test.yml", "active");
 

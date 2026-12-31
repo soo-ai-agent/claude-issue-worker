@@ -14,17 +14,8 @@ export function FileGroups({ files }: { files: CatalogFile[] }) {
   }
   return (
     <>
-      <FileGroup
-        title={`화면 테스트 ${countTests(screenFiles)}개`}
-        description="실제 브라우저로 화면을 눌러 보며 확인해요."
-        hasCaptureLink
-        files={screenFiles}
-      />
-      <FileGroup
-        title={`기본 테스트 ${countTests(basicFiles)}개`}
-        description="화면 없이 계산과 규칙이 맞는지 확인해요."
-        files={basicFiles}
-      />
+      <FileGroup title={`화면 테스트 ${countTests(screenFiles)}개`} description="실제 브라우저로 화면을 눌러 보며 확인해요." hasCaptureLink files={screenFiles} />
+      <FileGroup title={`기본 테스트 ${countTests(basicFiles)}개`} description="화면 없이 계산과 규칙이 맞는지 확인해요." files={basicFiles} />
     </>
   );
 }
@@ -42,16 +33,11 @@ interface FileGroupProps {
 
 function FileGroup({ title, description, hasCaptureLink = false, files }: FileGroupProps) {
   if (files.length === 0) {
-    return null;
+    return <></>;
   }
   const captureLink = <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link>;
   return (
-    <Section
-      title={title}
-      description={description}
-      card={false}
-      actions={hasCaptureLink ? captureLink : undefined}
-    >
+    <Section title={title} description={description} card={false} actions={hasCaptureLink ? captureLink : undefined}>
       <div className={styles.files}>
         {files.map((file) => (
           <FileCard key={file.path} file={file} />
@@ -68,8 +54,7 @@ function FileCard({ file }: { file: CatalogFile }) {
     <details className={styles.file} open={file.tests.length <= OPEN_LIMIT}>
       <summary className={styles.fileHead}>
         <h4>
-          <span className={styles.label}>파일</span>{" "}
-          <span className={styles.path}>{file.path}</span>
+          <span className={styles.label}>파일</span> <span className={styles.path}>{file.path}</span>
         </h4>
         <span className={styles.count}>
           테스트 <span className="data-muted">{file.tests.length}</span>개
@@ -94,17 +79,17 @@ function TestItem({ test }: { test: CatalogTest }) {
   return (
     <li className={styles.test}>
       <p className={styles.name}>
-        {test.groups.length > 0 && (
-          <span className={styles.group}>{test.groups.join(" › ")} › </span>
-        )}
+        {test.groups.length > 0 ? <span className={styles.group}>{test.groups.join(" › ")} › </span> : <></>}
         {test.name}
-        {test.isSkipped && (
+        {test.isSkipped ? (
           <span className={styles.skipped} title="코드에서 꺼 둔 테스트라 돌지 않아요">
             건너뜀
           </span>
+        ) : (
+          <></>
         )}
       </p>
-      {test.steps.length > 0 && <Steps steps={test.steps} pr={test.pr} />}
+      {test.steps.length > 0 ? <Steps steps={test.steps} pr={test.pr} /> : <></>}
     </li>
   );
 }
@@ -118,10 +103,12 @@ export function Steps({ steps, pr }: { steps: string[]; pr: number | null }) {
           <li key={index}>{step}</li>
         ))}
       </ol>
-      {pr !== null && (
+      {pr !== null ? (
         <span className={styles.source}>
           PR <span className="data-muted">#{pr}</span> 보고에서
         </span>
+      ) : (
+        <></>
       )}
     </div>
   );

@@ -59,9 +59,7 @@ export interface GitHubTest {
 
 async function getGitHubTest(): Promise<GitHubTest> {
   const repository = await getRepository();
-  const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(
-    `${GITHUB_API}/rate_limit`,
-  );
+  const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(`${GITHUB_API}/rate_limit`);
   return { repository, remaining: rate.remaining, limit: rate.limit };
 }
 
@@ -95,9 +93,7 @@ function getSkillRoots(addDirs: string): string[] {
 }
 
 async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
-  const lists = await Promise.all(
-    getSkillRoots(addDirs).map((root) => getFolderEntries(root, null)),
-  );
+  const lists = await Promise.all(getSkillRoots(addDirs).map((root) => getFolderEntries(root, null)));
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
     const isFound = folders.some((folder) => folder.name === entry.name);

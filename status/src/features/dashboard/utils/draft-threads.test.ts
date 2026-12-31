@@ -5,15 +5,9 @@ import { type Thread, type Turn, TurnState } from "@/types/shared";
 import type { WorkflowRun } from "@/types/github";
 
 const NOW = Date.parse("2026-01-01T00:10:00Z");
-const DRAFT =
-  "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
+const DRAFT = "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
 
-function turn(
-  run: number,
-  state: TurnState,
-  reply: string = "",
-  at: string = "2026-01-01T00:00:00Z",
-): Turn {
+function turn(run: number, state: TurnState, reply: string = "", at: string = "2026-01-01T00:00:00Z"): Turn {
   return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "" };
 }
 

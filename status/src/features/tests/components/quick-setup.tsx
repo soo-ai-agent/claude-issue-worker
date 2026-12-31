@@ -5,11 +5,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { QuickSetupValues } from "@/features/tests/components/quick-setup-values";
 import type { SetupOption } from "@/features/tests/utils/setup-options";
-import {
-  isSameSetting,
-  isTesterWorking,
-  TESTER_SETTINGS,
-} from "@/features/tests/utils/tester-settings";
+import { isSameSetting, isTesterWorking, TESTER_SETTINGS } from "@/features/tests/utils/tester-settings";
 import { makeSetupAdvice, type SetupAdvice } from "@/features/tests/utils/tester-setup";
 import { repoSurveyOptions } from "@/lib/github/tests";
 import styles from "./quick-setup.module.css";
@@ -41,12 +37,7 @@ export function QuickSetup({ form }: { form: QuickSetupForm }) {
       <h4 id={titleId} className={styles.title}>
         빠른 설정
       </h4>
-      <Advice
-        advice={makeSetupAdvice(surveyQuery.data ?? null)}
-        isReadFailed={surveyQuery.isError}
-        form={form}
-        groupName={titleId}
-      />
+      <Advice advice={makeSetupAdvice(surveyQuery.data ?? null)} isReadFailed={surveyQuery.isError} form={form} groupName={titleId} />
     </section>
   );
 }
@@ -61,9 +52,7 @@ interface AdviceProps {
 function Advice({ advice, isReadFailed, form, groupName }: AdviceProps) {
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [pickedId, setPickedId] = useState<string>();
-  const picked =
-    advice.options.find((option) => option.id === pickedId) ??
-    findDefaultOption(advice, form.savedValues);
+  const picked = advice.options.find((option) => option.id === pickedId) ?? findDefaultOption(advice, form.savedValues);
 
   const isDone = picked !== undefined && isSameOption(picked, form.savedValues);
   const isFilled = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
@@ -113,39 +102,29 @@ function Advice({ advice, isReadFailed, form, groupName }: AdviceProps) {
           {note}
         </p>
       ))}
-      {advice.options.length > 1 && (
-        <Choices groupName={groupName} advice={advice} pickedId={picked?.id} onPick={setPickedId} />
-      )}
-      {picked !== undefined && !isDone && (
+      {advice.options.length > 1 ? <Choices groupName={groupName} advice={advice} pickedId={picked?.id} onPick={setPickedId} /> : <></>}
+      {picked !== undefined && !isDone ? (
         <>
-          <QuickSetupValues
-            option={picked}
-            matchedFiles={advice.matchedFiles}
-            savedValues={form.savedValues}
-          />
-          {picked.caution !== undefined && <p className={styles.caution}>{picked.caution}</p>}
+          <QuickSetupValues option={picked} matchedFiles={advice.matchedFiles} savedValues={form.savedValues} />
+          {picked.caution !== undefined ? <p className={styles.caution}>{picked.caution}</p> : <></>}
         </>
+      ) : (
+        <></>
       )}
       <div className={styles.actions}>
-        {isFilled && (
-          <Button
-            key="save"
-            type="submit"
-            data-variant="primary"
-            aria-disabled={form.isSaving}
-            autoFocus
-          >
+        {isFilled ? (
+          <Button key="save" type="submit" data-variant="primary" aria-disabled={form.isSaving} autoFocus>
             채운 값 저장
           </Button>
+        ) : (
+          <></>
         )}
-        {canFill && (
-          <Button
-            key="fill"
-            data-variant={isTesterWorking(form.savedValues) ? undefined : "primary"}
-            onClick={() => form.fillFields(getChangedValues(picked, form.savedValues))}
-          >
+        {canFill ? (
+          <Button key="fill" data-variant={isTesterWorking(form.savedValues) ? undefined : "primary"} onClick={() => form.fillFields(getChangedValues(picked, form.savedValues))}>
             이대로 채우기
           </Button>
+        ) : (
+          <></>
         )}
         <p ref={statusRef} tabIndex={-1} aria-live="polite" className={getStatusClass()}>
           {getStatusText()}
@@ -160,19 +139,19 @@ function ProjectNote({ advice, isReadFailed }: { advice: SetupAdvice; isReadFail
     return (
       <p className={styles.lead}>
         이 저장소는 <strong>{advice.project} 프로젝트</strong>로 보여요.{" "}
-        {advice.evidence.length > 0 && (
+        {advice.evidence.length > 0 ? (
           <span className={styles.evidence}>
             찾은 파일: <span className="data">{advice.evidence.join(", ")}</span>
           </span>
+        ) : (
+          <></>
         )}
       </p>
     );
   }
   return (
     <p className={styles.lead}>
-      {isReadFailed
-        ? "저장소를 읽지 못했어요. 잠시 뒤 새로 고쳐 주세요. 급하면 아래에서 직접 골라도 돼요."
-        : "어떤 프로젝트인지 알아내지 못했어요. 아래에서 이 저장소와 가장 가까운 것을 골라 주세요."}
+      {isReadFailed ? "저장소를 읽지 못했어요. 잠시 뒤 새로 고쳐 주세요. 급하면 아래에서 직접 골라도 돼요." : "어떤 프로젝트인지 알아내지 못했어요. 아래에서 이 저장소와 가장 가까운 것을 골라 주세요."}
     </p>
   );
 }
@@ -190,28 +169,16 @@ function Choices({ groupName, advice, pickedId, onPick }: ChoicesProps) {
       <legend>어떤 테스트로 확인할까요?</legend>
       {advice.options.map((option) => (
         <label key={option.id}>
-          <input
-            type="radio"
-            name={groupName}
-            checked={option.id === pickedId}
-            onChange={() => onPick(option.id)}
-          />
+          <input type="radio" name={groupName} checked={option.id === pickedId} onChange={() => onPick(option.id)} />
           {option.label}
         </label>
       ))}
-      {advice.project === null && (
-        <p className={styles.note}>
-          잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.
-        </p>
-      )}
+      {advice.project === null ? <p className={styles.note}>잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.</p> : <></>}
     </fieldset>
   );
 }
 
-function findDefaultOption(
-  advice: SetupAdvice,
-  savedValues: Record<string, string>,
-): SetupOption | undefined {
+function findDefaultOption(advice: SetupAdvice, savedValues: Record<string, string>): SetupOption | undefined {
   if (advice.project === null) {
     return undefined;
   }
@@ -223,10 +190,7 @@ function isSameOption(option: SetupOption, values: Record<string, string>): bool
   return Object.keys(getChangedValues(option, values)).length === 0;
 }
 
-function getChangedValues(
-  option: SetupOption,
-  values: Record<string, string>,
-): Record<string, string> {
+function getChangedValues(option: SetupOption, values: Record<string, string>): Record<string, string> {
   const changedValues: Record<string, string> = {};
   for (const { name } of TESTER_SETTINGS) {
     const next = option.values[name];

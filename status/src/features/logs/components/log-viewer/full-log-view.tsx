@@ -19,10 +19,12 @@ export function LogBody({ text, limit, compact, wrap }: LogBodyProps) {
   const hiddenCount = Math.max(0, entries.length - limit);
   return (
     <>
-      {hiddenCount > 0 && (
+      {hiddenCount > 0 ? (
         <p className={styles.note}>
           앞의 {hiddenCount}개 항목은 줄이고 마지막 {limit}개만 보여요. 전체는 다운로드해서 보세요.
         </p>
+      ) : (
+        <></>
       )}
       <div className={styles.terminal} data-wrap={wrap ? undefined : "false"}>
         {entries.slice(hiddenCount).map((entry, index) => (
@@ -40,18 +42,14 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
   const isTitleCut = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
   const title = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
   return (
-    <div
-      className={styles.entry}
-      data-kind={entry.kind}
-      data-error={entry.isError ? "true" : undefined}
-    >
+    <div className={styles.entry} data-kind={entry.kind} data-error={entry.isError ? "true" : undefined}>
       <div className={styles.head}>
         <span className={styles.dot} aria-hidden="true">
           ⏺
         </span>
         <span className={styles.title}>{title}</span>
       </div>
-      {entry.body !== "" && <LogOutput entry={entry} compact={compact} />}
+      {entry.body !== "" ? <LogOutput entry={entry} compact={compact} /> : <></>}
     </div>
   );
 }
@@ -73,19 +71,17 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }) {
           <div className={styles.line}>{makeDiffCountText(lines)}</div>
         ) : (
           shownLines.map((line, index) => (
-            <div
-              key={index}
-              className={styles.line}
-              data-diff={entry.isDiff ? findDiffKind(line) : undefined}
-            >
+            <div key={index} className={styles.line} data-diff={entry.isDiff ? findDiffKind(line) : undefined}>
               {line}
             </div>
           ))
         )}
-        {hiddenCount > 0 && (
+        {hiddenCount > 0 ? (
           <Button className={styles.more} onClick={() => setIsExpanded(true)}>
             … {hiddenCount}줄 더 보기
           </Button>
+        ) : (
+          <></>
         )}
       </div>
     </div>

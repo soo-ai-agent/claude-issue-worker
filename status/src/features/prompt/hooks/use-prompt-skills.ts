@@ -20,16 +20,12 @@ export function usePromptSkills(part: AgentPart, isListNeeded: boolean): PromptS
   const settingsQuery = useQuery(settingsFileOptions());
   const values = settingsQuery.data?.values ?? {};
   const canReadList = isListNeeded && settingsQuery.data !== undefined;
-  const localQuery = useQuery(
-    localSkillsOptions(canReadList ? (values.CLAUDE_ADD_DIRS ?? "") : undefined),
-  );
+  const localQuery = useQuery(localSkillsOptions(canReadList ? (values.CLAUDE_ADD_DIRS ?? "") : undefined));
   const { repo, groups, repository, shared } = useReadSkillsConnection(canReadList ? values : {});
 
   const sharedSkills = shared.status === "success" ? shared.data : [];
   const isRepositoryFound = repository.status === "success" && repository.data !== null;
-  const isSharedPending =
-    repo !== "" &&
-    (repository.status === "pending" || (isRepositoryFound && shared.status === "pending"));
+  const isSharedPending = repo !== "" && (repository.status === "pending" || (isRepositoryFound && shared.status === "pending"));
   const failedLoad = [repository, shared].find((loaded) => loaded.status === "error");
 
   const modelSetting = part === AgentPart.WORK ? "CLAUDE_WORK_MODEL" : "CLAUDE_WORKSPACE_MODEL";

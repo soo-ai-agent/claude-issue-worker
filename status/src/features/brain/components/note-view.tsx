@@ -45,10 +45,10 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
         {" · "}
         <Link to={getFilesPath(null, { path })}>파일에서 고치기</Link>
       </p>
-      {properties.length > 0 && <Properties properties={properties} />}
-      {bodyQuery.isPending && <QueryLoading />}
-      {bodyQuery.isLoadingError && <QueryErrorNotice error={bodyQuery.error} />}
-      {bodyQuery.data !== undefined && (
+      {properties.length > 0 ? <Properties properties={properties} /> : <></>}
+      {bodyQuery.isPending ? <QueryLoading /> : <></>}
+      {bodyQuery.isLoadingError ? <QueryErrorNotice error={bodyQuery.error} /> : <></>}
+      {bodyQuery.data !== undefined ? (
         <section
           className={styles.markdown}
           onClick={openLink}
@@ -57,10 +57,10 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
             __html: makeNoteHtml(bodyQuery.data, name, properties.length > 0, notes),
           }}
         />
+      ) : (
+        <></>
       )}
-      {note !== undefined && (
-        <Footer wordCount={note.wordCount} backlinks={backlinks} onOpen={onOpen} />
-      )}
+      {note !== undefined ? <Footer wordCount={note.wordCount} backlinks={backlinks} onOpen={onOpen} /> : <></>}
     </article>
   );
 }
@@ -94,22 +94,14 @@ function Chips({ name, values }: { name: string; values: string[] }) {
   );
 }
 
-function Footer({
-  wordCount,
-  backlinks,
-  onOpen,
-}: {
-  wordCount: number;
-  backlinks: string[];
-  onOpen: (path: string) => void;
-}) {
+function Footer({ wordCount, backlinks, onOpen }: { wordCount: number; backlinks: string[]; onOpen: (path: string) => void }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerHead}>
         <h4 className={styles.footerTitle}>이 노트를 가리키는 노트 {backlinks.length}개</h4>
         <p className={styles.counts}>{wordCount.toLocaleString("ko-KR")} 단어</p>
       </div>
-      {backlinks.length > 0 && (
+      {backlinks.length > 0 ? (
         <ul className={styles.backlinks} aria-label="이 노트를 링크한 노트">
           {backlinks.map((backlink) => (
             <li key={backlink}>
@@ -117,6 +109,8 @@ function Footer({
             </li>
           ))}
         </ul>
+      ) : (
+        <></>
       )}
     </footer>
   );

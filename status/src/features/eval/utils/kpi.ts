@@ -1,19 +1,8 @@
-import {
-  CRITERIA,
-  ROUNDING_ERROR,
-  getAverage,
-  getCriterionScore,
-} from "@/features/eval/utils/compare";
+import { CRITERIA, ROUNDING_ERROR, getAverage, getCriterionScore } from "@/features/eval/utils/compare";
 import { isRatio } from "@/features/eval/utils/eval";
 import { makeTrendPoints } from "@/features/eval/utils/history";
-import {
-  type EvalPoint,
-  type EvalSummary,
-  type Kpi,
-  KpiKey,
-  MetricUnit,
-  Signal,
-} from "@/features/eval/types";
+import { KpiKey, MetricUnit, Signal } from "@/features/eval/types";
+import type { EvalPoint, EvalSummary, Kpi } from "@/features/eval/types";
 
 interface KpiSpec {
   key: KpiKey;
@@ -39,8 +28,7 @@ const KPI_SPECS: KpiSpec[] = [
     key: KpiKey.CRITERION_SCORE,
     unit: MetricUnit.SCORE,
     isHigherBetter: true,
-    getValue: (point) =>
-      getAverage(CRITERIA.map((criterion) => getCriterionScore(point.criteria, criterion))),
+    getValue: (point) => getAverage(CRITERIA.map((criterion) => getCriterionScore(point.criteria, criterion))),
   },
   {
     key: KpiKey.JUDGE_REPRO,
@@ -62,11 +50,7 @@ const KPI_SPECS: KpiSpec[] = [
   },
 ];
 
-export function makeKpis(
-  candidate: EvalSummary,
-  baseline: EvalSummary | null,
-  history: EvalPoint[],
-): Kpi[] {
+export function makeKpis(candidate: EvalSummary, baseline: EvalSummary | null, history: EvalPoint[]): Kpi[] {
   const points = makeTrendPoints(history, candidate);
   const canTellNoise = candidate.runs > 1 || history.length > 1;
   return KPI_SPECS.map((spec) => {
@@ -79,19 +63,12 @@ export function makeKpis(
       unit: spec.unit,
       isHigherBetter: spec.isHigherBetter,
       trend: points.map((point) => spec.getValue(point)),
-      signal: isRatio(spec.unit)
-        ? getSignal(candidateValue, baselineValue, candidate.margin, canTellNoise)
-        : null,
+      signal: isRatio(spec.unit) ? getSignal(candidateValue, baselineValue, candidate.margin, canTellNoise) : null,
     };
   });
 }
 
-export function getSignal(
-  candidate: number | null,
-  baseline: number | null,
-  margin: number,
-  canTellNoise: boolean,
-): Signal | null {
+export function getSignal(candidate: number | null, baseline: number | null, margin: number, canTellNoise: boolean): Signal | null {
   if (candidate === null || baseline === null || !canTellNoise) {
     return null;
   }

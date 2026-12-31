@@ -5,10 +5,7 @@ export type LineStamp = LineChange | "editing" | null;
 
 const TONE_MAX = 4;
 
-export function makeChangeByLine(
-  ranges: LineHistoryRange[],
-  lineCount: number,
-): Map<number, LineChange> {
+export function makeChangeByLine(ranges: LineHistoryRange[], lineCount: number): Map<number, LineChange> {
   const changeByLine = new Map<number, LineChange>();
   for (const range of ranges) {
     const lastLine = Math.min(range.endLine, lineCount);
@@ -19,11 +16,7 @@ export function makeChangeByLine(
   return changeByLine;
 }
 
-export function makeLineStamps(
-  originalLines: string[],
-  changeByLine: Map<number, LineChange>,
-  currentLines: string[],
-): LineStamp[] {
+export function makeLineStamps(originalLines: string[], changeByLine: Map<number, LineChange>, currentLines: string[]): LineStamp[] {
   const stamps: LineStamp[] = [];
   let originalLine = 1;
   for (const line of compareLines(originalLines, currentLines)) {

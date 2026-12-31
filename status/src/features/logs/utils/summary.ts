@@ -1,27 +1,11 @@
 import { RoleKey } from "@/config/engine";
 import { parseLog } from "@/features/logs/utils/logs";
-import {
-  makeClaudeSummary,
-  makeEvalDoneText,
-  makeWorkspaceDoneText,
-} from "@/features/logs/utils/role-summary/claude";
-import {
-  makeCleanupDoneText,
-  makeCleanupSummary,
-} from "@/features/logs/utils/role-summary/cleanup";
-import {
-  makeDispatchDoneText,
-  makeDispatchSummary,
-} from "@/features/logs/utils/role-summary/dispatch";
-import {
-  makeReviewerDoneText,
-  makeReviewerSummary,
-} from "@/features/logs/utils/role-summary/reviewer";
-import {
-  type RoleSummary,
-  getLastLine,
-  readValues,
-} from "@/features/logs/utils/role-summary/shared";
+import { makeClaudeSummary, makeEvalDoneText, makeWorkspaceDoneText } from "@/features/logs/utils/role-summary/claude";
+import { makeCleanupDoneText, makeCleanupSummary } from "@/features/logs/utils/role-summary/cleanup";
+import { makeDispatchDoneText, makeDispatchSummary } from "@/features/logs/utils/role-summary/dispatch";
+import { makeReviewerDoneText, makeReviewerSummary } from "@/features/logs/utils/role-summary/reviewer";
+import { getLastLine, readValues } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import { makeTesterDoneText, makeTesterSummary } from "@/features/logs/utils/role-summary/tester";
 import { makeWatchDoneText, makeWatchSummary } from "@/features/logs/utils/role-summary/watch";
 import { makeWorkerDoneText, makeWorkerSummary } from "@/features/logs/utils/role-summary/worker";
@@ -89,19 +73,13 @@ function makeDoneTextFromOldLog(role: string, lines: string[]): string {
 const ISSUE_NUMBER_PATTERN = /(?:^issue|이슈) #(\d+)/;
 
 export function readIssueNumbers(lines: string[]): number[] {
-  const handledLines = lines.filter(
-    (line) => !line.includes("건너뜀") && !line.includes("그대로 둬요"),
-  );
+  const handledLines = lines.filter((line) => !line.includes("건너뜀") && !line.includes("그대로 둬요"));
   const numbers = readValues(handledLines, ISSUE_NUMBER_PATTERN).map(Number);
   return [...new Set(numbers)].sort((left, right) => left - right);
 }
 
 // 주기 점검은 자주 돌아 다른 역할의 자리를 다 차지하므로 따로 센다
-export function pickSummaryFiles<T extends { role: string }>(
-  files: T[],
-  max: number,
-  periodicMax: number,
-): T[] {
+export function pickSummaryFiles<T extends { role: string }>(files: T[], max: number, periodicMax: number): T[] {
   const normalFiles = files.filter((file) => !isPeriodicRole(file.role));
   const periodicFiles = files.filter((file) => isPeriodicRole(file.role));
   return [...normalFiles.slice(0, max), ...periodicFiles.slice(0, periodicMax)];

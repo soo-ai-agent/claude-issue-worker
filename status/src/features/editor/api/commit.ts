@@ -5,10 +5,8 @@ import { api } from "@/lib/api-client";
 import { ApiError, InputError } from "@/lib/api-error";
 import { encodePath } from "@/lib/github/contents";
 
-const BRANCH_GONE =
-  "작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.";
-const BRANCH_MOVED =
-  "그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.";
+const BRANCH_GONE = "작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.";
+const BRANCH_MOVED = "그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.";
 
 export class BranchRefusedError extends InputError {
   reason: string;
@@ -74,9 +72,7 @@ export async function commitFiles({ branch, baseSha, message, files }: NewCommit
 }
 
 async function createTree(head: string, files: CommitFileInput[]): Promise<string> {
-  const headCommit = await api.get<{ tree: { sha: string } }>(
-    `/git/commits/${encodeURIComponent(head)}`,
-  );
+  const headCommit = await api.get<{ tree: { sha: string } }>(`/git/commits/${encodeURIComponent(head)}`);
   const entries: { path: string; mode: string; type: string; sha: string }[] = [];
   // GitHub 은 쓰는 요청을 동시에 여러 개 보내면 막을 수 있어 차례로 보낸다
   for (const file of files) {

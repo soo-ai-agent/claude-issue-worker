@@ -48,25 +48,12 @@ describe("splitSections 단계", () => {
   });
 
   it("단계 줄이 없는 예전 일꾼 로그는 계획 다음 호출을 구현으로 불러요", () => {
-    const sections = splitSections(
-      makeLogLines([
-        "── 계획을 세워요",
-        "→ Read  src/cart.js",
-        "✅ 완료  (턴 4)",
-        "→ Edit  src/cart.js",
-        "✅ 완료  (턴 9)",
-      ]),
-    );
-    expect(sections.map((section) => section.title)).toEqual([
-      "계획을 세워요 · Claude 호출 1",
-      "구현 · Claude 호출 2",
-    ]);
+    const sections = splitSections(makeLogLines(["── 계획을 세워요", "→ Read  src/cart.js", "✅ 완료  (턴 4)", "→ Edit  src/cart.js", "✅ 완료  (턴 9)"]));
+    expect(sections.map((section) => section.title)).toEqual(["계획을 세워요 · Claude 호출 1", "구현 · Claude 호출 2"]);
   });
 
   it("「✅ 완료」가 아닌 ✅ 줄(채점 결과 「✅ 통과」)은 Claude 호출로 세지 않아요", () => {
-    const sections = splitSections(
-      makeLogLines(["Report: report.html", "## Eval", "", "✅ 통과", "", "| 기준 | 지금 |"]),
-    );
+    const sections = splitSections(makeLogLines(["Report: report.html", "## Eval", "", "✅ 통과", "", "| 기준 | 지금 |"]));
     expect(sections.map((section) => section.title)).toEqual(["진행"]);
   });
 

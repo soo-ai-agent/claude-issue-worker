@@ -2,12 +2,7 @@ import { getFilesPath } from "@/config/paths";
 import { CodeView } from "@/features/editor/types";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 
-export function makeFileParams(
-  path: string,
-  range: LineRange | null,
-  view: CodeView,
-  isAllEdited: boolean,
-): Record<string, string> {
+export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {
   const params: Record<string, string> = { path };
   if (range !== null) {
     params.lines = getRangeParam(range);
@@ -21,12 +16,6 @@ export function makeFileParams(
   return params;
 }
 
-export function getCodePath(
-  branch: string | null,
-  path: string,
-  range: LineRange | null,
-  view: CodeView = CodeView.CODE,
-  isAllEdited: boolean = false,
-): string {
+export function getCodePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAllEdited: boolean = false): string {
   return getFilesPath(branch, makeFileParams(path, range, view, isAllEdited));
 }

@@ -20,16 +20,9 @@ interface CompareTrendTabProps {
   history: EvalPoint[];
 }
 
-export function CompareTrendTab({
-  skill,
-  candidate,
-  candidateSource,
-  baselineSource,
-  history,
-}: CompareTrendTabProps) {
+export function CompareTrendTab({ skill, candidate, candidateSource, baselineSource, history }: CompareTrendTabProps) {
   const sharedCondition = findSharedCondition(history);
-  const hasOtherCondition =
-    sharedCondition !== null && sharedCondition !== makeConditionText(candidate);
+  const hasOtherCondition = sharedCondition !== null && sharedCondition !== makeConditionText(candidate);
 
   const resultPaths = [getResultPath(skill, candidateSource)];
   if (baselineSource !== null) {
@@ -39,16 +32,10 @@ export function CompareTrendTab({
 
   return (
     <>
-      <Section
-        title="회차별 추이"
-        description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요."
-      >
+      <Section title="회차별 추이" description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요.">
         <TrendChart points={makeTrendPoints(history, candidate)} />
       </Section>
-      <Section
-        title="회차별 점수 표"
-        description={hasOtherCondition ? `조건: ${sharedCondition}` : undefined}
-      >
+      <Section title="회차별 점수 표" description={hasOtherCondition ? `조건: ${sharedCondition}` : undefined}>
         <HistoryTable history={history} hasConditionColumn={sharedCondition === null} />
       </Section>
       <details className={styles.sourceFold}>
@@ -99,7 +86,7 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
             <th scope="col" className={styles.num}>
               종합 점수
             </th>
-            {hasConditionColumn && <th scope="col">조건</th>}
+            {hasConditionColumn ? <th scope="col">조건</th> : <></>}
             <th scope="col" className={styles.num}>
               비용
             </th>
@@ -107,12 +94,7 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
         </thead>
         <tbody>
           {newestFirst.map((point, index) => (
-            <HistoryRow
-              key={point.sha}
-              point={point}
-              before={newestFirst[index + 1]}
-              hasConditionColumn={hasConditionColumn}
-            />
+            <HistoryRow key={point.sha} point={point} before={newestFirst[index + 1]} hasConditionColumn={hasConditionColumn} />
           ))}
         </tbody>
       </table>
@@ -145,7 +127,7 @@ function HistoryRow({ point, before, hasConditionColumn }: HistoryRowProps) {
       <td className={styles.num}>
         <strong>{makePercentText(point.overall)}</strong>
       </td>
-      {hasConditionColumn && <td>{makeConditionText(point)}</td>}
+      {hasConditionColumn ? <td>{makeConditionText(point)}</td> : <></>}
       <td className={styles.num}>${point.costUsd.toFixed(2)}</td>
     </tr>
   );

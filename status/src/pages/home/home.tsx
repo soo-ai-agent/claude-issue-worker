@@ -8,13 +8,7 @@ import noticeStyles from "@/components/query/query-notice.module.css";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  AUTOMATION_PATH,
-  NEW_ISSUE_PATH,
-  RECOMMEND_ISSUE_PATH,
-  SETTINGS_SYSTEM_PATH,
-  getIssuePath,
-} from "@/config/paths";
+import { AUTOMATION_PATH, NEW_ISSUE_PATH, RECOMMEND_ISSUE_PATH, SETTINGS_SYSTEM_PATH, getIssuePath } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/home/home-board.module.css";
 import { ReasonItems } from "@/features/dashboard/components/person-todo";
@@ -66,7 +60,7 @@ export function HomeRoute() {
       <Headline cards={cards} todoCards={todoCards} isAutomationOn={isAutomationOn} />
       <InstallNotice runs={boardQuery.data.runs} />
 
-      {hasTodos && (
+      {hasTodos ? (
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
             {todos.map((item) => (
@@ -74,17 +68,15 @@ export function HomeRoute() {
             ))}
           </ul>
         </Section>
+      ) : (
+        <></>
       )}
 
-      <Section
-        title="이슈가 지나는 순서"
-        description={hasTodos ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined}
-        card={false}
-      >
+      <Section title="이슈가 지나는 순서" description={hasTodos ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined} card={false}>
         <StageSteps stageCounts={countIssuesByStage(cards)} />
       </Section>
 
-      {activeCards.length > 0 && (
+      {activeCards.length > 0 ? (
         <Section title="지금 처리 중" card={false}>
           <ul className={styles.list}>
             {activeCards.map((card) => (
@@ -95,6 +87,8 @@ export function HomeRoute() {
             ))}
           </ul>
         </Section>
+      ) : (
+        <></>
       )}
 
       <p className={styles.next}>
@@ -133,11 +127,11 @@ function getAutomationText(isAutomationOn: boolean | null): string {
 function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
   const installQuery = useQuery(installCheckOptions());
   if (installQuery.data === undefined) {
-    return null;
+    return <></>;
   }
   const problem = findInstallProblem(installQuery.data, runs);
   if (problem === null) {
-    return null;
+    return <></>;
   }
   return (
     <p className={noticeStyles.warning} role="status">
@@ -157,26 +151,27 @@ function HomeTodo({ item }: { item: PersonTodoItem }) {
           <PersonIssueHead issue={issue} guide={guide} />
         </div>
         <p className={styles.todoWhat}>{guide.whatHappened}</p>
-        {reason !== null && <ReasonItems reason={reason} />}
-        {reason !== null && reason.moreCount > 0 && (
+        {reason !== null ? <ReasonItems reason={reason} /> : <></>}
+        {reason !== null && reason.moreCount > 0 ? (
           <p className={styles.todoMore}>
             그 밖에 <span className="data">{reason.moreCount}</span>개
           </p>
+        ) : (
+          <></>
         )}
       </div>
-      {link !== null && (
+      {link !== null ? (
         <Link className="button" to={link.path} state={link.state}>
           {link.label}
         </Link>
+      ) : (
+        <></>
       )}
     </li>
   );
 }
 
-function makeActiveSentence(
-  card: IssueCard,
-  personGuides: Map<number, PersonGuideWithReason>,
-): string {
+function makeActiveSentence(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): string {
   const guide = personGuides.get(card.issue.number)?.guide;
   if (guide?.cause === PersonCause.REPLIED) {
     return guide.whatHappened;

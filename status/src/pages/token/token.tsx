@@ -48,10 +48,12 @@ export function TokenRoute() {
   return (
     <section>
       <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요.">
-        {hasToken && (
+        {hasToken ? (
           <Button data-variant="danger" onClick={() => setIsConfirmOpen(true)}>
             토큰 지우기
           </Button>
+        ) : (
+          <></>
         )}
       </PageHeader>
       <div className={styles.state}>
@@ -66,23 +68,14 @@ export function TokenRoute() {
         )}
       </div>
       <TokenForm hasToken={hasToken} onSaved={showSavedToken} />
-      {isJustSaved && <SavedTokenCheck />}
-      {isConfirmOpen && (
-        <ConfirmDialog
-          title="토큰을 지울까요?"
-          confirmLabel="토큰 지우기"
-          isPending={false}
-          onClose={() => setIsConfirmOpen(false)}
-          onConfirm={clearSavedData}
-        >
-          <p>
-            지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.
-          </p>
-          <p>
-            「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용과 그 밖의 화면에서 쓰던 글이
-            있으면 함께 지워져요.
-          </p>
+      {isJustSaved ? <SavedTokenCheck /> : <></>}
+      {isConfirmOpen ? (
+        <ConfirmDialog title="토큰을 지울까요?" confirmLabel="토큰 지우기" isPending={false} onClose={() => setIsConfirmOpen(false)} onConfirm={clearSavedData}>
+          <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.</p>
+          <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용과 그 밖의 화면에서 쓰던 글이 있으면 함께 지워져요.</p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </section>
   );
@@ -98,21 +91,11 @@ function PermissionBadge() {
     if (!canTokenHelp(installQuery.error)) {
       return <StatusBadge tone={StatusTone.WAITING} label="권한을 확인하지 못했어요" />;
     }
-    return (
-      <StatusBadge
-        tone={StatusTone.FAILED}
-        label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요"
-      />
-    );
+    return <StatusBadge tone={StatusTone.FAILED} label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요" />;
   }
   const canReadSecrets = installQuery.data.hasSecret !== null;
   if (!canReadSecrets) {
-    return (
-      <StatusBadge
-        tone={StatusTone.WAITING}
-        label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요"
-      />
-    );
+    return <StatusBadge tone={StatusTone.WAITING} label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요" />;
   }
   return <StatusBadge tone={StatusTone.OK} label="Secrets 읽기 권한 있음" />;
 }
@@ -125,9 +108,7 @@ function SavedTokenCheck() {
     return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
   }
   if (installQuery.isError) {
-    const checkText = canTokenHelp(installQuery.error)
-      ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요."
-      : "토큰은 저장했지만 권한을 확인하지 못했어요.";
+    const checkText = canTokenHelp(installQuery.error) ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요." : "토큰은 저장했지만 권한을 확인하지 못했어요.";
     return (
       <>
         <QueryErrorNotice error={installQuery.error} />
@@ -143,8 +124,7 @@ function SavedTokenCheck() {
   }
   return (
     <p className={noticeStyles.warning} role="status">
-      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
-      고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
     </p>
   );
 }
@@ -207,17 +187,15 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
         </label>
         <details open={hasToken}>
           <summary>토큰에 담는 권한</summary>
-          <span className={styles.permissions}>
-            Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기
-          </span>
-          <span className={styles.permissions}>
-            대시보드에서 공유 스킬 저장소를 새로 만들 때만 Administration 쓰기를 더 주세요.
-          </span>
+          <span className={styles.permissions}>Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기</span>
+          <span className={styles.permissions}>대시보드에서 공유 스킬 저장소를 새로 만들 때만 Administration 쓰기를 더 주세요.</span>
         </details>
-        {isWrongShape && (
+        {isWrongShape ? (
           <p className={styles.problem} role="alert">
             GitHub 토큰은 github_pat_ 이나 ghp_ 로 시작해요. 복사한 값을 다시 확인해 주세요.
           </p>
+        ) : (
+          <></>
         )}
         <div className={styles.actions}>
           <Button type="submit" data-variant="primary" disabled={save.isPending}>
@@ -225,11 +203,13 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
           </Button>
         </div>
       </form>
-      {save.isError && <QueryErrorNotice error={save.error} />}
-      {isNoAccess(save.error) && (
+      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {isNoAccess(save.error) ? (
         <p className={noticeStyles.warning} role="status">
           이 토큰은 저장하지 않았어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
         </p>
+      ) : (
+        <></>
       )}
     </>
   );
@@ -246,15 +226,12 @@ function TokenSteps() {
       </li>
       <li>
         <span className={styles.stepText}>
-          <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를
-          고르고 <code className="data">{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면
-          그것도 함께 넣어요.
+          <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를 고르고 <code className="data">{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면 그것도 함께 넣어요.
         </span>
       </li>
       <li>
         <span className={styles.stepText}>
-          <strong>Generate token</strong> 을 누르고, 복사한 토큰을 아래 칸에 붙여 넣으면 바로
-          저장해요.
+          <strong>Generate token</strong> 을 누르고, 복사한 토큰을 아래 칸에 붙여 넣으면 바로 저장해요.
         </span>
       </li>
     </ol>

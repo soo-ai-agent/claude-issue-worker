@@ -31,45 +31,33 @@ export function CommitFileCard({ detail, commit, file, range, onRangeChange }: C
     <section className={styles.file} aria-label={file.filename}>
       <header>
         <h4>
-          {file.previous_filename !== undefined && (
+          {file.previous_filename !== undefined ? (
             <>
               <code>{file.previous_filename}</code> →{" "}
             </>
+          ) : (
+            <></>
           )}
           <code>{file.filename}</code>
         </h4>
-        {statusText !== undefined && <span className={styles.status}>{statusText}</span>}
-        {!hasNoChangedLines(file) && (
-          <CommitCounts additions={file.additions} deletions={file.deletions} />
-        )}
-        {file.status !== "removed" && (
-          <Link
-            className={styles.whole}
-            to={wholeFilePath}
-            aria-label={`${file.filename} 파일 전체 보기`}
-          >
+        {statusText !== undefined ? <span className={styles.status}>{statusText}</span> : <></>}
+        {!hasNoChangedLines(file) ? <CommitCounts additions={file.additions} deletions={file.deletions} /> : <></>}
+        {file.status !== "removed" ? (
+          <Link className={styles.whole} to={wholeFilePath} aria-label={`${file.filename} 파일 전체 보기`}>
             파일 전체 보기
           </Link>
+        ) : (
+          <></>
         )}
       </header>
-      <ChangedCode
-        detail={detail}
-        commit={commit}
-        file={file}
-        range={range}
-        onRangeChange={onRangeChange}
-      />
+      <ChangedCode detail={detail} commit={commit} file={file} range={range} onRangeChange={onRangeChange} />
     </section>
   );
 }
 
 function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps) {
   if (hasNoChangedLines(file)) {
-    return (
-      <p className={styles.noPatch}>
-        {file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}
-      </p>
-    );
+    return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
   }
   if (file.patch === undefined) {
     return (

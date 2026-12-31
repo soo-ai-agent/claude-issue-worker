@@ -108,9 +108,7 @@ test("엔진이 이슈나 PR 을 닫으며 남긴 코멘트는 엔진이 한 일
     "✅ PR #7 확인했어요",
   ];
   const source = createSource([]);
-  source.comments = bodies.map(
-    (body) => ({ body, created_at: "", html_url: "", issue_url: "" }) as Comment,
-  );
+  source.comments = bodies.map((body) => ({ body, created_at: "", html_url: "", issue_url: "" }) as Comment);
 
   const actors = makeRepositoryTimelineEvents(source).map((event) => event.actor);
   expect(actors).toEqual([Actor.ENGINE, Actor.ENGINE, Actor.ENGINE, Actor.ENGINE, Actor.PERSON]);

@@ -53,12 +53,8 @@ export function makeAgoText(minutes: number): string {
 }
 
 function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
-  const finishedRuns = runs.filter(
-    (run) => findRunRole(run) !== null && run.status === "completed",
-  );
-  const newestFirst = finishedRuns.toSorted((left, right) =>
-    right.updated_at.localeCompare(left.updated_at),
-  );
+  const finishedRuns = runs.filter((run) => findRunRole(run) !== null && run.status === "completed");
+  const newestFirst = finishedRuns.toSorted((left, right) => right.updated_at.localeCompare(left.updated_at));
   const lastRun = newestFirst.at(0);
   const role = lastRun === undefined ? null : findRunRole(lastRun);
   if (lastRun === undefined || role === null) {
@@ -74,11 +70,7 @@ function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   return texts;
 }
 
-export function makeNowLine(
-  openCards: IssueCard[],
-  runs: WorkflowRun[],
-  personGuides: Map<number, PersonGuideWithReason>,
-): NowLine {
+export function makeNowLine(openCards: IssueCard[], runs: WorkflowRun[], personGuides: Map<number, PersonGuideWithReason>): NowLine {
   if (openCards.length === 0) {
     return {
       tone: StatusTone.IDLE,
@@ -89,9 +81,7 @@ export function makeNowLine(
     };
   }
 
-  const urgentFirst = openCards.toSorted(
-    (left, right) => getNowBadge(left, personGuides).order - getNowBadge(right, personGuides).order,
-  );
+  const urgentFirst = openCards.toSorted((left, right) => getNowBadge(left, personGuides).order - getNowBadge(right, personGuides).order);
   const card = urgentFirst[0];
   const { number, title } = card.issue;
   const badge = getNowBadge(card, personGuides);

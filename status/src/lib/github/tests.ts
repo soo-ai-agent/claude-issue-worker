@@ -5,13 +5,7 @@ import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refr
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { getComments } from "@/lib/github/comments";
-import {
-  RAW_MEDIA_TYPE,
-  getContentsPath,
-  getFolderEntries,
-  getRawText,
-  getTextFile,
-} from "@/lib/github/contents";
+import { RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile } from "@/lib/github/contents";
 import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
@@ -31,10 +25,8 @@ export const testQueryKeys = {
   runs: ["test-runs"] as const,
   comments: (prs: number[]) => ["test-comments", ...prs] as const,
   result: (pr: number) => ["test-result", pr] as const,
-  file: (pr: number, uploadedAt: string, name: string) =>
-    ["test-file", pr, uploadedAt, name] as const,
-  capture: (pr: number, uploadedAt: string, name: string) =>
-    ["test-capture", pr, uploadedAt, name] as const,
+  file: (pr: number, uploadedAt: string, name: string) => ["test-file", pr, uploadedAt, name] as const,
+  capture: (pr: number, uploadedAt: string, name: string) => ["test-capture", pr, uploadedAt, name] as const,
   impact: (pr: number) => ["test-impact", pr] as const,
   graph: (pr: number) => ["test-graph", pr] as const,
   latestPr: ["test-latest-pr"] as const,
@@ -142,10 +134,7 @@ async function getTestSources(paths: string[]): Promise<[string, string | null][
 }
 
 export function getCapture(pr: number, name: string): Promise<Blob> {
-  return api.getBlob(
-    getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH),
-    RAW_MEDIA_TYPE,
-  );
+  return api.getBlob(getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH), RAW_MEDIA_TYPE);
 }
 
 export function startTest(pr: number) {

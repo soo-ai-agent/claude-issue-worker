@@ -3,22 +3,10 @@ import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import type { LineHistoryView } from "@/features/editor/types";
-import {
-  hasUserEdit,
-  makeBaseExtensions,
-  makeLineMarks,
-  makeReadOnlyExtension,
-  moveToLine,
-  replaceEditorText,
-} from "@/features/editor/utils/editor-extensions";
+import { hasUserEdit, makeBaseExtensions, makeLineMarks, makeReadOnlyExtension, moveToLine, replaceEditorText } from "@/features/editor/utils/editor-extensions";
 import { findLanguage, LANGUAGE_LABEL, loadLanguage } from "@/features/editor/utils/language";
 import { makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
-import {
-  getCursor,
-  getSelectedRange,
-  isSameCursor,
-  isSameRange,
-} from "@/features/editor/utils/selection";
+import { getCursor, getSelectedRange, isSameCursor, isSameRange } from "@/features/editor/utils/selection";
 import type { LineRange } from "@/utils/line-range";
 
 const READ_ONLY_SLOT = new Compartment();
@@ -39,18 +27,7 @@ export interface CodeEditorInput {
   lineHistory: LineHistoryView | null;
 }
 
-export function useCodeEditor({
-  label,
-  path,
-  value,
-  indent,
-  onChange,
-  readOnly,
-  markedLines,
-  picked,
-  jumpKey,
-  lineHistory,
-}: CodeEditorInput) {
+export function useCodeEditor({ label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, lineHistory }: CodeEditorInput) {
   const hintId = useId();
   const keysId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -176,9 +153,7 @@ export function useCodeEditor({
   const historyOriginal = lineHistory?.original ?? "";
   useEffect(() => {
     viewRef.current?.dispatch({
-      effects: LINE_HISTORY_SLOT.reconfigure(
-        makeLineHistoryGutter(historyOriginal, historyRanges ?? []),
-      ),
+      effects: LINE_HISTORY_SLOT.reconfigure(makeLineHistoryGutter(historyOriginal, historyRanges ?? [])),
     });
   }, [historyRanges, historyOriginal]);
 
@@ -222,8 +197,7 @@ function useTabLeave(readOnly: boolean) {
 
   function checkLeaveKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
-      const isInText =
-        event.target instanceof Element && event.target.closest(".cm-content") !== null;
+      const isInText = event.target instanceof Element && event.target.closest(".cm-content") !== null;
       setIsLeaving(isInText && !readOnly && !event.defaultPrevented);
     } else if (event.key !== "Shift") {
       setIsLeaving(false);

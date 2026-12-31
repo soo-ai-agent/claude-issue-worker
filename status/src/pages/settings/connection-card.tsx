@@ -24,11 +24,9 @@ export function ConnectionCard() {
           <span className={styles.checkName}>
             <strong>GitHub</strong>
           </span>
-          {isChecking && <StatusBadge tone={StatusTone.WAITING} label="확인 중" />}
-          {isFailed && <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" />}
-          {isConnected && (
-            <StatusBadge tone={StatusTone.OK} label={getConnectedText(testQuery.data)} />
-          )}
+          {isChecking ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : <></>}
+          {isFailed ? <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" /> : <></>}
+          {isConnected ? <StatusBadge tone={StatusTone.OK} label={getConnectedText(testQuery.data)} /> : <></>}
         </li>
       </ul>
       <div className={styles.row}>
@@ -36,15 +34,16 @@ export function ConnectionCard() {
           다시 확인
         </Button>
         <span role="status" className={styles.done}>
-          {isConnected && (
+          {isConnected ? (
             <>
-              <span className="data">{testQuery.data.repository.full_name}</span> 에 닿았어요. 이번
-              시간에 남은 요청{" "}
+              <span className="data">{testQuery.data.repository.full_name}</span> 에 닿았어요. 이번 시간에 남은 요청{" "}
               <span className="data">
                 {testQuery.data.remaining.toLocaleString()}/{testQuery.data.limit.toLocaleString()}
               </span>
               회
             </>
+          ) : (
+            <></>
           )}
         </span>
       </div>
@@ -52,7 +51,7 @@ export function ConnectionCard() {
         「쓰기 가능」은 계정의 권한이에요. 토큰에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>
         에서 확인해 주세요.
       </p>
-      {isFailed && <QueryErrorNotice error={testQuery.error} />}
+      {isFailed ? <QueryErrorNotice error={testQuery.error} /> : <></>}
     </Section>
   );
 }

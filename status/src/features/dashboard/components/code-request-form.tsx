@@ -1,11 +1,5 @@
-import {
-  type Dispatch,
-  type KeyboardEvent,
-  type ReactNode,
-  type SetStateAction,
-  useEffect,
-  useRef,
-} from "react";
+import { useEffect, useRef } from "react";
+import type { Dispatch, KeyboardEvent, ReactNode, SetStateAction } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -14,11 +8,7 @@ import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
-import {
-  buildCodeRequest,
-  makeShortCode,
-  REQUEST_TEXT_MAX,
-} from "@/features/dashboard/utils/code-request";
+import { buildCodeRequest, makeShortCode, REQUEST_TEXT_MAX } from "@/features/dashboard/utils/code-request";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
@@ -50,19 +40,7 @@ interface CodeRequestFormProps {
   onClose: () => void;
 }
 
-export function CodeRequestForm({
-  detail,
-  path,
-  range,
-  codeVersion,
-  lines,
-  text,
-  onTextChange,
-  focus,
-  onGrowUp,
-  onGrowDown,
-  onClose,
-}: CodeRequestFormProps) {
+export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps) {
   const issueNumber = detail.issue.number;
   const creation = useCreateComment(issueNumber);
   const isSent = creation.isSuccess;
@@ -135,10 +113,12 @@ export function CodeRequestForm({
           {blockReason}
         </p>
         <div className={styles.actions}>
-          {detail.issue.state !== "open" && (
+          {detail.issue.state !== "open" ? (
             <Link className="button" to={NEW_ISSUE_PATH}>
               새 이슈 맡기기
             </Link>
+          ) : (
+            <></>
           )}
           <Button onClick={onClose}>닫기</Button>
         </div>
@@ -150,8 +130,7 @@ export function CodeRequestForm({
       <div className={styles.form}>
         <p className={styles.picked}>
           <span>
-            <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을
-            골랐어요.
+            <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을 골랐어요.
           </span>
           <span className={styles.grow}>
             <Button ref={upRef} disabled={onGrowUp === null} onClick={onGrowUp ?? undefined}>
@@ -165,12 +144,7 @@ export function CodeRequestForm({
         <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">
           {shortCode.lines.join("\n")}
         </pre>
-        {shortCode.removedLineCount > 0 && (
-          <p className={styles.hint}>
-            고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {getRangeLabel(range)}{" "}
-            전체를 읽어요.
-          </p>
-        )}
+        {shortCode.removedLineCount > 0 ? <p className={styles.hint}>고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {getRangeLabel(range)} 전체를 읽어요.</p> : <></>}
         <PromptComposer
           part={AgentPart.WORK}
           isInsideClippingBox
@@ -186,7 +160,7 @@ export function CodeRequestForm({
           submitLabel={creation.isPending ? "보내는 중…" : "요청 보내기"}
           actions={<Button onClick={onClose}>닫기</Button>}
         />
-        {creation.isError && <QueryErrorNotice error={creation.error} />}
+        {creation.isError ? <QueryErrorNotice error={creation.error} /> : <></>}
       </div>
     </RequestBox>
   );
@@ -226,10 +200,7 @@ function getNextStepText(detail: IssueDetail): string {
   if (issueLabels.includes(EngineLabel.WORKING)) {
     return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }
-  if (
-    pullRequestLabels.includes(EngineLabel.TESTING) ||
-    pullRequestLabels.includes(EngineLabel.REVIEWING)
-  ) {
+  if (pullRequestLabels.includes(EngineLabel.TESTING) || pullRequestLabels.includes(EngineLabel.REVIEWING)) {
     return "Claude 가 테스트나 리뷰를 기다리지 않고 다시 시작해서 고쳐요.";
   }
   return "Claude 가 보통 몇 분 안에 다시 시작해서 고쳐요. 다른 일을 하거나 쉬는 중이면 그 뒤에 시작해요.";

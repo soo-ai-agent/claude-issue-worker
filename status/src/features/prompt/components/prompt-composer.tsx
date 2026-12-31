@@ -1,14 +1,5 @@
-import {
-  type FocusEvent,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { FocusEvent, FormEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -17,20 +8,8 @@ import { SkillsPanel } from "@/features/prompt/components/skills-panel";
 import { getItemId, SlashMenu } from "@/features/prompt/components/slash-menu";
 import { usePromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
 import { CommandName, type PromptOptions, type SlashItem } from "@/features/prompt/types";
-import {
-  FOLLOWS_SETTINGS,
-  findCalledSkills,
-  isEffort,
-  isModelName,
-} from "@/features/prompt/utils/prompt-options";
-import {
-  filterSlashItems,
-  findSlashWord,
-  hasSlashLine,
-  makeSlashItems,
-  readCommand,
-  replaceSlashWord,
-} from "@/features/prompt/utils/slash";
+import { FOLLOWS_SETTINGS, findCalledSkills, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
+import { filterSlashItems, findSlashWord, hasSlashLine, makeSlashItems, readCommand, replaceSlashWord } from "@/features/prompt/utils/slash";
 import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
 import type { AgentPart } from "@/features/skills/types";
 import styles from "./prompt.module.css";
@@ -72,15 +51,9 @@ export function PromptComposer(props: PromptComposerProps) {
   const choice = usePromptChoice();
 
   const hasSlash = hasSlashLine(value);
-  const { defaultModel, alwaysNames, skills, isPending, error } = usePromptSkills(
-    props.part,
-    hasSlash || isSkillsOpen,
-  );
+  const { defaultModel, alwaysNames, skills, isPending, error } = usePromptSkills(props.part, hasSlash || isSkillsOpen);
   const isListKnown = !isPending && error === null;
-  const calledSkills = findCalledSkills(
-    value,
-    isListKnown ? skills.map((skill) => skill.name) : null,
-  );
+  const calledSkills = findCalledSkills(value, isListKnown ? skills.map((skill) => skill.name) : null);
   const usedSkillNames = new Set([...alwaysNames, ...calledSkills]);
   const slashWord = findSlashWord(value, cursor);
   const allItems = makeSlashItems(skills, props.onClear !== undefined);
@@ -221,19 +194,12 @@ export function PromptComposer(props: PromptComposerProps) {
   }
 
   return (
-    <form
-      className={styles.composer}
-      onSubmit={submit}
-      onBlur={closeWhenLeft}
-      onKeyDown={closeByEscape}
-    >
+    <form className={styles.composer} onSubmit={submit} onBlur={closeWhenLeft} onKeyDown={closeByEscape}>
       <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
       <div className={styles.box} data-inline={props.isInsideClippingBox ? "" : undefined}>
-        {isMenuOpen && (
-          <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} />
-        )}
+        {isMenuOpen ? <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} /> : <></>}
         <textarea
           ref={fieldRef}
           id={fieldId}
@@ -254,15 +220,8 @@ export function PromptComposer(props: PromptComposerProps) {
           onBlur={() => setIsMenuClosed(true)}
         />
         <div className={styles.foot}>
-          <PromptToolbar
-            defaultModel={defaultModel}
-            usedSkillCount={usedSkillNames.size}
-            isSkillsOpen={isSkillsOpen}
-            onToggleSkills={toggleSkills}
-            modelRef={modelRef}
-            effortRef={effortRef}
-          />
-          {isSkillsOpen && (
+          <PromptToolbar defaultModel={defaultModel} usedSkillCount={usedSkillNames.size} isSkillsOpen={isSkillsOpen} onToggleSkills={toggleSkills} modelRef={modelRef} effortRef={effortRef} />
+          {isSkillsOpen ? (
             <SkillsPanel
               part={props.part}
               alwaysNames={alwaysNames}
@@ -272,14 +231,12 @@ export function PromptComposer(props: PromptComposerProps) {
               error={error}
               onCall={callSkill}
             />
+          ) : (
+            <></>
           )}
           <div className={styles.actions}>
             {props.actions}
-            <Button
-              type="submit"
-              data-variant="primary"
-              disabled={!props.canSend || value.trim() === ""}
-            >
+            <Button type="submit" data-variant="primary" disabled={!props.canSend || value.trim() === ""}>
               {props.submitLabel ?? "보내기"}
             </Button>
           </div>

@@ -9,13 +9,8 @@ import { Section } from "@/components/ui/section";
 import styles from "@/features/settings/components/settings.module.css";
 import { checkBundle } from "@/features/settings/utils/bundle-check";
 import { settingsFileOptions } from "@/lib/github/settings";
-import {
-  type Bundle,
-  getBundle,
-  saveBundle,
-  installCheckOptions,
-  mcpServersOptions,
-} from "@/lib/github/setup";
+import { getBundle, saveBundle, installCheckOptions, mcpServersOptions } from "@/lib/github/setup";
+import type { Bundle } from "@/lib/github/setup";
 
 export function BundleCard() {
   const queryClient = useQueryClient();
@@ -72,15 +67,9 @@ export function BundleCard() {
   }
 
   return (
-    <Section
-      title="설정 옮기기"
-      description="설정과 MCP 서버 목록을 파일로 내려받아 다른 저장소에서 가져올 수 있어요."
-    >
+    <Section title="설정 옮기기" description="설정과 MCP 서버 목록을 파일로 내려받아 다른 저장소에서 가져올 수 있어요.">
       <div className={styles.row}>
-        <Button
-          disabled={exporting.isPending}
-          onClick={() => exporting.mutate(undefined, { onSuccess: download })}
-        >
+        <Button disabled={exporting.isPending} onClick={() => exporting.mutate(undefined, { onSuccess: download })}>
           설정 내려받기
         </Button>
         <label className="button">
@@ -91,17 +80,17 @@ export function BundleCard() {
           {importing.isSuccess && getImportedText(importing.data)}
         </span>
       </div>
-      {downloadFile !== undefined && (
-        <a ref={downloadLinkRef} href={downloadFile.url} download={downloadFile.name} hidden />
-      )}
-      {readProblem !== null && (
+      {downloadFile !== undefined ? <a ref={downloadLinkRef} href={downloadFile.url} download={downloadFile.name} hidden /> : <></>}
+      {readProblem !== null ? (
         <p className={styles.problem} role="alert">
           {readProblem}
         </p>
+      ) : (
+        <></>
       )}
-      {exporting.isError && <QueryErrorNotice error={exporting.error} />}
-      {importing.isError && <QueryErrorNotice error={importing.error} />}
-      {pickedBundle !== undefined && (
+      {exporting.isError ? <QueryErrorNotice error={exporting.error} /> : <></>}
+      {importing.isError ? <QueryErrorNotice error={importing.error} /> : <></>}
+      {pickedBundle !== undefined ? (
         <ConfirmDialog
           title="이 설정을 가져올까요?"
           confirmLabel="가져오기"
@@ -110,10 +99,11 @@ export function BundleCard() {
           onClose={closeConfirm}
         >
           <p>
-            <span className="data">{pickedBundle.repository}</span> 에서 내려받은 설정이에요.
-            가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.
+            <span className="data">{pickedBundle.repository}</span> 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.
           </p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </Section>
   );

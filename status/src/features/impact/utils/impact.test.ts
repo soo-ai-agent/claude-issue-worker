@@ -76,15 +76,12 @@ describe("impact", () => {
     expect(readImpact(json({ hops: [hop(1), hop(1), hop(2)] }))).toBeNull();
     expect(readImpact(json({ total: 0 }))).toBeNull();
     expect(readImpact(json({ reasons: ["숨은 이유"] }))).toBeNull();
-    expect(
-      readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] })),
-    ).toBeNull();
+    expect(readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] }))).toBeNull();
     expect(readImpact(json({ coverage: "partial" }))).not.toBeNull();
   });
 
   it("엔진의 제한을 넘는 길이는 읽지 않는다", () => {
-    const many = <T>(count: number, item: (index: number) => T): T[] =>
-      Array.from({ length: count }, (_, index) => item(index));
+    const many = <T>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_, index) => item(index));
     const file = (index: number): Record<string, unknown> => ({
       path: `src/${index}.ts`,
       hop: 1,
@@ -92,11 +89,7 @@ describe("impact", () => {
     });
     expect(readImpact(json({ total: 500, files: many(400, file) }))).not.toBeNull();
     expect(readImpact(json({ total: 500, files: many(401, file) }))).toBeNull();
-    expect(
-      readImpact(
-        json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }),
-      ),
-    ).toBeNull();
+    expect(readImpact(json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }))).toBeNull();
     expect(readImpact(json({ coverage: "partial", reasons: many(21, () => "이유") }))).toBeNull();
     expect(
       readImpact(
@@ -120,10 +113,6 @@ describe("impact", () => {
         }),
       )!,
     );
-    expect(groups.map((group) => group.files.map((file) => file.path))).toEqual([
-      ["src/a.ts", "src/b.ts"],
-      ["src/a.test.ts"],
-      [],
-    ]);
+    expect(groups.map((group) => group.files.map((file) => file.path))).toEqual([["src/a.ts", "src/b.ts"], ["src/a.test.ts"], []]);
   });
 });

@@ -1,11 +1,5 @@
-import {
-  type FileIndex,
-  ImpactCoverage,
-  type ImpactHop,
-  type ImportGraph,
-  type Spread,
-  type SpreadFile,
-} from "@/features/impact/types";
+import { ImpactCoverage } from "@/features/impact/types";
+import type { FileIndex, ImpactHop, ImportGraph, Spread, SpreadFile } from "@/features/impact/types";
 
 // 아래 정규식은 엔진(shared/impact 의 files.js, find.js)과 같아야 두 결과가 어긋나지 않는다
 // 예: a.js a.tsx a.mjs a.cts
@@ -35,10 +29,7 @@ export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
   const filesByHop = findFilesByHop(graph, startIndexes);
   const files = filesByHop.flat();
   const reachedPaths = new Set([...startPaths, ...files.map((file) => file.path)]);
-  const reasons = [
-    ...findPathReasons(graph, startPaths, unknownPaths),
-    ...findTableReasons(graph, reachedPaths),
-  ];
+  const reasons = [...findPathReasons(graph, startPaths, unknownPaths), ...findTableReasons(graph, reachedPaths)];
   return {
     starts: startPaths,
     unknown: unknownPaths,
@@ -103,23 +94,17 @@ function countTests(files: SpreadFile[]): number {
 function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths: string[]) {
   const globalPaths = new Set([...graph.ambient].map((index) => graph.files[index]));
   const unknownCode = unknownPaths.filter((path) => CODE_FILE.test(path));
-  const unknownOthers = unknownPaths.filter(
-    (path) => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path),
-  );
+  const unknownOthers = unknownPaths.filter((path) => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path));
   const notCode = startPaths.filter((path) => !CODE_FILE.test(path));
   const globals = startPaths.filter((path) => globalPaths.has(path));
   const hasConfig = [...startPaths, ...unknownPaths].some((path) => CONFIG_FILE.test(path));
 
   const reasons: string[] = [];
   if (unknownCode.length > 0) {
-    reasons.push(
-      `파일 ${unknownCode.length}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`,
-    );
+    reasons.push(`파일 ${unknownCode.length}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`);
   }
   if (unknownOthers.length > 0) {
-    reasons.push(
-      `파일 ${unknownOthers.length}개는 표에 없어 알 수 없어요. JS/TS 파일이 아니고, import 로 가져다 쓰는 파일도 찾지 못했어요.`,
-    );
+    reasons.push(`파일 ${unknownOthers.length}개는 표에 없어 알 수 없어요. JS/TS 파일이 아니고, import 로 가져다 쓰는 파일도 찾지 못했어요.`);
   }
   if (notCode.length > 0) {
     reasons.push(`JS/TS 가 아닌 파일 ${notCode.length}개는 import 로 이어진 곳만 따라갔어요.`);
@@ -128,9 +113,7 @@ function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths:
     reasons.push(`파일 ${globals.length}개는 전역 선언이라 import 하지 않아도 쓰일 수 있어요.`);
   }
   if (hasConfig) {
-    reasons.push(
-      "import 를 푸는 설정 파일(tsconfig, jsconfig, package.json)이라 어디까지 닿는지 알 수 없어요.",
-    );
+    reasons.push("import 를 푸는 설정 파일(tsconfig, jsconfig, package.json)이라 어디까지 닿는지 알 수 없어요.");
   }
   return reasons;
 }
@@ -148,9 +131,7 @@ function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>) {
     reasons.push(`어디를 가리키는지 풀지 못한 import 가 ${unresolvedCount}건 있어요.`);
   }
   if (graph.hidden > 0) {
-    reasons.push(
-      `이름에 특수한 글자가 들었거나 너무 긴 파일 ${graph.hidden}개는 표에 싣지 않았어요.`,
-    );
+    reasons.push(`이름에 특수한 글자가 들었거나 너무 긴 파일 ${graph.hidden}개는 표에 싣지 않았어요.`);
   }
   return reasons;
 }

@@ -59,13 +59,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
     <section className={styles.card}>
       <div className={styles.cardHead}>
         <h3>저장된 버전</h3>
-        {!isKindUnknown && (
-          <VersionBadge
-            isFollowingBranch={isFollowingBranch}
-            isLatest={isFollowingDefault || isPinnedToLatest}
-            hasCommits={headSha !== ""}
-          />
-        )}
+        {!isKindUnknown ? <VersionBadge isFollowingBranch={isFollowingBranch} isLatest={isFollowingDefault || isPinnedToLatest} hasCommits={headSha !== ""} /> : <></>}
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
@@ -81,11 +75,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         </p>
       ) : (
         <div className={styles.row}>
-          <Button
-            data-variant={isFollowingDefault ? undefined : "primary"}
-            disabled={isUpgradeOff}
-            onClick={() => setIsConfirming(true)}
-          >
+          <Button data-variant={isFollowingDefault ? undefined : "primary"} disabled={isUpgradeOff} onClick={() => setIsConfirming(true)}>
             {texts.button}
           </Button>
           <span className={styles.description} role="status">
@@ -93,31 +83,17 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
           </span>
         </div>
       )}
-      {isKindUnknown && versionsQuery.isLoadingError && (
-        <QueryErrorNotice error={versionsQuery.error} />
-      )}
-      {save.isError && <QueryErrorNotice error={save.error} />}
-      {isConfirming && (
-        <ConfirmDialog
-          title={texts.confirmTitle}
-          confirmLabel={texts.confirmLabel}
-          isPending={save.isPending}
-          onClose={closeConfirm}
-          onConfirm={saveLatestVersion}
-        >
-          {isFollowingDefault ? (
-            <p>
-              지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을
-              계속 써요.
-            </p>
-          ) : (
-            <ChangeList repo={repo} base={pinnedRef} head={headSha} />
-          )}
+      {isKindUnknown && versionsQuery.isLoadingError ? <QueryErrorNotice error={versionsQuery.error} /> : <></>}
+      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {isConfirming ? (
+        <ConfirmDialog title={texts.confirmTitle} confirmLabel={texts.confirmLabel} isPending={save.isPending} onClose={closeConfirm} onConfirm={saveLatestVersion}>
+          {isFollowingDefault ? <p>지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을 계속 써요.</p> : <ChangeList repo={repo} base={pinnedRef} head={headSha} />}
           <p>
-            CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔
-            커밋해요. 다음 실행부터 이 버전의 스킬을 써요.
+            CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.
           </p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </section>
   );
@@ -134,7 +110,7 @@ function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeP
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
   if (!hasCommits) {
-    return null;
+    return <></>;
   }
   if (isLatest) {
     return <StatusBadge tone={StatusTone.OK} label="최신" />;

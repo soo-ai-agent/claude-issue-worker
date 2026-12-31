@@ -30,12 +30,7 @@ export function LogViewerRoute() {
   }
 
   const runKey = parseRunKey(params.run ?? "");
-  const file = logsQuery.data.files.find(
-    (found) =>
-      found.role === params.role &&
-      found.runId === runKey?.runId &&
-      found.attempt === runKey.attempt,
-  );
+  const file = logsQuery.data.files.find((found) => found.role === params.role && found.runId === runKey?.runId && found.attempt === runKey.attempt);
   if (file === undefined) {
     return <NoLog />;
   }

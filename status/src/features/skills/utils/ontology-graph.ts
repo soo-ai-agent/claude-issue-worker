@@ -31,13 +31,7 @@ export interface OntologyGraphData {
   edges: OntologyGraphEdge[];
 }
 
-export function buildOntologyGraph(
-  vocabulary: Vocabulary,
-  skills: SkillNode[],
-  projectTermIds: Set<string>,
-  recommended: RecommendedSkill[],
-  isTermsOnly: boolean,
-): OntologyGraphData {
+export function buildOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>, recommended: RecommendedSkill[], isTermsOnly: boolean): OntologyGraphData {
   const nodes: OntologyGraphNode[] = [];
   const edges: OntologyGraphEdge[] = [];
   const termIds = vocabulary.terms.map((term) => term.id);

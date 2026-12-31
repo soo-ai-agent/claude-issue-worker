@@ -25,26 +25,15 @@ const ANSWER_TEMPLATE = "## 할 일\n- \n\n## 완료 기준\n- [ ] \n";
 export function IssueOverviewRoute() {
   const detail = useOutletContext<IssueDetail>();
   const comments = mergeAllComments(detail);
-  const lastResult = comments.findLast((comment) =>
-    comment.body.startsWith(CommentStart.WORK_REPORT),
-  );
+  const lastResult = comments.findLast((comment) => comment.body.startsWith(CommentStart.WORK_REPORT));
   const personTodo = findGuideWithReason(getDetailStage(detail), detail);
   const cause = personTodo?.guide.cause;
   const isResultOpen = detail.issue.state === "closed" || cause === PersonCause.NO_CHANGE;
   return (
     <>
       <NowSection detail={detail} comments={comments} />
-      {lastResult !== undefined && (
-        <LastResult
-          issueNumber={detail.issue.number}
-          lastResult={lastResult}
-          isOpen={isResultOpen}
-        />
-      )}
-      <CommentForm
-        issue={detail.issue}
-        answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined}
-      />
+      {lastResult !== undefined ? <LastResult issueNumber={detail.issue.number} lastResult={lastResult} isOpen={isResultOpen} /> : <></>}
+      <CommentForm issue={detail.issue} answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined} />
     </>
   );
 }
@@ -62,21 +51,20 @@ function NowSection({ detail, comments }: NowSectionProps) {
   // 「다시 돌리기」는 결과가 달릴 때까지 코멘트를 남기지 않아 실행으로 안다
   const openStop = run === null ? findOpenStop(getDetailStage(detail), comments) : undefined;
   if (run === null && openStop === undefined) {
-    return null;
+    return <></>;
   }
   return (
     <>
       <h3 className="sr-only">지금 하는 일</h3>
-      {openStop !== undefined && (
+      {openStop !== undefined ? (
         <p className={styles.stop} role="note">
-          <strong>
-            {isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}
-          </strong>{" "}
-          <span className="data">{getFirstLineText(openStop)}</span>{" "}
+          <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className="data">{getFirstLineText(openStop)}</span>{" "}
           <Link to={getIssuePath(detail.issue.number, "activity")}>자세히 보기</Link>
         </p>
+      ) : (
+        <></>
       )}
-      {run !== null && <LiveActivity comment={activity ?? null} run={run} />}
+      {run !== null ? <LiveActivity comment={activity ?? null} run={run} /> : <></>}
     </>
   );
 }
@@ -94,10 +82,12 @@ function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps) {
     <details className={styles.result} open={isOpen}>
       <summary>일꾼의 마지막 보고</summary>
       <CommentCard comment={shownResult} />
-      {hasCode && (
+      {hasCode ? (
         <p className={styles.more}>
           <Link to={getIssuePath(issueNumber, "commits")}>바뀐 코드 보기</Link>
         </p>
+      ) : (
+        <></>
       )}
     </details>
   );

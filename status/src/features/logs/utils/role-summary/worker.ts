@@ -1,13 +1,6 @@
 import { CREATED_PULL_PATTERN } from "@/features/logs/utils/base-issue";
-import {
-  type RoleSummary,
-  findLastValue,
-  getLastLine,
-  makeCommitFact,
-  makeToolErrorFact,
-  readCommitTitles,
-  readValues,
-} from "@/features/logs/utils/role-summary/shared";
+import { findLastValue, getLastLine, makeCommitFact, makeToolErrorFact, readCommitTitles, readValues } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 
@@ -20,13 +13,7 @@ const CHANGED_FILE_PATTERN = /^→ (?:Edit|Write)\s+(\S+)/;
 
 export function makeWorkerSummary(lines: string[]): RoleSummary {
   return {
-    facts: [
-      makePlanFact(lines),
-      makeCommitFact(readCommitTitles(lines)),
-      makePullFact(lines),
-      makePushFact(lines),
-      makeToolErrorFact(lines),
-    ],
+    facts: [makePlanFact(lines), makeCommitFact(readCommitTitles(lines)), makePullFact(lines), makePushFact(lines), makeToolErrorFact(lines)],
     handoff: getWorkerHandoff(lines),
   };
 }

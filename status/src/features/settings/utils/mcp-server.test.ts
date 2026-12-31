@@ -18,9 +18,7 @@ describe("mcp-server", () => {
       { name: "docs", where: "https://a.dev" },
       { name: "files", where: "npx server" },
     ]);
-    expect(makeMcpServerRows(removeMcpServer(servers, "docs"))).toEqual([
-      { name: "files", where: "npx server" },
-    ]);
+    expect(makeMcpServerRows(removeMcpServer(servers, "docs"))).toEqual([{ name: "files", where: "npx server" }]);
   });
 
   it("이름은 정한 글자만 받고 겹치면 막는다", () => {

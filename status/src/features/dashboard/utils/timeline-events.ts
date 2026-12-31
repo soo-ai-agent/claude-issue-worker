@@ -3,13 +3,7 @@ import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
 import { getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
-import {
-  findRunRole,
-  findRunTarget,
-  getIssueTestRuns,
-  getPullRequestNumbers,
-  isRunOfIssue,
-} from "@/features/dashboard/utils/issue-runs";
+import { findRunRole, findRunTarget, getIssueTestRuns, getPullRequestNumbers, isRunOfIssue } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { findPullRequest } from "@/lib/github/branch";
@@ -96,11 +90,7 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
-function makeLabelEvents(
-  records: IssueEvent[],
-  number: number,
-  isPullRequest: boolean,
-): TimelineEvent[] {
+function makeLabelEvents(records: IssueEvent[], number: number, isPullRequest: boolean): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
     if (record.event !== "labeled" || !("label" in record)) {
@@ -163,11 +153,7 @@ function getCommentActor(comment: Comment): Actor {
   return isPersonComment(comment) ? Actor.PERSON : Actor.ENGINE;
 }
 
-function makeCommitEvent(
-  commit: Commit,
-  issueNumber: number,
-  testRuns: WorkflowRun[],
-): TimelineEvent {
+function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: WorkflowRun[]): TimelineEvent {
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,

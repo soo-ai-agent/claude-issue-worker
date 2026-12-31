@@ -1,8 +1,5 @@
-import {
-  type RoleSummary,
-  findLastMatch,
-  getLastLine,
-} from "@/features/logs/utils/role-summary/shared";
+import { findLastMatch, getLastLine } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 
@@ -17,15 +14,7 @@ const LIMIT_LINE_PATTERN = /^#(\d+): 한도 리셋/;
 // 예: 「PR #9: 」, 「⚠ PR #9: 」
 const ACTION_START_PATTERN = /^⚠?\s*(PR )?#\d+: /;
 
-const ACTION_WORDS = [
-  "병합했어요",
-  "claude-passed 를 붙여요",
-  "고치기 요청",
-  "멈춤",
-  "다시 돌렸어요",
-  "기다려요",
-  "다음에 봐요",
-];
+const ACTION_WORDS = ["병합했어요", "claude-passed 를 붙여요", "고치기 요청", "멈춤", "다시 돌렸어요", "기다려요", "다음에 봐요"];
 
 export function makeWatchSummary(lines: string[]): RoleSummary {
   const facts: LogFact[] = [];
@@ -81,9 +70,7 @@ function getActionHandoff(action: string): string {
   const limitMatch = LIMIT_LINE_PATTERN.exec(action);
   if (limitMatch !== null) {
     const isRestarted = action.includes("다시 돌렸어요");
-    return isRestarted
-      ? `#${limitMatch[1]} 의 멈춘 일을 다시 돌림`
-      : `#${limitMatch[1]} 사용량 한도가 풀리기를 기다림`;
+    return isRestarted ? `#${limitMatch[1]} 의 멈춘 일을 다시 돌림` : `#${limitMatch[1]} 사용량 한도가 풀리기를 기다림`;
   }
   const pullMatch = /#(\d+)/.exec(action);
   const pullName = pullMatch === null ? "PR #?" : `PR #${pullMatch[1]}`;

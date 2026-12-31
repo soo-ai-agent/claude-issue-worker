@@ -14,9 +14,7 @@ vi.mock("@/lib/github/contents", () => ({
 }));
 
 test("결과 폴더 이름에서 가장 큰 PR 번호를 고른다", () => {
-  expect(findLatestPr(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(
-    28,
-  );
+  expect(findLatestPr(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(28);
   expect(findLatestPr([])).toBeNull();
   expect(findLatestPr(["notes"])).toBeNull();
 });

@@ -17,13 +17,7 @@ import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types";
-import {
-  getRunName,
-  makeDurationText,
-  makeVerdictNote,
-  VERDICT_TEXT,
-  VERDICT_TONE,
-} from "@/features/tests/utils/tests";
+import { getRunName, makeDurationText, makeVerdictNote, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
@@ -48,10 +42,7 @@ export function TestRunsRoute() {
   });
 
   async function reloadRuns() {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
-      queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey }),
-    ]);
+    await Promise.all([queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }), queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey })]);
     void queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
 
@@ -74,14 +65,15 @@ export function TestRunsRoute() {
         <strong>판정</strong>은 테스터의 결론, <strong>실행</strong>은 작업이 끝까지 돌았는지예요.
       </p>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
-      {rerun.isSuccess && (
+      {rerun.isSuccess ? (
         <p role="status">
-          <span className="data">{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초
-          뒤 표의 「실행」이 바뀌어요.
+          <span className="data">{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표의 「실행」이 바뀌어요.
         </p>
+      ) : (
+        <></>
       )}
-      {rerun.isError && <QueryErrorNotice error={rerun.error} />}
-      {cancel.isError && <QueryErrorNotice error={cancel.error} />}
+      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : <></>}
+      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : <></>}
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="테스트 실행 기록">
           <thead>
@@ -109,16 +101,18 @@ export function TestRunsRoute() {
             ))}
           </tbody>
         </table>
-        {tests.rows.length === 0 && (
+        {tests.rows.length === 0 ? (
           <div className={tableStyles.empty}>
             <p>아직 테스트 실행이 없어요.</p>
             <p>
               <Link to={TESTS_PATH}>개요 탭에서 첫 테스트 돌리기</Link>
             </p>
           </div>
+        ) : (
+          <></>
         )}
       </div>
-      {rerunRow !== undefined && (
+      {rerunRow !== undefined ? (
         <ConfirmDialog
           title={`${getRunName(rerunRow)} 테스트를 다시 돌릴까요?`}
           confirmLabel="다시 돌리기"
@@ -126,13 +120,12 @@ export function TestRunsRoute() {
           onConfirm={() => rerun.mutate(rerunRow, { onSettled: () => setRerunId(undefined) })}
           onClose={() => setRerunId(undefined)}
         >
-          <p>
-            같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude
-            사용량이 들어요.
-          </p>
+          <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
-      {cancelRow !== undefined && (
+      {cancelRow !== undefined ? (
         <ConfirmDialog
           title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
@@ -140,11 +133,10 @@ export function TestRunsRoute() {
           onConfirm={() => cancel.mutate(cancelRow, { onSettled: () => setCancelId(undefined) })}
           onClose={() => setCancelId(undefined)}
         >
-          <p>
-            테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의
-            자동화가 멈춰요.
-          </p>
+          <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -165,15 +157,15 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
     <tr>
       <td>
         {pr === null ? <NoValue /> : <span className={tableStyles.title}>PR #{pr}</span>}{" "}
-        {issue !== null && (
+        {issue !== null ? (
           <Link className={tableStyles.rowLink} to={getIssuePath(issue, "test")}>
             이슈 #{issue}
           </Link>
+        ) : (
+          <></>
         )}
       </td>
-      <td className={tableStyles.wrap}>
-        {status.isFinished ? <Verdict row={row} /> : <NoValue />}
-      </td>
+      <td className={tableStyles.wrap}>{status.isFinished ? <Verdict row={row} /> : <NoValue />}</td>
       <td>
         <RunBadge run={run} />
       </td>
@@ -210,15 +202,15 @@ function Verdict({ row }: { row: TestRow }) {
     <>
       <div className={styles.verdict}>
         <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-        {hasReport && (
+        {hasReport ? (
           <Link className={tableStyles.rowLink} to={`${TESTS_PATH}/reports?pr=${pr}`}>
             보고 보기
           </Link>
+        ) : (
+          <></>
         )}
       </div>
-      {verdict !== TestVerdict.PASSED && (
-        <small className={styles.verdictHint}>{makeVerdictNote(row)}</small>
-      )}
+      {verdict !== TestVerdict.PASSED ? <small className={styles.verdictHint}>{makeVerdictNote(row)}</small> : <></>}
     </>
   );
 }

@@ -5,13 +5,7 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
-import {
-  findCommit,
-  findTaskNumberText,
-  getCommitSubject,
-  groupCommits,
-  isBigCommit,
-} from "@/features/dashboard/utils/commits";
+import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
 import type { Commit } from "@/types/github";
@@ -26,9 +20,7 @@ export function IssueCommitsRoute() {
   const { commits } = detail;
   const issueNumber = detail.issue.number;
   if (commits.length === 0) {
-    return (
-      <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />
-    );
+    return <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />;
   }
   const openCommit = sha === undefined ? commits[0] : findCommit(commits, sha);
   return (
@@ -79,10 +71,12 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps) {
           <h3 id="commit-list-title">
             커밋 <span className="data">{commits.length}</span>개
           </h3>
-          {openIndex !== -1 && (
+          {openIndex !== -1 ? (
             <span className={styles.now}>
               지금 <span className="data">{openIndex + 1}</span>번째
             </span>
+          ) : (
+            <></>
           )}
         </summary>
         <p className={styles.hint}>번호는 커밋한 순서예요.</p>
@@ -93,15 +87,7 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps) {
             </h4>
             <ol>
               {group.entries.map(({ commit, order }) => (
-                <CommitLink
-                  key={commit.sha}
-                  issueNumber={issueNumber}
-                  commit={commit}
-                  order={order}
-                  isBig={isKnownBig(commit)}
-                  isOpen={commit.sha === openSha}
-                  listRef={listRef}
-                />
+                <CommitLink key={commit.sha} issueNumber={issueNumber} commit={commit} order={order} isBig={isKnownBig(commit)} isOpen={commit.sha === openSha} listRef={listRef} />
               ))}
             </ol>
           </section>
@@ -140,22 +126,19 @@ function CommitLink({ issueNumber, commit, order, isBig, isOpen, listRef }: Comm
 
   return (
     <li>
-      <Link
-        ref={linkRef}
-        className={styles.entry}
-        to={getIssuePath(issueNumber, `commits/${commit.sha}`)}
-        aria-current={isOpen ? "page" : undefined}
-      >
+      <Link ref={linkRef} className={styles.entry} to={getIssuePath(issueNumber, `commits/${commit.sha}`)} aria-current={isOpen ? "page" : undefined}>
         <span className={styles.order} aria-label={`${order}번째 커밋`}>
           {order}
         </span>
         <span className={styles.subject}>{getCommitSubject(commit)}</span>
-        {taskNumberText !== null && (
+        {taskNumberText !== null ? (
           <span className={styles.task}>
             할 일 <span className="data">{taskNumberText}</span>
           </span>
+        ) : (
+          <></>
         )}
-        {isBig && <span className={styles.big}>변경이 커요</span>}
+        {isBig ? <span className={styles.big}>변경이 커요</span> : <></>}
       </Link>
     </li>
   );

@@ -9,9 +9,7 @@ interface BranchOption {
 export function makeBranchOptions(issues: Issue[], currentNumber: number | null): BranchOption[] {
   const openIssues = issues.filter((issue) => issue.state === "open");
   const openNumbers = openIssues.map((issue) => issue.number);
-  const options = openNumbers.map((issueNumber) =>
-    makeOption(issues, issueNumber, `이슈 #${issueNumber} 작업 중인 코드`),
-  );
+  const options = openNumbers.map((issueNumber) => makeOption(issues, issueNumber, `이슈 #${issueNumber} 작업 중인 코드`));
   if (currentNumber === null || openNumbers.includes(currentNumber)) {
     return options;
   }

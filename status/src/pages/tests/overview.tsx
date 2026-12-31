@@ -18,15 +18,7 @@ import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types";
-import {
-  countVerdicts,
-  getRunName,
-  makeDurationText,
-  makeVerdictNote,
-  VERDICT_HINT,
-  VERDICT_TEXT,
-  VERDICT_TONE,
-} from "@/features/tests/utils/tests";
+import { countVerdicts, getRunName, makeDurationText, makeVerdictNote, VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { jobUrlOptions } from "@/lib/github/issue";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
@@ -46,9 +38,7 @@ export function TestsOverviewRoute() {
   }
   const runningRows = tests.rows.filter((row) => row.run.status !== "completed");
   const finishedRows = tests.rows.filter((row) => row.run.status === "completed");
-  const newestFirst = finishedRows.toSorted((left, right) =>
-    right.run.run_started_at.localeCompare(left.run.run_started_at),
-  );
+  const newestFirst = finishedRows.toSorted((left, right) => right.run.run_started_at.localeCompare(left.run.run_started_at));
   const now = Date.now();
 
   return (
@@ -69,11 +59,7 @@ export function TestsOverviewRoute() {
         )}
       </Section>
 
-      <Section
-        title="PR 테스트하기"
-        description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
-        actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}
-      >
+      <Section title="PR 테스트하기" description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요." actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}>
         <StartTestForm />
       </Section>
     </div>
@@ -94,11 +80,7 @@ function Headline({ running, lastFinished }: HeadlineProps) {
     );
   }
   if (lastFinished === undefined) {
-    return (
-      <p className={styles.headline}>
-        아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.
-      </p>
-    );
+    return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.</p>;
   }
   const { run, pr, verdict } = lastFinished;
   const hasReport = pr !== null && verdict !== TestVerdict.NONE;
@@ -106,11 +88,7 @@ function Headline({ running, lastFinished }: HeadlineProps) {
     <p className={styles.headline}>
       마지막 테스트 <span className="data">{getRunName(lastFinished)}</span>
       <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-      <time
-        className="data-muted"
-        dateTime={run.run_started_at}
-        title={getFullTimeText(run.run_started_at)}
-      >
+      <time className="data-muted" dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
         {getShortTimeText(run.run_started_at)}
       </time>
       <span>— {makeVerdictNote(lastFinished)}.</span>
@@ -179,7 +157,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
           PR #{pr}
         </a>
       )}
-      {issue !== null && <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>}
+      {issue !== null ? <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link> : <></>}
       <span className={styles.muted}>
         <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>
@@ -207,21 +185,13 @@ function StartTestForm() {
     <form className={styles.startForm} onSubmit={submit}>
       <label>
         PR 번호
-        <input
-          type="number"
-          min={1}
-          required
-          placeholder="예: 12"
-          inputMode="numeric"
-          value={pr}
-          onChange={(event) => setPr(event.target.value)}
-        />
+        <input type="number" min={1} required placeholder="예: 12" inputMode="numeric" value={pr} onChange={(event) => setPr(event.target.value)} />
       </label>
       <Button type="submit" data-variant="primary" disabled={start.isPending}>
         {start.isPending ? "띄우는 중" : "테스트 돌리기"}
       </Button>
-      {start.isSuccess && <p role="status">띄웠어요. 몇 초 뒤 실행 기록에 나와요.</p>}
-      {start.isError && <QueryErrorNotice error={start.error} />}
+      {start.isSuccess ? <p role="status">띄웠어요. 몇 초 뒤 실행 기록에 나와요.</p> : <></>}
+      {start.isError ? <QueryErrorNotice error={start.error} /> : <></>}
     </form>
   );
 }

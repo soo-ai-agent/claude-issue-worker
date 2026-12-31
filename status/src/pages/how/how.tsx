@@ -6,14 +6,7 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey } from "@/config/engine";
-import {
-  AUTOMATION_PATH,
-  getAutomationSettingsPath,
-  LOGS_PATH,
-  SETTINGS_PATH,
-  SETTINGS_SYSTEM_PATH,
-  TESTS_PATH,
-} from "@/config/paths";
+import { AUTOMATION_PATH, getAutomationSettingsPath, LOGS_PATH, SETTINGS_PATH, SETTINGS_SYSTEM_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
 import { Stage } from "@/features/dashboard/types";
 import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -21,11 +14,7 @@ import { StatusTone } from "@/types/shared";
 
 const ROLE_STAGES = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 const ROLE_STEPS = ROLE_STAGES.map((stage) => `${STAGE_TEXT[stage]} · ${ROLE_TEXT[stage]}`);
-const FLOW_STEPS = [
-  ...ROLE_STEPS,
-  `${STAGE_TEXT[Stage.MERGE]} · 사람 또는 자동`,
-  STAGE_TEXT[Stage.CLOSED],
-];
+const FLOW_STEPS = [...ROLE_STEPS, `${STAGE_TEXT[Stage.MERGE]} · 사람 또는 자동`, STAGE_TEXT[Stage.CLOSED]];
 
 const FLOW_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#한눈에-보기`;
 
@@ -59,10 +48,7 @@ const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
 export function HowRoute() {
   return (
     <>
-      <PageHeader
-        title="동작 방식"
-        description="이슈 하나가 PR 이 되기까지 거치는 단계와 역할이에요."
-      />
+      <PageHeader title="동작 방식" description="이슈 하나가 PR 이 되기까지 거치는 단계와 역할이에요." />
       <RoleFlow />
       <LabelDictionary />
       {ROLES.map((role) => (
@@ -80,10 +66,7 @@ function RoleFlow() {
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <p className={styles.flowNote}>
-        기본 설정에서 테스트 실패와 리뷰 지적은 각각 3번째 판정에서 멈추고, CI 실패는 2번까지
-        고쳐요. 멈추면 사람을 기다려요.
-      </p>
+      <p className={styles.flowNote}>기본 설정에서 테스트 실패와 리뷰 지적은 각각 3번째 판정에서 멈추고, CI 실패는 2번까지 고쳐요. 멈추면 사람을 기다려요.</p>
       <p className={styles.flowNote}>
         <a href={FLOW_DOCS_URL} target="_blank" rel="noopener noreferrer">
           전체 흐름을 그림으로 보기(새 탭)
@@ -183,7 +166,7 @@ function HandoffRow({ handoff }: { handoff: Handoff }) {
       <TextWithCode text={handoff.when} />
       <span aria-hidden="true">→</span>
       <span className="sr-only">붙는 라벨:</span>
-      {handoff.labels.length === 0 && <span className={styles.none}>라벨 없음</span>}
+      {handoff.labels.length === 0 ? <span className={styles.none}>라벨 없음</span> : <></>}
       {handoff.labels.map((label) => (
         <StatusBadge key={label} tone={TONE_BY_LABEL[label]} label={label} />
       ))}

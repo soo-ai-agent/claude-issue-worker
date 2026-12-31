@@ -20,18 +20,12 @@ const logsQueryKeys = {
 
 const LOG_RUN_COUNT = 100;
 
-export function getLogFilePath(
-  file: Pick<LogFile, "role" | "runId" | "attempt">,
-  extension: "log" | "jsonl",
-): string {
+export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">, extension: "log" | "jsonl"): string {
   return `logs/${file.role}/${getRunKey(file)}.${extension}`;
 }
 
 async function getLogFiles(): Promise<LogList> {
-  const found = await getOrNull(
-    api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`),
-    [404, 409],
-  );
+  const found = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
   if (found === null) {
     return { files: [], isCut: false };
   }
@@ -43,9 +37,7 @@ function getLogText(path: string): Promise<string> {
 }
 
 async function getLogRuns(): Promise<WorkflowRun[]> {
-  const requests = Object.values(EngineWorkflow).map((workflow) =>
-    getWorkflowRuns(workflow, LOG_RUN_COUNT),
-  );
+  const requests = Object.values(EngineWorkflow).map((workflow) => getWorkflowRuns(workflow, LOG_RUN_COUNT));
   const lists = await Promise.all(requests);
   return lists.flat();
 }

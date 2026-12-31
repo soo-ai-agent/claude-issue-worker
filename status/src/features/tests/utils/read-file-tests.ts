@@ -49,8 +49,7 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
 
 // 맞는 글의 보기: test("합계를 더한다", () => {
 //                 describe.skip('쿠폰', () => {
-const JS_TEST_CALL =
-  /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
+const JS_TEST_CALL = /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
 const ENDS_WITH_OPEN_PAREN = /\(\s*$/;
 const ESCAPED_CHAR = /\\(.)/g;
 const RUN_WORDS = ["only", "concurrent", "sequential", "slow", "fails", "failing"];
@@ -108,16 +107,13 @@ function findPythonTest(lines: string[], index: number): FoundLine | null {
 // ponytail: 조건이 붙은 skipif 와 파일 전체를 끄는 pytestmark 는 건너뜀으로 보지 않는다
 function hasPythonSkipMark(lines: string[], defIndex: number): boolean {
   // @ 표시는 여러 줄일 수 있어 앞의 def, class 까지 거슬러 찾는다
-  const nearest = lines
-    .slice(0, defIndex)
-    .findLast((line) => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line));
+  const nearest = lines.slice(0, defIndex).findLast((line) => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line));
   return nearest !== undefined && PYTHON_SKIP_MARK.test(nearest);
 }
 
 // 맞는 글의 보기: import { test } from "@playwright/test";
 //                 const { chromium } = require("playwright");
-const JS_SCREEN_IMPORT =
-  /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
+const JS_SCREEN_IMPORT = /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
 // 맞는 글의 보기: from playwright.sync_api import Page
 const PYTHON_SCREEN_IMPORT = /^\s*(?:from|import)\s+playwright\b/;
 
@@ -184,12 +180,7 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
   return { closingMark: null, previousChar };
 }
 
-function findOpener(
-  line: string,
-  index: number,
-  previousChar: string,
-  isPython: boolean,
-): string | null {
+function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string | null {
   const openers = isPython ? PYTHON_OPENERS : JS_OPENERS;
   const opener = openers.find((mark) => line.startsWith(mark, index));
   if (opener !== undefined) {

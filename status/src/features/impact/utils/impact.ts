@@ -1,11 +1,5 @@
-import {
-  type Impact,
-  ImpactCoverage,
-  type ImpactFile,
-  type ImpactGroup,
-  type ImpactHop,
-  type ImpactUnresolved,
-} from "@/features/impact/types";
+import { ImpactCoverage } from "@/features/impact/types";
+import type { Impact, ImpactFile, ImpactGroup, ImpactHop, ImpactUnresolved } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
 // 엔진(shared/impact/find.js)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다
@@ -90,19 +84,11 @@ function isCoverage(value: unknown): value is ImpactCoverage {
 }
 
 function isHop(value: unknown): value is ImpactHop {
-  return (
-    isObject(value) &&
-    isCount(value.hop) &&
-    isCount(value.files) &&
-    isCount(value.tests) &&
-    isCount(value.total)
-  );
+  return isObject(value) && isCount(value.hop) && isCount(value.files) && isCount(value.tests) && isCount(value.total);
 }
 
 function isFile(value: unknown): value is ImpactFile {
-  return (
-    isObject(value) && isText(value.path) && isCount(value.hop) && typeof value.test === "boolean"
-  );
+  return isObject(value) && isText(value.path) && isCount(value.hop) && typeof value.test === "boolean";
 }
 
 function isUnresolved(value: unknown): value is ImpactUnresolved {

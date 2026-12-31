@@ -44,9 +44,7 @@ interface CommitGroup {
 
 export function groupCommits(commits: Commit[]): CommitGroup[] {
   const entries = commits.map((commit, index) => ({ commit, order: index + 1 }));
-  const entriesByLabel = Map.groupBy(entries, ({ commit }) =>
-    getCommitTypeLabel(getCommitSubject(commit)),
-  );
+  const entriesByLabel = Map.groupBy(entries, ({ commit }) => getCommitTypeLabel(getCommitSubject(commit)));
   const labels = [...COMMIT_TYPES.map(([, label]) => label), NO_COMMIT_TYPE];
   const groups: CommitGroup[] = [];
   for (const label of labels) {
@@ -72,10 +70,7 @@ export function hasNoChangedLines(file: ChangedFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 
-export function getCommitsAround(
-  commits: Commit[],
-  sha: string,
-): { previous?: Commit; next?: Commit } {
+export function getCommitsAround(commits: Commit[], sha: string): { previous?: Commit; next?: Commit } {
   const index = commits.findIndex((commit) => commit.sha === sha);
   if (index === -1) {
     return {};

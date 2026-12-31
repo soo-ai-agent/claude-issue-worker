@@ -5,14 +5,8 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { getColumnLabel, makeCellText, makeCellTitle } from "@/features/eval/utils/cell";
 import { filterCases } from "@/features/eval/utils/compare";
 import styles from "./case-matrix.module.css";
-import {
-  type CaseDiff,
-  CaseFilter,
-  CellChange,
-  ColumnKind,
-  type MatrixCell,
-  type MatrixColumn,
-} from "@/features/eval/types";
+import { CaseFilter, CellChange, ColumnKind } from "@/features/eval/types";
+import type { CaseDiff, MatrixCell, MatrixColumn } from "@/features/eval/types";
 
 const FILTERS: { filter: CaseFilter; label: string }[] = [
   { filter: CaseFilter.ALL, label: "전체" },
@@ -43,11 +37,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
         {FILTERS.map(({ filter, label }) => (
-          <Button
-            key={filter}
-            aria-pressed={shownFilter === filter}
-            onClick={() => setShownFilter(filter)}
-          >
+          <Button key={filter} aria-pressed={shownFilter === filter} onClick={() => setShownFilter(filter)}>
             {label} <span className={styles.count}>{filterCases(diffs, filter).length}</span>
           </Button>
         ))}
@@ -59,25 +49,24 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
               <th scope="col" rowSpan={2}>
                 사례
               </th>
-              {graderCount > 0 && (
+              {graderCount > 0 ? (
                 <th scope="colgroup" colSpan={graderCount} className={styles.group}>
                   채점기 · 통과/실패
                 </th>
+              ) : (
+                <></>
               )}
-              {criterionCount > 0 && (
+              {criterionCount > 0 ? (
                 <th scope="colgroup" colSpan={criterionCount} className={styles.group}>
                   평가 항목 · S 강함 · A 보통 · W 약함
                 </th>
+              ) : (
+                <></>
               )}
             </tr>
             <tr>
               {columns.map((column) => (
-                <th
-                  scope="col"
-                  key={`${column.kind}:${column.name}`}
-                  className={styles.columnHead}
-                  data-kind={column.kind}
-                >
+                <th scope="col" key={`${column.kind}:${column.name}`} className={styles.columnHead} data-kind={column.kind}>
                   {getColumnLabel(column)}
                 </th>
               ))}
@@ -89,9 +78,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
             ))}
           </tbody>
         </table>
-        {shownDiffs.length === 0 && (
-          <p className={tableStyles.empty}>이 거르기에 맞는 사례가 없어요.</p>
-        )}
+        {shownDiffs.length === 0 ? <p className={tableStyles.empty}>이 거르기에 맞는 사례가 없어요.</p> : <></>}
       </div>
     </div>
   );
@@ -113,15 +100,19 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
         <Button className={styles.open} onClick={openByButton}>
           {diff.evalCase.name}
         </Button>
-        {diff.regressedCount > 0 && (
+        {diff.regressedCount > 0 ? (
           <span className={styles.badge} data-change={CellChange.REGRESSED}>
             ▼{diff.regressedCount}
           </span>
+        ) : (
+          <></>
         )}
-        {diff.improvedCount > 0 && (
+        {diff.improvedCount > 0 ? (
           <span className={styles.badge} data-change={CellChange.IMPROVED}>
             ▲{diff.improvedCount}
           </span>
+        ) : (
+          <></>
         )}
       </th>
       {diff.cells.map((cell) => (
@@ -135,12 +126,7 @@ function GradeCell({ cell }: { cell: MatrixCell }) {
   const text = makeCellText(cell.column, cell.candidate, cell.runs);
   const hasValue = text !== "";
   return (
-    <td
-      className={styles.cell}
-      data-change={cell.change}
-      data-value={cell.column.kind === ColumnKind.GRADER ? cell.candidate : undefined}
-      title={hasValue ? makeCellTitle(cell) : undefined}
-    >
+    <td className={styles.cell} data-change={cell.change} data-value={cell.column.kind === ColumnKind.GRADER ? cell.candidate : undefined} title={hasValue ? makeCellTitle(cell) : undefined}>
       {hasValue ? (
         <>
           {text}

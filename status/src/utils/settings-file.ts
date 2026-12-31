@@ -15,9 +15,7 @@ function readItems(text: string): FileItem[] {
   const { contents, errors } = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
   if (errors.length > 0) {
     const line = errors[0].linePos?.[0].line ?? 1;
-    throw new InputError(
-      `설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`,
-    );
+    throw new InputError(`설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`);
   }
   if (!isMap(contents)) {
     return [];

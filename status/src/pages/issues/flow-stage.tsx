@@ -11,12 +11,7 @@ import styles from "@/features/dashboard/components/flow/flow-stage-panel.module
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { countIssuesByStage, findFlowStage } from "@/features/dashboard/utils/flow-stage";
-import {
-  ROLE_TEXT,
-  STAGE_DESCRIPTION,
-  STAGE_TEXT,
-  makeIssueCards,
-} from "@/features/dashboard/utils/stage";
+import { ROLE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 export function FlowStageRoute() {
@@ -41,11 +36,7 @@ export function FlowStageRoute() {
       <StageSteps stageCounts={countIssuesByStage(allCards)} currentStage={stage} />
 
       <div className={styles.body}>
-        <Section
-          title={`${STAGE_TEXT[stage]} 단계`}
-          description={<>담당: {ROLE_TEXT[stage]}</>}
-          actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}
-        >
+        <Section title={`${STAGE_TEXT[stage]} 단계`} description={<>담당: {ROLE_TEXT[stage]}</>} actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}>
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>
           <p className={styles.more}>
             <Link to={HOW_PATH}>동작 방식 보기</Link>

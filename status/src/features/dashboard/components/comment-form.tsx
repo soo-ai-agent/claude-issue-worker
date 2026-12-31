@@ -45,18 +45,10 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
   }
 
   if (issue.state !== "open") {
-    return (
-      <p className={styles.notice}>
-        닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.
-      </p>
-    );
+    return <p className={styles.notice}>닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.</p>;
   }
   if (!hasClaudeLabel(issue)) {
-    return (
-      <p className={styles.notice}>
-        claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.
-      </p>
-    );
+    return <p className={styles.notice}>claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.</p>;
   }
   return (
     <div ref={formRef} className={styles.form}>
@@ -67,21 +59,19 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
         value={body}
         onChange={setTyped}
         placeholder={answerTemplate ?? "예: 2번 할 일은 빼 주세요"}
-        hint={
-          needsChecklist
-            ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요."
-            : "코멘트를 남기면 Claude 가 읽고 이어서 일해요. / 로 명령과 스킬을 불러요."
-        }
+        hint={needsChecklist ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요." : "코멘트를 남기면 Claude 가 읽고 이어서 일해요. / 로 명령과 스킬을 불러요."}
         canSend={!creation.isPending && !isTemplateOnly}
         onSend={send}
         submitLabel={creation.isPending ? "보내는 중…" : "코멘트 남기기"}
       />
-      {creation.isSuccess && (
+      {creation.isSuccess ? (
         <p className={styles.sent} role="status">
           코멘트를 남겼어요. Claude 가 곧 읽어요. 다른 이슈를 작업 중이면 그 일이 끝난 뒤에 읽어요.
         </p>
+      ) : (
+        <></>
       )}
-      {creation.isError && <QueryErrorNotice error={creation.error} />}
+      {creation.isError ? <QueryErrorNotice error={creation.error} /> : <></>}
     </div>
   );
 }

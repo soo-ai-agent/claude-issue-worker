@@ -1,12 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  parseRunTarget,
-  parseTargetKey,
-  getTargetHref,
-  getTargetKey,
-  getTargetLabel,
-} from "./log-target";
+import { parseRunTarget, parseTargetKey, getTargetHref, getTargetKey, getTargetLabel } from "./log-target";
 
 test("실행 이름에서 대상을 읽는다", () => {
   expect(parseRunTarget("claude-work code issue #9")).toEqual({ kind: "issue", number: 9 });

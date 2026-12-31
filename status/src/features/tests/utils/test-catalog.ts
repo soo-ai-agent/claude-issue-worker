@@ -1,10 +1,5 @@
-import {
-  getTestKind,
-  isPythonFile,
-  type ParsedTest,
-  readFileTests,
-  type TestKind,
-} from "@/features/tests/utils/read-file-tests";
+import { getTestKind, isPythonFile, readFileTests } from "@/features/tests/utils/read-file-tests";
+import type { ParsedTest, TestKind } from "@/features/tests/utils/read-file-tests";
 import { isInTestPaths } from "@/features/tests/utils/test-paths";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 
@@ -23,11 +18,7 @@ interface PickedPaths {
   paths: string[];
 }
 
-export function pickCatalogPaths(
-  paths: string[],
-  testPaths: string,
-  limit: number = CATALOG_FILE_LIMIT,
-): PickedPaths {
+export function pickCatalogPaths(paths: string[], testPaths: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
   const codePaths = paths.filter((path) => JS_FILE.test(path) || isPythonFile(path));
   const matched = codePaths.filter((path) => isInTestPaths(path, testPaths));
   const testNamed = matched.filter((path) => TEST_FILE_NAME.test(path));
@@ -35,10 +26,7 @@ export function pickCatalogPaths(
   return { count: matched.length, paths: [...testNamed, ...others].slice(0, limit) };
 }
 
-export function getRecentPrs(
-  rows: { pr: number | null }[],
-  limit: number = CATALOG_REPORT_LIMIT,
-): number[] {
+export function getRecentPrs(rows: { pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
   const prs = new Set<number>();
   for (const row of rows) {
     if (row.pr !== null) {
@@ -77,11 +65,7 @@ export interface Catalog {
   unmatched: ReportStep[];
 }
 
-export function makeCatalog(
-  texts: [string, string][],
-  steps: ReportStep[],
-  hasConfig: boolean,
-): Catalog {
+export function makeCatalog(texts: [string, string][], steps: ReportStep[], hasConfig: boolean): Catalog {
   const testsByFile = texts.map(([path, text]) => readFileTests(path, text));
   const uniqueNames = getUniqueNames(testsByFile.flat());
   const files = texts.map(([path, text], index) => ({

@@ -12,9 +12,7 @@ export function useGetDraftThreads() {
     refetchInterval: (query) => {
       const threads = query.state.data ?? [];
       const runs = runsQuery.data ?? [];
-      return hasAnsweringDraft(threads, runs, Date.now())
-        ? RUNNING_INTERVAL_MS
-        : RELOAD_INTERVAL_MS;
+      return hasAnsweringDraft(threads, runs, Date.now()) ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
     },
   });
 }

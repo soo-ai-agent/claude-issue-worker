@@ -4,11 +4,8 @@ import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { Stage, type StageState } from "@/features/dashboard/types";
-import {
-  PERSON_ACTION_TEXT,
-  type PersonGuideWithReason,
-  findPersonActionPath,
-} from "@/features/dashboard/utils/person";
+import { PERSON_ACTION_TEXT, findPersonActionPath } from "@/features/dashboard/utils/person";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { PersonAction } from "@/features/dashboard/utils/person-guide-text";
 import { makeIssuePersonLinks } from "@/features/dashboard/utils/person-links";
 import { NEXT_TEXT } from "@/features/dashboard/utils/stage";
@@ -30,35 +27,32 @@ export function NowAndNext({ detail, state, pathname }: NowAndNextProps) {
   const nextText = NEXT_TEXT[state.stage];
   const isLeftOut = state.stage === Stage.QUEUE && !hasClaudeLabel(detail.issue);
   if (now === null && nextText === undefined) {
-    return null;
+    return <></>;
   }
   return (
     <dl className={styles.status}>
-      {now !== null && (
+      {now !== null ? (
         <div>
           <dt>지금</dt>
           <dd>
             {now.text}
-            {now.action !== undefined && (
-              <ResultLink
-                action={now.action}
-                issueNumber={detail.issue.number}
-                pathname={pathname}
-              />
-            )}
+            {now.action !== undefined ? <ResultLink action={now.action} issueNumber={detail.issue.number} pathname={pathname} /> : <></>}
           </dd>
         </div>
+      ) : (
+        <></>
       )}
-      {isLeftOut && (
+      {isLeftOut ? (
         <div>
           <dt>다음</dt>
           <dd>
-            claude 라벨이 없어 자동화가 맡지 않아요. <a href={detail.issue.html_url}>GitHub</a> 에서
-            claude 라벨을 붙여 주세요.
+            claude 라벨이 없어 자동화가 맡지 않아요. <a href={detail.issue.html_url}>GitHub</a> 에서 claude 라벨을 붙여 주세요.
           </dd>
         </div>
+      ) : (
+        <></>
       )}
-      {!isLeftOut && nextText !== undefined && (
+      {!isLeftOut && nextText !== undefined ? (
         <div>
           <dt>다음</dt>
           <dd>
@@ -66,6 +60,8 @@ export function NowAndNext({ detail, state, pathname }: NowAndNextProps) {
             {state.stage !== Stage.QUEUE && " 지금 할 일은 없어요."}
           </dd>
         </div>
+      ) : (
+        <></>
       )}
     </dl>
   );
@@ -80,7 +76,7 @@ interface ResultLinkProps {
 function ResultLink({ action, issueNumber, pathname }: ResultLinkProps) {
   const path = findPersonActionPath(action, issueNumber);
   if (path === null || path === pathname) {
-    return null;
+    return <></>;
   }
   return (
     <>
@@ -107,11 +103,13 @@ export function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps)
           <dt>지금</dt>
           <dd>
             {guide.whatHappened}
-            {hasTodoElsewhere(personTodo, issue.number, pathname) && (
+            {hasTodoElsewhere(personTodo, issue.number, pathname) ? (
               <>
                 {" "}
                 <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
               </>
+            ) : (
+              <></>
             )}
           </dd>
         </div>
@@ -191,11 +189,7 @@ function makeFailedTestNote(comments: Comment[]): string {
   return ` 실패한 테스트: ${firstName} 외 ${otherCount}개.`;
 }
 
-function hasTodoElsewhere(
-  personTodo: PersonGuideWithReason,
-  issueNumber: number,
-  pathname: string,
-): boolean {
+function hasTodoElsewhere(personTodo: PersonGuideWithReason, issueNumber: number, pathname: string): boolean {
   const { guide, reasonComment } = personTodo;
   const links = makeIssuePersonLinks(guide.actions, issueNumber, reasonComment);
   const hasLinkToOtherPlace = links.some((link) => link.path !== pathname);

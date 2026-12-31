@@ -33,23 +33,20 @@ export function LogListRoute() {
       <SubMenu items={[allMenu, ...roleMenus]} label="역할" />
       {role === undefined ? (
         <p className={styles.hint}>
-          {isPeriodicShown
-            ? "착수·지켜보기·정리를 「주기 점검」으로 묶었어요. "
-            : "착수·지켜보기·정리는 숨겼어요. "}
-          <Link to={makeNextSearch(searchParams, "periodic", isPeriodicShown ? null : "1")}>
-            {isPeriodicShown ? "숨기기" : "함께 보기"}
-          </Link>
+          {isPeriodicShown ? "착수·지켜보기·정리를 「주기 점검」으로 묶었어요. " : "착수·지켜보기·정리는 숨겼어요. "}
+          <Link to={makeNextSearch(searchParams, "periodic", isPeriodicShown ? null : "1")}>{isPeriodicShown ? "숨기기" : "함께 보기"}</Link>
         </p>
       ) : (
         <p className={listStyles.ink}>
           {role.name} — {role.about}.
         </p>
       )}
-      {target !== null && (
+      {target !== null ? (
         <p className={listStyles.chip}>
-          <span className="data">{getTargetLabel(target)}</span> 로그만 보는 중 ·{" "}
-          <Link to={makeNextSearch(searchParams, "target", null)}>모두 보기</Link>
+          <span className="data">{getTargetLabel(target)}</span> 로그만 보는 중 · <Link to={makeNextSearch(searchParams, "target", null)}>모두 보기</Link>
         </p>
+      ) : (
+        <></>
       )}
       <LogList role={role} isPeriodicShown={isPeriodicShown} target={target} />
     </section>

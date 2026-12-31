@@ -61,10 +61,7 @@ export function addCurrentDraft(message: string, draft: IssueDraft): string {
 }
 
 // 초안 대화의 Claude 는 이슈를 읽지 못한다. 이미 있는 일을 또 권하지 않게 글로 적어 준다
-export function makeIssueList(
-  cards: IssueCard[],
-  personGuides: Map<number, PersonGuideWithReason>,
-): string {
+export function makeIssueList(cards: IssueCard[], personGuides: Map<number, PersonGuideWithReason>): string {
   const openCards = cards.filter((card) => card.state.stage !== Stage.CLOSED);
   const closedCards = cards.filter((card) => card.state.stage === Stage.CLOSED);
   const openLines = openCards.map((card) => {
@@ -72,9 +69,7 @@ export function makeIssueList(
     return `- #${number} ${title} — ${getCardSentence(card, personGuides)}`;
   });
   const recentClosedCards = closedCards.slice(0, RECENT_CLOSED_COUNT);
-  const closedLines = recentClosedCards.map(
-    (card) => `- #${card.issue.number} ${card.issue.title}`,
-  );
+  const closedLines = recentClosedCards.map((card) => `- #${card.issue.number} ${card.issue.title}`);
   const openPart = makeListPart("열린 이슈:", openLines);
   const closedPart = makeListPart("최근 닫힌 이슈:", closedLines);
   return `${openPart}\n${closedPart}`;

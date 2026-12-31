@@ -3,15 +3,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Role } from "@/config/engine";
 import { makeIssueFinder, makePullIssueMap } from "@/features/logs/utils/base-issue";
 import { parseHeader, parseLog } from "@/features/logs/utils/logs";
-import {
-  filterRowsByTarget,
-  groupRowsByDay,
-  isPeriodicRole,
-  makeLogRows,
-  makeRowsWithoutLog,
-  mergeRowsByTime,
-  pickRowsToRead,
-} from "@/features/logs/utils/rows";
+import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByTime, pickRowsToRead } from "@/features/logs/utils/rows";
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
@@ -53,11 +45,7 @@ export function useLogRows(input: LogRowsInput) {
 
   const rowsToRead = pickRowsToRead(allRows, targetKey);
   const candidateFiles = rowsToRead.flatMap((row) => row.files);
-  const filesToRead = pickSummaryFiles(
-    candidateFiles,
-    READ_COUNT + extraReadCount,
-    PERIODIC_READ_COUNT + extraReadCount,
-  );
+  const filesToRead = pickSummaryFiles(candidateFiles, READ_COUNT + extraReadCount, PERIODIC_READ_COUNT + extraReadCount);
   const textQueries = useQueries({
     queries: filesToRead.map((file) => logTextOptions(getLogFilePath(file, "log"))),
   });
@@ -97,11 +85,7 @@ export function useLogRows(input: LogRowsInput) {
   };
 }
 
-function makeRowsOfShownRoles(
-  { files, runs, role, isPeriodicShown }: LogRowsInput,
-  getText: (file: LogFile) => string,
-  findIssueOfPull: IssueOfPull,
-): LogRow[] {
+function makeRowsOfShownRoles({ files, runs, role, isPeriodicShown }: LogRowsInput, getText: (file: LogFile) => string, findIssueOfPull: IssueOfPull): LogRow[] {
   function isShownRole(roleKey: string) {
     if (role !== undefined) {
       return roleKey === role.key;
@@ -131,10 +115,7 @@ function readPeriodicIssues(row: LogRow, getText: (file: LogFile) => string): nu
   return readIssueNumbers(row.files.flatMap((file) => parseLog(getText(file)).lines));
 }
 
-function makeSummaryState(
-  file: LogFile,
-  textQuery: { data: string | undefined; isError: boolean },
-): SummaryState {
+function makeSummaryState(file: LogFile, textQuery: { data: string | undefined; isError: boolean }): SummaryState {
   if (textQuery.data !== undefined) {
     return { status: "success", summary: readLogSummary(textQuery.data, file.role) };
   }

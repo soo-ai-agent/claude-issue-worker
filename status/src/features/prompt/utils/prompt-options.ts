@@ -22,10 +22,7 @@ export function isEffort(text: string): boolean {
 
 // default 도 적어야 새 코멘트가 이슈에서 전에 고른 모델을 되돌릴 수 있다
 export function addPromptOptions(text: string, options: PromptOptions): string {
-  const parts = [
-    `model=${options.model || FOLLOWS_SETTINGS}`,
-    `effort=${options.effort || FOLLOWS_SETTINGS}`,
-  ];
+  const parts = [`model=${options.model || FOLLOWS_SETTINGS}`, `effort=${options.effort || FOLLOWS_SETTINGS}`];
   if (options.skills.length > 0) {
     parts.push(`skills=${options.skills.join(",")}`);
   }
@@ -57,9 +54,7 @@ export function readPromptOptions(sent: string): { text: string; options: Prompt
 export function findCalledSkills(text: string, skillNames: string[] | null): string[] {
   const calledNames = [...text.matchAll(SKILL_CALL)].map((match) => match[1]);
   const uniqueNames = [...new Set(calledNames)];
-  return skillNames === null
-    ? uniqueNames
-    : uniqueNames.filter((name) => skillNames.includes(name));
+  return skillNames === null ? uniqueNames : uniqueNames.filter((name) => skillNames.includes(name));
 }
 
 export function makeOptionsText(options: PromptOptions): string {

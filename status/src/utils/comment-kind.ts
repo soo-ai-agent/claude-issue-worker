@@ -22,8 +22,7 @@ const ENGINE_COMMENT_STARTS = [...Object.values(CommentStart), "🤖", "## 🧪"
 
 // 사람의 답도 ✅ 로 시작할 수 있어 뒤의 말까지 견준다.
 // 예: 「✅ 연결된 PR 이 머지되어 …」, 「✅ PR #7 을 `develop` 브랜치에 …」, 「🧹 연결된 이슈 #5 가 …」
-const ENGINE_CLOSE_COMMENT =
-  /^(?:✅ 연결된 PR 이 머지되어|✅ PR #\d+ 을 `|🧹 연결된 이슈 #\d+ 가)/u;
+const ENGINE_CLOSE_COMMENT = /^(?:✅ 연결된 PR 이 머지되어|✅ PR #\d+ 을 `|🧹 연결된 이슈 #\d+ 가)/u;
 
 export function isPersonComment(comment: Comment): boolean {
   const hasEngineStart = ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
@@ -43,11 +42,7 @@ export function hasPersonReply(comments: Comment[]): boolean {
 
 // 엔진도 이 코멘트들을 다음 일꾼에게 넘길 새 요청으로 읽는다
 export function getRepliesAfterStart(comments: Comment[]): Comment[] {
-  const lastDispatchIndex = comments.findLastIndex(
-    (comment) =>
-      comment.body.startsWith(CommentStart.DISPATCH) ||
-      comment.body.startsWith(CommentStart.QUESTION),
-  );
+  const lastDispatchIndex = comments.findLastIndex((comment) => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
   const commentsAfterDispatch = comments.slice(lastDispatchIndex + 1);
   return commentsAfterDispatch.filter(isReply);
 }

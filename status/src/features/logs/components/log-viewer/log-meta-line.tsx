@@ -8,12 +8,7 @@ import { RunBadge } from "@/features/logs/components/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { getTargetHref, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
-import {
-  makeSizeText,
-  makeSpentTimeText,
-  parseHeader,
-  parseTarget,
-} from "@/features/logs/utils/logs";
+import { makeSizeText, makeSpentTimeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
@@ -73,10 +68,12 @@ export function LogMetaLine({ file }: { file: LogFile }) {
     <p className={styles.meta}>
       {parts.map((part, index) => (
         <Fragment key={part.key}>
-          {index > 0 && (
+          {index > 0 ? (
             <span className={styles.dot} aria-hidden="true">
               ·
             </span>
+          ) : (
+            <></>
           )}
           {part.node}
         </Fragment>

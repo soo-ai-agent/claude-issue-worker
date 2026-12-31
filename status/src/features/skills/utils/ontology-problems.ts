@@ -67,9 +67,7 @@ export function findUnreadProblems(skills: SharedSkill[]): string[] {
   if (unreadSkills.length === 0) {
     return [];
   }
-  return [
-    `SKILL.md 본문을 읽지 못한 스킬이 ${unreadSkills.length}개 있어요. 이 스킬들은 그룹 이름으로만 분류해서 아래 결과가 틀릴 수 있어요.`,
-  ];
+  return [`SKILL.md 본문을 읽지 못한 스킬이 ${unreadSkills.length}개 있어요. 이 스킬들은 그룹 이름으로만 분류해서 아래 결과가 틀릴 수 있어요.`];
 }
 
 export function findAppliesToProblems(skills: SkillNode[], terms: Term[]): string[] {

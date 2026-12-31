@@ -1,17 +1,10 @@
 import { describe, expect, it, test } from "vitest";
 
-import {
-  isHelpfulSkill,
-  makeDeleteChange,
-  makeConnectionSettings,
-  findPartsUsingSkill,
-} from "./skill-settings";
+import { isHelpfulSkill, makeDeleteChange, makeConnectionSettings, findPartsUsingSkill } from "./skill-settings";
 import { AgentPart, SkillAction } from "@/features/skills/types";
 
 test("지울 스킬을 늘 읽는 기능을 찾는다", () => {
-  expect(
-    findPartsUsingSkill({ CLAUDE_ISSUE_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b"),
-  ).toEqual(["새 이슈", "리뷰어"]);
+  expect(findPartsUsingSkill({ CLAUDE_ISSUE_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b")).toEqual(["새 이슈", "리뷰어"]);
 });
 
 test("이름의 낱말로 그 기능에 도움되는 스킬을 가린다", () => {

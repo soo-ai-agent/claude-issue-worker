@@ -16,43 +16,21 @@ interface CommitNoticeProps {
   onDismiss: () => void;
 }
 
-export function CommitNotice({
-  branch,
-  detail,
-  committed,
-  codeRef,
-  isFocusedOnShow,
-  onDismiss,
-}: CommitNoticeProps) {
+export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnShow, onDismiss }: CommitNoticeProps) {
   if (detail === null) {
-    return committed === codeRef ? (
-      <DirectNotice
-        branch={branch}
-        sha={committed}
-        isFocusedOnShow={isFocusedOnShow}
-        onDismiss={onDismiss}
-      />
-    ) : null;
+    return committed === codeRef ? <DirectNotice branch={branch} sha={committed} isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} /> : null;
   }
 
   const reviewedSha = findReviewedSha(detail.pullRequestComments);
   if (isUnchecked(committed, codeRef, reviewedSha)) {
-    return (
-      <UncheckedNotice
-        detail={detail}
-        sha={committed}
-        isMine
-        isFocusedOnShow={isFocusedOnShow}
-        onDismiss={onDismiss}
-      />
-    );
+    return <UncheckedNotice detail={detail} sha={committed} isMine isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} />;
   }
 
   const unreviewedSha = findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
   if (unreviewedSha === codeRef) {
     return <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />;
   }
-  return null;
+  return <></>;
 }
 
 interface DirectNoticeProps {
@@ -65,25 +43,15 @@ interface DirectNoticeProps {
 function DirectNotice({ branch, sha, isFocusedOnShow, onDismiss }: DirectNoticeProps) {
   const sectionRef = useFocusOnShow(isFocusedOnShow);
   return (
-    <section
-      ref={sectionRef}
-      className={styles.direct}
-      tabIndex={-1}
-      aria-label="기본 코드에 올린 커밋 안내"
-    >
+    <section ref={sectionRef} className={styles.direct} tabIndex={-1} aria-label="기본 코드에 올린 커밋 안내">
       <p role="status">
         <strong>
           커밋 <code className="data">{sha.slice(0, 7)}</code> 를 기본 코드(
           <code className="data">{branch}</code>)에 올렸어요.
         </strong>{" "}
-        테스트와 리뷰 없이 바로 반영됐어요. Eval 이나 이 저장소에 따로 둔 자동 검사, 배포는 돌 수
-        있어요.
+        테스트와 리뷰 없이 바로 반영됐어요. Eval 이나 이 저장소에 따로 둔 자동 검사, 배포는 돌 수 있어요.
       </p>
-      <a
-        href={`https://github.com/${REPOSITORY}/commit/${sha}`}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a href={`https://github.com/${REPOSITORY}/commit/${sha}`} target="_blank" rel="noopener noreferrer">
         GitHub 에서 이 커밋 보기(새 탭)
       </a>
       <Button onClick={onDismiss}>닫기</Button>

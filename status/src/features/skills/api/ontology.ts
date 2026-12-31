@@ -6,13 +6,7 @@ import { getSkillFile, getTreeFiles } from "@/features/skills/api/shared-skills"
 import { getFileName } from "@/features/skills/utils/ontology";
 import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
 
-const BUILD_FILES = [
-  "build.gradle",
-  "build.gradle.kts",
-  "settings.gradle",
-  "settings.gradle.kts",
-  "pom.xml",
-];
+const BUILD_FILES = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml"];
 // ponytail: 파일마다 요청이 하나씩 가서 몇 개만 읽으므로, 큰 모노레포의 깊은 모듈은 놓칠 수 있다
 const FILE_LIMIT = 10;
 
@@ -25,10 +19,7 @@ export function ontologyInputsOptions(repo: string, ref: string) {
 }
 
 async function getOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
-  const [vocabularyFile, signals] = await Promise.all([
-    getSkillFile(repo, ref, "vocabulary.yml"),
-    getProjectSignals(),
-  ]);
+  const [vocabularyFile, signals] = await Promise.all([getSkillFile(repo, ref, "vocabulary.yml"), getProjectSignals()]);
   return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
 }
 
@@ -38,10 +29,7 @@ async function getProjectSignals(): Promise<ProjectSignals> {
   // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
   const files = await getTreeFiles("", branch);
   const paths = files.map((file) => file.path);
-  const [manifestTexts, buildTexts] = await Promise.all([
-    getFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
-    getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
-  ]);
+  const [manifestTexts, buildTexts] = await Promise.all([getFileTexts(pickShallowFiles(paths, ["package.json"]), branch), getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch)]);
   const dependencies = manifestTexts.flatMap(readDependencyNames);
   return {
     paths,

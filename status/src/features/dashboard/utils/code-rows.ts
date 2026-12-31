@@ -36,11 +36,7 @@ export function readPatchRows(patch: string): CodeRow[] {
   return rows;
 }
 
-export function getPickedRange(
-  current: LineRange | null,
-  line: number,
-  isShiftPressed: boolean,
-): LineRange {
+export function getPickedRange(current: LineRange | null, line: number, isShiftPressed: boolean): LineRange {
   if (!isShiftPressed || current === null) {
     return { start: line, end: line };
   }

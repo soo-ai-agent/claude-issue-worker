@@ -13,16 +13,7 @@ import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
-const COLUMN_STAGES = [
-  Stage.QUEUE,
-  Stage.WORK,
-  Stage.TEST,
-  Stage.REVIEW,
-  Stage.CI,
-  Stage.MERGE,
-  Stage.PERSON,
-  Stage.CLOSED,
-];
+const COLUMN_STAGES = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.PERSON, Stage.CLOSED];
 const RECENT_CLOSED_COUNT = 3;
 
 export function FlowRoute() {
@@ -40,12 +31,7 @@ export function FlowRoute() {
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <div className={styles.columns}>
         {COLUMN_STAGES.map((stage) => (
-          <FlowColumn
-            key={stage}
-            stage={stage}
-            cards={cards.filter((card) => card.state.stage === stage)}
-            personGuides={personGuides}
-          />
+          <FlowColumn key={stage} stage={stage} cards={cards.filter((card) => card.state.stage === stage)} personGuides={personGuides} />
         ))}
       </div>
     </>
@@ -64,21 +50,18 @@ function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
       <h3>
-        <Link to={listPath}>{STAGE_TEXT[stage]}</Link>{" "}
-        <span className={styles.count}>{cards.length}</span>
+        <Link to={listPath}>{STAGE_TEXT[stage]}</Link> <span className={styles.count}>{cards.length}</span>
       </h3>
-      {cards.length === 0 && <p className={styles.none}>없음</p>}
+      {cards.length === 0 ? <p className={styles.none}>없음</p> : <></>}
       {shownCards.map((card) => (
-        <IssueCard
-          key={card.issue.number}
-          card={card}
-          guide={personGuides.get(card.issue.number)?.guide}
-        />
+        <IssueCard key={card.issue.number} card={card} guide={personGuides.get(card.issue.number)?.guide} />
       ))}
-      {shownCards.length < cards.length && (
+      {shownCards.length < cards.length ? (
         <Link className={styles.more} to={getFlowStagePath(stage)}>
           모두 보기 (<span className="data">{cards.length}</span>)
         </Link>
+      ) : (
+        <></>
       )}
     </section>
   );

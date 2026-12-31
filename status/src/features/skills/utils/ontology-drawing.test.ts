@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  makeOntologyDrawing,
-  makeOntologyTermRows,
-} from "@/features/skills/utils/ontology-drawing";
+import { makeOntologyDrawing, makeOntologyTermRows } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind, type OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
 import { TERM_RADIUS } from "@/features/skills/utils/ontology-layout";
 import type { SkillNode, Term } from "@/features/skills/types";
@@ -58,11 +55,7 @@ describe("makeOntologyTermRows", () => {
       appliesTo: ["b", "b"],
       hasAppliesTo: true,
     };
-    const rows = makeOntologyTermRows(
-      { terms: [termOf("a", []), termOf("b", ["a", "none"])] },
-      [skill],
-      new Set(["a"]),
-    );
+    const rows = makeOntologyTermRows({ terms: [termOf("a", []), termOf("b", ["a", "none"])] }, [skill], new Set(["a"]));
     expect(rows.map((row) => row.parentLabels)).toEqual([[], ["A", "none"]]);
     expect(rows.map((row) => row.skills.length)).toEqual([0, 1]);
     expect(rows.map((row) => row.isInProject)).toEqual([true, false]);

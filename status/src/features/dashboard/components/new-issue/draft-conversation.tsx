@@ -10,12 +10,7 @@ import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-m
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import type { DraftTurnRow } from "@/features/dashboard/types";
-import {
-  DRAFT_STATE_TEXT,
-  DraftFilter,
-  filterDrafts,
-  makeDraftSummaries,
-} from "@/features/dashboard/utils/draft-threads";
+import { DRAFT_STATE_TEXT, DraftFilter, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import type { PromptOptions } from "@/features/prompt/types";
@@ -62,14 +57,7 @@ export function DraftConversation(props: DraftConversationProps) {
     if (scroller !== null && isAtBottomRef.current) {
       scroller.scrollTop = scroller.scrollHeight;
     }
-  }, [
-    turnRows.length,
-    lastTurn?.state,
-    lastTurn?.activity,
-    waitingPrompt,
-    progressText,
-    lostRuns.length,
-  ]);
+  }, [turnRows.length, lastTurn?.state, lastTurn?.activity, waitingPrompt, progressText, lostRuns.length]);
 
   function saveIsAtBottom() {
     const scroller = scrollRef.current;
@@ -102,39 +90,36 @@ export function DraftConversation(props: DraftConversationProps) {
     <section className={styles.panel} aria-label="Claude 와 대화">
       <header className={styles.panelHead}>
         <h3>대화</h3>
-        {!isEmpty && <Button onClick={props.onStartThread}>새 대화 시작</Button>}
+        {!isEmpty ? <Button onClick={props.onStartThread}>새 대화 시작</Button> : <></>}
       </header>
       <div ref={scrollRef} className={styles.scroll} onScroll={saveIsAtBottom}>
         {isEmpty ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>무엇을 맡길까요?</p>
-            {!hasRecommendRequest && (
+            {!hasRecommendRequest ? (
               <Button className={styles.recommend} onClick={fillRecommendRequest}>
                 무엇을 개발하면 좋을지 추천받기
               </Button>
+            ) : (
+              <></>
             )}
-            <p>
-              보내면 Claude 가 코드와 이슈를 읽고 추천해요. 하나를 골라 초안을 받고 이슈로 맡겨요.
-            </p>
+            <p>보내면 Claude 가 코드와 이슈를 읽고 추천해요. 하나를 골라 초안을 받고 이슈로 맡겨요.</p>
             <PastDrafts currentThreadId={props.threadId} onOpenThread={props.onOpenThread} />
           </div>
         ) : (
-          <DraftMessages
-            turnRows={turnRows}
-            waitingPrompt={waitingPrompt}
-            progressText={progressText}
-            lostRuns={lostRuns}
-          />
+          <DraftMessages turnRows={turnRows} waitingPrompt={waitingPrompt} progressText={progressText} lostRuns={lostRuns} />
         )}
       </div>
-      {!isAtBottom && (
+      {!isAtBottom ? (
         <Button className={styles.toBottom} onClick={scrollToBottom}>
           최신 메시지로 ↓
         </Button>
+      ) : (
+        <></>
       )}
       <div className={styles.composer}>
-        {props.sendError !== null && <SendError error={props.sendError} />}
-        {props.threadError !== null && <QueryErrorNotice error={props.threadError} />}
+        {props.sendError !== null ? <SendError error={props.sendError} /> : <></>}
+        {props.threadError !== null ? <QueryErrorNotice error={props.threadError} /> : <></>}
         <PromptComposer
           part={AgentPart.ISSUE}
           fieldRef={textareaRef}
@@ -144,11 +129,7 @@ export function DraftConversation(props: DraftConversationProps) {
           isLabelHidden
           value={props.message}
           onChange={props.onChangeMessage}
-          placeholder={
-            turnRows.length === 0
-              ? "하고 싶은 일을 적어 주세요"
-              : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"
-          }
+          placeholder={turnRows.length === 0 ? "하고 싶은 일을 적어 주세요" : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"}
           hint={props.isBusy ? "이번 답이 끝나면 다음 말을 보낼 수 있어요." : undefined}
           canSend={props.canSend}
           onSend={send}
@@ -173,15 +154,11 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(
-    threadsQuery.data ?? [],
-    runsQuery.data ?? [],
-    threadsQuery.dataUpdatedAt,
-  );
+  const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], threadsQuery.dataUpdatedAt);
   const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
   const pastDrafts = openDrafts.filter((draft) => draft.id !== currentThreadId);
   if (pastDrafts.length === 0) {
-    return null;
+    return <></>;
   }
   return (
     <section className={styles.past} aria-label="이어 할 대화">
@@ -196,13 +173,8 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
             <Button className={styles.pastOpen} onClick={() => onOpenThread(draft.id)}>
               <strong>{draft.label}</strong>
               <span>
-                {DRAFT_STATE_TEXT[draft.state]} ·{" "}
-                <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
-                <time
-                  className="data-muted"
-                  dateTime={draft.lastAt}
-                  title={getFullTimeText(draft.lastAt)}
-                >
+                {DRAFT_STATE_TEXT[draft.state]} · <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
+                <time className="data-muted" dateTime={draft.lastAt} title={getFullTimeText(draft.lastAt)}>
                   {getShortTimeText(draft.lastAt)}
                 </time>
               </span>
@@ -217,12 +189,7 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
 function SendError({ error }: { error: Error }) {
   // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
   if (isNotFound(error)) {
-    return (
-      <EngineMissingNotice>
-        새 이슈의 대화는 「새 이슈 대화」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길
-        수 있어요.
-      </EngineMissingNotice>
-    );
+    return <EngineMissingNotice>새 이슈의 대화는 「새 이슈 대화」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길 수 있어요.</EngineMissingNotice>;
   }
   return <QueryErrorNotice error={error} />;
 }

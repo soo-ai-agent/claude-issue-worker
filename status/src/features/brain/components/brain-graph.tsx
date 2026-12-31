@@ -13,13 +13,7 @@ import type { GraphEdge, Point } from "@/types/shared";
 const COLOR_COUNT = 8;
 const SMALLEST_HIT_RADIUS = 18;
 
-export function BrainGraphView({
-  graph,
-  onOpen,
-}: {
-  graph: BrainGraph;
-  onOpen: (path: string) => void;
-}) {
+export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (path: string) => void }) {
   const [activeId, setActiveId] = useState<string>();
   const points = useMemo(() => {
     const ids = graph.nodes.map((node) => node.id);
@@ -32,17 +26,9 @@ export function BrainGraphView({
   const labelledIds = activeIds ?? pickLabelledIds(graph.nodes, points, hubId);
 
   return (
-    <GraphCanvas
-      label={`노트 그래프 — 노트 ${graph.nodes.length}개, 링크 ${graph.edges.length}개`}
-      legend={<Legend folders={folders} hasGhosts={graph.nodes.some((node) => node.isGhost)} />}
-    >
+    <GraphCanvas label={`노트 그래프 — 노트 ${graph.nodes.length}개, 링크 ${graph.edges.length}개`} legend={<Legend folders={folders} hasGhosts={graph.nodes.some((node) => node.isGhost)} />}>
       {graph.edges.map((edge) => (
-        <GraphLine
-          key={`${edge.source}\n${edge.target}`}
-          edge={edge}
-          points={points}
-          activeId={activeId}
-        />
+        <GraphLine key={`${edge.source}\n${edge.target}`} edge={edge} points={points} activeId={activeId} />
       ))}
       {graph.nodes.map((node) => (
         <GraphDot
@@ -61,33 +47,15 @@ export function BrainGraphView({
   );
 }
 
-function GraphLine({
-  edge,
-  points,
-  activeId,
-}: {
-  edge: GraphEdge;
-  points: Map<string, Point>;
-  activeId: string | undefined;
-}) {
+function GraphLine({ edge, points, activeId }: { edge: GraphEdge; points: Map<string, Point>; activeId: string | undefined }) {
   const source = points.get(edge.source);
   const target = points.get(edge.target);
   if (source === undefined || target === undefined) {
-    return null;
+    return <></>;
   }
   const isActive = edge.source === activeId || edge.target === activeId;
   const isDimmed = activeId !== undefined && !isActive;
-  return (
-    <line
-      className={styles.edge}
-      data-active={isActive ? "true" : undefined}
-      data-dimmed={isDimmed ? "true" : undefined}
-      x1={source.x}
-      y1={source.y}
-      x2={target.x}
-      y2={target.y}
-    />
-  );
+  return <line className={styles.edge} data-active={isActive ? "true" : undefined} data-dimmed={isDimmed ? "true" : undefined} x1={source.x} y1={source.y} x2={target.x} y2={target.y} />;
 }
 
 interface GraphDotProps {
@@ -101,18 +69,9 @@ interface GraphDotProps {
   onOpen: (path: string) => void;
 }
 
-function GraphDot({
-  node,
-  point,
-  color,
-  isHub,
-  isDimmed,
-  hasLabel,
-  onActiveChange,
-  onOpen,
-}: GraphDotProps) {
+function GraphDot({ node, point, color, isHub, isDimmed, hasLabel, onActiveChange, onOpen }: GraphDotProps) {
   if (point === undefined) {
-    return null;
+    return <></>;
   }
   const radius = getNodeRadius(node);
   const linkProps = {
@@ -138,24 +97,14 @@ function GraphDot({
       onBlur={() => onActiveChange(undefined)}
     >
       <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
-      <circle
-        className={styles.hit}
-        cx={point.x}
-        cy={point.y}
-        r={Math.max(radius, SMALLEST_HIT_RADIUS)}
-      />
-      <circle
-        className={styles.dot}
-        data-color={color}
-        data-ghost={node.isGhost ? "true" : undefined}
-        cx={point.x}
-        cy={point.y}
-        r={radius}
-      />
-      {hasLabel && (
+      <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />
+      <circle className={styles.dot} data-color={color} data-ghost={node.isGhost ? "true" : undefined} cx={point.x} cy={point.y} r={radius} />
+      {hasLabel ? (
         <text className={styles.label} x={point.x} y={getLabelY(node, point)}>
           {node.name}
         </text>
+      ) : (
+        <></>
       )}
     </g>
   );
@@ -167,18 +116,16 @@ function Legend({ folders, hasGhosts }: { folders: string[]; hasGhosts: boolean 
       {folders.map((folder) => (
         <li key={folder}>
           <span className={styles.swatch} data-color={getFolderColor(folders, folder)} />
-          {folder === "" ? (
-            <span>{BRAIN_FOLDER}/ 바로 아래</span>
-          ) : (
-            <span className="data">{folder}/</span>
-          )}
+          {folder === "" ? <span>{BRAIN_FOLDER}/ 바로 아래</span> : <span className="data">{folder}/</span>}
         </li>
       ))}
-      {hasGhosts && (
+      {hasGhosts ? (
         <li>
           <span className={styles.swatch} data-ghost="true" />
           아직 없는 노트
         </li>
+      ) : (
+        <></>
       )}
     </ul>
   );

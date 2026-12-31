@@ -7,7 +7,7 @@ export function MarkdownFile({ text }: { text: string }) {
   const { properties, body } = splitFrontmatter(text);
   return (
     <div className={styles.file}>
-      {properties.length > 0 && (
+      {properties.length > 0 ? (
         <dl className={styles.properties} aria-label="머리말">
           {properties.map(([name, value]) => (
             <div key={name} className={styles.property}>
@@ -16,12 +16,10 @@ export function MarkdownFile({ text }: { text: string }) {
             </div>
           ))}
         </dl>
-      )}
-      {body.trim() === "" ? (
-        <p className={styles.blank}>본문이 비어 있어요.</p>
       ) : (
-        <MarkdownView text={body} />
+        <></>
       )}
+      {body.trim() === "" ? <p className={styles.blank}>본문이 비어 있어요.</p> : <MarkdownView text={body} />}
     </div>
   );
 }

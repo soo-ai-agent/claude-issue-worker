@@ -38,8 +38,5 @@ test("마지막 착수나 질문 뒤에 달린 코멘트는 코드 수정 요청
   const request = createComment("✏️ 코드 수정 요청\n\n- 파일: `a.ts`", "2026-01-01T03:00:00Z");
   const plain = createComment("2번 할 일은 빼 주세요", "2026-01-01T04:00:00Z");
   const result = createComment("🤖 Claude 실행 결과 ...", "2026-01-01T05:00:00Z");
-  expect(getRepliesAfterStart([start, before, ask, request, result, plain])).toEqual([
-    request,
-    plain,
-  ]);
+  expect(getRepliesAfterStart([start, before, ask, request, result, plain])).toEqual([request, plain]);
 });

@@ -8,9 +8,7 @@ export function SkillsRepoRoute() {
   return (
     <>
       <SkillsConnectCard saved={{ repo, ref: pinnedRef, groups }} />
-      {repo !== "" && skillsRepository !== null && (
-        <SkillsVersionCard repo={repo} pinnedRef={pinnedRef} skillsRepository={skillsRepository} />
-      )}
+      {repo !== "" && skillsRepository !== null ? <SkillsVersionCard repo={repo} pinnedRef={pinnedRef} skillsRepository={skillsRepository} /> : <></>}
     </>
   );
 }

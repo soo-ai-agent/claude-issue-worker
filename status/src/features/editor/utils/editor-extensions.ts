@@ -1,34 +1,11 @@
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
-import {
-  bracketMatching,
-  indentOnInput,
-  indentUnit,
-  syntaxHighlighting,
-} from "@codemirror/language";
+import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { search, searchKeymap } from "@codemirror/search";
-import {
-  Annotation,
-  type ChangeSpec,
-  Compartment,
-  EditorState,
-  type Extension,
-  type Range,
-  RangeSet,
-  Transaction,
-} from "@codemirror/state";
-import {
-  drawSelection,
-  EditorView,
-  GutterMarker,
-  highlightActiveLine,
-  highlightActiveLineGutter,
-  type KeyBinding,
-  keymap,
-  lineNumberMarkers,
-  lineNumbers,
-  type ViewUpdate,
-} from "@codemirror/view";
+import { Annotation, Compartment, EditorState, RangeSet, Transaction } from "@codemirror/state";
+import type { ChangeSpec, Extension, Range } from "@codemirror/state";
+import { drawSelection, EditorView, GutterMarker, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumberMarkers, lineNumbers } from "@codemirror/view";
+import type { KeyBinding, ViewUpdate } from "@codemirror/view";
 
 import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
 import type { LineRange } from "@/utils/line-range";
@@ -69,13 +46,7 @@ export function makeBaseExtensions(indent: string): Extension {
     EditorState.tabSize.of(2),
     EditorState.phrases.of(PHRASES),
     indentUnit.of(indent),
-    keymap.of([
-      INSERT_INDENT,
-      ...closeBracketsKeymap,
-      ...defaultKeymap,
-      ...historyKeymap,
-      ...searchKeymap,
-    ]),
+    keymap.of([INSERT_INDENT, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
   ];
 }
 
@@ -116,9 +87,7 @@ export function makeReadOnlyExtension(readOnly: boolean): Extension {
 const fromOutside = Annotation.define<boolean>();
 
 export function hasUserEdit(update: ViewUpdate): boolean {
-  const isFromOutside = update.transactions.some(
-    (transaction) => transaction.annotation(fromOutside) === true,
-  );
+  const isFromOutside = update.transactions.some((transaction) => transaction.annotation(fromOutside) === true);
   return update.docChanged && !isFromOutside;
 }
 
@@ -131,11 +100,7 @@ function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
   }
   let oldEnd = oldText.length;
   let newEnd = newText.length;
-  while (
-    oldEnd > start &&
-    newEnd > start &&
-    oldText.charCodeAt(oldEnd - 1) === newText.charCodeAt(newEnd - 1)
-  ) {
+  while (oldEnd > start && newEnd > start && oldText.charCodeAt(oldEnd - 1) === newText.charCodeAt(newEnd - 1)) {
     oldEnd -= 1;
     newEnd -= 1;
   }

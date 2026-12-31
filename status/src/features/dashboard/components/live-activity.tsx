@@ -24,7 +24,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
   const jobUrlQuery = useQuery(jobUrlOptions(run?.id ?? null));
   const latestComment = pickNewerComment(comment, commentQuery.data);
   if (latestComment === null && !isRunning) {
-    return null;
+    return <></>;
   }
 
   return (
@@ -42,13 +42,15 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
         <LastChange comment={latestComment} isRunning={isRunning} />
       </h4>
       <ActivityLog comment={latestComment} label={label} isRunning={isRunning} />
-      {isRunning && (
+      {isRunning ? (
         <p className={styles.footer}>
           10초쯤 늦게 보여요.{" "}
           <a href={jobUrlQuery.data ?? getRunUrl(run.id)} target="_blank" rel="noopener noreferrer">
             GitHub 에서 실시간 로그 보기(새 탭)
           </a>
         </p>
+      ) : (
+        <></>
       )}
     </section>
   );
@@ -67,11 +69,7 @@ function LastChange({ comment, isRunning }: { comment: Comment | null; isRunning
   }
   const time = comment.updated_at;
   return (
-    <a
-      className={styles.when}
-      href={comment.html_url}
-      title={`${getFullTimeText(time)} · GitHub 에서 보기`}
-    >
+    <a className={styles.when} href={comment.html_url} title={`${getFullTimeText(time)} · GitHub 에서 보기`}>
       {isRunning ? <SecondsAgo time={time} /> : getShortTimeText(time)}
     </a>
   );
@@ -118,19 +116,8 @@ function ActivityLog({ comment, label, isRunning }: ActivityLogProps) {
   const removedCount = totalCount - lines.length;
 
   return (
-    <div
-      ref={logRef}
-      className={styles.log}
-      role="log"
-      aria-label={`${label} 기록`}
-      tabIndex={0}
-      onScroll={saveIsAtBottom}
-    >
-      {lines.length === 0 && (
-        <div className={styles.muted}>
-          {isRunning ? "막 시작했어요. 곧 한 일이 나와요." : "남은 기록이 없어요."}
-        </div>
-      )}
+    <div ref={logRef} className={styles.log} role="log" aria-label={`${label} 기록`} tabIndex={0} onScroll={saveIsAtBottom}>
+      {lines.length === 0 ? <div className={styles.muted}>{isRunning ? "막 시작했어요. 곧 한 일이 나와요." : "남은 기록이 없어요."}</div> : <></>}
       {lines.map((line, index) => (
         <ActivityLine key={removedCount + index} text={removeActivityMarkdown(line)} />
       ))}

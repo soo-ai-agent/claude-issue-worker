@@ -2,13 +2,7 @@ import { Stage, TaskState, type WorkRound, type WorkTask } from "@/features/dash
 import { readTaskNumber } from "@/features/dashboard/utils/checklist";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
-import {
-  isActivityComment,
-  isCiFailedComment,
-  isFailedVerdict,
-  isReviewComment,
-  isTestComment,
-} from "@/utils/comment-kind";
+import { isActivityComment, isCiFailedComment, isFailedVerdict, isReviewComment, isTestComment } from "@/utils/comment-kind";
 
 export interface WorkRoundSource {
   commits: Commit[];
@@ -22,9 +16,7 @@ export interface WorkRoundSource {
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
   const roundEndTimes = getRoundEndTimes(source.pullRequestComments);
   const workerCommits = source.commits.filter((commit) => !isTesterCommit(commit, source.testRuns));
-  const commitsByRound = Map.groupBy(workerCommits, (commit) =>
-    getRoundIndex(roundEndTimes, commit.commit.committer.date),
-  );
+  const commitsByRound = Map.groupBy(workerCommits, (commit) => getRoundIndex(roundEndTimes, commit.commit.committer.date));
 
   const isWorkingOnTasks = source.isWorkerRunning && roundEndTimes.length === 0;
   const rounds = [makeFirstRound(source, commitsByRound.get(0) ?? [], isWorkingOnTasks)];
@@ -37,16 +29,10 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
   return rounds;
 }
 
-function makeFirstRound(
-  source: WorkRoundSource,
-  commits: Commit[],
-  isWorkingOnTasks: boolean,
-): WorkRound {
+function makeFirstRound(source: WorkRoundSource, commits: Commit[], isWorkingOnTasks: boolean): WorkRound {
   // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 짝짓지 않는다
   const { planTime } = source;
-  const planCommits = commits.filter(
-    (commit) => planTime === null || planTime <= commit.commit.committer.date,
-  );
+  const planCommits = commits.filter((commit) => planTime === null || planTime <= commit.commit.committer.date);
   const tasks = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
   const taskCommits = tasks.flatMap((task) => task.commits);
   const otherCommits = commits.filter((commit) => !taskCommits.includes(commit));
@@ -54,9 +40,7 @@ function makeFirstRound(
 }
 
 export function getRoundEndTimes(comments: Comment[]): string[] {
-  const roundEnds = comments.filter(
-    (comment) => isFailedVerdict(comment) || isCiFailedComment(comment),
-  );
+  const roundEnds = comments.filter((comment) => isFailedVerdict(comment) || isCiFailedComment(comment));
   return roundEnds.map((comment) => comment.created_at);
 }
 
@@ -78,9 +62,7 @@ function makeTasks(taskTexts: string[], commits: Commit[], isWorking: boolean): 
   let hasDoingTask = false;
   for (const [index, text] of taskTexts.entries()) {
     const number = index + 1;
-    const taskCommits = commits.filter(
-      (commit) => readTaskNumber(commit.commit.message) === number,
-    );
+    const taskCommits = commits.filter((commit) => readTaskNumber(commit.commit.message) === number);
     let state = TaskState.TODO;
     if (taskCommits.length > 0) {
       state = TaskState.DONE;
@@ -98,9 +80,7 @@ export function countDoneTasks(round: WorkRound): number {
 }
 
 export function findRefixStage(comments: Comment[]): Stage | null {
-  const lastResult = comments.findLast(
-    (comment) => isTestComment(comment) || isReviewComment(comment) || isCiFailedComment(comment),
-  );
+  const lastResult = comments.findLast((comment) => isTestComment(comment) || isReviewComment(comment) || isCiFailedComment(comment));
   if (lastResult === undefined) {
     return null;
   }
@@ -123,16 +103,12 @@ export function findRunActivity(comments: Comment[], run: WorkflowRun | null): C
   if (run === null) {
     return activities.at(-1);
   }
-  const markedActivity = activities.findLast(
-    (comment) => findActivityMark(comment)?.run === run.id,
-  );
+  const markedActivity = activities.findLast((comment) => findActivityMark(comment)?.run === run.id);
   if (markedActivity !== undefined) {
     return markedActivity;
   }
   // 숨은 표시가 없는 옛 코멘트는 실행이 시작한 뒤의 것이면 그 실행의 기록으로 본다.
-  return activities.findLast(
-    (comment) => findActivityMark(comment) === null && comment.created_at >= run.run_started_at,
-  );
+  return activities.findLast((comment) => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 
 interface ActivityMark {

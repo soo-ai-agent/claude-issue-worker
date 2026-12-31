@@ -1,12 +1,7 @@
 import { getGrade } from "@/features/eval/utils/compare";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
-import {
-  CellChange,
-  ColumnKind,
-  Grade,
-  type MatrixCell,
-  type MatrixColumn,
-} from "@/features/eval/types";
+import { CellChange, ColumnKind, Grade } from "@/features/eval/types";
+import type { MatrixCell, MatrixColumn } from "@/features/eval/types";
 
 const GRADE_LABELS: Record<Grade, string> = {
   [Grade.STRONG]: "강함",
@@ -34,11 +29,7 @@ export function makeCellText(column: MatrixColumn, value: number | null, runs: n
   return `${Math.round(value * runs)}/${runs}`;
 }
 
-export function makeCellDetailText(
-  column: MatrixColumn,
-  value: number | null,
-  runs: number,
-): string {
+export function makeCellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "없음";
   }

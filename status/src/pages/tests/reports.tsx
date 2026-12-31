@@ -50,11 +50,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
     return (
       <div className={styles.page}>
         <PrPicker options={options} picked={null} onPick={pick} />
-        <EmptyState
-          title={`PR #${missing} 의 결과 보고가 아직 없어요.`}
-          description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
-          action={testLink}
-        />
+        <EmptyState title={`PR #${missing} 의 결과 보고가 아직 없어요.`} description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요." action={testLink} />
       </div>
     );
   }
@@ -69,24 +65,28 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
     <div className={styles.page}>
       <PrPicker options={options} picked={picked} onPick={pick} />
       <p className={styles.muted}>
-        {issue !== null && (
+        {issue !== null ? (
           <>
             <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>
             {" · "}
           </>
+        ) : (
+          <></>
         )}
         <a href={getPullUrl(picked)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 PR 보기(새 탭)
         </a>
       </p>
       <CommandLog pr={picked} />
-      {latest !== undefined && (
+      {latest !== undefined ? (
         <>
           <FailedTests report={latest.body} />
           <ReportCard comment={latest} />
         </>
+      ) : (
+        <></>
       )}
-      {earlier.length > 0 && (
+      {earlier.length > 0 ? (
         <details className={styles.earlier}>
           <summary>
             앞선 보고 <span className="data">{earlier.length}</span>개
@@ -99,6 +99,8 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
             ))}
           </ul>
         </details>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -117,11 +119,9 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
 function CommandLog({ pr }: { pr: number }) {
   const resultQuery = useQuery(testResultOptions(pr));
   const result = resultQuery.data ?? null;
-  const logQuery = useQuery(
-    testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"),
-  );
+  const logQuery = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
   if (!logQuery.data) {
-    return null;
+    return <></>;
   }
   return (
     <details className={styles.log}>
@@ -141,20 +141,17 @@ function ReportCard({ comment }: { comment: Comment }) {
           <MarkdownView text={makeCommentTitle(firstLine)} inline />
         </div>
         <span className={styles.reportMeta}>
-          <a
-            href={comment.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}
-          >
+          <a href={comment.html_url} target="_blank" rel="noopener noreferrer" title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}>
             <time dateTime={comment.created_at}>{getShortTimeText(comment.created_at)}</time>
           </a>
         </span>
       </header>
-      {body !== "" && (
+      {body !== "" ? (
         <div className={styles.reportBody}>
           <MarkdownView text={body} />
         </div>
+      ) : (
+        <></>
       )}
     </article>
   );

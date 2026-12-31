@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readLineHistory } from "@/features/editor/api/line-history";
-import {
-  makeChangeByLine,
-  makeLineStamps,
-  makeToneBySha,
-} from "@/features/editor/utils/line-history";
+import { makeChangeByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 
 const change = (sha: string, committedAt: string): LineChange => ({
@@ -27,36 +23,18 @@ const ORIGINAL = ["one", "two", "three", "four", ""];
 
 describe("makeLineStamps", () => {
   it("고치지 않았으면 줄마다 제 기록을 붙이고, 파일 끝의 빈 줄에는 붙이지 않는다", () => {
-    expect(makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ORIGINAL)).toEqual([
-      OLD,
-      OLD,
-      NEW,
-      MID,
-      null,
-    ]);
+    expect(makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ORIGINAL)).toEqual([OLD, OLD, NEW, MID, null]);
   });
 
   it("줄을 넣고 바꾸고 빼도 남은 줄의 기록은 제 줄을 따라간다", () => {
-    const stamps = makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), [
-      "zero",
-      "one",
-      "TWO",
-      "four",
-      "",
-    ]);
+    const stamps = makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ["zero", "one", "TWO", "four", ""]);
     expect(stamps).toEqual(["editing", OLD, "editing", MID, null]);
   });
 
   it("멀리 떨어진 두 곳을 고쳐도 그 사이의 줄은 제 기록을 지킨다", () => {
     const original = Array.from({ length: 5000 }, (_, index) => `줄${index}`);
-    const current = original.map((text, index) =>
-      index === 0 || index === 4998 ? `${text} 고침` : text,
-    );
-    const stamps = makeLineStamps(
-      original,
-      makeChangeByLine([{ startLine: 1, endLine: 5000, change: OLD }], original.length),
-      current,
-    );
+    const current = original.map((text, index) => (index === 0 || index === 4998 ? `${text} 고침` : text));
+    const stamps = makeLineStamps(original, makeChangeByLine([{ startLine: 1, endLine: 5000, change: OLD }], original.length), current);
     expect(stamps.filter((stamp) => stamp === "editing")).toHaveLength(2);
     expect([stamps[0], stamps[2500], stamps[4998]]).toEqual(["editing", OLD, "editing"]);
   });

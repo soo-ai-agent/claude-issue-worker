@@ -95,9 +95,7 @@ function readLinkedNames(body: string): string[] {
   return [...names];
 }
 
-type LinkPart =
-  | { kind: LinkPartKind.TEXT; text: string }
-  | { kind: LinkPartKind.LINK; target: string; label: string };
+type LinkPart = { kind: LinkPartKind.TEXT; text: string } | { kind: LinkPartKind.LINK; target: string; label: string };
 
 // 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
 const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;

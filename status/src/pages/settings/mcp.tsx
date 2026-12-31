@@ -10,13 +10,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { REPOSITORY } from "@/config/dashboard";
 import styles from "@/features/settings/components/settings.module.css";
-import {
-  addMcpServer,
-  checkMcpServerName,
-  makeMcpServerRows,
-  type McpServerRow,
-  removeMcpServer,
-} from "@/features/settings/utils/mcp-server";
+import { addMcpServer, checkMcpServerName, makeMcpServerRows, removeMcpServer } from "@/features/settings/utils/mcp-server";
+import type { McpServerRow } from "@/features/settings/utils/mcp-server";
 import { InputError } from "@/lib/api-error";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
 
@@ -67,14 +62,10 @@ function McpSettings({ servers }: { servers: McpServers }) {
 
   return (
     <>
-      <Section
-        title="등록된 서버"
-        description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼과 테스터가 묻지 않고 써요."
-      >
+      <Section title="등록된 서버" description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼과 테스터가 묻지 않고 써요.">
         <p className={styles.warning} role="note">
-          <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰
-          자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret{" "}
-          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.{" "}
+          <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한
+          줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.{" "}
           <a href={SECRETS_URL} target="_blank" rel="noopener noreferrer">
             GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
           </a>
@@ -82,34 +73,23 @@ function McpSettings({ servers }: { servers: McpServers }) {
         {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄워서 따로 감싼다 */}
         <div>
           {rows.length === 0 ? (
-            <EmptyState
-              title="아직 등록된 MCP 서버가 없어요."
-              description="없어도 엔진은 잘 돌아요."
-            />
+            <EmptyState title="아직 등록된 MCP 서버가 없어요." description="없어도 엔진은 잘 돌아요." />
           ) : (
             <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
           )}
         </div>
         {/* 알림 자리가 미리 있어야 화면 낭독기가 바뀐 글을 읽는다 */}
         <p role="status" className={styles.done}>
-          {save.isSuccess &&
-            "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
+          {save.isSuccess && "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
         </p>
-        {save.isError && <QueryErrorNotice error={save.error} />}
+        {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
       </Section>
-      {removingName !== undefined && (
-        <ConfirmDialog
-          title={`${removingName} 서버를 뺄까요?`}
-          confirmLabel="빼기"
-          isPending={save.isPending}
-          onConfirm={() => remove(removingName)}
-          onClose={closeConfirm}
-        >
-          <p>
-            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은
-            작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.
-          </p>
+      {removingName !== undefined ? (
+        <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={save.isPending} onConfirm={() => remove(removingName)} onClose={closeConfirm}>
+          <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.</p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
       <Section title="서버 추가">
         <AddForm servers={servers} isSaving={save.isPending} onAdd={add} />
@@ -145,12 +125,7 @@ function ServerTable({ rows, isSaving, onRemove }: ServerTableProps) {
               <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
               <td>
                 <div className={tableStyles.actions}>
-                  <Button
-                    data-variant="danger"
-                    aria-label={`${row.name} 서버 빼기`}
-                    disabled={isSaving}
-                    onClick={() => onRemove(row.name)}
-                  >
+                  <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={() => onRemove(row.name)}>
                     빼기
                   </Button>
                 </div>
@@ -193,13 +168,7 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
     <form className={styles.mcpAddForm} onSubmit={submit} aria-label="MCP 서버 추가">
       <label className={styles.field}>
         이름
-        <input
-          required
-          placeholder="예: github"
-          aria-describedby="mcp-name-help"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
+        <input required placeholder="예: github" aria-describedby="mcp-name-help" value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <label className={styles.field}>
         실행 명령이나 주소
@@ -216,15 +185,14 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
       </Button>
       <ul className={styles.formHelpRow}>
         <li id="mcp-name-help">이름은 영문, 숫자, -, _ 만 써요.</li>
-        <li id="mcp-where-help">
-          https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을
-          직접 고쳐 주세요.
-        </li>
+        <li id="mcp-where-help">https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.</li>
       </ul>
-      {problem !== null && (
+      {problem !== null ? (
         <p className={styles.problemRow} role="alert">
           {problem}
         </p>
+      ) : (
+        <></>
       )}
     </form>
   );

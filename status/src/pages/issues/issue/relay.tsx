@@ -8,11 +8,8 @@ import { TimeText } from "@/components/ui/time-text";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 import { findCardRun, makeRelayRounds, makeRelaySource } from "@/features/dashboard/utils/relay";
-import {
-  RELAY_STATUS_TEXT,
-  type RelayCard,
-  RelayStatus,
-} from "@/features/dashboard/utils/relay-card";
+import { RELAY_STATUS_TEXT, RelayStatus } from "@/features/dashboard/utils/relay-card";
+import type { RelayCard } from "@/features/dashboard/utils/relay-card";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
 import { logFilesOptions } from "@/lib/github/logs";
@@ -40,17 +37,11 @@ export function IssueRelayRoute() {
   const logByRunId = makeLatestLogMap(logs?.files ?? []);
 
   return (
-    <Section
-      card={false}
-      divided
-      title="역할별 처리 기록"
-      description="역할마다 한 일과 넘긴 곳을 회차별로 보여요. 실패나 수정 요청이 나오면 다음 회차로 넘어가요."
-    >
-      {rounds.length === 0 && (
-        <EmptyState
-          title={isClosed ? "착수 없이 닫힌 이슈예요." : "아직 착수하지 않았어요."}
-          description={isClosed ? undefined : "Claude 가 일을 시작하면 기록이 쌓여요."}
-        />
+    <Section card={false} divided title="역할별 처리 기록" description="역할마다 한 일과 넘긴 곳을 회차별로 보여요. 실패나 수정 요청이 나오면 다음 회차로 넘어가요.">
+      {rounds.length === 0 ? (
+        <EmptyState title={isClosed ? "착수 없이 닫힌 이슈예요." : "아직 착수하지 않았어요."} description={isClosed ? undefined : "Claude 가 일을 시작하면 기록이 쌓여요."} />
+      ) : (
+        <></>
       )}
       {rounds.map(({ round, cards }) => (
         <div key={round} className={styles.round}>
@@ -100,25 +91,28 @@ function RoleCard({ card, round, log }: RoleCardProps) {
       ))}
       <p className={styles.caption}>어떻게 넘겼나</p>
       <p className={styles.line}>{card.nextStepText}</p>
-      {hasFooter && (
+      {hasFooter ? (
         <p className={styles.foot}>
-          {card.time !== null && <TimeText className="data-muted" time={card.time} />}
+          {card.time !== null ? <TimeText className="data-muted" time={card.time} /> : <></>}
           <span className={styles.links}>
-            {log !== undefined && (
-              <Link
-                to={getLogPath(log.role, getRunKey(log))}
-                aria-label={`${round}회차 ${roleName} 로그`}
-              >
+            {log !== undefined ? (
+              <Link to={getLogPath(log.role, getRunKey(log))} aria-label={`${round}회차 ${roleName} 로그`}>
                 로그
               </Link>
+            ) : (
+              <></>
             )}
-            {card.url !== null && (
+            {card.url !== null ? (
               <a href={card.url} aria-label={`${round}회차 ${roleName} 원본 보기`}>
                 원본 보기
               </a>
+            ) : (
+              <></>
             )}
           </span>
         </p>
+      ) : (
+        <></>
       )}
     </li>
   );

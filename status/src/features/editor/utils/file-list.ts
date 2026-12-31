@@ -30,12 +30,7 @@ export function filterEntriesByPath(entries: TreeEntry[], paths: Set<string>): T
   });
 }
 
-export function getTabPaths(
-  openPaths: string[],
-  draftPaths: string[],
-  selectedPath: string | null,
-  knownPaths: Set<string>,
-): string[] {
+export function getTabPaths(openPaths: string[], draftPaths: string[], selectedPath: string | null, knownPaths: Set<string>): string[] {
   const paths = new Set([...openPaths, ...draftPaths]);
   if (selectedPath !== null) {
     paths.add(selectedPath);

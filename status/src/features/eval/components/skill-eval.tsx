@@ -40,12 +40,7 @@ export function SkillEval({ skill }: { skill: string }) {
   }
 
   const isBaselinePending = baselineSource !== null && baselineQuery.isPending;
-  if (
-    historyQuery.isPending ||
-    pullsQuery.isPending ||
-    candidateQuery.isPending ||
-    isBaselinePending
-  ) {
+  if (historyQuery.isPending || pullsQuery.isPending || candidateQuery.isPending || isBaselinePending) {
     return <QueryLoading />;
   }
   const queries = [historyQuery, pullsQuery, candidateQuery, baselineQuery];
@@ -61,27 +56,14 @@ export function SkillEval({ skill }: { skill: string }) {
   return (
     <>
       <div className={styles.pickers}>
-        <SourcePicker
-          label="후보"
-          value={candidateParam}
-          options={makeCandidateOptions(pullsQuery.data ?? [])}
-          onChange={changeCandidate}
-        />
-        <SourcePicker
-          label="기준"
-          value={baselineParam}
-          options={makeBaselineOptions(history)}
-          onChange={changeBaseline}
-        />
+        <SourcePicker label="후보" value={candidateParam} options={makeCandidateOptions(pullsQuery.data ?? [])} onChange={changeCandidate} />
+        <SourcePicker label="기준" value={baselineParam} options={makeBaselineOptions(history)} onChange={changeBaseline} />
       </div>
       <p className={styles.pickerHint}>
         <strong>후보</strong>는 지금 볼 결과, <strong>기준</strong>은 견줄 앞 결과예요.
       </p>
       {candidate === null ? (
-        <EmptyState
-          title="이 후보의 결과가 없어요."
-          description="다른 후보를 고르거나 「Eval 돌리기」를 눌러 보세요."
-        />
+        <EmptyState title="이 후보의 결과가 없어요." description="다른 후보를 고르거나 「Eval 돌리기」를 눌러 보세요." />
       ) : (
         <EvalCompare
           key={`${candidateParam}:${baselineParam}`}
@@ -97,11 +79,7 @@ export function SkillEval({ skill }: { skill: string }) {
   );
 }
 
-function pickBaseline(
-  param: string | null,
-  candidateSource: EvalSource,
-  history: EvalPoint[],
-): EvalSource | null {
+function pickBaseline(param: string | null, candidateSource: EvalSource, history: EvalPoint[]): EvalSource | null {
   if (param === NO_BASELINE) {
     return null;
   }

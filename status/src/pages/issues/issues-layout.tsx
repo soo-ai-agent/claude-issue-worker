@@ -3,21 +3,11 @@ import { Link, Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
-import {
-  DRAFTS_PATH,
-  ISSUES_FLOW_PATH,
-  ISSUES_PATH,
-  ISSUES_PERSON_PATH,
-  NEW_ISSUE_PATH,
-} from "@/config/paths";
+import { DRAFTS_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH } from "@/config/paths";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { Stage } from "@/features/dashboard/types";
-import {
-  DraftFilter,
-  filterDrafts,
-  makeDraftSummaries,
-} from "@/features/dashboard/utils/draft-threads";
+import { DraftFilter, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";

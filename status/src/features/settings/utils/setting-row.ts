@@ -21,12 +21,7 @@ export function getChangedSettings(edited: SettingValues, saved: SettingValues):
   return changes;
 }
 
-export function makeSettingRows(
-  fields: SettingField[],
-  edited: SettingValues,
-  saved: SettingValues,
-  changes: SettingValues,
-): SettingRow[] {
+export function makeSettingRows(fields: SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
   return fields.map((field) => {
     const savedValue = saved[field.name] ?? "";
     const isEdited = field.name in edited;

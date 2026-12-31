@@ -1,22 +1,9 @@
 import { type SetStateAction, useEffect, useRef, useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
-import {
-  type Draft,
-  type DraftSet,
-  EMPTY_DRAFTS,
-  getDraftKey,
-  isRepositoryDraftKey,
-  parseDraftSet,
-  removeUploadedDrafts,
-} from "@/features/editor/utils/drafts";
-import {
-  isStoredEvent,
-  readStored,
-  readStoredKeys,
-  removeStored,
-  writeStored,
-} from "@/lib/storage";
+import { EMPTY_DRAFTS, getDraftKey, isRepositoryDraftKey, parseDraftSet, removeUploadedDrafts } from "@/features/editor/utils/drafts";
+import type { Draft, DraftSet } from "@/features/editor/utils/drafts";
+import { isStoredEvent, readStored, readStoredKeys, removeStored, writeStored } from "@/lib/storage";
 
 const SAVE_DELAY_MS = 300;
 

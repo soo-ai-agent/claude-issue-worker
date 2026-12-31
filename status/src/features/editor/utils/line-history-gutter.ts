@@ -2,12 +2,8 @@ import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@codemirror/view";
 
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
-import {
-  type LineStamp,
-  makeChangeByLine,
-  makeLineStamps,
-  makeToneBySha,
-} from "@/features/editor/utils/line-history";
+import { makeChangeByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
+import type { LineStamp } from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
 
 export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange[]): Extension {
@@ -31,9 +27,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
   }
 
   return [
-    lineStamps.compute(["doc"], (state) =>
-      makeLineStamps(originalLines, changeByLine, state.doc.toJSON()),
-    ),
+    lineStamps.compute(["doc"], (state) => makeLineStamps(originalLines, changeByLine, state.doc.toJSON())),
     showPanel.of(makeDetailPanel),
     gutter({
       class: "cm-line-stamps",
@@ -69,8 +63,7 @@ class StampMarker extends GutterMarker {
     tone: number,
   ) {
     super();
-    this.elementClass =
-      stamp === "editing" ? "cm-line-stamp-editing" : `cm-line-stamp-tone-${tone}`;
+    this.elementClass = stamp === "editing" ? "cm-line-stamp-editing" : `cm-line-stamp-tone-${tone}`;
   }
 
   eq(other: StampMarker): boolean {

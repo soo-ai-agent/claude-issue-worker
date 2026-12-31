@@ -30,12 +30,8 @@ test("초안, 충돌, 실패한 검사, 도는 검사, 읽지 못한 검사는 �
   const cancelled = createCheck("claude-work", "completed", "cancelled");
   expect(findMergeBlock(createPullRequest({ draft: true }), [])).toContain("초안");
   expect(findMergeBlock(createPullRequest({ mergeable: false }), [])).toContain("충돌");
-  expect(
-    findMergeBlock(createPullRequest({}), [cancelled, createCheck("ci", "completed", "failure")]),
-  ).toContain("ci");
-  expect(findMergeBlock(createPullRequest({}), [createCheck("ci", "in_progress", null)])).toContain(
-    "끝나지 않은",
-  );
+  expect(findMergeBlock(createPullRequest({}), [cancelled, createCheck("ci", "completed", "failure")])).toContain("ci");
+  expect(findMergeBlock(createPullRequest({}), [createCheck("ci", "in_progress", null)])).toContain("끝나지 않은");
   expect(findMergeBlock(createPullRequest({}), undefined)).toContain("읽지 못했어요");
   expect(findMergeBlock(createPullRequest({ mergeable: null }), [cancelled])).toBeNull();
 });
@@ -72,15 +68,8 @@ const review = (sha: string): { body: string } => ({
 
 test("리뷰어가 마지막으로 본 커밋을 줄 머리의 표식에서 읽는다", () => {
   expect(findReviewedSha([])).toBeNull();
-  expect(findReviewedSha([review(OLD), { body: "사람 코멘트" }, review(NEW), { body: "끝" }])).toBe(
-    NEW,
-  );
-  expect(
-    findReviewedSha([
-      { body: `+<!-- claude-review sha=${NEW} -->` },
-      { body: "<!-- claude-review sha=abc -->" },
-    ]),
-  ).toBeNull();
+  expect(findReviewedSha([review(OLD), { body: "사람 코멘트" }, review(NEW), { body: "끝" }])).toBe(NEW);
+  expect(findReviewedSha([{ body: `+<!-- claude-review sha=${NEW} -->` }, { body: "<!-- claude-review sha=abc -->" }])).toBeNull();
 });
 
 test("통과로 보이는 열린 PR 의 머리가 리뷰한 커밋과 다르면 그 머리를 알린다", () => {
@@ -91,20 +80,10 @@ test("통과로 보이는 열린 PR 의 머리가 리뷰한 커밋과 다르면 
       ...change,
     });
   expect(findUnreviewedSha(passed(), [review(OLD)])).toBe(NEW);
-  expect(
-    findUnreviewedSha(
-      passed({ labels: [{ name: "claude-ci" } as PullRequest["labels"][number]] }),
-      [review(OLD)],
-    ),
-  ).toBe(NEW);
+  expect(findUnreviewedSha(passed({ labels: [{ name: "claude-ci" } as PullRequest["labels"][number]] }), [review(OLD)])).toBe(NEW);
   expect(findUnreviewedSha(passed(), [review(OLD), review(NEW)])).toBeNull();
   expect(findUnreviewedSha(passed(), [])).toBeNull();
-  expect(
-    findUnreviewedSha(
-      passed({ labels: [{ name: "claude-testing" } as PullRequest["labels"][number]] }),
-      [review(OLD)],
-    ),
-  ).toBeNull();
+  expect(findUnreviewedSha(passed({ labels: [{ name: "claude-testing" } as PullRequest["labels"][number]] }), [review(OLD)])).toBeNull();
   expect(findUnreviewedSha(passed({ state: "closed" }), [review(OLD)])).toBeNull();
   expect(findUnreviewedSha(null, [review(OLD)])).toBeNull();
 });

@@ -12,13 +12,8 @@ import { NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DraftTable } from "@/features/dashboard/components/drafts/draft-table";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import {
-  DraftFilter,
-  type DraftSummary,
-  canRemoveDraft,
-  filterDrafts,
-  makeDraftSummaries,
-} from "@/features/dashboard/utils/draft-threads";
+import { DraftFilter, canRemoveDraft, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
+import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { deleteThread, threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
 const FILTER_TEXT: Record<DraftFilter, string> = {
@@ -65,15 +60,9 @@ export function DraftsRoute() {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(
-    threadsQuery.data,
-    runsQuery.data ?? [],
-    threadsQuery.dataUpdatedAt,
-  );
+  const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], threadsQuery.dataUpdatedAt);
   const shownDrafts = filterDrafts(allDrafts, filter);
-  const pickedDrafts = shownDrafts.filter(
-    (draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft),
-  );
+  const pickedDrafts = shownDrafts.filter((draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft));
 
   function changeFilter(next: DraftFilter) {
     setFilter(next);
@@ -96,45 +85,21 @@ export function DraftsRoute() {
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="대화 상태로 거르기">
           {Object.values(DraftFilter).map((option) => (
-            <Button
-              key={option}
-              aria-pressed={filter === option}
-              onClick={() => changeFilter(option)}
-            >
-              {FILTER_TEXT[option]}{" "}
-              <span className={styles.count}>{filterDrafts(allDrafts, option).length}</span>
+            <Button key={option} aria-pressed={filter === option} onClick={() => changeFilter(option)}>
+              {FILTER_TEXT[option]} <span className={styles.count}>{filterDrafts(allDrafts, option).length}</span>
             </Button>
           ))}
         </div>
         <div className={styles.bulk}>
-          {pickedDrafts.length > 0 && (
-            <span className={styles.hint}>{pickedDrafts.length}개 골랐어요</span>
-          )}
-          <Button
-            data-variant="danger"
-            disabled={pickedDrafts.length === 0}
-            onClick={() => setIsConfirming(true)}
-          >
+          {pickedDrafts.length > 0 ? <span className={styles.hint}>{pickedDrafts.length}개 골랐어요</span> : <></>}
+          <Button data-variant="danger" disabled={pickedDrafts.length === 0} onClick={() => setIsConfirming(true)}>
             고른 대화 지우기
           </Button>
         </div>
       </div>
-      {removal.error !== null && !isConfirming && <QueryErrorNotice error={removal.error} />}
-      <DraftTable
-        drafts={shownDrafts}
-        pickedIds={pickedIds}
-        onPick={setPickedIds}
-        emptyMessage={allDrafts.length === 0 ? <NoDrafts /> : <p>{EMPTY_FILTER_TEXT[filter]}</p>}
-      />
-      {isConfirming && (
-        <RemoveDraftsDialog
-          drafts={pickedDrafts}
-          isPending={removal.isPending}
-          error={removal.error}
-          onConfirm={removePicked}
-          onClose={closeConfirm}
-        />
-      )}
+      {removal.error !== null && !isConfirming ? <QueryErrorNotice error={removal.error} /> : <></>}
+      <DraftTable drafts={shownDrafts} pickedIds={pickedIds} onPick={setPickedIds} emptyMessage={allDrafts.length === 0 ? <NoDrafts /> : <p>{EMPTY_FILTER_TEXT[filter]}</p>} />
+      {isConfirming ? <RemoveDraftsDialog drafts={pickedDrafts} isPending={removal.isPending} error={removal.error} onConfirm={removePicked} onClose={closeConfirm} /> : <></>}
     </>
   );
 }
@@ -160,20 +125,14 @@ interface RemoveDraftsDialogProps {
 
 function RemoveDraftsDialog(props: RemoveDraftsDialogProps) {
   return (
-    <ConfirmDialog
-      title={`대화 ${props.drafts.length}개를 지울까요?`}
-      confirmLabel="지우기"
-      isPending={props.isPending}
-      onConfirm={props.onConfirm}
-      onClose={props.onClose}
-    >
+    <ConfirmDialog title={`대화 ${props.drafts.length}개를 지울까요?`} confirmLabel="지우기" isPending={props.isPending} onConfirm={props.onConfirm} onClose={props.onClose}>
       <ul className={styles.pickedList}>
         {props.drafts.map((draft) => (
           <li key={draft.id}>{draft.label}</li>
         ))}
       </ul>
       <p>대화 기록만 지워요. 이 대화로 만든 이슈는 그대로 남아요.</p>
-      {props.error !== null && <QueryErrorNotice error={props.error} />}
+      {props.error !== null ? <QueryErrorNotice error={props.error} /> : <></>}
     </ConfirmDialog>
   );
 }

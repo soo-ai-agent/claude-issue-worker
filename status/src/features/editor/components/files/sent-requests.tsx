@@ -12,7 +12,7 @@ export function SentRequests({ comments }: { comments: Comment[] }) {
   const address = useFileAddress();
   const requests = getSentCodeRequests(comments);
   if (requests.length === 0) {
-    return null;
+    return <></>;
   }
   return (
     <section className={styles.requests} aria-labelledby="sent-requests-title">
@@ -22,24 +22,15 @@ export function SentRequests({ comments }: { comments: Comment[] }) {
       <ul>
         {requests.map((request) => (
           <li key={request.url}>
-            <Link
-              className={styles.request}
-              to={getCodePath(address.branch, request.path, request.range)}
-              state={{ jump: true }}
-            >
+            <Link className={styles.request} to={getCodePath(address.branch, request.path, request.range)} state={{ jump: true }}>
               <span className={styles.where}>
-                <code className="data">{request.path}</code>{" "}
-                <span className="data">{getRangeLabel(request.range)}</span>
+                <code className="data">{request.path}</code> <span className="data">{getRangeLabel(request.range)}</span>
               </span>
               <span className={styles.whatText}>{request.text}</span>
               <span className={styles.state} data-started={request.hasStartAfter ? "" : undefined}>
                 {request.hasStartAfter ? "Claude 가 다시 시작함" : "아직 시작 전"}
               </span>
-              <time
-                className="data"
-                dateTime={request.createdAt}
-                title={getFullTimeText(request.createdAt)}
-              >
+              <time className="data" dateTime={request.createdAt} title={getFullTimeText(request.createdAt)}>
                 {getShortTimeText(request.createdAt)}
               </time>
             </Link>

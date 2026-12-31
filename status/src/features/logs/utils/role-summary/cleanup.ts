@@ -13,12 +13,8 @@ interface ClosedTarget {
 }
 
 export function makeCleanupSummary(lines: string[]): RoleSummary {
-  const closedCount = lines.filter(
-    (line) => line.includes("닫았어요") || line.includes("지웠어요"),
-  ).length;
-  const keptCount = lines.filter(
-    (line) => line.includes("그대로 둬요") || line.includes("건너뜀"),
-  ).length;
+  const closedCount = lines.filter((line) => line.includes("닫았어요") || line.includes("지웠어요")).length;
+  const keptCount = lines.filter((line) => line.includes("그대로 둬요") || line.includes("건너뜀")).length;
   const handoff = getCleanupHandoff(lines, closedCount);
   if (lines.length === 0) {
     return { facts: [], handoff };
@@ -42,9 +38,7 @@ function getCleanupHandoff(lines: string[], closedCount: number): string {
     return `${targets.length}개 정리함`;
   }
   if (targets.length > 0) {
-    const texts = targets.map(
-      (target) => `${target.isIssue ? "이슈" : "PR"} #${target.number} ${target.resultName}`,
-    );
+    const texts = targets.map((target) => `${target.isIssue ? "이슈" : "PR"} #${target.number} ${target.resultName}`);
     return texts.join(" · ");
   }
   if (closedCount > 0) {
@@ -72,11 +66,7 @@ function readClosedTargets(lines: string[]): ClosedTarget[] {
 export function makeCleanupDoneText(lines: string[]): string {
   const targets = readClosedTargets(lines);
   if (targets.length > 0) {
-    const sentences = targets.map((target) =>
-      target.isIssue
-        ? `일이 끝난 이슈 #${target.number} 를 닫았어요.`
-        : `이슈가 닫힌 PR #${target.number} 을 닫았어요.`,
-    );
+    const sentences = targets.map((target) => (target.isIssue ? `일이 끝난 이슈 #${target.number} 를 닫았어요.` : `이슈가 닫힌 PR #${target.number} 을 닫았어요.`));
     return sentences.join(" ");
   }
   const hadNothingToClose = lines.some((line) => line.startsWith("정리할 것이 없어요"));

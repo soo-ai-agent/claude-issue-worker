@@ -8,11 +8,7 @@ import type { LogFile } from "@/types/shared";
 // 예: 「PR #18 생성됨 (claude/issue-17 → main)」
 export const CREATED_PULL_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
-export function findBaseIssue(
-  header: LogHeader | null,
-  target: LogRowTarget | null,
-  findIssueOfPull: IssueOfPull,
-): number | null {
+export function findBaseIssue(header: LogHeader | null, target: LogRowTarget | null, findIssueOfPull: IssueOfPull): number | null {
   if (target === null || target.kind === "workspace") {
     return null;
   }
@@ -22,10 +18,7 @@ export function findBaseIssue(
   return findIssueOfPull(target.number) ?? header?.issue ?? null;
 }
 
-export function makeIssueFinder(
-  pullRequests: PullRequest[],
-  repository: string = REPOSITORY,
-): IssueOfPull {
+export function makeIssueFinder(pullRequests: PullRequest[], repository: string = REPOSITORY): IssueOfPull {
   return (pullNumber) => {
     const found = pullRequests.find((pullRequest) => pullRequest.number === pullNumber);
     if (found === undefined) {
@@ -37,10 +30,7 @@ export function makeIssueFinder(
   };
 }
 
-export function makePullIssueMap(
-  files: LogFile[],
-  getText: (file: LogFile) => string,
-): Map<number, number> {
+export function makePullIssueMap(files: LogFile[], getText: (file: LogFile) => string): Map<number, number> {
   const issueByPull = new Map<number, number>();
   for (const file of files) {
     if (file.role !== RoleKey.WORK) {

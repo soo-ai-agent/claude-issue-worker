@@ -74,8 +74,6 @@ function getWorkflowState(workflows: Workflow[], file: EngineWorkflow): Workflow
 }
 
 export function countUnready(checks: WorkflowCheck[]): number {
-  const unready = checks.filter(
-    (check) => check.workflow.isRequired && check.state !== WorkflowState.ON,
-  );
+  const unready = checks.filter((check) => check.workflow.isRequired && check.state !== WorkflowState.ON);
   return unready.length;
 }

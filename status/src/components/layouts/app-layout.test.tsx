@@ -26,12 +26,8 @@ describe("AppLayout", () => {
   it("브라우저 탭 제목을 지금 주소의 메뉴 이름, 이슈 번호, 할 일 수로 만든다", () => {
     expect(renderHtml("/", 0)).toContain("<title>홈 · Claude 대시보드</title>");
     expect(renderHtml("/issues/flow", 0)).toContain("<title>이슈 · Claude 대시보드</title>");
-    expect(renderHtml("/issues/12/overview", 0)).toContain(
-      "<title>#12 · 이슈 · Claude 대시보드</title>",
-    );
-    expect(renderHtml("/issues/12/overview", 2)).toContain(
-      "<title>(2) #12 · 이슈 · Claude 대시보드</title>",
-    );
+    expect(renderHtml("/issues/12/overview", 0)).toContain("<title>#12 · 이슈 · Claude 대시보드</title>");
+    expect(renderHtml("/issues/12/overview", 2)).toContain("<title>(2) #12 · 이슈 · Claude 대시보드</title>");
     expect(renderHtml("/issues/new", 0)).toContain("<title>이슈 · Claude 대시보드</title>");
     expect(renderHtml("/token", 0)).toContain("<title>Claude 대시보드</title>");
   });

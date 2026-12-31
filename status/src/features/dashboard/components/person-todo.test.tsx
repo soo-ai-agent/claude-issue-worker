@@ -30,15 +30,7 @@ function findTodo(state: StageState, comments: Comment[]): PersonGuideWithReason
 function renderTodo(todo: PersonGuideWithReason, isOnOverview: boolean): string {
   return renderToString(
     <MemoryRouter>
-      <PersonTodo
-        guide={todo.guide}
-        issueNumber={7}
-        head={null}
-        reason={todo.reason}
-        reasonComment={todo.reasonComment}
-        isOnOverview={isOnOverview}
-        openPullRequestNumber={null}
-      />
+      <PersonTodo guide={todo.guide} issueNumber={7} head={null} reason={todo.reason} reasonComment={todo.reasonComment} isOnOverview={isOnOverview} openPullRequestNumber={null} />
     </MemoryRouter>,
   );
 }
@@ -52,10 +44,7 @@ test("머리로 null 을 받으면 빈 머리 줄을 그리지 않는다", () =>
 
 test("개요 탭으로 가는 「전체 보기」는 목록에서만 그리고, 이슈의 개요 탭에서는 그리지 않는다", () => {
   const undone = ["- 첫째", "- 둘째", "- 셋째", "- 넷째"].join("\n");
-  const report = comment(
-    `🤖 Claude 실행 결과 (노드: code):\n\n## 못 한 것\n${undone}`,
-    "2026-01-01",
-  );
+  const report = comment(`🤖 Claude 실행 결과 (노드: code):\n\n## 못 한 것\n${undone}`, "2026-01-01");
   const todo = findTodo(NOT_STARTED, [report]);
   expect(todo.reason?.tab).toBe("overview");
 
@@ -70,10 +59,7 @@ test("개요 탭으로 가는 「전체 보기」는 목록에서만 그리고, 
 });
 
 test("다른 탭으로 가는 「전체 보기」는 이슈의 개요 탭에서도 그린다", () => {
-  const stop = comment(
-    "⚠️ 다음 단계를 시작하지 못해 멈췄어요.\n\n- **왜**: 실행을 띄우지 못했어요.",
-    "2026-01-01",
-  );
+  const stop = comment("⚠️ 다음 단계를 시작하지 못해 멈췄어요.\n\n- **왜**: 실행을 띄우지 못했어요.", "2026-01-01");
   const todo = findTodo(HALTED, [stop]);
   expect(renderTodo(todo, true)).toContain('href="/issues/7/activity"');
 });

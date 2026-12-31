@@ -15,14 +15,7 @@ interface ImpactPaneProps {
   canRunTester: boolean;
 }
 
-export function ImpactPane({
-  detail,
-  codeRef,
-  path,
-  draftPaths,
-  knownPaths,
-  canRunTester,
-}: ImpactPaneProps) {
+export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canRunTester }: ImpactPaneProps) {
   const address = useFileAddress();
   const hasOtherDrafts = draftPaths.some((draftPath) => draftPath !== path);
   const paths = address.isAllEdited && draftPaths.length > 0 ? draftPaths : [path];
@@ -38,41 +31,26 @@ export function ImpactPane({
 
   return (
     <>
-      {hasOtherDrafts && (
+      {hasOtherDrafts ? (
         <fieldset className={styles.scope}>
           <legend>가운데에 둘 파일</legend>
           <label>
-            <input
-              type="radio"
-              name="impact-scope"
-              checked={!address.isAllEdited}
-              onChange={() => address.open(path, CodeView.IMPACT, false)}
-            />
-            이 파일만
+            <input type="radio" name="impact-scope" checked={!address.isAllEdited} onChange={() => address.open(path, CodeView.IMPACT, false)} />이 파일만
           </label>
           <label>
-            <input
-              type="radio"
-              name="impact-scope"
-              checked={address.isAllEdited}
-              onChange={() => address.open(path, CodeView.IMPACT, true)}
-            />
+            <input type="radio" name="impact-scope" checked={address.isAllEdited} onChange={() => address.open(path, CodeView.IMPACT, true)} />
             <span>
               내가 고친 파일 <span className="data">{draftPaths.length}</span>개 모두
             </span>
           </label>
         </fieldset>
+      ) : (
+        <></>
       )}
       {detail === null ? (
         <BorrowedImpact {...impactProps} />
       ) : (
-        <FileImpact
-          {...impactProps}
-          pr={pullRequest?.number ?? null}
-          emptyAction={
-            canStartTest ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined
-          }
-        />
+        <FileImpact {...impactProps} pr={pullRequest?.number ?? null} emptyAction={canStartTest ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined} />
       )}
     </>
   );

@@ -8,16 +8,9 @@ export function findUnfinishedDraftRun(runs: WorkflowRun[], threadId: string): W
   return draftRuns.find((run) => run.status !== "completed") ?? null;
 }
 
-export function getRunsWithoutReply(
-  runs: WorkflowRun[],
-  threadId: string,
-  turns: Turn[],
-  now: number,
-): WorkflowRun[] {
+export function getRunsWithoutReply(runs: WorkflowRun[], threadId: string, turns: Turn[], now: number): WorkflowRun[] {
   const repliedRunIds = turns.map((turn) => turn.run);
-  const finishedRuns = runs.filter(
-    (run) => isRunOfDraft(run, threadId) && isFinishWaitOver(run, now),
-  );
+  const finishedRuns = runs.filter((run) => isRunOfDraft(run, threadId) && isFinishWaitOver(run, now));
   return finishedRuns.filter((run) => !repliedRunIds.includes(run.id));
 }
 
@@ -57,9 +50,7 @@ export function findDraftProgressText(progress: DraftProgress): string | null {
 
 function findRunBeforeReply({ threadId, runs, turns, now }: DraftProgress): WorkflowRun | null {
   const repliedRunIds = turns.map((turn) => turn.run);
-  const runsBeforeReply = runs.filter(
-    (run) => isRunOfDraft(run, threadId) && !repliedRunIds.includes(run.id),
-  );
+  const runsBeforeReply = runs.filter((run) => isRunOfDraft(run, threadId) && !repliedRunIds.includes(run.id));
   return runsBeforeReply.find((run) => !isFinishWaitOver(run, now)) ?? null;
 }
 

@@ -18,8 +18,7 @@ export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
       title="공유 스킬 저장소가 필요해요."
       description={
         <>
-          {view.message} 작업 저장소에 이미 든 스킬은{" "}
-          <Link to={SETTINGS_SKILLS_PATH}>설정 › 스킬</Link>에서 볼 수 있어요.
+          {view.message} 작업 저장소에 이미 든 스킬은 <Link to={SETTINGS_SKILLS_PATH}>설정 › 스킬</Link>에서 볼 수 있어요.
         </>
       }
       action={

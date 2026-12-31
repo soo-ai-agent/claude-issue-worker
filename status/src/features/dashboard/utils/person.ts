@@ -1,11 +1,7 @@
 import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import {
-  PersonAction,
-  type PersonGuide,
-  findStopGuide,
-  getGuideByCause,
-} from "@/features/dashboard/utils/person-guide-text";
+import { PersonAction, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
+import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
@@ -35,10 +31,7 @@ export function isWaitingForMerge(state: StageState): boolean {
   return state.progress === Progress.WAITING && state.stage === Stage.MERGE;
 }
 
-export function findGuideWithReason(
-  state: StageState,
-  detail: PersonComments,
-): PersonGuideWithReason | null {
+export function findGuideWithReason(state: StageState, detail: PersonComments): PersonGuideWithReason | null {
   const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
@@ -46,9 +39,7 @@ export function findGuideWithReason(
   const comments = mergeAllComments(detail);
 
   if (guide.cause === PersonCause.LIMIT) {
-    const limitComment = comments.findLast((comment) =>
-      comment.body.startsWith(CommentStart.LIMIT),
-    );
+    const limitComment = comments.findLast((comment) => comment.body.startsWith(CommentStart.LIMIT));
     return { guide, reasonComment: limitComment ?? null, reason: null };
   }
   if (!isCauseInComments(guide.cause)) {
@@ -86,19 +77,12 @@ export function makeGuideOnly(guide: PersonGuide): PersonGuideWithReason {
 }
 
 function findCauseComment(comments: Comment[]): Comment | undefined {
-  return comments.findLast(
-    (comment) =>
-      isStopComment(comment) ||
-      comment.body.startsWith(CommentStart.QUESTION) ||
-      comment.body.startsWith(CommentStart.WORK_REPORT),
-  );
+  return comments.findLast((comment) => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
 }
 
 // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
 function hasReplyAfter(detail: PersonComments, stopComment: Comment): boolean {
-  return detail.comments.some(
-    (comment) => isReply(comment) && comment.created_at > stopComment.created_at,
-  );
+  return detail.comments.some((comment) => isReply(comment) && comment.created_at > stopComment.created_at);
 }
 
 export function isCauseInComments(cause: PersonCause): boolean {

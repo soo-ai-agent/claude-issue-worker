@@ -16,29 +16,17 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
   const hasNotes = field.help !== undefined || row.hasDefaultNote || row.problem !== null;
   const isCheckbox = field.kind === FieldKind.CHECKBOX;
 
-  const input = (
-    <SettingInput
-      field={field}
-      id={inputId}
-      value={row.value}
-      describedBy={hasNotes ? notesId : undefined}
-      onChange={(value) => onChange(field.name, value)}
-    />
-  );
+  const input = <SettingInput field={field} id={inputId} value={row.value} describedBy={hasNotes ? notesId : undefined} onChange={(value) => onChange(field.name, value)} />;
   const content = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
-        <label
-          className={styles.label}
-          htmlFor={isCheckbox ? undefined : inputId}
-          title={`설정 파일의 이름: ${field.name}`}
-        >
+        <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${field.name}`}>
           {isCheckbox && input}
           {field.label}
         </label>
       </div>
-      {!isCheckbox && <div className={styles.control}>{input}</div>}
-      {hasNotes && <SettingNotes row={row} id={notesId} />}
+      {!isCheckbox ? <div className={styles.control}>{input}</div> : <></>}
+      {hasNotes ? <SettingNotes row={row} id={notesId} /> : <></>}
     </div>
   );
 
@@ -57,8 +45,8 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }) {
   const { field } = row;
   return (
     <span id={id} className={styles.notes}>
-      {field.help !== undefined && <span className={styles.help}>{field.help}</span>}
-      {row.hasDefaultNote && (
+      {field.help !== undefined ? <span className={styles.help}>{field.help}</span> : <></>}
+      {row.hasDefaultNote ? (
         <span className={styles.default}>
           기본값{" "}
           <strong>
@@ -66,11 +54,15 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }) {
             {field.unit}
           </strong>
         </span>
+      ) : (
+        <></>
       )}
-      {row.problem !== null && (
+      {row.problem !== null ? (
         <span className={styles.problem} role="alert">
           {row.problem}
         </span>
+      ) : (
+        <></>
       )}
     </span>
   );
@@ -88,30 +80,15 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
   if (field.kind === FieldKind.CHECKBOX) {
     const checkedValue = field.checkedValue ?? "";
     const uncheckedValue = field.uncheckedValue ?? "";
-    return (
-      <input
-        type="checkbox"
-        id={id}
-        aria-describedby={describedBy}
-        checked={value === checkedValue}
-        onChange={(event) => onChange(event.target.checked ? checkedValue : uncheckedValue)}
-      />
-    );
+    return <input type="checkbox" id={id} aria-describedby={describedBy} checked={value === checkedValue} onChange={(event) => onChange(event.target.checked ? checkedValue : uncheckedValue)} />;
   }
 
   if (field.kind === FieldKind.SELECT) {
     const options = field.options ?? [];
     const isInOptions = options.some((option) => option.value === value);
     return (
-      <select
-        className={styles.select}
-        id={id}
-        aria-describedby={describedBy}
-        disabled={field.disabled}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {!isInOptions && <option value={value}>{value} (파일에 적힌 값)</option>}
+      <select className={styles.select} id={id} aria-describedby={describedBy} disabled={field.disabled} value={value} onChange={(event) => onChange(event.target.value)}>
+        {!isInOptions ? <option value={value}>{value} (파일에 적힌 값)</option> : <></>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -132,17 +109,9 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-        {field.unit !== undefined && <span className={styles.unit}>{field.unit}</span>}
+        {field.unit !== undefined ? <span className={styles.unit}>{field.unit}</span> : <></>}
       </span>
     );
   }
-  return (
-    <input
-      id={id}
-      aria-describedby={describedBy}
-      placeholder={getPlaceholder(field)}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
-  );
+  return <input id={id} aria-describedby={describedBy} placeholder={getPlaceholder(field)} value={value} onChange={(event) => onChange(event.target.value)} />;
 }

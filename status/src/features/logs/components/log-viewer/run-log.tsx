@@ -9,14 +9,7 @@ import { Section } from "@/components/ui/section";
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/logs/components/logs.module.css";
 import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
-import {
-  URL_LINE_PATTERN,
-  getLineKind,
-  makeSectionTitle,
-  pickLastSections,
-  removeRemoteNotices,
-  splitSections,
-} from "@/features/logs/utils/sections";
+import { URL_LINE_PATTERN, getLineKind, makeSectionTitle, pickLastSections, removeRemoteNotices, splitSections } from "@/features/logs/utils/sections";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
 import { removeRunnerFolder } from "@/utils/runner-path";
@@ -39,14 +32,8 @@ export function RunLog({ file }: { file: LogFile }) {
   const text = textQuery.data ?? "";
   const allLines = useMemo(() => readLines(text), [text]);
   const errorCount = useMemo(() => countErrorLines(allLines), [allLines]);
-  const sections = useMemo(
-    () => pickLastSections(splitSections(allLines), MAX_SHOWN_LINES),
-    [allLines],
-  );
-  const foundLines = useMemo(
-    () => filterLines(allLines, deferredSearch, isOnlyErrors),
-    [allLines, deferredSearch, isOnlyErrors],
-  );
+  const sections = useMemo(() => pickLastSections(splitSections(allLines), MAX_SHOWN_LINES), [allLines]);
+  const foundLines = useMemo(() => filterLines(allLines, deferredSearch, isOnlyErrors), [allLines, deferredSearch, isOnlyErrors]);
 
   if (textQuery.isPending) {
     return <QueryLoading />;
@@ -64,12 +51,7 @@ export function RunLog({ file }: { file: LogFile }) {
       card={false}
       actions={
         <>
-          <a
-            className="button"
-            href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="button" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">
             GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
           <LogDownloadButton name={`${file.role}-${getRunKey(file)}.log`} text={text} />
@@ -80,39 +62,23 @@ export function RunLog({ file }: { file: LogFile }) {
         <label className="sr-only" htmlFor="log-search">
           로그에서 찾기
         </label>
-        <input
-          id="log-search"
-          type="search"
-          placeholder="찾을 말"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <input id="log-search" type="search" placeholder="찾을 말" value={search} onChange={(event) => setSearch(event.target.value)} />
         <LogToggle label="오류만 보기" isOn={isOnlyErrors} onChange={setIsOnlyErrors} />
         <LogToggle label="긴 줄 펼치기" isOn={isWrapped} onChange={setIsWrapped} />
         <span className={styles.count} aria-live="polite">
-          <span className="data">{foundLines.length}</span>/
-          <span className="data">{allLines.length}</span>줄 · 오류{" "}
-          <span className="data">{errorCount}</span>줄
+          <span className="data">{foundLines.length}</span>/<span className="data">{allLines.length}</span>줄 · 오류 <span className="data">{errorCount}</span>줄
         </span>
-        {!isFiltering && sections.length > 1 && (
+        {!isFiltering && sections.length > 1 ? (
           <Button className={styles.foldAll} onClick={() => setIsAllOpen(!isAllOpen)}>
             {isAllOpen ? "모두 접기" : "모두 펼치기"}
           </Button>
+        ) : (
+          <></>
         )}
       </div>
 
-      <LogLines
-        foundLines={foundLines}
-        sections={sections}
-        isFiltering={isFiltering}
-        isAllOpen={isAllOpen}
-        isWrapped={isWrapped}
-      />
-      {foundLines.length > MAX_SHOWN_LINES && (
-        <p className={styles.note}>
-          마지막 {MAX_SHOWN_LINES}줄만 보여요. 앞부분은 찾기로 좁히거나 다운로드해서 보세요.
-        </p>
-      )}
+      <LogLines foundLines={foundLines} sections={sections} isFiltering={isFiltering} isAllOpen={isAllOpen} isWrapped={isWrapped} />
+      {foundLines.length > MAX_SHOWN_LINES ? <p className={styles.note}>마지막 {MAX_SHOWN_LINES}줄만 보여요. 앞부분은 찾기로 좁히거나 다운로드해서 보세요.</p> : <></>}
     </Section>
   );
 }
@@ -132,13 +98,7 @@ interface LogLinesProps {
 
 function LogLines({ foundLines, sections, isFiltering, isAllOpen, isWrapped }: LogLinesProps) {
   if (foundLines.length === 0) {
-    return (
-      <EmptyState
-        compact
-        title="맞는 줄이 없어요."
-        description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요."
-      />
-    );
+    return <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />;
   }
   const wrapMark = isWrapped ? "true" : undefined;
   if (isFiltering) {
@@ -154,11 +114,7 @@ function LogLines({ foundLines, sections, isFiltering, isAllOpen, isWrapped }: L
     <div className={styles.lines} data-wrap={wrapMark} data-split="true">
       {sections.map((section) => (
         // key 에 isAllOpen 이 있어야 「모두 접기」가 하나씩 여닫은 구획까지 접는다
-        <SectionBlock
-          key={`${section.lines[0].number}-${isAllOpen}`}
-          section={section}
-          isOpen={isAllOpen}
-        />
+        <SectionBlock key={`${section.lines[0].number}-${isAllOpen}`} section={section} isOpen={isAllOpen} />
       ))}
     </div>
   );
@@ -169,10 +125,10 @@ function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolea
   return (
     <details className={styles.section} open={isOpen}>
       <summary>
-        {stage !== null && <span className={styles.stage}>{stage} 단계</span>}
+        {stage !== null ? <span className={styles.stage}>{stage} 단계</span> : <></>}
         <span className={styles.sectionTitle}>{title}</span>
         <span className={styles.sectionCount}>{section.lines.length}줄</span>
-        {errorCount > 0 && <span className={styles.sectionErrors}>오류 {errorCount}</span>}
+        {errorCount > 0 ? <span className={styles.sectionErrors}>오류 {errorCount}</span> : <></>}
       </summary>
       {section.lines.map((line) => (
         <LineRow key={line.number} line={line} />
@@ -192,7 +148,7 @@ const LineRow = memo(function LineRow({ line }: { line: LogLine }) {
         {line.isError ? "!" : ""}
       </span>
       <span className={styles.text} title={line.text}>
-        {line.isError && <span className="sr-only">오류: </span>}
+        {line.isError ? <span className="sr-only">오류: </span> : <></>}
         {isUrl ? (
           <a href={line.text} target="_blank" rel="noopener noreferrer">
             {line.text}

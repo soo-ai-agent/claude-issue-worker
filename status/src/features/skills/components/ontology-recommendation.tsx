@@ -10,13 +10,8 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { hasSameNames } from "@/features/skills/utils/shared-skills";
 import { repositoryOptions } from "@/lib/github/repository";
 import styles from "./ontology-view.module.css";
-import {
-  MatchReason,
-  type Recommendation,
-  type Term,
-  type TermMatch,
-  type Vocabulary,
-} from "@/features/skills/types";
+import { MatchReason } from "@/features/skills/types";
+import type { Recommendation, Term, TermMatch, Vocabulary } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
 
 interface OntologyRecommendationProps {
@@ -25,11 +20,7 @@ interface OntologyRecommendationProps {
   currentGroups: string[];
 }
 
-export function OntologyRecommendation({
-  vocabulary,
-  recommendation,
-  currentGroups,
-}: OntologyRecommendationProps) {
+export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps) {
   const repositoryQuery = useQuery(repositoryOptions());
   const save = useChangeSettings();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -46,21 +37,10 @@ export function OntologyRecommendation({
     save.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
   }
 
-  const applyAction = (
-    <ApplyAction
-      isChecking={repositoryQuery.isPending}
-      canWrite={canWrite}
-      isSaving={save.isPending}
-      onClick={() => setIsConfirming(true)}
-    />
-  );
+  const applyAction = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={save.isPending} onClick={() => setIsConfirming(true)} />;
 
   return (
-    <Section
-      title="추천"
-      description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요."
-      actions={hasChange ? applyAction : undefined}
-    >
+    <Section title="추천" description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요." actions={hasChange ? applyAction : undefined}>
       <h4 className={styles.subTitle}>이 저장소에서 찾은 용어</h4>
       {projectTerms.length === 0 ? (
         <p className={styles.muted}>맞는 용어가 없어요.</p>
@@ -87,35 +67,22 @@ export function OntologyRecommendation({
         </dd>
       </dl>
       <p className={styles.status} role="status">
-        {isSame ? (
-          <StatusBadge tone={StatusTone.OK} label="추천과 같아요" />
-        ) : (
-          <StatusBadge tone={StatusTone.WAITING} label="추천과 달라요" />
-        )}
+        {isSame ? <StatusBadge tone={StatusTone.OK} label="추천과 같아요" /> : <StatusBadge tone={StatusTone.WAITING} label="추천과 달라요" />}
         <span>
-          추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬{" "}
-          <span className="data">{recommendation.unclassified.length}개</span>
+          추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬 <span className="data">{recommendation.unclassified.length}개</span>
         </span>
-        {save.isSuccess && <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span>}
+        {save.isSuccess ? <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span> : <></>}
       </p>
-      {save.isError && <QueryErrorNotice error={save.error} />}
-      {isConfirming && (
-        <ConfirmDialog
-          title="추천 그룹으로 바꿀까요?"
-          confirmLabel="추천 그룹으로 바꾸기"
-          isPending={save.isPending}
-          onConfirm={applyGroups}
-          onClose={closeConfirm}
-        >
+      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {isConfirming ? (
+        <ConfirmDialog title="추천 그룹으로 바꿀까요?" confirmLabel="추천 그룹으로 바꾸기" isPending={save.isPending} onConfirm={applyGroups} onClose={closeConfirm}>
           <p>
-            엔진이 싣는 스킬 그룹을{" "}
-            <span className="data">
-              {currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}
-            </span>{" "}
-            에서 <span className="data">{groups.join(", ")}</span> 로 바꿔요. .github/claude.yml 에
-            커밋하고, 다음 실행부터 적용돼요.
+            엔진이 싣는 스킬 그룹을 <span className="data">{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서 <span className="data">{groups.join(", ")}</span> 로
+            바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
           </p>
         </ConfirmDialog>
+      ) : (
+        <></>
       )}
     </Section>
   );

@@ -20,38 +20,20 @@ import { getSkillDescription } from "@/lib/github/setup";
 import { splitFrontmatter } from "@/utils/frontmatter";
 
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
-  expect(
-    ["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem),
-  ).toEqual([null, null, null, null]);
-  expect(
-    ["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every(
-      (value) => getRepositoryProblem(value) !== null,
-    ),
-  ).toBe(true);
-  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual([
-    null,
-    null,
-    null,
-    null,
-    null,
-  ]);
-  expect(
-    ["a..b", "/main", "main/", "a b", "-x"].every((value) => getRefProblem(value) !== null),
-  ).toBe(true);
+  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem)).toEqual([null, null, null, null]);
+  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value) => getRepositoryProblem(value) !== null)).toBe(true);
+  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual([null, null, null, null, null]);
+  expect(["a..b", "/main", "main/", "a b", "-x"].every((value) => getRefProblem(value) !== null)).toBe(true);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", () => {
   expect(getNewNameProblem("my-skill", ["other"])).toBeNull();
   expect(getNewNameProblem("other", ["other"])).not.toBeNull();
-  expect(
-    ["My", "-a", "a_b", "../x", ""].every((name) => getNewNameProblem(name, []) !== null),
-  ).toBe(true);
+  expect(["My", "-a", "a_b", "../x", ""].every((name) => getNewNameProblem(name, []) !== null)).toBe(true);
 });
 
 test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", () => {
-  expect(makeSkillBranchName(SkillAction.DELETE, "ts-types", new Date(1700000000500))).toBe(
-    "skills/delete-ts-types-1700000000",
-  );
+  expect(makeSkillBranchName(SkillAction.DELETE, "ts-types", new Date(1700000000500))).toBe("skills/delete-ts-types-1700000000");
 });
 
 test("고치는 사이 기본 브랜치의 파일이 바뀌었거나 지워졌으면 브랜치를 만들지 않는다", async () => {

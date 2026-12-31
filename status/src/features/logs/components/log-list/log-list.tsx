@@ -52,10 +52,7 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps) {
   });
 
   async function reloadRuns() {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
-      queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey }),
-    ]);
+    await Promise.all([queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }), queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey })]);
   }
 
   function readMore() {
@@ -76,20 +73,22 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps) {
 
   return (
     <>
-      {!isPending && checkingCount > 0 && (
+      {!isPending && checkingCount > 0 ? (
         <p className={styles.hint}>
           로그 <span className="data">{checkingCount}</span>개를 더 확인하는 중이에요.
         </p>
+      ) : (
+        <></>
       )}
-      {isPending && !logsQuery.isLoadingError && <QueryLoading />}
-      {logsQuery.isLoadingError && <QueryErrorNotice error={logsQuery.error} />}
-      {runsQuery.isLoadingError && <QueryErrorNotice error={runsQuery.error} />}
+      {isPending && !logsQuery.isLoadingError ? <QueryLoading /> : <></>}
+      {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : <></>}
+      {runsQuery.isLoadingError ? <QueryErrorNotice error={runsQuery.error} /> : <></>}
       <RefetchFailure isRefetchError={logsQuery.isRefetchError || runsQuery.isRefetchError} />
-      {rerun.isError && <QueryErrorNotice error={rerun.error} />}
-      {cancel.isError && <QueryErrorNotice error={cancel.error} />}
-      {canShowRows && files.length === 0 && <NoLogs isCompact={hasAnyRow} />}
-      {canShowRows && rows.length > 0 && <RunCounts rows={rows} />}
-      {canShowRows && (hasAnyRow || files.length > 0) && (
+      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : <></>}
+      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : <></>}
+      {canShowRows && files.length === 0 ? <NoLogs isCompact={hasAnyRow} /> : <></>}
+      {canShowRows && rows.length > 0 ? <RunCounts rows={rows} /> : <></>}
+      {canShowRows && (hasAnyRow || files.length > 0) ? (
         <LogTable
           days={days}
           isCut={logsQuery.data.isCut}
@@ -99,14 +98,13 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps) {
           onChangeRun={setRunChange}
           onReadMore={readMore}
         />
+      ) : (
+        <></>
       )}
-      {runChange !== null && (
-        <RunChangeDialog
-          change={runChange}
-          isPending={runChange.kind === "cancel" ? cancel.isPending : rerun.isPending}
-          onConfirm={() => confirmRunChange(runChange)}
-          onClose={closeRunChange}
-        />
+      {runChange !== null ? (
+        <RunChangeDialog change={runChange} isPending={runChange.kind === "cancel" ? cancel.isPending : rerun.isPending} onConfirm={() => confirmRunChange(runChange)} onClose={closeRunChange} />
+      ) : (
+        <></>
       )}
     </>
   );
@@ -126,9 +124,7 @@ function RunCounts({ rows }: { rows: LogRow[] }) {
   const failedCount = statuses.filter((status) => status.tone === StatusTone.FAILED).length;
   return (
     <p className={listStyles.ink} aria-live="polite">
-      실행 <span className="data">{rows.length}</span>번 · 도는 중{" "}
-      <span className="data">{runningCount}</span> · 실패한 실행{" "}
-      <span className="data">{failedCount}</span>
+      실행 <span className="data">{rows.length}</span>번 · 도는 중 <span className="data">{runningCount}</span> · 실패한 실행 <span className="data">{failedCount}</span>
     </p>
   );
 }
@@ -161,28 +157,15 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
   const targetName = getRunTargetName(change.run);
   if (change.kind === "rerun") {
     return (
-      <ConfirmDialog
-        title={`${change.roleName} 실행을 다시 돌릴까요?`}
-        confirmLabel="다시 돌리기"
-        isPending={isPending}
-        onConfirm={onConfirm}
-        onClose={onClose}
-      >
+      <ConfirmDialog title={`${change.roleName} 실행을 다시 돌릴까요?`} confirmLabel="다시 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
         <p>
-          <span className="data">{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시
-          돌려요.
+          <span className="data">{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시 돌려요.
         </p>
       </ConfirmDialog>
     );
   }
   return (
-    <ConfirmDialog
-      title={`${change.roleName} 실행을 취소할까요?`}
-      confirmLabel="실행 취소"
-      isPending={isPending}
-      onConfirm={onConfirm}
-      onClose={onClose}
-    >
+    <ConfirmDialog title={`${change.roleName} 실행을 취소할까요?`} confirmLabel="실행 취소" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p>
         <span className="data">{targetName}</span> 에서 하던 일이 멈춰요.
       </p>

@@ -1,10 +1,6 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
-import {
-  type SharedSkillEntry,
-  type SkillAction,
-  type SkillRow,
-  SkillSource,
-} from "@/features/skills/types";
+import { SkillSource } from "@/features/skills/types";
+import type { SharedSkillEntry, SkillAction, SkillRow } from "@/features/skills/types";
 
 // 예: soo-ai-agent/agent-skills, kim_acme/skills(기업 관리 계정)
 const REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
@@ -139,10 +135,7 @@ export function makePurposeTemplate(name: string): string {
   return `# ${name} 의 근거\n\n- 출처: \n- 맡는 일: \n- 맡지 않는 일: \n- 모델 한정 주의: 없음\n`;
 }
 
-export function filterSkills<T extends { name: string; description: string; group?: string }>(
-  skills: T[],
-  keyword: string,
-): T[] {
+export function filterSkills<T extends { name: string; description: string; group?: string }>(skills: T[], keyword: string): T[] {
   const word = keyword.trim().toLowerCase();
   return skills.filter((skill) => {
     const searchText = `${skill.group ?? ""} ${skill.name} ${skill.description}`.toLowerCase();
@@ -163,11 +156,7 @@ export function groupSkills<T extends { group: string }>(skills: T[]): SkillGrou
   }));
 }
 
-export function findSkill<T extends { group: string; name: string }>(
-  skills: T[],
-  group: string | undefined,
-  name: string | undefined,
-): T | undefined {
+export function findSkill<T extends { group: string; name: string }>(skills: T[], group: string | undefined, name: string | undefined): T | undefined {
   if (group === undefined || name === undefined) {
     return undefined;
   }
@@ -177,10 +166,7 @@ export function findSkill<T extends { group: string; name: string }>(
   return skills.find((skill) => skill.group === group && skill.name === name);
 }
 
-export function pickSkillsInGroups<T extends { group: string }>(
-  skills: T[],
-  groups: string[],
-): T[] {
+export function pickSkillsInGroups<T extends { group: string }>(skills: T[], groups: string[]): T[] {
   if (groups.length === 0) {
     return skills;
   }

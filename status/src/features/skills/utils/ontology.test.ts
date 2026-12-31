@@ -2,12 +2,8 @@ import { expect, test } from "vitest";
 
 import { buildOntology } from "./ontology";
 import { parseVocabulary, readAppliesTo } from "./vocabulary";
-import {
-  MatchReason,
-  type ProjectSignals,
-  type SharedSkill as OntologySkill,
-  type TermMatch,
-} from "@/features/skills/types";
+import { MatchReason } from "@/features/skills/types";
+import type { ProjectSignals, SharedSkill as OntologySkill, TermMatch } from "@/features/skills/types";
 
 const VOCABULARY = `
 version: 1
@@ -64,10 +60,7 @@ terms:
 });
 
 test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이다", () => {
-  expect(readAppliesTo("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual([
-    "react",
-    "docs",
-  ]);
+  expect(readAppliesTo("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual(["react", "docs"]);
   expect(readAppliesTo("---\nname: a\napplies-to: []\n---\n")).toBeNull();
   expect(readAppliesTo("---\nname: a\n---\napplies-to: [react]")).toBeNull();
   expect(readAppliesTo("---\n---\napplies-to: [react]\n---\n")).toBeNull();
@@ -79,15 +72,10 @@ test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이
 
 test("잘못 적은 applies-to 는 그룹으로 대신하지 않고 알리며, 본문을 못 읽은 스킬도 알린다", () => {
   const { vocabulary } = parseVocabulary(VOCABULARY);
-  const ontology = buildOntology(
-    vocabulary,
-    [
-      skill("react", "bad", "applies-to: react\n"),
-      skill("misc", "bad", "applies-to: [docs, 1]\n"),
-      { ...skill("react", "unread"), text: "" },
-    ],
-    { ...NO_SIGNALS, dependencies: ["react"] },
-  );
+  const ontology = buildOntology(vocabulary, [skill("react", "bad", "applies-to: react\n"), skill("misc", "bad", "applies-to: [docs, 1]\n"), { ...skill("react", "unread"), text: "" }], {
+    ...NO_SIGNALS,
+    dependencies: ["react"],
+  });
   expect(ontology.skills.slice(0, 2).map((node) => node.appliesTo)).toEqual([[], []]);
   expect(ontology.problems).toEqual([
     expect.stringContaining("본문을 읽지 못한 스킬이 1개"),
@@ -104,8 +92,7 @@ terms:
   any: { label: 아무거나, detect: { ext: [""], deps: [""] } }
   common: { label: 공통, always: true }
 `);
-  const matches = buildOntology(vocabulary, [], { ...NO_SIGNALS, paths: ["tsconfig.json"] })
-    .recommendation.projectTerms;
+  const matches = buildOntology(vocabulary, [], { ...NO_SIGNALS, paths: ["tsconfig.json"] }).recommendation.projectTerms;
   expect(matches.map((match) => [match.termId, match.reason])).toEqual([
     ["common", MatchReason.ALWAYS],
     ["ts", MatchReason.DETECTED],
@@ -134,8 +121,7 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
     evidence: ["org.springframework.boot", "app/src/A.kt", "app/src/B.kt"],
   });
 
-  const expo = buildOntology(vocabulary, [], { ...NO_SIGNALS, dependencies: ["expo"] })
-    .recommendation.projectTerms;
+  const expo = buildOntology(vocabulary, [], { ...NO_SIGNALS, dependencies: ["expo"] }).recommendation.projectTerms;
   expect(ids(expo).sort()).toEqual(["common", "frontend", "mobile", "react", "react-native"]);
 });
 
@@ -160,13 +146,7 @@ test("applies-to 의 다른 이름은 본 이름을 안내하고, 그룹 이름�
   const { vocabulary } = parseVocabulary(VOCABULARY);
   const ontology = buildOntology(
     vocabulary,
-    [
-      skill("react", "hooks"),
-      skill("mobile", "nav", "applies-to: [rn, unknown]\n"),
-      skill("misc", "one"),
-      skill("misc", "two"),
-      skill("misc", "three", "applies-to: [docs]\n"),
-    ],
+    [skill("react", "hooks"), skill("mobile", "nav", "applies-to: [rn, unknown]\n"), skill("misc", "one"), skill("misc", "two"), skill("misc", "three", "applies-to: [docs]\n")],
     NO_SIGNALS,
   );
   expect(ontology.skills[0]).toMatchObject({ appliesTo: ["react"], hasAppliesTo: false });
@@ -180,16 +160,9 @@ test("applies-to 의 다른 이름은 본 이름을 안내하고, 그룹 이름�
 
 test("추천 스킬이 든 그룹을 이름순으로 싣고, 용어집이 없으면 추천을 비운다", () => {
   const { vocabulary } = parseVocabulary(VOCABULARY);
-  const skills: OntologySkill[] = [
-    skill("react", "hooks"),
-    skill("common", "commit"),
-    skill("backend", "api"),
-    skill("writing", "guide", "applies-to: [docs, frontend]\n"),
-  ];
+  const skills: OntologySkill[] = [skill("react", "hooks"), skill("common", "commit"), skill("backend", "api"), skill("writing", "guide", "applies-to: [docs, frontend]\n")];
   const ontology = buildOntology(vocabulary, skills, { ...NO_SIGNALS, dependencies: ["react"] });
-  expect(
-    ontology.recommendation.skills.map((item) => [item.skill.name, item.matchedTermIds]),
-  ).toEqual([
+  expect(ontology.recommendation.skills.map((item) => [item.skill.name, item.matchedTermIds])).toEqual([
     ["hooks", ["react"]],
     ["commit", ["common"]],
     ["guide", ["frontend"]],

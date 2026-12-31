@@ -72,32 +72,14 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps) {
 
   return (
     <div className={styles.wrap}>
-      <svg
-        ref={svgRef}
-        className={styles.graph}
-        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        role="group"
-        aria-label={label}
-      >
-        <rect
-          className={styles.background}
-          width={VIEW_WIDTH}
-          height={VIEW_HEIGHT}
-          onPointerDown={startDrag}
-          onPointerMove={drag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        />
-        <g transform={`translate(${position.x} ${position.y}) scale(${position.scale})`}>
-          {children}
-        </g>
+      <svg ref={svgRef} className={styles.graph} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="group" aria-label={label}>
+        <rect className={styles.background} width={VIEW_WIDTH} height={VIEW_HEIGHT} onPointerDown={startDrag} onPointerMove={drag} onPointerUp={endDrag} onPointerCancel={endDrag} />
+        <g transform={`translate(${position.x} ${position.y}) scale(${position.scale})`}>{children}</g>
       </svg>
       <div className={styles.footer}>
         {legend}
         {position === START_POSITION ? (
-          <span className={styles.hint}>
-            {hasMouse ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}
-          </span>
+          <span className={styles.hint}>{hasMouse ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>
         ) : (
           <Button onClick={() => setPosition(START_POSITION)}>처음 크기로</Button>
         )}

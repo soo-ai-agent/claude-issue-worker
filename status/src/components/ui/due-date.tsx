@@ -17,7 +17,7 @@ export function DueDate({ milestone, isOpen }: DueDateProps) {
       <a className="data" href={milestone.html_url}>
         {milestone.title}
       </a>
-      {milestone.due_on !== null && <DueDay dueOn={milestone.due_on} isOpen={isOpen} />}
+      {milestone.due_on !== null ? <DueDay dueOn={milestone.due_on} isOpen={isOpen} /> : <></>}
     </span>
   );
 }
@@ -27,9 +27,7 @@ function DueDay({ dueOn, isOpen }: { dueOn: string; isOpen: boolean }) {
   return (
     <>
       <span className="data-muted">{getDueDayText(dueOn)}</span>
-      {isOpen && (
-        <span className={daysLeft < 0 ? styles.overdue : "data"}>{getDaysLeftText(daysLeft)}</span>
-      )}
+      {isOpen ? <span className={daysLeft < 0 ? styles.overdue : "data"}>{getDaysLeftText(daysLeft)}</span> : <></>}
     </>
   );
 }

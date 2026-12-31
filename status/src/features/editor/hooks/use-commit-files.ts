@@ -1,11 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import {
-  branchHeadOptions,
-  COMMIT_MUTATION_KEY,
-  type CommitFileInput,
-  commitFiles,
-} from "@/features/editor/api/commit";
+import { branchHeadOptions, COMMIT_MUTATION_KEY, commitFiles } from "@/features/editor/api/commit";
+import type { CommitFileInput } from "@/features/editor/api/commit";
 import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { type Draft, findEditBlock, makeFileText } from "@/features/editor/utils/drafts";
 import { InputError } from "@/lib/api-error";
@@ -20,11 +16,7 @@ interface CommitRequest {
   entries: TreeEntry[];
 }
 
-export function useCommitFiles(
-  branch: string,
-  issueNumber: number | null,
-  onCommitted: (sha: string, uploaded: Record<string, Draft>) => void,
-) {
+export function useCommitFiles(branch: string, issueNumber: number | null, onCommitted: (sha: string, uploaded: Record<string, Draft>) => void) {
   const queryClient = useQueryClient();
 
   async function makeCommitFile(path: string, draft: Draft, request: CommitRequest) {
@@ -53,10 +45,7 @@ export function useCommitFiles(
   }
 
   async function reload() {
-    const reloads = [
-      queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }),
-      queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
-    ];
+    const reloads = [queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }), queryClient.invalidateQueries({ queryKey: boardOptions().queryKey })];
     if (issueNumber !== null) {
       const { queryKey } = issueDetailOptions(issueNumber);
       reloads.push(queryClient.invalidateQueries({ queryKey }));
@@ -74,7 +63,5 @@ export function useCommitFiles(
 }
 
 function makeBlockedError(path: string, reason: string): InputError {
-  return new InputError(
-    `${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${reason} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`,
-  );
+  return new InputError(`${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${reason} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`);
 }

@@ -40,27 +40,11 @@ export function SkillListRoute() {
           </code>{" "}
           기준 · 스킬 <span className="data">{skills.length}개</span>
         </span>
-        {!canWrite && (
-          <span className={styles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span>
-        )}
+        {!canWrite ? <span className={styles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span> : <></>}
       </div>
-      <input
-        className={styles.search}
-        type="search"
-        aria-label="스킬 찾기"
-        placeholder="이름, 그룹, 설명으로 찾기"
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-      />
-      {skills.length === 0 && (
-        <EmptyState
-          title="이 버전에 공유 스킬이 없어요."
-          description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요."
-        />
-      )}
-      {skills.length > 0 && foundSkills.length === 0 && (
-        <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." />
-      )}
+      <input className={styles.search} type="search" aria-label="스킬 찾기" placeholder="이름, 그룹, 설명으로 찾기" value={filter} onChange={(event) => setFilter(event.target.value)} />
+      {skills.length === 0 ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요." /> : <></>}
+      {skills.length > 0 && foundSkills.length === 0 ? <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." /> : <></>}
       {groupSkills(foundSkills).map(({ group, skills: groupedSkills }) => (
         <SkillGroup
           // 찾기를 시작하거나 끝내면 새로 그려, 손으로 접고 편 것을 처음으로 되돌린다
@@ -94,16 +78,8 @@ function SkillGroup({ group, skills, localNames, isOpen }: SkillGroupProps) {
           <li key={skill.path}>
             <Link className={styles.row} to={getSkillPath(skill.group, skill.name)}>
               <span className={styles.name}>{skill.name}</span>
-              {skill.description === "" ? (
-                <span className={styles.emptySummary}>설명이 없어요.</span>
-              ) : (
-                <span className={styles.summary}>{skill.description}</span>
-              )}
-              <span>
-                {localNames.includes(skill.name) && (
-                  <StatusBadge tone={StatusTone.WAITING} label="로컬이 덮음" />
-                )}
-              </span>
+              {skill.description === "" ? <span className={styles.emptySummary}>설명이 없어요.</span> : <span className={styles.summary}>{skill.description}</span>}
+              <span>{localNames.includes(skill.name) ? <StatusBadge tone={StatusTone.WAITING} label="로컬이 덮음" /> : <></>}</span>
             </Link>
           </li>
         ))}

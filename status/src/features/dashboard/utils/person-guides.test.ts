@@ -1,13 +1,8 @@
 import { expect, test } from "vitest";
 
 import { makePersonTodoItems } from "./person-guides";
-import {
-  type IssueCard,
-  PersonCause,
-  Progress,
-  Stage,
-  type StageState,
-} from "@/features/dashboard/types";
+import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
+import type { IssueCard, StageState } from "@/features/dashboard/types";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import type { Issue } from "@/types/github";
 
@@ -26,12 +21,7 @@ test("내가 할 일은 멈춘 이슈와 병합 대기만 담고, 답을 남겨 
     stage: Stage.PERSON,
     cause: PersonCause.HALTED,
   };
-  const cards = [
-    card(1, { progress: Progress.WAITING, stage: Stage.MERGE }),
-    card(2, halted),
-    card(3, halted),
-    card(4, { progress: Progress.WAITING, stage: Stage.QUEUE }),
-  ];
+  const cards = [card(1, { progress: Progress.WAITING, stage: Stage.MERGE }), card(2, halted), card(3, halted), card(4, { progress: Progress.WAITING, stage: Stage.QUEUE })];
   const guides = new Map([
     [1, guideOf(PersonCause.MERGE)],
     [2, guideOf(PersonCause.REPLIED)],

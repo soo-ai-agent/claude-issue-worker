@@ -24,12 +24,8 @@ async function getTimeline(): Promise<TimelineSource> {
     api.get<Comment[]>("/issues/comments?sort=created&direction=desc&per_page=100"),
     api.get<Repository>(""),
   ]);
-  const issuesWithBranch = board.issues.filter((issue) =>
-    hasIssueBranch(issue, board.pullRequests),
-  );
-  const branchCommits = await Promise.all(
-    issuesWithBranch.map((issue) => getIssueBranchCommits(issue, board, repository.default_branch)),
-  );
+  const issuesWithBranch = board.issues.filter((issue) => hasIssueBranch(issue, board.pullRequests));
+  const branchCommits = await Promise.all(issuesWithBranch.map((issue) => getIssueBranchCommits(issue, board, repository.default_branch)));
   return { board, labelEvents, comments, branchCommits };
 }
 
@@ -42,11 +38,7 @@ function hasIssueBranch(issue: Issue, pullRequests: PullRequest[]): boolean {
   return issue.state === "open" && hasSentLabel;
 }
 
-async function getIssueBranchCommits(
-  issue: Issue,
-  board: Board,
-  defaultBranch: string,
-): Promise<BranchCommits> {
+async function getIssueBranchCommits(issue: Issue, board: Board, defaultBranch: string): Promise<BranchCommits> {
   const branch = getIssueBranch(issue.number);
   const pullRequest = findPullRequest(board.pullRequests, branch);
   const baseBranch = pullRequest === null ? defaultBranch : pullRequest.base.ref;

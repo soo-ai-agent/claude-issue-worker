@@ -9,17 +9,8 @@ function makeWorkflow(file: string, state: string): Workflow {
 
 describe("makeWorkflowChecks", () => {
   it("없는 것, 꺼진 것, 켜진 것을 가르고 꼭 필요한 것만 센다", () => {
-    const checks = makeWorkflowChecks([
-      makeWorkflow("claude-dispatch.yml", "active"),
-      makeWorkflow("claude-work.yml", "disabled_manually"),
-      makeWorkflow("claude-test.yml", "disabled_manually"),
-    ]);
-    expect(checks.slice(0, 4).map((check) => check.state)).toEqual([
-      WorkflowState.ON,
-      WorkflowState.OFF,
-      WorkflowState.MISSING,
-      WorkflowState.OFF,
-    ]);
+    const checks = makeWorkflowChecks([makeWorkflow("claude-dispatch.yml", "active"), makeWorkflow("claude-work.yml", "disabled_manually"), makeWorkflow("claude-test.yml", "disabled_manually")]);
+    expect(checks.slice(0, 4).map((check) => check.state)).toEqual([WorkflowState.ON, WorkflowState.OFF, WorkflowState.MISSING, WorkflowState.OFF]);
     expect(countUnready(checks)).toBe(2);
   });
 });

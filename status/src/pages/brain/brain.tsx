@@ -30,15 +30,8 @@ export function BrainRoute() {
   const folder = folderQuery.data;
   return (
     <section>
-      <PageHeader
-        title="브레인"
-        description="일꾼이 일을 마칠 때마다 남기는 작업 기록과 설계 결정 노트예요. 다음 일을 시작할 때 먼저 읽어요."
-      />
-      {folder.notePaths.length === 0 ? (
-        <NoNotes branch={folder.branch} />
-      ) : (
-        <Notes folder={folder} />
-      )}
+      <PageHeader title="브레인" description="일꾼이 일을 마칠 때마다 남기는 작업 기록과 설계 결정 노트예요. 다음 일을 시작할 때 먼저 읽어요." />
+      {folder.notePaths.length === 0 ? <NoNotes branch={folder.branch} /> : <Notes folder={folder} />}
     </section>
   );
 }
@@ -49,17 +42,11 @@ function NoNotes({ branch }: { branch: string }) {
       title={`아직 ${branch} 브랜치에 ${BRAIN_FOLDER}/ 노트가 없어요.`}
       description={
         <>
-          엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요.
-          복사해 두면 일꾼이 작업 기록을 여기에 남겨요.
+          엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요. 복사해 두면 일꾼이 작업 기록을 여기에 남겨요.
         </>
       }
       action={
-        <a
-          className="button"
-          href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`} target="_blank" rel="noreferrer">
           복사할 폴더 보기(새 탭)
         </a>
       }
@@ -84,20 +71,22 @@ function Notes({ folder }: { folder: BrainFolder }) {
   return (
     <>
       <p className={styles.summary}>
-        노트 <span className="data">{folder.notePaths.length}</span>개 · 링크{" "}
-        <span className="data">{graph.edges.length}</span>개
-        {ghostCount > 0 && (
+        노트 <span className="data">{folder.notePaths.length}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
+        {ghostCount > 0 ? (
           <>
             {" "}
             · 아직 없는 노트 <span className="data">{ghostCount}</span>개
           </>
+        ) : (
+          <></>
         )}
       </p>
-      {folder.notePaths.length > folder.notes.length && (
+      {folder.notePaths.length > folder.notes.length ? (
         <p className={styles.warn}>
-          <strong>주의</strong>노트가 {folder.notePaths.length}개라 앞의 {folder.notes.length}개만
-          읽어 그래프와 가리키는 노트에 넣었어요.
+          <strong>주의</strong>노트가 {folder.notePaths.length}개라 앞의 {folder.notes.length}개만 읽어 그래프와 가리키는 노트에 넣었어요.
         </p>
+      ) : (
+        <></>
       )}
       <div className={styles.columns}>
         <NoteList folder={folder} openPath={openPath} onOpen={openNote} />
@@ -105,13 +94,7 @@ function Notes({ folder }: { folder: BrainFolder }) {
           {openPath === null ? (
             <BrainGraphView graph={graph} onOpen={openNote} />
           ) : (
-            <OpenNote
-              folder={folder}
-              path={openPath}
-              backlinks={graph.backlinks.get(openPath) ?? []}
-              onOpen={openNote}
-              onClose={closeNote}
-            />
+            <OpenNote folder={folder} path={openPath} backlinks={graph.backlinks.get(openPath) ?? []} onOpen={openNote} onClose={closeNote} />
           )}
         </div>
       </div>
@@ -128,43 +111,25 @@ interface NoteListProps {
 function NoteList({ folder, openPath, onOpen }: NoteListProps) {
   const [search, setSearch] = useState("");
   const keyword = search.trim().toLowerCase();
-  const foundPaths = folder.notePaths.filter((path) =>
-    getNoteName(path).toLowerCase().includes(keyword),
-  );
+  const foundPaths = folder.notePaths.filter((path) => getNoteName(path).toLowerCase().includes(keyword));
 
   return (
     <nav className={styles.side} aria-label="노트">
-      <input
-        type="search"
-        aria-label="노트 이름 찾기"
-        placeholder="노트 이름 찾기"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
+      <input type="search" aria-label="노트 이름 찾기" placeholder="노트 이름 찾기" value={search} onChange={(event) => setSearch(event.target.value)} />
       {keyword === "" ? (
-        <FileTreeView
-          nodes={buildTree(folder.entries, BRAIN_FOLDER)}
-          selectedPath={openPath}
-          onSelect={onOpen}
-        />
+        <FileTreeView nodes={buildTree(folder.entries, BRAIN_FOLDER)} selectedPath={openPath} onSelect={onOpen} />
       ) : (
         <ul className={styles.found}>
-          {foundPaths.length === 0 && (
+          {foundPaths.length === 0 ? (
             <li>
-              <EmptyState
-                compact
-                title="맞는 노트가 없어요."
-                description="다른 낱말로 찾아보세요."
-              />
+              <EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." />
             </li>
+          ) : (
+            <></>
           )}
           {foundPaths.map((path) => (
             <li key={path}>
-              <Button
-                className={styles.foundItem}
-                aria-current={path === openPath ? "true" : undefined}
-                onClick={() => onOpen(path)}
-              >
+              <Button className={styles.foundItem} aria-current={path === openPath ? "true" : undefined} onClick={() => onOpen(path)}>
                 {getNoteName(path)}
                 <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
               </Button>
@@ -195,20 +160,9 @@ function OpenNote({ folder, path, backlinks, onOpen, onClose }: OpenNoteProps) {
         </Button>
       </div>
       {isInFolder ? (
-        <NoteView
-          key={path}
-          branch={folder.branch}
-          path={path}
-          notes={folder.notes}
-          backlinks={backlinks}
-          onOpen={onOpen}
-        />
+        <NoteView key={path} branch={folder.branch} path={path} notes={folder.notes} backlinks={backlinks} onOpen={onOpen} />
       ) : (
-        <EmptyState
-          title="노트를 찾지 못했어요."
-          description="지워졌거나 이름이 바뀌었을 수 있어요."
-          action={<Button onClick={onClose}>그래프 보기</Button>}
-        />
+        <EmptyState title="노트를 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요." action={<Button onClick={onClose}>그래프 보기</Button>} />
       )}
     </>
   );

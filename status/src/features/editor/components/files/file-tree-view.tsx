@@ -35,22 +35,10 @@ function FolderList(props: FileTreeViewProps) {
   );
 }
 
-function FileButton({
-  node,
-  selectedPath,
-  onSelect,
-  markedPaths,
-  editedPaths,
-  currentRef,
-}: FileTreeViewProps & { node: TreeNode }) {
+function FileButton({ node, selectedPath, onSelect, markedPaths, editedPaths, currentRef }: FileTreeViewProps & { node: TreeNode }) {
   const isSelected = node.path === selectedPath;
   return (
-    <Button
-      ref={isSelected ? currentRef : undefined}
-      className={styles.file}
-      aria-current={isSelected ? "true" : undefined}
-      onClick={() => onSelect(node.path)}
-    >
+    <Button ref={isSelected ? currentRef : undefined} className={styles.file} aria-current={isSelected ? "true" : undefined} onClick={() => onSelect(node.path)}>
       {node.name}
       {markedPaths?.has(node.path) && <span className={styles.mark}>바뀜</span>}
       {editedPaths?.has(node.path) && (

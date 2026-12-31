@@ -28,9 +28,7 @@ async function createPrivateRepository(repo: string) {
   const [owner, name] = repo.split("/");
   const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
   const isMine = user.login.toLowerCase() === owner.toLowerCase();
-  const createUrl = isMine
-    ? `${GITHUB_API}/user/repos`
-    : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
+  const createUrl = isMine ? `${GITHUB_API}/user/repos` : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
   await api.post(createUrl, {
     name,
     private: true,

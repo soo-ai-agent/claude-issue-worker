@@ -1,20 +1,9 @@
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { getTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
-import {
-  getHeadSha,
-  getTreeFiles,
-  makeRepositoryUrl,
-  type TreeFile,
-} from "@/features/skills/api/shared-skills";
-import {
-  findSkillEntries,
-  isGroupName,
-  isLoadedSkillName,
-  isSkillName,
-  isSkillPathPart,
-  makeSkillBranchName,
-} from "@/features/skills/utils/shared-skills";
+import { getHeadSha, getTreeFiles, makeRepositoryUrl } from "@/features/skills/api/shared-skills";
+import type { TreeFile } from "@/features/skills/api/shared-skills";
+import { findSkillEntries, isGroupName, isLoadedSkillName, isSkillName, isSkillPathPart, makeSkillBranchName } from "@/features/skills/utils/shared-skills";
 import { SkillAction, type SkillChange, type SkillChangeFile } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
 
@@ -57,19 +46,12 @@ export async function openSkillPull(change: SkillChange): Promise<string> {
 async function getBaseSha(url: string, baseBranch: string): Promise<string> {
   const baseSha = await getHeadSha(url, baseBranch);
   if (baseSha === "") {
-    throw new InputError(
-      `스킬 저장소의 기본 브랜치 ${baseBranch} 에 커밋이 없어 PR 을 열 수 없어요.`,
-    );
+    throw new InputError(`스킬 저장소의 기본 브랜치 ${baseBranch} 에 커밋이 없어 PR 을 열 수 없어요.`);
   }
   return baseSha;
 }
 
-async function commitFiles(
-  change: SkillChange,
-  oldFiles: TreeFile[],
-  url: string,
-  branch: string,
-): Promise<string[]> {
+async function commitFiles(change: SkillChange, oldFiles: TreeFile[], url: string, branch: string): Promise<string[]> {
   const message = `docs:${change.name} 스킬 ${ACTION_LABELS[change.action]}`;
   if (change.action === SkillAction.DELETE) {
     await deleteFiles(oldFiles, url, branch, message);
@@ -79,13 +61,7 @@ async function commitFiles(
   return change.files.map((file) => file.path);
 }
 
-async function createPull(
-  change: SkillChange,
-  changedPaths: string[],
-  url: string,
-  branch: string,
-  baseBranch: string,
-): Promise<string> {
+async function createPull(change: SkillChange, changedPaths: string[], url: string, branch: string, baseBranch: string): Promise<string> {
   const label = ACTION_LABELS[change.action];
   const fileLines = changedPaths.map((path) => `- ${label}: \`${path}\``);
   const pull = await api.post<PullRequest>(`${url}/pulls`, {
@@ -120,9 +96,7 @@ function checkFilesAreUnchanged(files: SkillChangeFile[], oldFiles: TreeFile[]) 
   for (const file of files) {
     const oldFile = oldFiles.find((found) => found.path === file.path);
     if (oldFile?.sha !== file.sha) {
-      throw new InputError(
-        `고치는 사이 기본 브랜치의 ${file.path} 가 바뀌거나 지워졌어요. 쓴 글을 복사해 두고, 새로고침한 뒤 다시 고쳐 주세요.`,
-      );
+      throw new InputError(`고치는 사이 기본 브랜치의 ${file.path} 가 바뀌거나 지워졌어요. 쓴 글을 복사해 두고, 새로고침한 뒤 다시 고쳐 주세요.`);
     }
   }
 }
@@ -131,9 +105,7 @@ function checkNameIsFree(name: string, baseFiles: TreeFile[]) {
   const entries = findSkillEntries(baseFiles.map((file) => file.path));
   const same = entries.find((entry) => entry.name === name);
   if (same !== undefined) {
-    throw new InputError(
-      `기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`,
-    );
+    throw new InputError(`기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`);
   }
 }
 

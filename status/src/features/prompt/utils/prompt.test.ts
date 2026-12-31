@@ -1,25 +1,12 @@
 import { expect, test } from "vitest";
 
-import {
-  addPromptOptions,
-  makeOptionsText,
-  findCalledSkills,
-  readPromptOptions,
-} from "@/features/prompt/utils/prompt-options";
-import {
-  filterSlashItems,
-  findSlashWord,
-  makeSlashItems,
-  readCommand,
-  replaceSlashWord,
-} from "@/features/prompt/utils/slash";
+import { addPromptOptions, makeOptionsText, findCalledSkills, readPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { filterSlashItems, findSlashWord, makeSlashItems, readCommand, replaceSlashWord } from "@/features/prompt/utils/slash";
 
 test("고른 것을 붙인 글을 다시 읽으면 글과 고른 것으로 나뉜다", () => {
   const options = { model: "opus", effort: "", skills: ["review", "commit"] };
   const sent = addPromptOptions("고쳐 줘", options);
-  expect(sent).toBe(
-    "고쳐 줘\n\n<!-- claude-options model=opus effort=default skills=review,commit -->",
-  );
+  expect(sent).toBe("고쳐 줘\n\n<!-- claude-options model=opus effort=default skills=review,commit -->");
   expect(readPromptOptions(sent)).toEqual({ text: "고쳐 줘", options });
   expect(readPromptOptions("옛 글").text).toBe("옛 글");
 });
@@ -31,9 +18,7 @@ test("줄 맨 앞에 적은 있는 스킬만 부른 것으로 센다", () => {
 });
 
 test("고른 것을 한 줄로 적는다", () => {
-  expect(makeOptionsText({ model: "opus", effort: "high", skills: ["a"] })).toBe(
-    "opus · 노력 높음 · /a",
-  );
+  expect(makeOptionsText({ model: "opus", effort: "high", skills: ["a"] })).toBe("opus · 노력 높음 · /a");
   expect(makeOptionsText({ model: "", effort: "", skills: [] })).toBe("");
 });
 

@@ -11,7 +11,6 @@ export function fileSourceOptions(ref: string, path: string | null) {
       return readFileSource(bytes);
     },
     enabled: path !== null,
-    placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[2] === path ? previous : undefined,
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === path ? previous : undefined),
   });
 }

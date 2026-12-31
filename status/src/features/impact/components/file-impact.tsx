@@ -36,16 +36,7 @@ export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">
   return <FileImpact {...props} pr={latestPrQuery.data} isBorrowed />;
 }
 
-export function FileImpact({
-  pr,
-  isBorrowed = false,
-  codeRef,
-  paths,
-  hasDraft,
-  knownPaths,
-  getHref,
-  emptyAction,
-}: FileImpactProps) {
+export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, knownPaths, getHref, emptyAction }: FileImpactProps) {
   const graphQuery = useQuery({
     queryKey: testQueryKeys.graph(pr ?? 0),
     queryFn: () => getImportGraph(pr ?? 0),
@@ -89,17 +80,7 @@ export function FileImpact({
       </div>
     );
   }
-  return (
-    <SpreadView
-      graph={graph}
-      borrowedPr={isBorrowed ? pr : null}
-      codeRef={codeRef}
-      paths={paths}
-      hasDraft={hasDraft}
-      knownPaths={knownPaths}
-      getHref={getHref}
-    />
-  );
+  return <SpreadView graph={graph} borrowedPr={isBorrowed ? pr : null} codeRef={codeRef} paths={paths} hasDraft={hasDraft} knownPaths={knownPaths} getHref={getHref} />;
 }
 
 async function getImportGraph(pr: number) {
@@ -116,12 +97,7 @@ interface NoGraphProps {
 function NoGraph({ pr, isBorrowed, action }: NoGraphProps) {
   return (
     <div className={styles.body}>
-      <EmptyState
-        compact
-        title="아직 영향 범위 표가 없어요."
-        description={getNoGraphReason(pr, isBorrowed)}
-        action={action}
-      />
+      <EmptyState compact title="아직 영향 범위 표가 없어요." description={getNoGraphReason(pr, isBorrowed)} action={action} />
     </div>
   );
 }
@@ -136,8 +112,7 @@ function getNoGraphReason(pr: number | null, isBorrowed: boolean): ReactNode {
   if (isBorrowed) {
     return (
       <>
-        PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고,
-        JS/TS 코드가 없으면 생기지 않아요.
+        PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고, JS/TS 코드가 없으면 생기지 않아요.
       </>
     );
   }

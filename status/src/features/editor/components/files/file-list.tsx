@@ -18,16 +18,7 @@ interface FileListProps {
   onAllFilesShownChange: (isAllFilesShown: boolean) => void;
 }
 
-export function FileList({
-  entries,
-  changedPaths,
-  draftPaths,
-  selectedPath,
-  isAllFilesShown,
-  isFolded,
-  onSelect,
-  onAllFilesShownChange,
-}: FileListProps) {
+export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAllFilesShown, isFolded, onSelect, onAllFilesShownChange }: FileListProps) {
   const address = useFileAddress();
   const listRef = useRef<HTMLElement>(null);
   const selectedButtonRef = useRef<HTMLButtonElement>(null);
@@ -63,32 +54,16 @@ export function FileList({
   }, [address.path, isOnlyChanged, isFolded]);
 
   return (
-    <nav
-      ref={listRef}
-      id="files-list"
-      className={styles.tree}
-      data-short={isOnlyChanged ? "" : undefined}
-      aria-label="파일 목록"
-    >
-      {changedPaths.size > 0 && (
+    <nav ref={listRef} id="files-list" className={styles.tree} data-short={isOnlyChanged ? "" : undefined} aria-label="파일 목록">
+      {changedPaths.size > 0 ? (
         <label className={styles.filter}>
-          <input
-            type="checkbox"
-            checked={isOnlyChanged}
-            onChange={(event) => onAllFilesShownChange(!event.target.checked)}
-          />
+          <input type="checkbox" checked={isOnlyChanged} onChange={(event) => onAllFilesShownChange(!event.target.checked)} />
           바뀐 파일만 보기 <span className="data">({changedPaths.size}개)</span>
         </label>
+      ) : (
+        <></>
       )}
-      <FileTreeView
-        nodes={nodes}
-        selectedPath={selectedPath}
-        onSelect={selectFile}
-        markedPaths={changedPaths}
-        editedPaths={editedPaths}
-        expandAll={isOnlyChanged}
-        currentRef={selectedButtonRef}
-      />
+      <FileTreeView nodes={nodes} selectedPath={selectedPath} onSelect={selectFile} markedPaths={changedPaths} editedPaths={editedPaths} expandAll={isOnlyChanged} currentRef={selectedButtonRef} />
     </nav>
   );
 }

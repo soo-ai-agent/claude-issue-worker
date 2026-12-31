@@ -1,40 +1,14 @@
 import { EngineLabel } from "@/config/engine";
 import { Stage } from "@/features/dashboard/types";
 import { getStopTitle } from "@/features/dashboard/utils/comment-title";
-import {
-  findRunRole,
-  findUnfinishedRun,
-  getIssueTestRuns,
-  getPullRequestNumbers,
-} from "@/features/dashboard/utils/issue-runs";
-import {
-  findQueueCard,
-  makeCiCard,
-  makeDataLine,
-  makePlainLine,
-  makeReviewCard,
-  makeTestCard,
-  makeWorkCard,
-  type RelayCard,
-  RelayStatus,
-} from "@/features/dashboard/utils/relay-card";
+import { findRunRole, findUnfinishedRun, getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
+import { findQueueCard, makeCiCard, makeDataLine, makePlainLine, makeReviewCard, makeTestCard, makeWorkCard, RelayStatus } from "@/features/dashboard/utils/relay-card";
+import type { RelayCard } from "@/features/dashboard/utils/relay-card";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
-import {
-  getRoundEndTimes,
-  getRoundIndex,
-  isTesterCommit,
-  mergeAllComments,
-} from "@/features/dashboard/utils/work-rounds";
+import { getRoundEndTimes, getRoundIndex, isTesterCommit, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
-import {
-  CommentStart,
-  isCiFailedComment,
-  isRestartOrVerdict,
-  isReviewComment,
-  isStopComment,
-  isTestComment,
-} from "@/utils/comment-kind";
+import { CommentStart, isCiFailedComment, isRestartOrVerdict, isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 
 export interface RelayRound {
   round: number;
@@ -63,10 +37,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
   const prNumbers = getPullRequestNumbers(pullRequest);
   const run = findUnfinishedRun(detail.runs, issue.number, prNumbers);
   const role = run === null ? null : findRunRole(run);
-  const workingLabelEvent = detail.issueEvents.find(
-    (event) =>
-      event.event === "labeled" && "label" in event && event.label.name === EngineLabel.WORKING,
-  );
+  const workingLabelEvent = detail.issueEvents.find((event) => event.event === "labeled" && "label" in event && event.label.name === EngineLabel.WORKING);
   return {
     comments: mergeAllComments(detail),
     commits: detail.commits,
@@ -94,12 +65,8 @@ export function makeRelayRounds(source: RelaySource): RelayRound[] {
 function makeRecordedCards(source: RelaySource, roundEndTimes: string[]): RelayCard[][] {
   const cardsByRound: RelayCard[][] = [];
   for (let index = 0; index <= roundEndTimes.length; index += 1) {
-    const comments = source.comments.filter(
-      (comment) => getRoundIndex(roundEndTimes, comment.created_at) === index,
-    );
-    const commits = source.commits.filter(
-      (commit) => getRoundIndex(roundEndTimes, commit.commit.committer.date) === index,
-    );
+    const comments = source.comments.filter((comment) => getRoundIndex(roundEndTimes, comment.created_at) === index);
+    const commits = source.commits.filter((commit) => getRoundIndex(roundEndTimes, commit.commit.committer.date) === index);
     const queueCard = index === 0 ? findQueueCard(comments, source.workingLabelTime) : null;
     const roleCards = makeRoleCards(comments, commits, source.testRuns);
     cardsByRound.push(queueCard === null ? roleCards : [queueCard, ...roleCards]);
@@ -116,19 +83,11 @@ const SKIPPED_TEST_CARD: RelayCard = {
   url: null,
 };
 
-function makeRoleCards(
-  comments: Comment[],
-  commits: Commit[],
-  testRuns: WorkflowRun[],
-): RelayCard[] {
-  const workReport = comments.findLast((comment) =>
-    comment.body.startsWith(CommentStart.WORK_REPORT),
-  );
+function makeRoleCards(comments: Comment[], commits: Commit[], testRuns: WorkflowRun[]): RelayCard[] {
+  const workReport = comments.findLast((comment) => comment.body.startsWith(CommentStart.WORK_REPORT));
   const testComment = comments.findLast(isTestComment);
   const reviewComment = comments.findLast(isReviewComment);
-  const ciComment = comments.findLast(
-    (comment) => isCiFailedComment(comment) || comment.body.startsWith(CommentStart.GATE),
-  );
+  const ciComment = comments.findLast((comment) => isCiFailedComment(comment) || comment.body.startsWith(CommentStart.GATE));
 
   const testerCommits = commits.filter((commit) => isTesterCommit(commit, testRuns));
   const workerCommits = commits.filter((commit) => {
@@ -155,10 +114,7 @@ function makeRoleCards(
   return cards;
 }
 
-function getWorkNextStepText(
-  testComment: Comment | undefined,
-  reviewComment: Comment | undefined,
-): string {
+function getWorkNextStepText(testComment: Comment | undefined, reviewComment: Comment | undefined): string {
   if (testComment !== undefined) {
     return "마침 → 테스터에게";
   }
@@ -238,14 +194,8 @@ function findStopRole(stop: Comment): Stage | null {
   return null;
 }
 
-function addStops(
-  cardsByRound: RelayCard[][],
-  source: RelaySource,
-  roundEndTimes: string[],
-): RelayCard[][] {
-  const openStops = source.comments.filter(
-    (comment) => isStopComment(comment) && !isStopResolved(comment, source),
-  );
+function addStops(cardsByRound: RelayCard[][], source: RelaySource, roundEndTimes: string[]): RelayCard[][] {
+  const openStops = source.comments.filter((comment) => isStopComment(comment) && !isStopResolved(comment, source));
   let result = cardsByRound;
   for (const stop of openStops) {
     result = addStop(result, getRoundIndex(roundEndTimes, stop.created_at), stop);
@@ -283,9 +233,7 @@ function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment)
 }
 
 function addStopToPreviousCard(cardsByRound: RelayCard[][], stop: Comment): RelayCard[][] {
-  const cardsBeforeStop = cardsByRound
-    .flat()
-    .filter((card) => card.time !== null && card.time <= stop.created_at);
+  const cardsBeforeStop = cardsByRound.flat().filter((card) => card.time !== null && card.time <= stop.created_at);
   const previousCard = cardsBeforeStop.at(-1);
   if (previousCard === undefined) {
     return cardsByRound;
@@ -295,10 +243,7 @@ function addStopToPreviousCard(cardsByRound: RelayCard[][], stop: Comment): Rela
   return cardsByRound.with(index, putCard(cardsByRound[index], haltedCard));
 }
 
-function makeHaltedCard(
-  card: Pick<RelayCard, "role" | "doneLines" | "time">,
-  stop: Comment,
-): RelayCard {
+function makeHaltedCard(card: Pick<RelayCard, "role" | "doneLines" | "time">, stop: Comment): RelayCard {
   return {
     ...card,
     status: RelayStatus.HALTED,
@@ -318,8 +263,7 @@ function addEndingToLastRound(rounds: RelayRound[], source: RelaySource): RelayR
 
 function addEnding(cards: RelayCard[], source: RelaySource): RelayCard[] {
   const lastCard = cards[cards.length - 1];
-  const isLimited =
-    source.prLabels.includes(EngineLabel.LIMIT) || source.issueLabels.includes(EngineLabel.LIMIT);
+  const isLimited = source.prLabels.includes(EngineLabel.LIMIT) || source.issueLabels.includes(EngineLabel.LIMIT);
   if (isLimited && !source.isClosed) {
     return cards.with(-1, {
       ...lastCard,
@@ -364,19 +308,11 @@ function makePersonCard(status: RelayStatus, doneText: string, nextStepText: str
 }
 
 // ponytail: 시각으로 짝지으므로 같은 역할이 겹쳐 돌면 다른 실행을 고를 수 있다.
-export function findCardRun(
-  runs: WorkflowRun[],
-  role: Stage,
-  cardTime: string | null,
-): WorkflowRun | null {
+export function findCardRun(runs: WorkflowRun[], role: Stage, cardTime: string | null): WorkflowRun | null {
   if (cardTime === null) {
     return null;
   }
-  const runsBeforeCard = runs.filter(
-    (run) => findRunRole(run) === role && run.run_started_at <= cardTime,
-  );
-  const newestFirst = runsBeforeCard.toSorted((left, right) =>
-    right.run_started_at.localeCompare(left.run_started_at),
-  );
+  const runsBeforeCard = runs.filter((run) => findRunRole(run) === role && run.run_started_at <= cardTime);
+  const newestFirst = runsBeforeCard.toSorted((left, right) => right.run_started_at.localeCompare(left.run_started_at));
   return newestFirst[0] ?? null;
 }

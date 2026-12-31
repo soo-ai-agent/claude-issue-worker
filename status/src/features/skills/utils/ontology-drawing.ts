@@ -1,15 +1,7 @@
-import {
-  EdgeKind,
-  NodeKind,
-  type OntologyGraphData,
-  type OntologyGraphEdge,
-  type OntologyGraphNode,
-} from "@/features/skills/utils/ontology-graph";
-import {
-  type OntologyLayout,
-  SKILL_RADIUS,
-  TERM_RADIUS,
-} from "@/features/skills/utils/ontology-layout";
+import { EdgeKind, NodeKind } from "@/features/skills/utils/ontology-graph";
+import type { OntologyGraphData, OntologyGraphEdge, OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
+import { SKILL_RADIUS, TERM_RADIUS } from "@/features/skills/utils/ontology-layout";
+import type { OntologyLayout } from "@/features/skills/utils/ontology-layout";
 import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 import type { Point } from "@/types/shared";
 
@@ -35,10 +27,7 @@ export interface OntologyDrawing {
   height: number;
 }
 
-export function makeOntologyDrawing(
-  graph: OntologyGraphData,
-  layout: OntologyLayout,
-): OntologyDrawing {
+export function makeOntologyDrawing(graph: OntologyGraphData, layout: OntologyLayout): OntologyDrawing {
   const dots: OntologyDot[] = [];
   for (const node of graph.nodes) {
     const point = layout.points.get(node.id);
@@ -79,11 +68,7 @@ export interface OntologyTermRow {
   isInProject: boolean;
 }
 
-export function makeOntologyTermRows(
-  vocabulary: Vocabulary,
-  skills: SkillNode[],
-  projectTermIds: Set<string>,
-): OntologyTermRow[] {
+export function makeOntologyTermRows(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>): OntologyTermRow[] {
   const labelById = new Map(vocabulary.terms.map((term) => [term.id, term.label]));
   return vocabulary.terms.map((term) => {
     const parentIds = [...new Set(term.parentIds)];

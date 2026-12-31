@@ -27,14 +27,6 @@ test("흐름 순서대로 단계마다 이슈 수를 세고, 흐름 밖 단계�
       cause: PersonCause.NOT_STARTED,
     }),
   ]);
-  expect(counts.map((item) => item.stage)).toEqual([
-    Stage.QUEUE,
-    Stage.WORK,
-    Stage.TEST,
-    Stage.REVIEW,
-    Stage.CI,
-    Stage.MERGE,
-    Stage.CLOSED,
-  ]);
+  expect(counts.map((item) => item.stage)).toEqual([Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED]);
   expect(counts.map((item) => item.count)).toEqual([0, 0, 2, 0, 0, 0, 1]);
 });

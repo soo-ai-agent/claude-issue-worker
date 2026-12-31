@@ -20,13 +20,7 @@ const REACT = skill("react", "hooks", ["react"], false);
 const LOOSE = skill("misc", "notes", [], false);
 
 test("is-a 와 applies-to 를 선으로 잇고, 그룹 대체와 없는 용어를 가른다", () => {
-  const graph = buildOntologyGraph(
-    VOCABULARY,
-    [SPRING, REACT, LOOSE],
-    new Set(["backend", "spring"]),
-    [{ skill: SPRING, matchedTermIds: ["spring"] }],
-    false,
-  );
+  const graph = buildOntologyGraph(VOCABULARY, [SPRING, REACT, LOOSE], new Set(["backend", "spring"]), [{ skill: SPRING, matchedTermIds: ["spring"] }], false);
   expect(graph.nodes).toHaveLength(6);
   expect(graph.edges.map((edge) => [edge.source, edge.target, edge.kind, edge.isMatched])).toEqual([
     ["term:spring", "term:backend", EdgeKind.IS_A, true],
@@ -48,27 +42,15 @@ test("같은 is-a 나 applies-to 가 두 번 적혀도 선은 하나만 긋는�
   };
   const twice = skill("backend", "api", ["spring", "spring"], true);
   const graph = buildOntologyGraph(vocabulary, [twice], new Set(), [], false);
-  expect(graph.edges.map((edge) => `${edge.source}>${edge.target}`)).toEqual([
-    "term:spring>term:backend",
-    "skill:backend/api>term:spring",
-  ]);
+  expect(graph.edges.map((edge) => `${edge.source}>${edge.target}`)).toEqual(["term:spring>term:backend", "skill:backend/api>term:spring"]);
 });
 
 test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 용어를 겹치지 않게 띄운다", () => {
   const vocabulary: Vocabulary = {
-    terms: [
-      term("backend"),
-      term("frontend"),
-      term("spring", ["backend"]),
-      term("kotlin-spring", ["spring"]),
-    ],
+    terms: [term("backend"), term("frontend"), term("spring", ["backend"]), term("kotlin-spring", ["spring"])],
   };
-  const skills = Array.from({ length: 12 }, (_, index) =>
-    skill("kotlin", `s${index}`, ["kotlin-spring"], true),
-  );
-  const { points } = makeOntologyLayout(
-    buildOntologyGraph(vocabulary, skills, new Set(), [], false),
-  );
+  const skills = Array.from({ length: 12 }, (_, index) => skill("kotlin", `s${index}`, ["kotlin-spring"], true));
+  const { points } = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
   const at = (id: string) => points.get(`term:${id}`)!;
   expect(at("spring").y).toBeGreaterThan(at("backend").y);
   expect(at("kotlin-spring").y).toBeGreaterThan(at("spring").y);
@@ -78,12 +60,8 @@ test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 �
 
 test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위와 맨 아래는 용어끼리 잇는 선이 지나게 비운다", () => {
   const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
-  const skills = Array.from({ length: 5 }, (_, index) =>
-    skill("kotlin", `s${index}`, ["spring"], true),
-  );
-  const { points, labelY } = makeOntologyLayout(
-    buildOntologyGraph(vocabulary, skills, new Set(), [], false),
-  );
+  const skills = Array.from({ length: 5 }, (_, index) => skill("kotlin", `s${index}`, ["spring"], true));
+  const { points, labelY } = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
   const center = points.get("term:spring")!;
   const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
   expect(labelY.get("term:spring")!).toBeGreaterThan(Math.max(...ring.map((point) => point.y)) + 4);
@@ -94,20 +72,12 @@ test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위�
 test("스킬이 많은 고리에서도 스킬 점이 용어끼리 잇는 세로선에 얹히지 않고, 점끼리도 겹치지 않는다", () => {
   for (const count of [1, 2, 8, 12, 19, 40]) {
     const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
-    const skills = Array.from({ length: count }, (_, index) =>
-      skill("kotlin", `s${index}`, ["spring"], true),
-    );
-    const { points } = makeOntologyLayout(
-      buildOntologyGraph(vocabulary, skills, new Set(), [], false),
-    );
+    const skills = Array.from({ length: count }, (_, index) => skill("kotlin", `s${index}`, ["spring"], true));
+    const { points } = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
     const center = points.get("term:spring")!;
     const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
-    expect(Math.min(...ring.map((point) => Math.abs(point.x - center.x)))).toBeGreaterThan(
-      SKILL_RADIUS,
-    );
-    const gaps = ring.flatMap((a, i) =>
-      ring.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)),
-    );
+    expect(Math.min(...ring.map((point) => Math.abs(point.x - center.x)))).toBeGreaterThan(SKILL_RADIUS);
+    const gaps = ring.flatMap((a, i) => ring.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
     expect(Math.min(Infinity, ...gaps)).toBeGreaterThan(2 * SKILL_RADIUS);
   }
 });

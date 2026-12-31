@@ -1,11 +1,7 @@
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import {
-  AgentPart,
-  type SharedSkill,
-  SkillAction,
-  type SkillChange,
-} from "@/features/skills/types";
+import { AgentPart, SkillAction } from "@/features/skills/types";
+import type { SharedSkill, SkillChange } from "@/features/skills/types";
 
 interface AgentPartInfo {
   setting: string;
@@ -57,11 +53,7 @@ export function isHelpfulSkill(name: string, part: AgentPart): boolean {
   return words.some((word) => AGENT_PARTS[part].helpfulWords.includes(word));
 }
 
-export function makeConnectionSettings(
-  repo: string,
-  ref: string,
-  groups: string[],
-): Record<string, string> {
+export function makeConnectionSettings(repo: string, ref: string, groups: string[]): Record<string, string> {
   const isOff = repo === "";
   return {
     CLAUDE_SKILLS_REPO: repo,

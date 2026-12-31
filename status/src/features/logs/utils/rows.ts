@@ -3,22 +3,12 @@ import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { getTargetKey, parseRunTarget } from "@/features/logs/utils/log-target";
 import { makeLatestLogMap, parseTarget } from "@/features/logs/utils/logs";
 import { getRunKey } from "@/utils/log-file";
-import type {
-  IssueOfPull,
-  LogHeader,
-  LogRow,
-  LogRowTarget,
-  LogRunState,
-} from "@/features/logs/types";
+import type { IssueOfPull, LogHeader, LogRow, LogRowTarget, LogRunState } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
 const PERIODIC_ROLES: string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
-const CHANGEABLE_WORKFLOWS: string[] = [
-  EngineWorkflow.WORK,
-  EngineWorkflow.TEST,
-  EngineWorkflow.REVIEW,
-];
+const CHANGEABLE_WORKFLOWS: string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
 export const NO_DAY_LABEL = "날짜 모름";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -93,9 +83,7 @@ function groupFilesByRun(files: LogFile[], isPeriodicMerged: boolean): Map<strin
 }
 
 function sortByPeriodicRole(files: LogFile[]): LogFile[] {
-  return files.toSorted(
-    (left, right) => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role),
-  );
+  return files.toSorted((left, right) => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
 }
 
 function findRowTarget(headers: LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
@@ -115,11 +103,7 @@ function findHeaderState(headers: LogHeader[]): LogRunState | null {
   return { status: "completed", conclusion: headers[0].status };
 }
 
-function pickRunState(
-  run: WorkflowRun | null,
-  headerState: LogRunState | null,
-  isRunStateFirst: boolean,
-): LogRunState | null {
+function pickRunState(run: WorkflowRun | null, headerState: LogRunState | null, isRunStateFirst: boolean): LogRunState | null {
   if (isRunStateFirst) {
     return run ?? headerState;
   }
@@ -141,12 +125,7 @@ function fillIssueByPull(rows: LogRow[]): LogRow[] {
   });
 }
 
-export function makeRowsWithoutLog(
-  runs: Iterable<WorkflowRun>,
-  files: LogFile[],
-  isPeriodicMerged: boolean,
-  findIssueOfPull: IssueOfPull = () => null,
-): LogRow[] {
+export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: LogFile[], isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull = () => null): LogRow[] {
   const loggedRunIds = new Set(files.map((file) => file.runId));
   const rows: LogRow[] = [];
   for (const run of runs) {

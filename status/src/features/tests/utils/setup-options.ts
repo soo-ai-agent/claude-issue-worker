@@ -23,8 +23,7 @@ export const NEW_TEST_FOLDER = "tests";
 
 const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
 const PLAYWRIGHT_CAPTURES = "test-results";
-const NO_IGNORE_FILE_CAUTION =
-  "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
+const NO_IGNORE_FILE_CAUTION = "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
 
 function getNpmInstall(paths: string[]): string {
   const hasLockFile = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
@@ -50,8 +49,7 @@ export function makeScreenOption(repo: RepoFacts): SetupOption {
   return {
     id: "screen",
     label: "브라우저로 화면을 눌러 보는 테스트 (Playwright)",
-    commandHint:
-      "필요한 것과 브라우저를 설치하고, 실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
+    commandHint: "필요한 것과 브라우저를 설치하고, 실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
     caution: `화면 사진 폴더(${PLAYWRIGHT_CAPTURES})와 node_modules 폴더가 .gitignore 파일에 적혀 있어야 해요. 없으면 사진이 코드에 섞여 올라가 테스터가 멈춰요.`,
     values: {
       CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && ${PLAYWRIGHT_RUN}`,
@@ -67,8 +65,7 @@ export function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
     ...screen,
     id: "node-and-screen",
     label: "기본 테스트와 화면 테스트 둘 다",
-    commandHint:
-      "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
+    commandHint: "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
     values: {
       ...screen.values,
       CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test && ${PLAYWRIGHT_RUN}`,
@@ -114,9 +111,7 @@ function findUnittestFolder(paths: string[]): string | null {
     return NEW_TEST_FOLDER;
   }
   const folder = getFolderPath(tests[0]);
-  const isEveryTestFound = tests.every(
-    (path) => getFolderPath(path) === folder && getFileName(path).startsWith("test_"),
-  );
+  const isEveryTestFound = tests.every((path) => getFolderPath(path) === folder && getFileName(path).startsWith("test_"));
   const isKnownFolder = ["", "tests", "test"].includes(folder);
   return isKnownFolder && isEveryTestFound ? folder : null;
 }

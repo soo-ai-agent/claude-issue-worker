@@ -1,10 +1,5 @@
-import {
-  REASON_PATTERN,
-  type RoleSummary,
-  VERDICT_PATTERN,
-  findLastValue,
-  getLastLine,
-} from "@/features/logs/utils/role-summary/shared";
+import { REASON_PATTERN, VERDICT_PATTERN, findLastValue, getLastLine } from "@/features/logs/utils/role-summary/shared";
+import type { RoleSummary } from "@/features/logs/utils/role-summary/shared";
 import { COMMIT_RANGE_PATTERN } from "@/features/logs/utils/sections";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
@@ -43,8 +38,7 @@ export function makeTesterSummary(lines: string[]): RoleSummary {
     facts.push({ label: "종료 코드", value: exitCode, tone });
   }
 
-  const commit =
-    findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, COMMIT_RANGE_PATTERN);
+  const commit = findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, COMMIT_RANGE_PATTERN);
   if (commit === null) {
     facts.push({ label: "테스트 커밋", value: "없음", tone: StatusTone.IDLE });
   } else {
@@ -79,15 +73,11 @@ export function makeTesterDoneText(lines: string[]): string {
   const isOnlyRun = isTestOnlyRun(lines);
 
   if (verdict === "PASSED") {
-    const passedText = isOnlyRun
-      ? "테스트를 돌려 통과시켰어요."
-      : "테스트를 쓰고 돌려 통과시켰어요.";
+    const passedText = isOnlyRun ? "테스트를 돌려 통과시켰어요." : "테스트를 쓰고 돌려 통과시켰어요.";
     return `${passedText} ${reason ?? getPassCountText(lines)}`.trim();
   }
   if (verdict === "FAILED") {
-    const failedText = isOnlyRun
-      ? "테스트를 돌렸는데 통과하지 못했어요."
-      : "테스트를 쓰고 돌렸는데 통과하지 못했어요.";
+    const failedText = isOnlyRun ? "테스트를 돌렸는데 통과하지 못했어요." : "테스트를 쓰고 돌렸는데 통과하지 못했어요.";
     return `${failedText} ${reason ?? ""}`.trim();
   }
   return `테스트를 끝까지 돌리지 못했어요. ${reason ?? ""}`.trim();

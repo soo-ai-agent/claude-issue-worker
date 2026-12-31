@@ -24,13 +24,7 @@ interface SettingsFormProps extends SettingGroup {
   hasQuickSetup?: boolean;
 }
 
-export function SettingsForm({
-  title,
-  description,
-  notice,
-  fields,
-  hasQuickSetup = false,
-}: SettingsFormProps) {
+export function SettingsForm({ title, description, notice, fields, hasQuickSetup = false }: SettingsFormProps) {
   const group = { title, description, notice, fields };
   return <SettingsGroupsForm groups={[group]} hasQuickSetup={hasQuickSetup} />;
 }
@@ -49,13 +43,7 @@ export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGr
   if (settingsQuery.isLoadingError) {
     return <QueryErrorNotice error={settingsQuery.error} />;
   }
-  return (
-    <SettingsFields
-      groups={groups}
-      hasQuickSetup={hasQuickSetup}
-      savedValues={settingsQuery.data.values}
-    />
-  );
+  return <SettingsFields groups={groups} hasQuickSetup={hasQuickSetup} savedValues={settingsQuery.data.values} />;
 }
 
 interface SettingsFieldsProps {
@@ -105,11 +93,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
   const saveRow = (
     <>
       <div className={styles.actions}>
-        <span
-          className={styles.status}
-          data-saved={save.isSuccess && changedCount === 0}
-          role="status"
-        >
+        <span className={styles.status} data-saved={save.isSuccess && changedCount === 0} role="status">
           {makeStatusText(changedCount, save.isSuccess)}
         </span>
         <Button disabled={changedCount === 0} onClick={reset}>
@@ -119,7 +103,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
           저장
         </Button>
       </div>
-      {save.isError && <QueryErrorNotice error={save.error} />}
+      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
     </>
   );
 
@@ -131,7 +115,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
           <Section key={group.title} title={group.title} description={group.description}>
             <div className={styles.fields}>
               {group.notice}
-              {index === 0 && hasQuickSetup && (
+              {index === 0 && hasQuickSetup ? (
                 <QuickSetup
                   form={{
                     savedValues,
@@ -142,6 +126,8 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
                     isSaved: save.isSuccess,
                   }}
                 />
+              ) : (
+                <></>
               )}
               {groupRows.map((row) => (
                 <SettingFieldRow key={row.field.name} row={row} onChange={changeValue} />
@@ -151,7 +137,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
           </Section>
         );
       })}
-      {!isOneGroup && <div className={styles.footer}>{saveRow}</div>}
+      {!isOneGroup ? <div className={styles.footer}>{saveRow}</div> : <></>}
       <LeaveConfirm unsavedCount={changedCount} />
     </form>
   );

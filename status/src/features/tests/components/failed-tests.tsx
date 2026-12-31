@@ -7,7 +7,7 @@ export function FailedTests({ report }: { report: string }) {
   const hasTestNames = tests.length > 0;
   const failed = hasTestNames ? tests : readUnmetCriteria(report);
   if (failed.length === 0) {
-    return null;
+    return <></>;
   }
   const label = hasTestNames ? "실패한 테스트" : "통과하지 못한 것";
   return (
@@ -16,7 +16,7 @@ export function FailedTests({ report }: { report: string }) {
         {failed.map((item, index) => (
           <li key={index}>
             <strong>{item.name}</strong>
-            {item.why !== "" && <p>{item.why}</p>}
+            {item.why !== "" ? <p>{item.why}</p> : <></>}
           </li>
         ))}
       </ul>

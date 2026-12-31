@@ -27,19 +27,8 @@ export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictu
   }
 
   return (
-    <div
-      className={styles.scroll}
-      tabIndex={0}
-      role="group"
-      aria-label="분류 그래프. 화면이 좁으면 옆으로 밀어서 볼 수 있어요"
-    >
-      <svg
-        className={styles.graph}
-        style={{ minWidth: drawing.width }}
-        viewBox={`0 0 ${drawing.width} ${drawing.height}`}
-        role="img"
-        aria-label={summary}
-      >
+    <div className={styles.scroll} tabIndex={0} role="group" aria-label="분류 그래프. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
+      <svg className={styles.graph} style={{ minWidth: drawing.width }} viewBox={`0 0 ${drawing.width} ${drawing.height}`} role="img" aria-label={summary}>
         <defs>
           <ArrowHead id={plainArrowId} isMatched={false} />
           <ArrowHead id={matchedArrowId} isMatched={true} />
@@ -67,20 +56,8 @@ export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictu
 
 function ArrowHead({ id, isMatched }: { id: string; isMatched: boolean }) {
   return (
-    <marker
-      id={id}
-      viewBox="0 0 10 10"
-      refX="9"
-      refY="5"
-      markerWidth="7"
-      markerHeight="7"
-      orient="auto-start-reverse"
-    >
-      <path
-        className={styles.arrow}
-        data-matched={isMatched ? "true" : undefined}
-        d="M0,0 L10,5 L0,10 z"
-      />
+    <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path className={styles.arrow} data-matched={isMatched ? "true" : undefined} d="M0,0 L10,5 L0,10 z" />
     </marker>
   );
 }
@@ -89,21 +66,16 @@ function Dot({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: (skill: Skil
   const { node, point } = dot;
   const skill = node.skill;
   return (
-    <g
-      className={styles.node}
-      data-kind={node.kind}
-      data-matched={node.isMatched ? "true" : undefined}
-      onClick={skill === null ? undefined : () => onOpenSkill(skill)}
-    >
+    <g className={styles.node} data-kind={node.kind} data-matched={node.isMatched ? "true" : undefined} onClick={skill === null ? undefined : () => onOpenSkill(skill)}>
       <title>{node.title}</title>
-      {skill !== null && (
-        <circle className={styles.hit} cx={point.x} cy={point.y} r={SKILL_HIT_RADIUS} />
-      )}
+      {skill !== null ? <circle className={styles.hit} cx={point.x} cy={point.y} r={SKILL_HIT_RADIUS} /> : <></>}
       <circle className={styles.dot} cx={point.x} cy={point.y} r={dot.radius} />
-      {node.kind === NodeKind.TERM && (
+      {node.kind === NodeKind.TERM ? (
         <text className={styles.label} x={point.x} y={dot.labelY}>
           {node.label}
         </text>
+      ) : (
+        <></>
       )}
     </g>
   );

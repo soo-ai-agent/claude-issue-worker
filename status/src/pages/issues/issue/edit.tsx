@@ -79,29 +79,33 @@ function EditForm({ issue }: { issue: Issue }) {
 
   return (
     <Section card={false} divided title="이슈 고치기">
-      {isClosed && (
+      {isClosed ? (
         <p className={noteStyles.note} role="note">
-          닫힌 이슈라 고쳐도 Claude 가 다시 일하지 않아요. 더 할 일이 있으면{" "}
-          <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡겨 주세요.
+          닫힌 이슈라 고쳐도 Claude 가 다시 일하지 않아요. 더 할 일이 있으면 <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡겨 주세요.
         </p>
+      ) : (
+        <></>
       )}
-      {!isClosed && isSentToClaude && (
+      {!isClosed && isSentToClaude ? (
         <p className={noteStyles.note} role="note">
-          이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요. 답이나 바뀐 점은{" "}
-          <Link to={getIssuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
+          이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요. 답이나 바뀐 점은 <Link to={getIssuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
         </p>
+      ) : (
+        <></>
       )}
-      {openedDraft !== null && (
+      {openedDraft !== null ? (
         <p className={noteStyles.note} role="note">
           저장하지 않은 글이 남아 있어 이어서 보여 드려요. 버리려면 「취소」를 눌러요.
         </p>
+      ) : (
+        <></>
       )}
-      {leftDraft !== null && (
+      {leftDraft !== null ? (
         <p className={noteStyles.note} role="note">
-          저장하지 않은 글이 있지만 그 사이 이슈가 바뀌어 불러오지 않았어요. 여기서 새로 고치면 지켜
-          둔 글은 지워져요.{" "}
-          <Button onClick={() => loadLeftDraft(leftDraft)}>지켜 둔 글 불러오기</Button>
+          저장하지 않은 글이 있지만 그 사이 이슈가 바뀌어 불러오지 않았어요. 여기서 새로 고치면 지켜 둔 글은 지워져요. <Button onClick={() => loadLeftDraft(leftDraft)}>지켜 둔 글 불러오기</Button>
         </p>
+      ) : (
+        <></>
       )}
       <form className={styles.form} onSubmit={save}>
         <label className={styles.field}>
@@ -110,21 +114,11 @@ function EditForm({ issue }: { issue: Issue }) {
         </label>
         <div className={styles.field}>
           <span>본문</span>
-          <MarkdownEditor
-            label="본문"
-            value={body}
-            onChange={changeBody}
-            preview="live"
-            height={420}
-          />
+          <MarkdownEditor label="본문" value={body} onChange={changeBody} preview="live" height={420} />
         </div>
-        {update.isError && <QueryErrorNotice error={update.error} />}
+        {update.isError ? <QueryErrorNotice error={update.error} /> : <></>}
         <div className={styles.actions}>
-          <Link
-            className="button"
-            to={getIssuePath(issue.number, "body")}
-            onClick={removeEditDraft}
-          >
+          <Link className="button" to={getIssuePath(issue.number, "body")} onClick={removeEditDraft}>
             취소
           </Link>
           <Button type="submit" data-variant="primary" disabled={update.isPending}>

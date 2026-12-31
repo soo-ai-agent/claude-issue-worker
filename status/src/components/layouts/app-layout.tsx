@@ -4,21 +4,7 @@ import { matchPath, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
 import { parseIssueNumber, REPOSITORY } from "@/config/dashboard";
-import {
-  AUTOMATION_PATH,
-  BRAIN_PATH,
-  EVAL_PATH,
-  FILES_PATH,
-  HOME_PATH,
-  HOW_PATH,
-  ISSUES_PATH,
-  LOGS_PATH,
-  SETTINGS_PATH,
-  SKILLS_PATH,
-  TESTS_PATH,
-  TIMELINE_PATH,
-  TOKEN_PATH,
-} from "@/config/paths";
+import { AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, SETTINGS_PATH, SKILLS_PATH, TESTS_PATH, TIMELINE_PATH, TOKEN_PATH } from "@/config/paths";
 import { ThemeMode } from "@/lib/theme";
 import { useMenuFold } from "@/stores/menu-fold";
 import { useTheme } from "@/stores/theme";
@@ -107,29 +93,17 @@ export function AppLayout({ todoCount }: AppLayoutProps) {
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
           {MENU.map((group, index) => (
-            <div
-              key={group.label}
-              className={styles.menuGroup}
-              role="group"
-              aria-label={group.label}
-            >
-              {index > 0 && (
+            <div key={group.label} className={styles.menuGroup} role="group" aria-label={group.label}>
+              {index > 0 ? (
                 <span className={styles.groupLabel} aria-hidden="true">
                   {group.label}
                 </span>
+              ) : (
+                <></>
               )}
               {group.items.map((item) => {
                 const isHome = item.to === HOME_PATH;
-                return (
-                  <MenuLink
-                    key={item.to}
-                    to={item.to}
-                    label={item.label}
-                    icon={item.icon}
-                    isEnd={isHome}
-                    todoCount={isHome ? todoCount : 0}
-                  />
-                );
+                return <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={isHome} todoCount={isHome ? todoCount : 0} />;
               })}
             </div>
           ))}
@@ -137,13 +111,7 @@ export function AppLayout({ todoCount }: AppLayoutProps) {
         <div className={styles.bottom}>
           <ThemeSwitch />
           <MenuLink to={TOKEN_PATH} label="토큰" icon={IconName.TOKEN} />
-          <Button
-            className={styles.foldButton}
-            aria-expanded={!isFolded}
-            aria-controls="main-menu"
-            title={isFolded ? foldLabel : undefined}
-            onClick={toggle}
-          >
+          <Button className={styles.foldButton} aria-expanded={!isFolded} aria-controls="main-menu" title={isFolded ? foldLabel : undefined} onClick={toggle}>
             <Icon name={isFolded ? IconName.UNFOLD : IconName.FOLD} />
             <span className={styles.menuText}>{foldLabel}</span>
           </Button>
@@ -170,7 +138,7 @@ function MenuLink({ to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkPro
     <NavLink className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
-      {todoCount > 0 && (
+      {todoCount > 0 ? (
         <>
           {/* 접힌 띠에서는 .menuText 가 숨으므로 숫자를 그 밖에 그린다 */}
           <span className={styles.menuCount} aria-hidden="true">
@@ -178,6 +146,8 @@ function MenuLink({ to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkPro
           </span>
           <span className="sr-only"> 할 일 {todoCount}개</span>
         </>
+      ) : (
+        <></>
       )}
     </NavLink>
   );
@@ -197,13 +167,7 @@ function ThemeSwitch() {
       <div className={styles.themeOptions}>
         {THEME_OPTIONS.map((option) => (
           <label key={option.mode} className={styles.themeOption}>
-            <input
-              type="radio"
-              name="theme"
-              value={option.mode}
-              checked={mode === option.mode}
-              onChange={() => setMode(option.mode)}
-            />
+            <input type="radio" name="theme" value={option.mode} checked={mode === option.mode} onChange={() => setMode(option.mode)} />
             {option.label}
           </label>
         ))}

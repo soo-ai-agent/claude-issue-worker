@@ -24,11 +24,9 @@ const ICON_PATHS: Record<IconName, string> = {
   [IconName.ISSUES]: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4M12 16h.01",
   [IconName.TIMELINE]: "M3 5h8M7 12h10M10 19h11M3 3v18",
   [IconName.AUTOMATION]: "M13 2 4 14h7l-1 8 9-12h-7Z",
-  [IconName.TOKEN]:
-    "M15 7a4 4 0 1 1-3.5 6L4 20.5 3.5 17l2-2-1.5-1.5 2-2 1.5 1.5 2.5-2.5A4 4 0 0 1 15 7ZM16 8h.01",
+  [IconName.TOKEN]: "M15 7a4 4 0 1 1-3.5 6L4 20.5 3.5 17l2-2-1.5-1.5 2-2 1.5 1.5 2.5-2.5A4 4 0 0 1 15 7ZM16 8h.01",
   [IconName.EVAL]: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9",
-  [IconName.BRAIN]:
-    "M9.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M2.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M10.8 7.2l-4.6 8.6M13.2 7.2l4.6 8.6M7.5 18h9",
+  [IconName.BRAIN]: "M9.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M2.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M10.8 7.2l-4.6 8.6M13.2 7.2l4.6 8.6M7.5 18h9",
   [IconName.SKILLS]: "M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2ZM4 21V5M8 7h6M8 11h6",
   [IconName.TESTS]: "M4 5h16v11H4ZM8 20h8M12 16v4M8 11l2.5 2L16 8",
   [IconName.HOW]: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2ZM9 4v14M15 6v14",

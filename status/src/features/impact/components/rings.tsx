@@ -16,12 +16,7 @@ export function Rings({ layout, label, knownPaths, getHref }: RingsProps) {
   const size = 2 * layout.halfSize;
   const hasLabels = layout.dots.length <= MAX_LABELS;
   return (
-    <div
-      className={styles.scroll}
-      tabIndex={0}
-      role="group"
-      aria-label="영향 범위 그림. 화면이 좁으면 옆으로 밀어서 볼 수 있어요"
-    >
+    <div className={styles.scroll} tabIndex={0} role="group" aria-label="영향 범위 그림. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
       <svg
         className={styles.graph}
         viewBox={`${-layout.halfSize} ${-layout.halfSize} ${size} ${size}`}
@@ -41,22 +36,10 @@ export function Rings({ layout, label, knownPaths, getHref }: RingsProps) {
           </g>
         ))}
         {layout.lines.map((line) => (
-          <line
-            key={`${line.from}\n${line.to}`}
-            className={styles.line}
-            x1={line.x1}
-            y1={line.y1}
-            x2={line.x2}
-            y2={line.y2}
-          />
+          <line key={`${line.from}\n${line.to}`} className={styles.line} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
         ))}
         {layout.dots.map((dot) => (
-          <Dot
-            key={dot.path}
-            dot={dot}
-            hasLabel={hasLabels || dot.hop === 0}
-            href={knownPaths.has(dot.path) ? `#${getHref(dot.path)}` : undefined}
-          />
+          <Dot key={dot.path} dot={dot} hasLabel={hasLabels || dot.hop === 0} href={knownPaths.has(dot.path) ? `#${getHref(dot.path)}` : undefined} />
         ))}
       </svg>
     </div>
@@ -78,15 +61,12 @@ function Dot({ dot, hasLabel, href }: DotProps) {
       <title>{`${dot.path} — ${hopText}${testText}`}</title>
       <circle className={styles.hit} cx={dot.x} cy={dot.y} r={DOT_RADIUS + 6} />
       <DotShape dot={dot} />
-      {hasLabel && (
-        <text
-          className={styles.label}
-          data-start={isStart ? "" : undefined}
-          x={dot.x}
-          y={dot.y + DOT_RADIUS + 16}
-        >
+      {hasLabel ? (
+        <text className={styles.label} data-start={isStart ? "" : undefined} x={dot.x} y={dot.y + DOT_RADIUS + 16}>
           {dot.path.slice(dot.path.lastIndexOf("/") + 1)}
         </text>
+      ) : (
+        <></>
       )}
     </>
   );
@@ -103,16 +83,7 @@ function Dot({ dot, hasLabel, href }: DotProps) {
 function DotShape({ dot }: { dot: RingDot }) {
   if (dot.hop === 0) {
     const halfSide = DOT_RADIUS + 2;
-    return (
-      <rect
-        className={styles.start}
-        x={dot.x - halfSide}
-        y={dot.y - halfSide}
-        width={2 * halfSide}
-        height={2 * halfSide}
-        rx={3}
-      />
-    );
+    return <rect className={styles.start} x={dot.x - halfSide} y={dot.y - halfSide} width={2 * halfSide} height={2 * halfSide} rx={3} />;
   }
   if (dot.test) {
     const top = `${dot.x},${dot.y - DOT_RADIUS - 1}`;

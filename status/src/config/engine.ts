@@ -55,8 +55,7 @@ export const ROLES: Role[] = [
     name: "착수",
     about: "맡을 이슈를 골라 일꾼에게 맡겨요",
     workflow: EngineWorkflow.DISPATCH,
-    trigger:
-      "`claude` 라벨을 붙이거나 이슈를 고치거나 코멘트를 달 때, 10분마다, 일꾼·테스터·리뷰어가 끝날 때 돌아요.",
+    trigger: "`claude` 라벨을 붙이거나 이슈를 고치거나 코멘트를 달 때, 10분마다, 일꾼·테스터·리뷰어가 끝날 때 돌아요.",
     steps: [
       "`claude` 라벨이 붙은 열린 이슈를 번호가 작은 것부터 읽어요.",
       "완료 기준이 없으면 `❓ 착수 전에 확인할게요` 코멘트로 물어요.",
@@ -181,11 +180,7 @@ export const ROLES: Role[] = [
     about: "일이 끝난 이슈와 PR 을 닫아요",
     workflow: EngineWorkflow.DISPATCH,
     trigger: "착수 워크플로가 돌 때마다 함께 돌아요.",
-    steps: [
-      "PR 이 병합된 열린 이슈를 닫아요.",
-      "이슈가 닫힌 `claude/issue-N` PR 을 닫고 브랜치를 지워요.",
-      "작업 중인 이슈는 건드리지 않아요.",
-    ],
+    steps: ["PR 이 병합된 열린 이슈를 닫아요.", "이슈가 닫힌 `claude/issue-N` PR 을 닫고 브랜치를 지워요.", "작업 중인 이슈는 건드리지 않아요."],
     handoffs: [],
   },
   {
@@ -207,11 +202,7 @@ export const ROLES: Role[] = [
     about: "이슈 초안을 함께 써요",
     workflow: EngineWorkflow.WORKSPACE,
     trigger: "대시보드의 새 이슈 화면에서 말을 걸 때 돌아요.",
-    steps: [
-      "앞선 대화와 이번 말을 모아 지시문을 만들어요.",
-      "`claude -p` 가 코드를 읽기만 하며 답하거나 이슈 초안을 써요.",
-      "대화를 `claude-workspace` 브랜치에 남겨요. 코드는 바꾸지 않아요.",
-    ],
+    steps: ["앞선 대화와 이번 말을 모아 지시문을 만들어요.", "`claude -p` 가 코드를 읽기만 하며 답하거나 이슈 초안을 써요.", "대화를 `claude-workspace` 브랜치에 남겨요. 코드는 바꾸지 않아요."],
     handoffs: [],
   },
 ];

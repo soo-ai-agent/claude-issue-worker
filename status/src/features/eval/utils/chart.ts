@@ -17,13 +17,7 @@ export function getValueRange(values: (number | null)[]): ValueRange {
   return min === max ? { min: min - 1, max: max + 1 } : { min, max };
 }
 
-export function makeLinePoints(
-  values: (number | null)[],
-  width: number,
-  height: number,
-  range: ValueRange,
-  inset: number,
-): (Point | null)[] {
+export function makeLinePoints(values: (number | null)[], width: number, height: number, range: ValueRange, inset: number): (Point | null)[] {
   const innerWidth = width - inset * 2;
   const innerHeight = height - inset * 2;
   return values.map((value, index) => {
@@ -55,13 +49,7 @@ export function makeLinePath(points: (Point | null)[]): string {
   return parts.join(" ");
 }
 
-export function getRadarPoint(
-  index: number,
-  count: number,
-  value: number,
-  center: Point,
-  radius: number,
-): Point {
+export function getRadarPoint(index: number, count: number, value: number, center: Point, radius: number): Point {
   const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
   return {
     x: round(center.x + Math.cos(angle) * radius * value),

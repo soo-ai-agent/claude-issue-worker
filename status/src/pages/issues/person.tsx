@@ -26,10 +26,7 @@ export function PersonRoute() {
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {todos.length === 0 ? (
-        <EmptyState
-          title="지금은 내가 할 일이 없어요."
-          description="멈춰서 사람을 기다리는 이슈와 병합만 남은 이슈가 여기에 모여요."
-        />
+        <EmptyState title="지금은 내가 할 일이 없어요." description="멈춰서 사람을 기다리는 이슈와 병합만 남은 이슈가 여기에 모여요." />
       ) : (
         <ul className={styles.list} aria-label="내가 할 일">
           {todos.map((item) => (

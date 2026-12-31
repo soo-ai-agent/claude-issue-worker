@@ -80,10 +80,7 @@ export enum EvalSourceKind {
   PULL = "pull",
 }
 
-export type EvalSource =
-  | { kind: EvalSourceKind.LATEST }
-  | { kind: EvalSourceKind.COMMIT; sha: string }
-  | { kind: EvalSourceKind.PULL; number: number };
+export type EvalSource = { kind: EvalSourceKind.LATEST } | { kind: EvalSourceKind.COMMIT; sha: string } | { kind: EvalSourceKind.PULL; number: number };
 
 export interface EvalSummary extends EvalPoint {
   margin: number;

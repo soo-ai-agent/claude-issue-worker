@@ -26,11 +26,7 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
-export function getDeltaSign(
-  candidate: number | null,
-  baseline: number | null,
-  unit: MetricUnit,
-): number {
+export function getDeltaSign(candidate: number | null, baseline: number | null, unit: MetricUnit): number {
   if (candidate === null || baseline === null) {
     return 0;
   }
@@ -38,11 +34,7 @@ export function getDeltaSign(
   return amount === 0 ? 0 : Math.sign(candidate - baseline);
 }
 
-export function makeDeltaText(
-  candidate: number | null,
-  baseline: number | null,
-  unit: MetricUnit,
-): string {
+export function makeDeltaText(candidate: number | null, baseline: number | null, unit: MetricUnit): string {
   if (candidate === null || baseline === null) {
     return "";
   }

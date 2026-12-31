@@ -64,18 +64,14 @@ export function IssueLayout() {
       {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
       <IssueTitleRow key={detail.issue.number} issue={detail.issue} />
       <StageFlow state={state} cause={personTodo?.guide.cause} issueNumber={issueNumber} />
-      {personTodo === null ? (
-        <NowAndNext detail={detail} state={state} pathname={pathname} />
-      ) : (
-        <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />
-      )}
+      {personTodo === null ? <NowAndNext detail={detail} state={state} pathname={pathname} /> : <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />}
       <IssueTabs issueNumber={issueNumber} tab={tab} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
         <div className={styles.main}>
           <Outlet context={detail} />
         </div>
-        {!isCommitTab && <IssueFacts detail={detail} isPullRequestTab={tab === "pr"} />}
+        {!isCommitTab ? <IssueFacts detail={detail} isPullRequestTab={tab === "pr"} /> : <></>}
       </div>
     </>
   );
@@ -100,26 +96,17 @@ function IssueTitleRow({ issue }: { issue: Issue }) {
         </h2>
         <div className={`${tableStyles.actions} ${styles.titleActions}`}>
           <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
-          {issue.state === "open" && (
-            <Button
-              data-variant="danger"
-              disabled={closing.isPending}
-              onClick={() => setIsAsking(true)}
-            >
+          {issue.state === "open" ? (
+            <Button data-variant="danger" disabled={closing.isPending} onClick={() => setIsAsking(true)}>
               이슈 닫기
             </Button>
+          ) : (
+            <></>
           )}
         </div>
       </div>
-      {closing.error !== null && <QueryErrorNotice error={closing.error} />}
-      {isAsking && (
-        <CloseIssueDialog
-          issue={issue}
-          isPending={closing.isPending}
-          onConfirm={() => closing.mutate(issue.number, { onSettled: closeDialog })}
-          onClose={closeDialog}
-        />
-      )}
+      {closing.error !== null ? <QueryErrorNotice error={closing.error} /> : <></>}
+      {isAsking ? <CloseIssueDialog issue={issue} isPending={closing.isPending} onConfirm={() => closing.mutate(issue.number, { onSettled: closeDialog })} onClose={closeDialog} /> : <></>}
     </>
   );
 }
@@ -135,7 +122,7 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
   return (
     <aside className={styles.side}>
       <dl className={styles.facts}>
-        {isPullRequestShown && (
+        {isPullRequestShown ? (
           <>
             <dt>PR</dt>
             <dd>
@@ -148,6 +135,8 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
               )}
             </dd>
           </>
+        ) : (
+          <></>
         )}
         <dt>마감</dt>
         <dd>
@@ -155,7 +144,7 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
         </dd>
         <dt>라벨</dt>
         <dd>
-          {issue.labels.length === 0 && <NoValue />}
+          {issue.labels.length === 0 ? <NoValue /> : <></>}
           {issue.labels.map((label) => (
             <LabelChip key={label.name} name={label.name} />
           ))}

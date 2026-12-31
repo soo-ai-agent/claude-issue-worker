@@ -16,10 +16,12 @@ export function PrPicker({ options, picked, onPick }: PrPickerProps) {
     <label className={styles.picker}>
       PR
       <select value={picked ?? ""} onChange={(event) => onPick(Number(event.target.value))}>
-        {picked === null && (
+        {picked === null ? (
           <option value="" disabled>
             고르기
           </option>
+        ) : (
+          <></>
         )}
         {options.map((option) => (
           <option key={option.pr} value={option.pr}>

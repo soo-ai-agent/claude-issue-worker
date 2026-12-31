@@ -2,7 +2,7 @@ import styles from "./query-notice.module.css";
 
 export function RefetchFailure({ isRefetchError }: { isRefetchError: boolean }) {
   if (!isRefetchError) {
-    return null;
+    return <></>;
   }
   return (
     <p className={styles.refetchFailure} role="status">

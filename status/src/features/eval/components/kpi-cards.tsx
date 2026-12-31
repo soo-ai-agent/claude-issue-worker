@@ -1,9 +1,4 @@
-import {
-  RATIO_RANGE,
-  getValueRange,
-  makeLinePath,
-  makeLinePoints,
-} from "@/features/eval/utils/chart";
+import { RATIO_RANGE, getValueRange, makeLinePath, makeLinePoints } from "@/features/eval/utils/chart";
 import { isRatio, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./kpi-cards.module.css";
 import { type Kpi, KpiKey, MetricUnit, Signal } from "@/features/eval/types";
@@ -32,8 +27,7 @@ export function KpiCards({ kpis, margin }: { kpis: Kpi[]; margin: number }) {
         ))}
       </ul>
       <p className={styles.legend}>
-        <strong>▲▼</strong> 는 기준과의 차이예요. {marginText}%p 안이면 <strong>흔들림</strong>,
-        넘으면 <strong>신호</strong>로 봐요.
+        <strong>▲▼</strong> 는 기준과의 차이예요. {marginText}%p 안이면 <strong>흔들림</strong>, 넘으면 <strong>신호</strong>로 봐요.
       </p>
     </div>
   );
@@ -47,7 +41,7 @@ function KpiCard({ kpi, marginText }: { kpi: Kpi; marginText: string }) {
       <span className={styles.label}>{label}</span>
       <span className={styles.value}>
         {makeValueText(kpi.candidate, kpi.unit)}
-        {kpi.unit === MetricUnit.SCORE && <span className={styles.unit}>/100</span>}
+        {kpi.unit === MetricUnit.SCORE ? <span className={styles.unit}>/100</span> : <></>}
       </span>
       <span className={styles.chips}>
         {deltaText === "" ? (
@@ -57,14 +51,12 @@ function KpiCard({ kpi, marginText }: { kpi: Kpi; marginText: string }) {
             {deltaText}
           </span>
         )}
-        {kpi.signal !== null && (
-          <span
-            className={styles.signal}
-            data-signal={kpi.signal}
-            title={`차이가 ${marginText}%p 안이면 흔들림, 넘으면 신호예요`}
-          >
+        {kpi.signal !== null ? (
+          <span className={styles.signal} data-signal={kpi.signal} title={`차이가 ${marginText}%p 안이면 흔들림, 넘으면 신호예요`}>
             {SIGNAL_LABELS[kpi.signal]}
           </span>
+        ) : (
+          <></>
         )}
       </span>
       <small className={styles.hint}>{hint}</small>
@@ -88,7 +80,7 @@ const SPARK_INSET = 4;
 function Sparkline({ kpi }: { kpi: Kpi }) {
   const values = kpi.trend.filter((value) => value !== null);
   if (values.length < 2) {
-    return null;
+    return <></>;
   }
   const range = isRatio(kpi.unit) ? RATIO_RANGE : getValueRange(kpi.trend);
   const points = makeLinePoints(kpi.trend, SPARK_WIDTH, SPARK_HEIGHT, range, SPARK_INSET);
@@ -96,7 +88,7 @@ function Sparkline({ kpi }: { kpi: Kpi }) {
   return (
     <svg className={styles.spark} viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`} aria-hidden="true">
       <path d={makeLinePath(points)} />
-      {lastPoint !== null && <circle cx={lastPoint.x} cy={lastPoint.y} r={3} />}
+      {lastPoint !== null ? <circle cx={lastPoint.x} cy={lastPoint.y} r={3} /> : <></>}
     </svg>
   );
 }

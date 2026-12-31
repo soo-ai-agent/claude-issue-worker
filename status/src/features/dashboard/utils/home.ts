@@ -12,11 +12,7 @@ interface HomeHeadline {
   text: string;
 }
 
-export function makeHomeHeadline(
-  cards: IssueCard[],
-  todoCards: IssueCard[],
-  isAutomationOn: boolean | null,
-): HomeHeadline {
+export function makeHomeHeadline(cards: IssueCard[], todoCards: IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
   const openCards = cards.filter((card) => card.state.stage !== Stage.CLOSED);
   const queuedCount = openCards.filter((card) => card.state.stage === Stage.QUEUE).length;
 
@@ -88,9 +84,7 @@ export function makeHomeHeadline(
 // 꺼진 워크플로는 사람이 일부러 끈 것일 수 있어 세지 않는다
 export function findInstallProblem(install: InstallCheck, runs: WorkflowRun[]): string | null {
   const checks = makeWorkflowChecks(install.workflows);
-  const missingChecks = checks.filter(
-    (check) => check.workflow.isRequired && check.state === WorkflowState.MISSING,
-  );
+  const missingChecks = checks.filter((check) => check.workflow.isRequired && check.state === WorkflowState.MISSING);
   if (missingChecks.length > 0) {
     return `엔진을 돌리는 데 꼭 필요한 파일 ${missingChecks.length}개가 없어요.`;
   }

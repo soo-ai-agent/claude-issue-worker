@@ -45,11 +45,7 @@ describe("makeLineDiff", () => {
   });
 
   it("빈 파일에 쓰거나 다 지운 것도 센다", () => {
-    expect(texts(makeLineDiff("", "a\nb").rows)).toEqual([
-      "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@",
-      "+a",
-      "+b",
-    ]);
+    expect(texts(makeLineDiff("", "a\nb").rows)).toEqual(["@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@", "+a", "+b"]);
     expect(makeLineDiff("a\nb\n", "")).toMatchObject({ added: 0, removed: 2 });
   });
 

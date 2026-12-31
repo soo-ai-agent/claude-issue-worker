@@ -70,30 +70,24 @@ export function SettingsSkillsRoute() {
   return (
     <>
       <SubMenu items={tabs} label="스킬을 고를 기능" level={2} />
-      <Section
-        title={`${AGENT_PARTS[part].name} · 늘 읽을 스킬`}
-        description={AGENT_PARTS[part].when}
-      >
+      <Section title={`${AGENT_PARTS[part].name} · 늘 읽을 스킬`} description={AGENT_PARTS[part].when}>
         <div className={styles.sources}>
           <p className={styles.description}>
-            로컬은 이 저장소의 스킬, 공유는 연결한 저장소의 스킬이에요. 이름이 같으면 로컬을 써요.
-            원하는 스킬이 없으면 <Link to={NEW_SKILL_PATH}>새로 만들거나</Link>{" "}
+            로컬은 이 저장소의 스킬, 공유는 연결한 저장소의 스킬이에요. 이름이 같으면 로컬을 써요. 원하는 스킬이 없으면 <Link to={NEW_SKILL_PATH}>새로 만들거나</Link>{" "}
             <Link to={SKILLS_REPO_PATH}>공유 스킬 저장소</Link>를 확인해 주세요.
           </p>
-          {repository.status === "error" && <QueryErrorNotice error={repository.error} />}
-          {isUnreadable && (
+          {repository.status === "error" ? <QueryErrorNotice error={repository.error} /> : <></>}
+          {isUnreadable ? (
             <p className={styles.warning} role="note">
-              {repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해
-              주세요.
+              {repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.
             </p>
+          ) : (
+            <></>
           )}
-          {shared.status === "error" && <QueryErrorNotice error={shared.error} />}
+          {shared.status === "error" ? <QueryErrorNotice error={shared.error} /> : <></>}
         </div>
         {skills.length === 0 ? (
-          <EmptyState
-            title="아직 고를 스킬이 없어요."
-            description="이 저장소의 .claude/skills 나 공유 스킬 저장소에 스킬이 생기면 여기서 골라요."
-          />
+          <EmptyState title="아직 고를 스킬이 없어요." description="이 저장소의 .claude/skills 나 공유 스킬 저장소에 스킬이 생기면 여기서 골라요." />
         ) : (
           // key 가 없으면 앞 탭에서 고르다 만 스킬이 다음 탭에 남는다
           <PartSkillsForm key={part} part={part} skills={skills} values={values} />
