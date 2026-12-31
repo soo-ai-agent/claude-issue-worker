@@ -9,7 +9,7 @@ export async function findWorkflowRuns(
   count: number,
 ): Promise<WorkflowRun[] | null> {
   const runsPath = `/actions/workflows/${workflow}/runs?per_page=${count}`;
-  const list = await getOrNull(api.get<WorkflowRunList>(runsPath), [404]);
+  const list = await getOrNull(api.getLive<WorkflowRunList>(runsPath), [404]);
   return list === null ? null : list.workflow_runs;
 }
 

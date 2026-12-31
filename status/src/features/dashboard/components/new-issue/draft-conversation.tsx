@@ -33,7 +33,7 @@ interface DraftConversationProps {
   threadId: string;
   turnRows: DraftTurnRow[];
   waitingPrompt: string | null;
-  isQueued: boolean;
+  progressText: string | null;
   lostRuns: WorkflowRun[];
   isEmpty: boolean;
   isBusy: boolean;
@@ -49,7 +49,7 @@ interface DraftConversationProps {
 }
 
 export function DraftConversation(props: DraftConversationProps) {
-  const { turnRows, waitingPrompt, lostRuns, isEmpty } = props;
+  const { turnRows, waitingPrompt, progressText, lostRuns, isEmpty } = props;
   const [isAtBottom, setIsAtBottom] = useState(true);
   // 효과가 상태를 보게 하면 맨 아래 가까이 갈 때마다 끌려 내려가서 ref 에도 둔다
   const isAtBottomRef = useRef(true);
@@ -62,7 +62,14 @@ export function DraftConversation(props: DraftConversationProps) {
     if (scroller !== null && isAtBottomRef.current) {
       scroller.scrollTop = scroller.scrollHeight;
     }
-  }, [turnRows.length, lastTurn?.state, lastTurn?.activity, waitingPrompt, lostRuns.length]);
+  }, [
+    turnRows.length,
+    lastTurn?.state,
+    lastTurn?.activity,
+    waitingPrompt,
+    progressText,
+    lostRuns.length,
+  ]);
 
   function saveIsAtBottom() {
     const scroller = scrollRef.current;
@@ -115,7 +122,7 @@ export function DraftConversation(props: DraftConversationProps) {
           <DraftMessages
             turnRows={turnRows}
             waitingPrompt={waitingPrompt}
-            isQueued={props.isQueued}
+            progressText={progressText}
             lostRuns={lostRuns}
           />
         )}
@@ -142,7 +149,7 @@ export function DraftConversation(props: DraftConversationProps) {
               ? "하고 싶은 일을 적어 주세요"
               : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"
           }
-          hint={props.isBusy ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요." : undefined}
+          hint={props.isBusy ? "이번 답이 끝나면 다음 말을 보낼 수 있어요." : undefined}
           canSend={props.canSend}
           onSend={send}
           onClear={isEmpty ? doNothing : props.onStartThread}

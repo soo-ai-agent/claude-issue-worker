@@ -21,6 +21,48 @@ export function getRunsWithoutReply(
   return finishedRuns.filter((run) => !repliedRunIds.includes(run.id));
 }
 
+interface DraftProgress {
+  threadId: string;
+  runs: WorkflowRun[];
+  turns: Turn[];
+  now: number;
+  isSending: boolean;
+  isWaiting: boolean;
+}
+
+export function findDraftProgressText(progress: DraftProgress): string | null {
+  const { threadId, runs, turns, now, isSending, isWaiting } = progress;
+  if (isSending) {
+    return "1/4 단계 · 요청을 GitHub 에 보내는 중이에요.";
+  }
+  const run = findUnfinishedDraftRun(runs, threadId) ?? findRunBeforeReply(progress);
+  if (run === null) {
+    return isWaiting ? "2/4 단계 · 요청을 보냈어요. GitHub 이 실행을 만드는 중이에요." : null;
+  }
+  const turn = turns.find((savedTurn) => savedTurn.run === run.id);
+  if (turn !== undefined && isAnsweringDraft([turn], runs, now)) {
+    return null;
+  }
+  if (run.status === "completed") {
+    return "실행이 끝났어요. 답이 왔는지 확인하는 중이에요.";
+  }
+  if (run.status !== "in_progress") {
+    return "2/4 단계 · GitHub 이 실행할 컴퓨터를 찾는 중이에요. 붐비면 몇 분 걸려요.";
+  }
+  if (turn !== undefined) {
+    return "실행을 마무리하는 중이에요. 끝나면 다음 말을 보낼 수 있어요.";
+  }
+  return "3/4 단계 · 실행이 시작됐어요. 코드와 Claude 를 내려받는 중이에요. 30초쯤 걸려요.";
+}
+
+function findRunBeforeReply({ threadId, runs, turns, now }: DraftProgress): WorkflowRun | null {
+  const repliedRunIds = turns.map((turn) => turn.run);
+  const runsBeforeReply = runs.filter(
+    (run) => isRunOfDraft(run, threadId) && !repliedRunIds.includes(run.id),
+  );
+  return runsBeforeReply.find((run) => !isFinishWaitOver(run, now)) ?? null;
+}
+
 export function hasAnsweringDraft(threads: Thread[], runs: WorkflowRun[], now: number): boolean {
   return threads.some((thread) => isAnsweringDraft(thread.turns, runs, now));
 }

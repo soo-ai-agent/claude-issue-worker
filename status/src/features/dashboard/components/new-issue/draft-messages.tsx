@@ -19,27 +19,25 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 interface DraftMessagesProps {
   turnRows: DraftTurnRow[];
   waitingPrompt: string | null;
-  isQueued: boolean;
+  progressText: string | null;
   lostRuns: WorkflowRun[];
 }
 
-export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: DraftMessagesProps) {
+export function DraftMessages({
+  turnRows,
+  waitingPrompt,
+  progressText,
+  lostRuns,
+}: DraftMessagesProps) {
   return (
     <ol className={styles.messages} aria-live="polite">
       {turnRows.map((row) => (
         <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
       ))}
-      {waitingPrompt !== null && (
-        <>
-          <UserMessage text={waitingPrompt} at={null} choice="" />
-          <ClaudeMessage at={null}>
-            <Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." />
-          </ClaudeMessage>
-        </>
-      )}
-      {isQueued && (
+      {waitingPrompt !== null && <UserMessage text={waitingPrompt} at={null} choice="" />}
+      {progressText !== null && (
         <ClaudeMessage at={null}>
-          <Typing text="Claude 가 일어나는 중이에요." />
+          <Typing text={progressText} />
         </ClaudeMessage>
       )}
       {lostRuns.map((run) => (
@@ -79,7 +77,7 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
     const lastActivity = turn.activity.trim().split("\n").at(-1);
     return (
       <ClaudeMessage at={null}>
-        <Typing text="코드를 읽는 중이에요" />
+        <Typing text="4/4 단계 · Claude 가 코드를 읽고 답을 쓰는 중이에요. 몇 분 걸려요." />
         {lastActivity !== "" && <code className={styles.activity}>{lastActivity}</code>}
         <a
           className={styles.liveLog}

@@ -2,13 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
-import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
+import {
+  LIVE_INTERVAL_MS,
+  RELOAD_INTERVAL_MS,
+  RUNNING_INTERVAL_MS,
+} from "@/config/refresh-interval";
 import { DraftConversation } from "@/features/dashboard/components/new-issue/draft-conversation";
 import { DraftEditor } from "@/features/dashboard/components/new-issue/draft-editor";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { loadSavedDraft, saveDraft } from "@/features/dashboard/components/new-issue/saved-draft";
 import { BodyMode } from "@/features/dashboard/types";
 import {
+  findDraftProgressText,
   findUnfinishedDraftRun,
   getRunsWithoutReply,
   isAnsweringDraft,
@@ -31,7 +36,6 @@ import {
   workspaceRunsOptions,
 } from "@/lib/github/workspace";
 import { loadStoredText, saveStoredText } from "@/lib/storage";
-import { TurnState } from "@/types/shared";
 
 interface SentPrompt {
   prompt: string;
@@ -82,7 +86,13 @@ export function DraftChat({
   const [draftRunId, setDraftRunId] = useState(savedDraft.runId);
   const isSavingStoppedRef = useRef(false);
 
-  const runsQuery = useQuery(workspaceRunsOptions());
+  const runsQuery = useQuery({
+    ...workspaceRunsOptions(),
+    refetchInterval: (query) => {
+      const unfinishedRun = findUnfinishedDraftRun(query.state.data ?? [], threadId);
+      return isWaiting || unfinishedRun !== null ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
+    },
+  });
   const runs = runsQuery.data ?? [];
   const threadQuery = useQuery({
     queryKey: workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId),
@@ -90,7 +100,8 @@ export function DraftChat({
     enabled: isThreadInUrl || isWaiting || sending.isSuccess,
     refetchInterval: (query) => {
       const isAnswering = isAnsweringDraft(query.state.data?.turns ?? [], runs, Date.now());
-      return isWaiting || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
+      const hasRun = findUnfinishedDraftRun(runs, threadId) !== null;
+      return isWaiting || hasRun || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
     },
   });
   const turns = threadQuery.data?.turns ?? [];
@@ -130,9 +141,27 @@ export function DraftChat({
   const unfinishedRun = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
   const hasUnfinishedRun = unfinishedRun !== null;
   const isBusy = isWaiting || hasUnfinishedRun || isAnsweringDraft(turns, runs, now);
+  // 대화를 읽기 전에는 Claude 가 이미 답하는 중인지 알 수 없어 단계를 적지 않는다
+  const isThreadUnknown = isThreadInUrl && threadQuery.data === undefined;
+  let progressText: string | null = null;
+  if (!isThreadUnknown) {
+    progressText = findDraftProgressText({
+      threadId,
+      runs,
+      turns,
+      now,
+      isSending: sending.isPending,
+      isWaiting,
+    });
+  }
   const canSend = message.trim() !== "" && !isBusy && !sending.isPending;
   const isLoadingThread = isThreadInUrl && threadQuery.isPending;
-  const hasMessages = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0;
+  const hasMessages =
+    turns.length > 0 ||
+    isWaiting ||
+    hasUnfinishedRun ||
+    lostRuns.length > 0 ||
+    progressText !== null;
 
   // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
   function takeNewDraftText(): string {
@@ -194,7 +223,7 @@ export function DraftChat({
         threadId={threadId}
         turnRows={turns.map((turn) => ({ turn, isStopped: isStoppedDraftTurn(turn, runs, now) }))}
         waitingPrompt={sentPrompt?.prompt ?? null}
-        isQueued={hasUnfinishedRun && turns.at(-1)?.state !== TurnState.RUNNING}
+        progressText={progressText}
         lostRuns={lostRuns}
         isEmpty={!hasMessages && !isLoadingThread}
         isBusy={isBusy}
