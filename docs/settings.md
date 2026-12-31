@@ -57,7 +57,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다. �
 | `CLAUDE_NODE_CODE`        | 구현할 때 지시 앞에 붙는 글                               | 붙이지 않는다              |
 | `CLAUDE_NODE_FIX`         | 리뷰 지적이나 테스트 실패를 고칠 때 지시 앞에 붙는 글     | "그 지적만 고친다"         |
 | `CLAUDE_COMMIT_RULE`      | 커밋 메시지 규칙                                          | `<type>:<제목>` 형식       |
-| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령. git 명령은 늘 허용된다       | venv, pip, npm 설치와 빌드 |
+| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령. git 명령은 늘 허용된다       | venv, pip, npm 설치와 빌드, Playwright 브라우저 설치 |
 | `CLAUDE_CONTRACT_PROJECT` | `CONTRACT.md` 를 받아 올 다른 저장소(`<소유자>/<저장소>`) | 받지 않는다                |
 | `CLAUDE_DEV_MODE`         | 개발 방식. `sdd` 나 `tdd`. 고르는 법은 [하네스](harness.md) | `sdd`                      |
 
@@ -95,7 +95,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다. �
 - 설정 파일은 사람만 고친다. 일꾼이나 테스터가 설정 파일을 고치면 push 하지 않고 멈춘다.
   설정 파일이 테스트 명령과 테스트 경로를 정하기 때문이다.
 - 테스터가 묻지 않고 쓸 명령은 일꾼 항목의 `CLAUDE_ALLOWED_TOOLS` 를 함께 쓴다.
-  적지 않으면 venv, pip, pytest, unittest, npm 설치와 빌드, `npm test`, `npx tsc` 가 허용된다.
+  적지 않으면 venv, pip, pytest, unittest, npm 설치와 빌드, Playwright 브라우저 설치, `npm test`, `npx tsc` 가 허용된다.
 - 테스트가 몇 번째 실패에서 멈추는지는 리뷰어 항목의 `CLAUDE_MAX_ROUNDS` 를 함께 쓴다. 횟수는 리뷰와 따로 센다.
 
 ## 리뷰어 항목
