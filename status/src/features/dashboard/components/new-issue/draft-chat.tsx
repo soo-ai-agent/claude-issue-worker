@@ -164,10 +164,8 @@ export function DraftChat({
     setMessage("");
     sending.mutate(
       {
-        workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
         threadId,
         prompt: addPromptOptions(addContext(prompt), options),
-        mode: "issue-draft",
       },
       {
         // 화면을 떠난 뒤에는 불리지 않는다. 그때 주소를 바꾸면 보고 있는 다른 화면의 주소가 바뀐다

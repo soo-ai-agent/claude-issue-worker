@@ -14,8 +14,8 @@ import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteView } from "@/features/brain/components/note-view";
 import { buildGraph } from "@/features/brain/utils/graph";
 import { getNoteName } from "@/features/brain/utils/note";
-import { FileTreeView } from "@/features/workspace/components/file-tree-view";
-import { buildTree } from "@/features/workspace/utils/file-tree";
+import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
+import { buildTree } from "@/features/editor/utils/file-tree";
 import styles from "@/features/brain/components/brain-vault.module.css";
 import type { BrainFolder } from "@/features/brain/types";
 

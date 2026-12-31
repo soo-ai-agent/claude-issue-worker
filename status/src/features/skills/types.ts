@@ -61,7 +61,6 @@ export interface SkillRow {
 
 export enum AgentPart {
   ISSUE = "issue",
-  CHAT = "chat",
   WORK = "work",
   TEST = "test",
   REVIEW = "review",

@@ -43,8 +43,6 @@ if method == "GET" and path == "pulls/17":
 elif method == "GET" and path == "pulls/18":
     print(os.environ.get("PR_BODY") or json.dumps({"head": {
         "ref": os.environ.get("PR_HEAD_REF", "claude/issue-5"), "repo": {"full_name": os.environ.get("PR_HEAD_REPO", "o/r")}}}))
-elif method == "GET" and path.startswith("contents/logs/") and os.environ.get("LOG_EXISTS") == "1":
-    print('{"sha": "old"}')
 elif method == "GET" and path.startswith("contents/threads/") and (sim / "large-thread.json").exists():
     # GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
     print('{"sha": "big", "size": 1200000, "encoding": "none", "content": ""}')

@@ -5,7 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/logs/components/logs.module.css";
-import { LogBody } from "@/features/workspace/components/full-log-view";
+import { LogBody } from "@/features/logs/components/log-viewer/full-log-view";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
 import { LogDownloadButton } from "./log-download-button";

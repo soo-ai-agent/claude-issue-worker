@@ -30,7 +30,7 @@
 `template/.github/`, `template/.claude/`, `template/CLAUDE.md` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
 `template/brain/` 은 선택이다. 대시보드의 「브레인」 메뉴와 일꾼의 개발일지를 쓰려면 함께 복사한다.
 
-통째로 복사하면 선택인 워크플로 셋(테스터, 대화로 작업, Eval)도 함께 들어간다. 쓰지 않을 것은 복사하지 않는다.
+통째로 복사하면 선택인 워크플로 셋(테스터, 새 이슈 대화, Eval)도 함께 들어간다. 쓰지 않을 것은 복사하지 않는다.
 
 테스터를 쓰지 않으려면 `claude-test.yml` 을 복사하지 않는다. 그러면 일꾼이 올린 PR 은 바로 리뷰된다.
 테스터를 쓰면 `.github/claude.yml` 의 `CLAUDE_TEST_COMMAND` 에 그 저장소의 타입 검사와 테스트 명령을 꼭 적는다.
@@ -44,7 +44,7 @@ Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의
 | `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다. 필수                          |
 | `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                              |
 | `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다. 필수      |
-| `.github/workflows/claude-workspace.yml`    | 대시보드의 「대화로 작업」과 「새 이슈」의 초안 대화가 띄운다. 선택         |
+| `.github/workflows/claude-workspace.yml`    | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다. 선택                  |
 | `.github/workflows/claude-eval.yml`         | 스킬이나 평가 사례를 고치면 스킬을 채점한다. 「Eval」 메뉴가 읽는다. 선택   |
 | `.github/ISSUE_TEMPLATE/claude-task.yml`    | GitHub 에서 새 이슈를 만들 때 쓰는 양식. `claude` 라벨이 붙는다. 선택       |
 | `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                                   |

@@ -14,8 +14,6 @@ interface AgentPartInfo {
   helpfulWords: string[];
 }
 
-const CODING_WORDS = ["coding", "commit", "convention", "conventions", "refactor"];
-
 export const AGENT_PARTS: Record<AgentPart, AgentPartInfo> = {
   [AgentPart.ISSUE]: {
     setting: "CLAUDE_ISSUE_SKILLS",
@@ -23,17 +21,11 @@ export const AGENT_PARTS: Record<AgentPart, AgentPartInfo> = {
     when: "「새 이슈」에서 Claude 와 이슈 초안을 쓸 때 읽어요.",
     helpfulWords: ["issue", "spec", "specification", "requirement", "prd", "story", "epic"],
   },
-  [AgentPart.CHAT]: {
-    setting: "CLAUDE_WORKSPACE_SKILLS",
-    name: "대화로 작업",
-    when: "「대화로 작업」에서 보낸 요청을 처리할 때 읽어요.",
-    helpfulWords: CODING_WORDS,
-  },
   [AgentPart.WORK]: {
     setting: "CLAUDE_WORK_SKILLS",
     name: "일꾼",
     when: "이슈를 맡아 코드를 고칠 때 읽어요. 이슈의 코멘트와 코드 수정 요청도 일꾼이 받아요.",
-    helpfulWords: CODING_WORDS,
+    helpfulWords: ["coding", "commit", "convention", "conventions", "refactor"],
   },
   [AgentPart.TEST]: {
     setting: "CLAUDE_TEST_SKILLS",

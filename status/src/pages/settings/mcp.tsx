@@ -69,7 +69,7 @@ function McpSettings({ servers }: { servers: McpServers }) {
     <>
       <Section
         title="등록된 서버"
-        description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼, 테스터, 「대화로 작업」이 묻지 않고 써요."
+        description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼과 테스터가 묻지 않고 써요."
       >
         <p className={styles.warning} role="note">
           <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰
@@ -93,7 +93,7 @@ function McpSettings({ servers }: { servers: McpServers }) {
         {/* 알림 자리가 미리 있어야 화면 낭독기가 바뀐 글을 읽는다 */}
         <p role="status" className={styles.done}>
           {save.isSuccess &&
-            "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼과 「대화로 작업」은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
+            "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
         </p>
         {save.isError && <QueryErrorNotice error={save.error} />}
       </Section>
@@ -106,8 +106,8 @@ function McpSettings({ servers }: { servers: McpServers }) {
           onClose={closeConfirm}
         >
           <p>
-            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼과
-            「대화로 작업」은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.
+            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은
+            작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.
           </p>
         </ConfirmDialog>
       )}

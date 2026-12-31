@@ -18,7 +18,6 @@ import {
   TESTS_PATH,
   TIMELINE_PATH,
   TOKEN_PATH,
-  WORKSPACE_PATH,
 } from "@/config/paths";
 import { ThemeMode } from "@/lib/theme";
 import { useMenuFold } from "@/stores/menu-fold";
@@ -46,7 +45,6 @@ const MENU: MenuGroup[] = [
     items: [
       { to: HOME_PATH, label: "홈", icon: IconName.HOME },
       { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
-      { to: WORKSPACE_PATH, label: "대화로 작업", icon: IconName.WORKSPACE },
       { to: FILES_PATH, label: "파일", icon: IconName.FILES },
     ],
   },

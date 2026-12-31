@@ -1,10 +1,10 @@
 import { memo, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { TreeNode } from "@/features/workspace/utils/file-tree";
+import type { TreeNode } from "@/features/editor/utils/file-tree";
 import styles from "./file-tree-view.module.css";
 
-export interface FileTreeViewProps {
+interface FileTreeViewProps {
   nodes: TreeNode[];
   selectedPath: string | null;
   onSelect: (path: string) => void;

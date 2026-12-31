@@ -121,12 +121,6 @@ a.title:hover,
   font-size: 12px;
 }
 
-.muted,
-.table .muted {
-  color: var(--data-2);
-  font-size: 13px;
-}
-
 .number,
 .table .number {
   color: var(--data-2);

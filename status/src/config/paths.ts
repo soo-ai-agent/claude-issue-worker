@@ -12,7 +12,6 @@ export const ISSUES_FLOW_PATH = "/issues/flow";
 export const ISSUES_PERSON_PATH = "/issues/person";
 export const TOKEN_PATH = "/token";
 export const FILES_PATH = "/files";
-export const WORKSPACE_PATH = "/workspace";
 export const SETTINGS_PATH = "/settings";
 export const EVAL_PATH = "/eval";
 export const TESTS_PATH = "/tests";
@@ -68,10 +67,6 @@ export function getIssuePath(issueNumber: number, tab: string): string {
 
 export function getFlowStagePath(stage: string): string {
   return `${ISSUES_FLOW_PATH}/${stage}`;
-}
-
-export function getWorkspacePath(name: string, tab: string): string {
-  return `${WORKSPACE_PATH}/${name}/${tab}`;
 }
 
 export function getBrainNotePath(path: string): string {

@@ -1,32 +1,22 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { type LogEntry, LogKind, readLogEntries } from "@/features/workspace/utils/full-log";
+import { type LogEntry, LogKind, readLogEntries } from "@/features/logs/utils/full-log";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import styles from "./full-log-view.module.css";
 
 const VISIBLE_LINES = 5;
 
 interface LogBodyProps {
-  text: string | null;
-  limit?: number;
-  compact?: boolean;
-  wrap?: boolean;
+  text: string;
+  limit: number;
+  compact: boolean;
+  wrap: boolean;
 }
 
-export function LogBody({ text, limit, compact = false, wrap = true }: LogBodyProps) {
-  const entries = useMemo(
-    () => (text === null ? [] : readLogEntries(removeRunnerFolder(text))),
-    [text],
-  );
-  if (text === null) {
-    return (
-      <p className={styles.note}>
-        이 차례는 전체 기록이 없어요. 중간에 멈췄거나 기록 기능이 생기기 전에 돈 실행이에요.
-      </p>
-    );
-  }
-  const hiddenCount = limit === undefined ? 0 : Math.max(0, entries.length - limit);
+export function LogBody({ text, limit, compact, wrap }: LogBodyProps) {
+  const entries = useMemo(() => readLogEntries(removeRunnerFolder(text)), [text]);
+  const hiddenCount = Math.max(0, entries.length - limit);
   return (
     <>
       {hiddenCount > 0 && (
