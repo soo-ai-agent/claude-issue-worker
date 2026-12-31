@@ -1,4 +1,3 @@
-// 역할마다 스킬을 고르고 한꺼번에 설정 파일에 저장한다
 import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -6,8 +5,12 @@ import { Button } from "@/components/ui/button";
 import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { filterSkills, makeRoleSelections } from "@/features/skills/utils/shared-skills";
-import { makeChangedRoleSettings } from "@/features/skills/utils/skill-settings";
+import { filterSkills } from "@/features/skills/utils/shared-skills";
+import {
+  makeChangedRoleSettings,
+  makeRoleSelections,
+  removeSavedEdits,
+} from "@/features/skills/utils/skill-settings";
 import styles from "./role-skills.module.css";
 import { type SelectedSkill, type SkillRow, SkillSource } from "@/features/skills/types";
 
@@ -17,7 +20,6 @@ interface RoleSkillsFormProps {
 }
 
 export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
-  // 고치고 아직 저장하지 않은 것. 예: { CLAUDE_WORK_SKILLS: ["commit", "react"] }
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save = useChangeSettings();
   const changedSettings = makeChangedRoleSettings(edited, values);
@@ -26,6 +28,12 @@ export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
 
   function reset() {
     setEdited({});
+  }
+
+  function saveChanges() {
+    save.mutate(changedSettings, {
+      onSuccess: () => setEdited((latest) => removeSavedEdits(latest, edited)),
+    });
   }
 
   function getStatusText() {
@@ -63,7 +71,7 @@ export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
         <Button
           data-variant="primary"
           disabled={!hasChanges || save.isPending}
-          onClick={() => save.mutate(changedSettings, { onSuccess: reset })}
+          onClick={saveChanges}
         >
           저장
         </Button>
@@ -88,7 +96,7 @@ function RoleSection({ role, skills, selected, onChange }: RoleSectionProps) {
     onChange(selectedNames.filter((selectedName) => selectedName !== name));
   }
 
-  function toggleSkill(name: string, isOn: boolean) {
+  function changeSkill(name: string, isOn: boolean) {
     if (isOn) {
       onChange([...selectedNames, name]);
     } else {
@@ -136,7 +144,7 @@ function RoleSection({ role, skills, selected, onChange }: RoleSectionProps) {
           role={role}
           skills={skills}
           selectedNames={selectedNames}
-          onToggle={toggleSkill}
+          onToggle={changeSkill}
         />
       </div>
     </Section>
@@ -185,7 +193,6 @@ function SkillPicker({ role, skills, selectedNames, onToggle }: SkillPickerProps
   );
 }
 
-// 고른 스킬이 지금 목록에 없으면 row 가 null 이다
 function getSourceLabel(row: SkillRow | null): string {
   if (row === null) {
     return "찾지 못함";
@@ -193,5 +200,5 @@ function getSourceLabel(row: SkillRow | null): string {
   if (row.source === SkillSource.SHARED) {
     return "공유";
   }
-  return row.overridesShared ? "로컬 · 공유 대신" : "로컬";
+  return row.isReplacingShared ? "로컬 · 공유 대신" : "로컬";
 }

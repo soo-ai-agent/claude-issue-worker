@@ -1,10 +1,8 @@
-/* 구획끼리는 24px 띄운다. 카드면 흰 바탕과 옅은 그림자로 캔버스와 가른다.
-   :where() 로 세기를 0 으로 두어, gap 으로 띄우는 flex·grid 칸은 `.칸 > * { margin: 0 }` 한 줄로 이 여백을 지우고 gap 만 쓴다 */
+/* :where() 로 세기가 0 이라야, 담는 칸의 `.칸 > * { margin: 0 }` 이 이 여백을 이긴다 */
 :where(.section + .section) {
   margin-top: var(--space-4);
 }
 
-/* 주소의 #이름 으로 왔을 때 화면 맨 위에 붙지 않게 조금 띄운다 */
 .section[id] {
   scroll-margin-top: var(--space-4);
 }
@@ -17,13 +15,11 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* 카드 없이 이어지는 구획은 가는 줄로 가른다 */
 .section[data-divided] + .section[data-divided] {
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
 }
 
-/* 카드 안의 작은 구획은 덜 띄운다 */
 :where(.section[data-level="4"] + .section[data-level="4"]) {
   margin-top: var(--space-3);
 }
@@ -46,7 +42,6 @@
   margin: 0;
 }
 
-/* 한글은 ch 보다 넓어 em 으로 읽기 폭을 잡는다 */
 .description {
   max-width: var(--prose-max);
   margin: 2px 0 0;
@@ -63,7 +58,6 @@
   gap: var(--space-2);
 }
 
-/* 구획 머리의 버튼은 한 단계 작게 둔다. 화면 머리의 버튼보다 앞서 보이지 않게 한다 */
 .actions :is(button, :global(.button)) {
   height: var(--control-sm);
   padding: 0 12px;

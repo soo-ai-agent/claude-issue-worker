@@ -1,4 +1,3 @@
-// 연결한 저장소의 스킬. 아직 읽지 못했으면 그 까닭을 돌려주고, 화면은 SkillsUnavailable 로 알린다
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 

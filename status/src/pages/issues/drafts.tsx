@@ -1,4 +1,3 @@
-// 「초안 대화」 화면. 새 이슈를 만들려고 Claude 와 나눈 대화를 표로 보여 주고, 골라서 지운다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -39,8 +38,7 @@ export function DraftsRoute() {
   const threadsQuery = useGetDraftThreads();
   const runsQuery = useQuery(workspaceRunsOptions());
   const [filter, setFilter] = useState(DraftFilter.OPEN);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // 지울지 다시 묻는 창이 떠 있나
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [isConfirming, setIsConfirming] = useState(false);
 
   const removal = useMutation({
@@ -56,7 +54,7 @@ export function DraftsRoute() {
   async function deleteOneByOne(ids: string[]) {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      setSelectedIds((previous) => previous.filter((selectedId) => selectedId !== id));
+      setPickedIds((previous) => previous.filter((pickedId) => pickedId !== id));
     }
   }
 
@@ -67,16 +65,19 @@ export function DraftsRoute() {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
+  const allDrafts = makeDraftSummaries(
+    threadsQuery.data,
+    runsQuery.data ?? [],
+    threadsQuery.dataUpdatedAt,
+  );
   const shownDrafts = filterDrafts(allDrafts, filter);
-  // 고른 뒤에 답하기 시작한 대화는 지울 수 없으므로 뺀다
   const pickedDrafts = shownDrafts.filter(
-    (draft) => selectedIds.includes(draft.id) && canRemoveDraft(draft),
+    (draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft),
   );
 
   function changeFilter(next: DraftFilter) {
     setFilter(next);
-    setSelectedIds([]);
+    setPickedIds([]);
   }
 
   function closeConfirm() {
@@ -121,8 +122,8 @@ export function DraftsRoute() {
       {removal.error !== null && !isConfirming && <QueryErrorNotice error={removal.error} />}
       <DraftTable
         drafts={shownDrafts}
-        selectedIds={selectedIds}
-        onSelect={setSelectedIds}
+        pickedIds={pickedIds}
+        onPick={setPickedIds}
         emptyMessage={allDrafts.length === 0 ? <NoDrafts /> : <p>{EMPTY_FILTER_TEXT[filter]}</p>}
       />
       {isConfirming && (

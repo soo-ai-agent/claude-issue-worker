@@ -1,4 +1,3 @@
-// 워크플로를 돌려 달라는 GitHub 요청의 본문(JSON)을 출력한다. 쓰기: print-workflow-request.js <브랜치> [이름=값]...
 const [branch, ...namesAndValues] = process.argv.slice(2);
 
 const inputs = {};

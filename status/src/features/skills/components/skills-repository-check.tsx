@@ -1,4 +1,3 @@
-// 고른 저장소를 읽어, 없으면 새로 만들 수 있게 하고 있으면 버전과 그룹을 고르게 한다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -37,7 +36,7 @@ export function SkillsRepositoryCheck({
   const queryClient = useQueryClient();
   const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
   const [isConfirming, setIsConfirming] = useState(false);
-  // 만들고 나면 「새로 만들기」 버튼은 사라진다. 버튼과 함께 사라지면 onCreated 가 불리지 않으므로 여기서 만든다
+  // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
   const creating = useMutation({
     mutationFn: createSkillsRepository,
     onSettled: (_data, _error, createdRepo) =>
@@ -138,7 +137,7 @@ function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps) {
     return null;
   }
 
-  function toggle(group: string, isOn: boolean) {
+  function changeGroup(group: string, isOn: boolean) {
     if (isOn) {
       onChange([...selected, group]);
     } else {
@@ -154,7 +153,7 @@ function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps) {
           <input
             type="checkbox"
             checked={selected.includes(group)}
-            onChange={(event) => toggle(group, event.target.checked)}
+            onChange={(event) => changeGroup(group, event.target.checked)}
           />
           <span className="data">{group}</span>
           {!foundGroups.includes(group) && (

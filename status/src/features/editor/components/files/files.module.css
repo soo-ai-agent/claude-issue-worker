@@ -5,7 +5,6 @@
   font-size: 13px;
 }
 
-/* 보낸 수정 요청. 코드보다 위에 두어 이 탭을 열면 먼저 보인다 */
 .requests {
   margin: 0 0 var(--space-3);
   border: 1px solid var(--line);
@@ -52,7 +51,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 요청 글. 길면 두 줄까지만 */
 .what {
   display: -webkit-box;
   overflow: hidden;
@@ -102,7 +100,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* 파일 목록을 접으면 편집 칸이 그 자리까지 넓어진다. 좁은 화면은 목록이 위에 쌓여 있어 접지 않는다 */
 @media (min-width: 801px) {
   .columns[data-list-folded] {
     grid-template-columns: minmax(0, 1fr);
@@ -126,7 +123,6 @@
 
 .preview {
   min-width: 0;
-  /* 둥근 모서리 밖을 자른다 */
   overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -174,7 +170,6 @@
   font-weight: 500;
 }
 
-/* 편집 칸 위의 안내 한 줄 */
 .note {
   max-width: none;
   margin: 0;
@@ -183,12 +178,10 @@
   font-size: 13px;
 }
 
-/* 편집 칸을 받지 못했다는 안내. 아래에 아무것도 없어 아래 여백을 둔다 */
 .missing {
   padding-bottom: var(--space-3);
 }
 
-/* 코드의 바뀐 줄 표시와 같은 모양: 왼쪽 굵은 초록 줄과 옅은 초록 바탕 */
 .legend {
   padding: 0 6px;
   border-left: 4px solid var(--ok);
@@ -217,7 +210,6 @@
     max-height: 240px;
   }
 
-  /* 바뀐 파일만 볼 때는 몇 개뿐이라 칸 안에서 밀지 않고 다 보여 준다 */
   .tree[data-short] {
     max-height: none;
   }
@@ -249,12 +241,10 @@
   font-weight: 500;
 }
 
-/* 탭 줄. 맨 왼쪽은 파일 목록을 접고 펴는 버튼, 그 옆이 탭이다 */
 .tabBar {
   display: flex;
 }
 
-/* 탭과 같은 높이와 바탕. 아래 줄은 탭 줄의 밑줄과 이어진다 */
 .fold {
   flex: none;
   gap: 6px;
@@ -274,7 +264,6 @@
   box-shadow: inset 0 0 0 2px var(--brand);
 }
 
-/* 열어 둔 파일의 탭. 많으면 옆으로 민다 */
 .tabs {
   flex: 1;
   min-width: 0;
@@ -297,7 +286,6 @@
   border-right: 1px solid var(--line);
 }
 
-/* 고른 탭. 바탕과 위쪽 굵은 줄 둘로 알린다 */
 .tabs li[data-current] {
   background: var(--surface);
   box-shadow: inset 0 3px 0 var(--brand);
@@ -335,7 +323,6 @@
   box-shadow: inset 0 0 0 2px var(--brand);
 }
 
-/* 아직 올리지 않은 내 수정이 있다는 표시. 색과 글자 둘로 알린다 */
 .editing {
   flex: none;
   padding: 0 8px;
@@ -349,7 +336,6 @@
   white-space: nowrap;
 }
 
-/* 보는 방식(코드, 바뀐 곳, 영향 범위). 이어 붙인 버튼 한 줄 */
 .views {
   display: flex;
   flex-wrap: wrap;
@@ -372,7 +358,6 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
-/* 고른 방식. 바탕, 글자 굵기, 아래 굵은 줄로 알린다 */
 .views button[aria-pressed="true"] {
   position: relative;
   border-color: var(--brand);
@@ -430,7 +415,6 @@
   }
 }
 
-/* 편집 칸이 읽기 전용인 까닭 */
 .noEdit {
   max-width: none;
   margin: 0;
@@ -449,12 +433,10 @@
   content: "ⓘ" / "";
 }
 
-/* 키보드 포커스를 데려오는 자리(tabindex -1). 누를 수 있는 것이 아니라 테두리를 그리지 않는다 */
 .preview:focus {
   outline: none;
 }
 
-/* 요청 칸을 띄우는 창. 칸(카드)이 제 테두리를 그리므로 창은 틀만 잡는다 */
 .ask {
   box-sizing: border-box;
   width: min(680px, calc(100vw - 16px));
@@ -475,7 +457,6 @@
   background: rgb(0 0 0 / 60%);
 }
 
-/* 어느 코드를 볼지 고르는 줄 */
 .picker {
   display: flex;
   flex-wrap: wrap;
@@ -494,7 +475,6 @@
   max-width: min(100%, 520px);
 }
 
-/* 기본 코드에 바로 올린 커밋의 안내 */
 .direct {
   display: flex;
   flex-direction: column;
@@ -517,12 +497,10 @@
   margin: 0;
 }
 
-/* 편집 칸을 못 불러왔다는 안내. 아래 클래스들을 한 이름으로 묶은 것 */
 .missingNote {
   composes: note missing;
 }
 
-/* 보낸 요청의 글은 데이터 색. 아래 클래스들을 한 이름으로 묶은 것 */
 .whatText {
   composes: what;
   composes: data from global;

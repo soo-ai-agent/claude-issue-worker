@@ -1,14 +1,12 @@
-// 스킬 저장소로 쓸 저장소를 찾는 창. 이름으로 찾아 고르거나 주소를 직접 적는다
 import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { TOKEN_PATH } from "@/config/paths";
 import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
-import { RepoList } from "@/features/skills/components/repo-list";
-import { checkSkillsRepository } from "@/features/skills/utils/shared-skills";
+import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import {
   cleanSearchTerm,
   filterCandidates,
@@ -16,7 +14,9 @@ import {
   shouldSearchMore,
   sortCandidates,
 } from "@/features/skills/utils/skill-source";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
+import type { RankedCandidate } from "@/features/skills/types";
 
 const OWNER = REPOSITORY.split("/")[0];
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다
@@ -33,10 +33,9 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
   const listQuery = useQuery(repoCandidatesOptions(OWNER));
   const listed = listQuery.data ?? [];
 
-  // 받아 둔 목록에서 찾지 못할 때만 GitHub 에서 더 찾는다. 찾지 않을 때는 빈 글자다
   const listedCount = filterCandidates(listed, term).length;
-  const needsSearch = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
-  const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
+  const isSearchNeeded = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
+  const searchTerm = isSearchNeeded ? cleanSearchTerm(term) : "";
   const [delayedTerm, setDelayedTerm] = useState("");
   useEffect(() => {
     const timer = window.setTimeout(() => setDelayedTerm(searchTerm), SEARCH_DELAY_MS);
@@ -45,8 +44,9 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
   const isTypingDone = delayedTerm !== "" && delayedTerm === searchTerm;
   const searchQuery = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
   const searched = searchTerm === "" ? [] : (searchQuery.data ?? []);
-  const isSearchFailed = searchTerm !== "" && searchQuery.isError;
-  const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
+  const isSearchFailed = searchTerm !== "" && searchQuery.isLoadingError;
+  const isSearching =
+    searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
 
   const rows = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
   const isNothingFound = !listQuery.isPending && !isSearching && rows.length === 0;
@@ -81,7 +81,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
 
   return (
     <div className={styles.picker} onKeyDown={closeOnEscape}>
-      {listQuery.isError ? (
+      {listQuery.isLoadingError ? (
         <p className={styles.problem} role="alert">
           지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이
           볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
@@ -105,11 +105,91 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
         </>
       )}
       <AddressForm
-        isListFailed={listQuery.isError}
-        isOpen={listQuery.isError || isNothingFound}
+        isListFailed={listQuery.isLoadingError}
+        isOpen={listQuery.isLoadingError || isNothingFound}
         onPick={onPick}
       />
     </div>
+  );
+}
+
+interface RepoListProps {
+  rows: RankedCandidate[];
+  onPick: (repo: string) => void;
+}
+
+function RepoList({ rows, onPick }: RepoListProps) {
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+      return;
+    }
+    const nextIndex = event.key === "ArrowDown" ? index + 1 : index - 1;
+    const nextButton = buttonsRef.current[nextIndex];
+    if (nextButton) {
+      event.preventDefault();
+      nextButton.focus();
+    }
+  }
+
+  return (
+    <ul className={styles.repos} aria-label="고를 수 있는 저장소">
+      {rows.map((candidate, index) => (
+        <li key={candidate.fullName}>
+          <RepoButton
+            candidate={candidate}
+            buttonRef={(button) => {
+              buttonsRef.current[index] = button;
+            }}
+            onPick={onPick}
+            onKeyDown={(event) => moveFocus(event, index)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface RepoButtonProps {
+  candidate: RankedCandidate;
+  buttonRef: Ref<HTMLButtonElement>;
+  onPick: (repo: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}
+
+function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps) {
+  const { fullName, description, isPrivate, updatedAt, isConnected, isLikelySkillRepo } = candidate;
+  return (
+    <Button
+      ref={buttonRef}
+      className={styles.repoRow}
+      onClick={() => onPick(fullName)}
+      onKeyDown={onKeyDown}
+    >
+      <span className={styles.repoName}>
+        <span className="data">{fullName}</span>
+        {isConnected && <span className={styles.tag}>지금 연결됨</span>}
+        {isLikelySkillRepo && !isConnected && (
+          <span className={styles.tag}>스킬 저장소로 보여요</span>
+        )}
+      </span>
+      <span className={styles.repoMeta}>
+        {isPrivate ? "비공개" : "공개"}
+        {updatedAt !== "" && (
+          <>
+            {" "}
+            · 마지막으로 고친 때{" "}
+            <time className="data" dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
+              {getShortTimeText(updatedAt)}
+            </time>
+          </>
+        )}
+      </span>
+      <span className={styles.repoSummary} data-empty={description === ""}>
+        {description === "" ? "설명이 없어요" : description}
+      </span>
+    </Button>
   );
 }
 
@@ -119,13 +199,11 @@ interface AddressFormProps {
   onPick: (repo: string) => void;
 }
 
-// 저장소 주소나 소유자/저장소를 직접 적는 자리
 function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
   const [address, setAddress] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // 목록을 읽지 못하면 주소를 적는 수밖에 없으므로 바로 적을 수 있게 한다
   useEffect(() => {
     if (isListFailed) {
       inputRef.current?.focus();
@@ -135,7 +213,7 @@ function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
   function pickAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const repo = readRepoName(address);
-    const repoProblem = repo === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(repo);
+    const repoProblem = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
     if (repoProblem === null) {
       setProblem(null);
       onPick(repo);

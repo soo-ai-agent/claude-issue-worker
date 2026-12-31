@@ -8,9 +8,9 @@ type ScreenTheme = ThemeMode.LIGHT | ThemeMode.DARK;
 
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-export function getScreenTheme(mode: ThemeMode, prefersDark: boolean): ScreenTheme {
+export function getScreenTheme(mode: ThemeMode, isSystemDark: boolean): ScreenTheme {
   if (mode === ThemeMode.SYSTEM) {
-    return prefersDark ? ThemeMode.DARK : ThemeMode.LIGHT;
+    return isSystemDark ? ThemeMode.DARK : ThemeMode.LIGHT;
   }
   return mode;
 }

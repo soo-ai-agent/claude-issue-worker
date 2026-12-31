@@ -1,6 +1,6 @@
-// 「설정 › 이슈 자동화」 화면의 탭과, 탭마다 들어가는 설정 칸
+import { CLAUDE_MODELS } from "@/config/claude";
 import type { AutomationPart } from "@/config/paths";
-import { FieldKind, type SettingField } from "@/features/settings/types";
+import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import {
   checkNonNegativeNumber,
   checkPositiveInteger,
@@ -9,7 +9,6 @@ import {
 } from "@/features/settings/utils/setting-checks";
 
 interface AutomationGroup {
-  // 주소에 적는 이름
   part: AutomationPart;
   tab: string;
   title: string;
@@ -17,12 +16,10 @@ interface AutomationGroup {
   fields: SettingField[];
 }
 
-function makeModelOptions(defaultModel: string): [string, string][] {
+function makeModelOptions(defaultModel: string): SettingOption[] {
   return [
-    ["", `${defaultModel} (기본)`],
-    ["opus", "opus"],
-    ["sonnet", "sonnet"],
-    ["haiku", "haiku"],
+    { value: "", label: `${defaultModel} (기본)` },
+    ...CLAUDE_MODELS.map(({ value }) => ({ value, label: value })),
   ];
 }
 
@@ -32,7 +29,7 @@ const BEFORE_PR_FIELDS: SettingField[] = [
     label: "멈추기까지의 실패 횟수",
     kind: FieldKind.NUMBER,
     unit: "회",
-    defaultValue: "3",
+    engineDefaultText: "3",
     help: "테스트 실패나 리뷰 지적이 이 횟수에 닿으면 멈추고 사람에게 넘겨요. 3이면 두 번까지 다시 고치고 3번째에 멈춰요. 테스트와 리뷰를 따로 세요.",
     check: checkPositiveInteger,
   },
@@ -45,7 +42,7 @@ const AFTER_PR_FIELDS: SettingField[] = [
     kind: FieldKind.CHECKBOX,
     checkedValue: "",
     uncheckedValue: "off",
-    defaultValue: "켜짐",
+    engineDefaultText: "켜짐",
     help: "CI 가 실패하면 일꾼이 고치고, 통과하면 병합 관문을 봐요. 끄면 바로 사람에게 넘겨요.",
   },
   {
@@ -53,7 +50,7 @@ const AFTER_PR_FIELDS: SettingField[] = [
     label: "CI 실패를 자동으로 고치는 횟수",
     kind: FieldKind.NUMBER,
     unit: "회",
-    defaultValue: "2",
+    engineDefaultText: "2",
     help: "이 횟수를 다 써도 CI 가 실패하면 사람에게 넘겨요.",
     check: checkPositiveInteger,
   },
@@ -65,10 +62,10 @@ const MERGE_FIELDS: SettingField[] = [
     label: "자동 병합",
     kind: FieldKind.SELECT,
     options: [
-      ["", "관찰만 (기본)"],
-      ["off", "끄기 — 살피지 않고 바로 사람에게 넘겨요"],
-      ["observe", "관찰만 — 병합 관문의 결과만 남기고 사람이 병합해요"],
-      ["on", "켜기 — 병합 관문을 모두 지나면 봇이 병합해요"],
+      { value: "", label: "관찰만 (기본)" },
+      { value: "off", label: "끄기 — 살피지 않고 바로 사람에게 넘겨요" },
+      { value: "observe", label: "관찰만 — 병합 관문의 결과만 남기고 사람이 병합해요" },
+      { value: "on", label: "켜기 — 병합 관문을 모두 지나면 봇이 병합해요" },
     ],
     help: "처음에는 「관찰만」으로 두고 결과를 몇 번 본 뒤 켜는 것을 권해요. 개발 브랜치(「대상 프로젝트」 탭)를 따로 정하지 않았으면 아래 「배포 브랜치로 가는 PR 도 자동 병합」도 켜야 봇이 병합해요.",
   },
@@ -79,14 +76,14 @@ const MERGE_FIELDS: SettingField[] = [
     checkedValue: "true",
     uncheckedValue: "",
     help: "켜면 배포 브랜치(저장소의 기본 브랜치)로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요. 끄면 사람이 병합해요.",
-    defaultValue: "꺼짐",
+    engineDefaultText: "꺼짐",
   },
   {
     name: "CLAUDE_MERGE_MAX_LINES",
     label: "바뀐 줄 상한",
     kind: FieldKind.NUMBER,
     unit: "줄",
-    defaultValue: "500",
+    engineDefaultText: "500",
     help: "이보다 많이 바뀐 PR 은 사람이 병합해요.",
     check: checkPositiveInteger,
   },
@@ -95,7 +92,7 @@ const MERGE_FIELDS: SettingField[] = [
     label: "바뀐 파일 상한",
     kind: FieldKind.NUMBER,
     unit: "개",
-    defaultValue: "30",
+    engineDefaultText: "30",
     help: "이보다 많은 파일을 고친 PR 은 사람이 병합해요.",
     check: checkPositiveInteger,
   },
@@ -104,7 +101,7 @@ const MERGE_FIELDS: SettingField[] = [
     label: "하루 자동 병합 수",
     kind: FieldKind.NUMBER,
     unit: "건",
-    defaultValue: "10",
+    engineDefaultText: "10",
     help: "하루에 봇이 병합하는 PR 수의 상한이에요. 넘으면 다음 날까지 사람이 병합해요.",
     check: checkPositiveInteger,
   },
@@ -119,7 +116,7 @@ const MERGE_FIELDS: SettingField[] = [
     name: "CLAUDE_TIME_ZONE",
     label: "하루를 셀 시간대",
     kind: FieldKind.TEXT,
-    defaultValue: "Asia/Seoul",
+    engineDefaultText: "Asia/Seoul",
     help: "「하루 자동 병합 수」를 셀 때 하루가 바뀌는 기준이에요.",
     check: checkTimeZone,
   },
@@ -145,7 +142,7 @@ const EVAL_FIELDS: SettingField[] = [
     label: "사례마다 돌리는 횟수",
     kind: FieldKind.NUMBER,
     unit: "회",
-    defaultValue: "3",
+    engineDefaultText: "3",
     help: "여러 번 돌려 평균을 내면 점수가 덜 흔들려요. 많을수록 비용이 늘어요.",
     check: checkPositiveInteger,
   },
@@ -153,7 +150,7 @@ const EVAL_FIELDS: SettingField[] = [
     name: "CLAUDE_EVAL_MARGIN",
     label: "봐주는 점수 폭",
     kind: FieldKind.NUMBER,
-    defaultValue: "0.1",
+    engineDefaultText: "0.1",
     help: "채점은 매번 조금씩 흔들려요. 어느 기준 점수든 이전보다 이 폭(0~1)을 넘게 떨어지면 PR 을 막아요.",
     check: checkRatio,
   },
@@ -161,7 +158,7 @@ const EVAL_FIELDS: SettingField[] = [
     name: "CLAUDE_EVAL_MIN_SCORE",
     label: "전체 점수 최소",
     kind: FieldKind.NUMBER,
-    defaultValue: "0",
+    engineDefaultText: "0",
     help: "전체 점수(0~1)가 이보다 낮으면 PR 을 막아요. 0 이면 막지 않아요.",
     check: checkRatio,
   },
@@ -178,7 +175,7 @@ const EVAL_FIELDS: SettingField[] = [
     name: "CLAUDE_EVAL_WORKFLOW",
     label: "Eval 워크플로 파일",
     kind: FieldKind.TEXT,
-    defaultValue: "claude-eval.yml",
+    engineDefaultText: "claude-eval.yml",
     help: ".github/workflows 안의 파일 이름이에요. 바꾼 적이 없으면 그대로 두면 돼요.",
   },
 ];

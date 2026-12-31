@@ -1,4 +1,3 @@
-// 「설정 › MCP 서버」 화면. 작업 저장소의 .mcp.json 에 적힌 서버를 보여 주고, 더하고, 뺀다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
@@ -18,6 +17,7 @@ import {
   type McpServerRow,
   removeMcpServer,
 } from "@/features/settings/utils/mcp-server";
+import { InputError } from "@/lib/api-error";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
 
 const SECRETS_URL = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
@@ -35,7 +35,6 @@ export function SettingsMcpRoute() {
 
 function McpSettings({ servers }: { servers: McpServers }) {
   const queryClient = useQueryClient();
-  // 「빼기」를 누른 서버의 이름. 확인 창이 열려 있는 동안만 있다
   const [removingName, setRemovingName] = useState<string>();
   const save = useMutation({
     mutationFn: saveMcpServers,
@@ -48,11 +47,22 @@ function McpSettings({ servers }: { servers: McpServers }) {
   }
 
   function add(name: string, where: string, onAdded: () => void) {
-    save.mutate(addMcpServer(servers, name, where), { onSuccess: onAdded });
+    save.mutate(
+      (latestServers) => {
+        const problem = checkMcpServerName(name, latestServers);
+        if (problem !== null) {
+          throw new InputError(problem);
+        }
+        return addMcpServer(latestServers, name, where);
+      },
+      { onSuccess: onAdded },
+    );
   }
 
   function remove(name: string) {
-    save.mutate(removeMcpServer(servers, name), { onSettled: closeConfirm });
+    save.mutate((latestServers) => removeMcpServer(latestServers, name), {
+      onSettled: closeConfirm,
+    });
   }
 
   return (
@@ -69,7 +79,7 @@ function McpSettings({ servers }: { servers: McpServers }) {
             GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
           </a>
         </p>
-        {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄운다. 늘 그려 두는 알림 자리 때문에 띄우지 않게 따로 감싼다 */}
+        {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄워서 따로 감싼다 */}
         <div>
           {rows.length === 0 ? (
             <EmptyState
@@ -80,7 +90,7 @@ function McpSettings({ servers }: { servers: McpServers }) {
             <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
           )}
         </div>
-        {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
+        {/* 알림 자리가 미리 있어야 화면 낭독기가 바뀐 글을 읽는다 */}
         <p role="status" className={styles.done}>
           {save.isSuccess &&
             "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼과 「대화로 작업」은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
@@ -161,13 +171,13 @@ interface AddFormProps {
 
 function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
   const [name, setName] = useState("");
-  // 실행 명령이나 주소
   const [where, setWhere] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  function clear() {
-    setName("");
-    setWhere("");
+  // 저장하는 사이에 적은 다음 서버는 남긴다
+  function clearAdded() {
+    setName((now) => (now === name ? "" : now));
+    setWhere((now) => (now === where ? "" : now));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -175,7 +185,7 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
     const nameProblem = checkMcpServerName(name, servers);
     setProblem(nameProblem);
     if (nameProblem === null) {
-      onAdd(name, where, clear);
+      onAdd(name, where, clearAdded);
     }
   }
 

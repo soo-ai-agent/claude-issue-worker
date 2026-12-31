@@ -1,11 +1,39 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 
 import {
   makeDeleteChange,
   makeChangedRoleSettings,
   makeConnectionSettings,
+  makeRoleSelections,
+  findRolesUsingSkill,
+  removeSavedEdits,
 } from "./skill-settings";
-import { SkillAction } from "@/features/skills/types";
+import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
+
+test("지울 스킬을 늘 싣는 역할을 찾는다", () => {
+  expect(
+    findRolesUsingSkill({ CLAUDE_WORK_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b"),
+  ).toEqual(["일꾼", "리뷰어"]);
+});
+
+test("역할마다 고친 값을 저장된 값보다 먼저 쓰고, 없는 스킬은 row 가 null 이다", () => {
+  const row: SkillRow = {
+    name: "react",
+    description: "",
+    source: SkillSource.LOCAL,
+    isReplacingShared: false,
+  };
+  const roles = makeRoleSelections(
+    { CLAUDE_TEST_SKILLS: ["react"] },
+    { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" },
+    [row],
+  );
+  expect(roles.map((role) => role.selected)).toEqual([
+    [{ name: "gone", row: null }],
+    [{ name: "react", row }],
+    [],
+  ]);
+});
 
 describe("makeChangedRoleSettings", () => {
   it("스킬 이름들을 쉼표로 잇는다", () => {
@@ -24,6 +52,15 @@ describe("makeChangedRoleSettings", () => {
         { TESTER_SKILLS: "a, b", REVIEWER_SKILLS: "a,b" },
       ),
     ).toEqual({ REVIEWER_SKILLS: "a" });
+  });
+});
+
+test("저장을 누른 뒤 더 고친 역할만 남긴다", () => {
+  const sent = { WORKER_SKILLS: ["a"], TESTER_SKILLS: ["b"] };
+  const latest = { ...sent, TESTER_SKILLS: ["b", "c"], REVIEWER_SKILLS: ["d"] };
+  expect(removeSavedEdits(latest, sent)).toEqual({
+    TESTER_SKILLS: ["b", "c"],
+    REVIEWER_SKILLS: ["d"],
   });
 });
 

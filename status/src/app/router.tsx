@@ -1,4 +1,3 @@
-// 주소마다 어느 화면을 보일지 정한다. 화면 파일은 그 주소를 처음 열 때 받는다
 import {
   createHashRouter,
   type LoaderFunctionArgs,
@@ -7,7 +6,7 @@ import {
 } from "react-router-dom";
 
 import { RouteError } from "@/components/errors/error-boundaries";
-import { findIssueNumber } from "@/config/dashboard";
+import { parseIssueNumber } from "@/config/dashboard";
 import {
   AUTOMATION_PATH,
   ISSUES_FLOW_PATH,
@@ -24,44 +23,41 @@ import {
   getWorkspacePath,
 } from "@/config/paths";
 import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
-import { requireAuth } from "@/lib/auth";
+import { checkToken } from "@/lib/auth";
 import { AppShell } from "@/pages/app-shell/app-shell";
 
 function showNotFound(): never {
   throw new Response(null, { status: 404 });
 }
 
-function requireIssueNumber({ params }: LoaderFunctionArgs): null {
-  if (findIssueNumber(`claude/issue-${params.issueNumber}`) === null) {
+function checkIssueNumber({ params }: LoaderFunctionArgs): null {
+  if (parseIssueNumber(params.issueNumber) === null) {
     showNotFound();
   }
   return null;
 }
 
-function requireFlowStage({ params }: LoaderFunctionArgs): null {
+function checkFlowStage({ params }: LoaderFunctionArgs): null {
   if (findFlowStage(params.stage) === null) {
     showNotFound();
   }
   return null;
 }
 
-// 들어오면 바로 다른 주소로 보낸다
-function moveTo(path: string): () => Response {
+function makeRedirect(path: string): () => Response {
   return () => redirect(path);
 }
 
-// 주소 뒤의 ? 부분을 그대로 달아 보낸다
-function moveWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
+function makeRedirectWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
   return ({ request }) => {
     const query = new URL(request.url).search;
     return redirect(`${path}${query}`);
   };
 }
 
-// 이슈 하나를 여는 화면. 탭마다 주소가 있다
 const oneIssueRoutes: RouteObject = {
   path: ":issueNumber",
-  loader: requireIssueNumber,
+  loader: checkIssueNumber,
   lazy: async () => ({
     Component: (await import("@/pages/issues/issue/issue-layout")).IssueLayout,
   }),
@@ -178,7 +174,7 @@ const issueRoutes: RouteObject = {
         },
         {
           path: "flow/:stage",
-          loader: requireFlowStage,
+          loader: checkFlowStage,
           lazy: async () => ({
             Component: (await import("@/pages/issues/flow-stage")).FlowStageRoute,
           }),
@@ -276,7 +272,7 @@ const skillRoutes: RouteObject = {
     Component: (await import("@/pages/skills/skills-layout")).SkillsLayout,
   }),
   children: [
-    { index: true, loader: moveTo(SKILLS_LIST_PATH) },
+    { index: true, loader: makeRedirect(SKILLS_LIST_PATH) },
     {
       path: "list",
       lazy: async () => ({
@@ -370,7 +366,7 @@ const settingsRoutes: RouteObject = {
     Component: (await import("@/pages/settings/settings-layout")).SettingsLayout,
   }),
   children: [
-    { index: true, loader: moveTo(SETTINGS_SYSTEM_PATH) },
+    { index: true, loader: makeRedirect(SETTINGS_SYSTEM_PATH) },
     {
       path: "system",
       lazy: async () => ({
@@ -410,24 +406,23 @@ const settingsRoutes: RouteObject = {
   ],
 };
 
-// 예전 주소로 들어온 사람을 새 주소로 보낸다
 const oldAddressRoutes: RouteObject[] = [
-  { path: "board", loader: moveTo(ISSUES_PATH) },
-  { path: "board/flow", loader: moveTo(ISSUES_FLOW_PATH) },
-  { path: "board/person", loader: moveTo(ISSUES_PERSON_PATH) },
+  { path: "board", loader: makeRedirect(ISSUES_PATH) },
+  { path: "board/flow", loader: makeRedirect(ISSUES_FLOW_PATH) },
+  { path: "board/person", loader: makeRedirect(ISSUES_PERSON_PATH) },
   {
     path: "board/issue/:issueNumber/:tab?",
     loader: ({ params }) =>
       redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
   },
-  { path: "board/timeline", loader: moveTo(TIMELINE_PATH) },
-  { path: "control", loader: moveTo(AUTOMATION_PATH) },
-  { path: "control/automation", loader: moveTo(AUTOMATION_PATH) },
-  { path: "control/new-issue", loader: moveTo(NEW_ISSUE_PATH) },
-  { path: "control/token", loader: moveTo(TOKEN_PATH) },
-  { path: "platform", loader: moveTo(SETTINGS_SYSTEM_PATH) },
-  { path: "runs/*", loader: moveWithQuery(LOGS_PATH) },
-  { path: "pulls/*", loader: moveWithQuery(ISSUES_PATH) },
+  { path: "board/timeline", loader: makeRedirect(TIMELINE_PATH) },
+  { path: "control", loader: makeRedirect(AUTOMATION_PATH) },
+  { path: "control/automation", loader: makeRedirect(AUTOMATION_PATH) },
+  { path: "control/new-issue", loader: makeRedirect(NEW_ISSUE_PATH) },
+  { path: "control/token", loader: makeRedirect(TOKEN_PATH) },
+  { path: "platform", loader: makeRedirect(SETTINGS_SYSTEM_PATH) },
+  { path: "runs/*", loader: makeRedirectWithQuery(LOGS_PATH) },
+  { path: "pulls/*", loader: makeRedirectWithQuery(ISSUES_PATH) },
 ];
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않아 화면 주소를 # 뒤에 둔다
@@ -444,7 +439,7 @@ export const router = createHashRouter([
         }),
         children: [
           {
-            loader: requireAuth,
+            loader: checkToken,
             ErrorBoundary: RouteError,
             children: [
               {

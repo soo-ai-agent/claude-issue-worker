@@ -1,4 +1,3 @@
-// 타임라인 표. 가로는 시간, 세로는 이슈와 PR 이고, 기록 하나가 점 하나다
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,6 @@ import {
 
 const COLUMN_WIDTH_PX = 96;
 const MIN_MARKER_GAP_PX = 24;
-// 처음 열면 마지막 기록이 화면의 왼쪽에서 이만큼 떨어진 곳에 온다
 const LAST_EVENT_SCREEN_RATIO = 0.75;
 
 export function TimelineList({ days, cards }: { days: TimelineDay[]; cards: IssueCard[] }) {
@@ -46,7 +44,6 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: Issu
   const lastEventRatio = getAxisRatio(axis, lastTime);
   const minMarkerGapMs = (axis.unitLength * MIN_MARKER_GAP_PX) / COLUMN_WIDTH_PX;
 
-  // 표가 화면보다 넓으므로 마지막 기록이 보이는 곳까지 넘겨 둔다
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -112,7 +109,6 @@ function ActorLegend() {
   );
 }
 
-// 칸마다 위에 적는 시각이나 날짜
 function AxisLabels({ axis, unit }: { axis: TimeAxis; unit: TimeUnit }) {
   const columnTimes: number[] = [];
   for (let index = 0; index < axis.columnCount; index++) {

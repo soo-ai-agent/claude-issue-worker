@@ -1,22 +1,33 @@
-// 왼쪽 칸. 주고받은 말을 위에, 보낼 말을 적는 칸을 아래에 둔다
+import { useQuery } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
+import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
+import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import type { DraftTurnRow } from "@/features/dashboard/types";
+import {
+  DRAFT_STATE_TEXT,
+  DraftFilter,
+  filterDrafts,
+  makeDraftSummaries,
+} from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
+import { workspaceRunsOptions } from "@/lib/github/workspace";
 import type { WorkflowRun } from "@/types/github";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-// 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
 const NEAR_BOTTOM_PX = 80;
+const RECENT_DRAFT_COUNT = 5;
 
 interface DraftConversationProps {
   threadId: string;
@@ -40,13 +51,12 @@ interface DraftConversationProps {
 export function DraftConversation(props: DraftConversationProps) {
   const { turnRows, waitingPrompt, lostRuns, isEmpty } = props;
   const [isAtBottom, setIsAtBottom] = useState(true);
-  // 화면을 그린 직후에 봐야 해서 같은 값을 ref 에도 둔다
+  // 효과가 상태를 보게 하면 맨 아래 가까이 갈 때마다 끌려 내려가서 ref 에도 둔다
   const isAtBottomRef = useRef(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lastTurn = turnRows.at(-1)?.turn;
 
-  // 맨 아래를 보고 있었으면 새 말이 올 때 따라 내려간다
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (scroller !== null && isAtBottomRef.current) {
@@ -71,17 +81,14 @@ export function DraftConversation(props: DraftConversationProps) {
   }
 
   function send(options: PromptOptions) {
-    // 위를 보고 있었어도 방금 보낸 말로 내려간다
     isAtBottomRef.current = true;
     props.onSend(options);
   }
 
-  // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다
   function fillRecommendRequest() {
     props.onAskRecommend();
     textareaRef.current?.focus();
   }
-  // 요청 글이 이미 들어 있으면 추천 칩이 할 일이 없다. 다음 행동은 「보내기」다
   const hasRecommendRequest = props.message.trim().startsWith(RECOMMEND_REQUEST);
 
   return (
@@ -125,7 +132,6 @@ export function DraftConversation(props: DraftConversationProps) {
           reader={PromptReader.CHAT}
           fieldRef={textareaRef}
           rows={2}
-          // 추천 주소로 열면 Ctrl+Enter 로 바로 보낼 수 있게 한다. 열 때 한 번만 본다
           autoFocus={hasRecommendRequest}
           label="Claude 에게 보낼 말"
           isLabelHidden
@@ -139,7 +145,6 @@ export function DraftConversation(props: DraftConversationProps) {
           hint={props.isBusy ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요." : undefined}
           canSend={props.canSend}
           onSend={send}
-          // 아직 한 마디도 없으면 이미 새 대화라 글만 비운다
           onClear={isEmpty ? doNothing : props.onStartThread}
         />
       </div>
@@ -148,6 +153,59 @@ export function DraftConversation(props: DraftConversationProps) {
 }
 
 function doNothing() {}
+
+interface PastDraftsProps {
+  currentThreadId: string;
+  onOpenThread: (threadId: string) => void;
+}
+
+function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
+  const threadsQuery = useGetDraftThreads();
+  const runsQuery = useQuery(workspaceRunsOptions());
+  if (threadsQuery.isLoadingError) {
+    return <QueryErrorNotice error={threadsQuery.error} />;
+  }
+
+  const allDrafts = makeDraftSummaries(
+    threadsQuery.data ?? [],
+    runsQuery.data ?? [],
+    threadsQuery.dataUpdatedAt,
+  );
+  const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
+  const pastDrafts = openDrafts.filter((draft) => draft.id !== currentThreadId);
+  if (pastDrafts.length === 0) {
+    return null;
+  }
+  return (
+    <section className={styles.past} aria-label="이어 할 대화">
+      <header className={styles.pastHead}>
+        <h4>이어 할 대화</h4>
+        <Link to={DRAFTS_PATH}>모두 보기 ({pastDrafts.length})</Link>
+      </header>
+      <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
+      <ul>
+        {pastDrafts.slice(0, RECENT_DRAFT_COUNT).map((draft) => (
+          <li key={draft.id}>
+            <Button className={styles.pastOpen} onClick={() => onOpenThread(draft.id)}>
+              <strong>{draft.label}</strong>
+              <span>
+                {DRAFT_STATE_TEXT[draft.state]} ·{" "}
+                <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
+                <time
+                  className="data-muted"
+                  dateTime={draft.lastAt}
+                  title={getFullTimeText(draft.lastAt)}
+                >
+                  {getShortTimeText(draft.lastAt)}
+                </time>
+              </span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function SendError({ error }: { error: Error }) {
   // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다

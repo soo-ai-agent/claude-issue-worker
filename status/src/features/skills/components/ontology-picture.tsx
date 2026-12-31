@@ -1,4 +1,3 @@
-// 분류 그래프의 그림(SVG). 큰 점은 용어, 작은 점은 스킬, 화살표는 상위 용어를 가리킨다
 import { useId } from "react";
 
 import type { OntologyDot, OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
@@ -6,7 +5,6 @@ import { EdgeKind, NodeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
 import type { SkillNode } from "@/features/skills/types";
 
-// 스킬 점이 작아 누르기 어려우므로 이만큼 넓은 투명한 원을 덧댄다
 const SKILL_HIT_RADIUS = 10;
 
 interface OntologyPictureProps {

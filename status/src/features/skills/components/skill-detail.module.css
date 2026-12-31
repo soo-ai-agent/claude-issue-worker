@@ -6,7 +6,6 @@
   margin: 0 0 var(--space-2) -7px;
 }
 
-/* 스킬 이름은 저장소에서 읽은 값이라 데이터 색 */
 .titleRow h2 {
   margin: 0;
   overflow-wrap: anywhere;
@@ -28,7 +27,6 @@
   color: var(--ink);
 }
 
-/* 제목 옆의 그룹은 이름표와 고정폭 글자로 제목과 나눈다 */
 .group {
   color: var(--ink-3);
   font-size: 13px;
@@ -57,7 +55,6 @@
   line-height: 1.5;
 }
 
-/* SKILL.md, PURPOSE.md 를 읽기 좋은 너비로 모은다 */
 .documents {
   max-width: var(--content-max);
   margin-top: var(--space-4);

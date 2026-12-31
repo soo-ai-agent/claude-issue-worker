@@ -1,4 +1,3 @@
-/* 폼 맨 위의 추천 상자. 아래의 직접 고치는 칸들과 구별되게 옅은 바탕을 깐다 */
 .quick {
   display: flex;
   flex-direction: column;
@@ -11,7 +10,6 @@
   background: var(--brand-soft);
 }
 
-/* 읽는 동안에도 자리를 잡아 둬, 읽고 나서 아래 칸들이 덜 밀려 내려가게 한다 */
 .loading {
   min-height: 250px;
 }

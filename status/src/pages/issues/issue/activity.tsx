@@ -1,6 +1,4 @@
-// 이슈의 「활동」 탭. 역할마다 남긴 활동 기록과 멈춘 까닭을 최근 것부터 보여 준다
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
@@ -8,20 +6,15 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/issue/issue-activity.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { isActivityComment, isStopComment } from "@/utils/comment-kind";
 
 // 예: "📡 일꾼 활동이에요." 에서 "일꾼"
 const ACTIVITY_ROLE = /^📡\s*(\S+)\s*활동/;
 
 export function IssueActivityRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   const comments = mergeAllComments(detail).filter(isActivityOrStopComment);
   const newestFirst = comments.toReversed();

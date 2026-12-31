@@ -1,5 +1,3 @@
-// 이 파일이 하는 일: import 를 읽고 풀어 줄 typescript 를 찾는다. 없거나 필요한 기능이 없으면 isSupported 가 false 다
-
 function loadTypescript() {
   try {
     return require("typescript");

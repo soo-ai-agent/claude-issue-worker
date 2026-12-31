@@ -1,10 +1,11 @@
-// 캡처를 받아 웹 화면, 모바일 화면, 그림이 아닌 파일로 나눠 늘어놓는다
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { captureOptions, type ImageSize } from "@/features/tests/api/read-capture";
+import { CaptureViewer, type ViewerImage } from "@/features/tests/components/capture-viewer";
 import styles from "@/features/tests/components/tests.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import {
@@ -17,11 +18,8 @@ import {
 } from "@/features/tests/utils/tests";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 import { testFileOptions } from "@/lib/github/tests";
-import { CaptureViewer, type ViewerImage } from "@/pages/tests/capture-viewer";
-import { captureOptions, type ImageSize } from "@/pages/tests/read-capture";
 import type { TestResult } from "@/types/shared";
 
-// 캡처 한 장. steps 는 테스터가 보고에 적은, 이 화면을 찍은 테스트가 하는 일이다
 interface Shot extends ViewerImage {
   kind: CaptureKind;
   steps: string | null;
@@ -29,12 +27,10 @@ interface Shot extends ViewerImage {
 
 interface OtherFile {
   name: string;
-  // 읽지 못했으면 없다
   blob: Blob | undefined;
 }
 
 export function CaptureList({ pr, result }: { pr: number; result: TestResult }) {
-  // 크게 보고 있는 캡처의 이름
   const [openName, setOpenName] = useState<string>();
   const reportQuery = useQuery(testFileOptions(pr, result.at, "report.md"));
   const captureQueries = useQueries({
@@ -58,7 +54,6 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }) 
   const webShots = shots.filter((shot) => shot.kind === CaptureKind.WEB);
   const mobileShots = shots.filter((shot) => shot.kind === CaptureKind.MOBILE);
 
-  // 크게 볼 때는 화면에 놓인 차례대로 넘긴다
   const allShots = [...webShots, ...mobileShots];
   const openIndex = allShots.findIndex((shot) => shot.name === openName);
 
@@ -138,7 +133,6 @@ function ShotGroup({ title, kind, shots, onOpen }: ShotGroupProps) {
 
 function ShotCard({ shot, onOpen }: { shot: Shot; onOpen: (name: string) => void }) {
   const url = useObjectUrl(shot.blob);
-  // 어떤 화면인지 알아내지 못하면 파일 이름이 제목이다
   const hasTitle = shot.title !== shot.name;
   return (
     <figure className={styles.capture}>

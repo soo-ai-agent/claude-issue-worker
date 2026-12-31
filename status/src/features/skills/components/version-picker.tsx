@@ -1,11 +1,9 @@
-// 스킬 저장소의 어느 버전을 쓸지 고른다. 기본 브랜치, 다른 브랜치, 태그, 커밋 번호 가운데 하나다
 import { useQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
-import { VersionRadio } from "@/features/skills/components/version-radio";
-import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
+import { isRefName } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import styles from "./source-picker.module.css";
 import { type VersionChoice, VersionKind } from "@/features/skills/types";
@@ -29,13 +27,12 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const [problem, setProblem] = useState<string | null>(null);
   const versionsQuery = useQuery(skillsVersionsOptions(repo));
   const branches = versionsQuery.data?.branches ?? [];
-  const tags = versionsQuery.data?.tags ?? [];
-  const unusableNames = [...branches, ...tags].filter((name) => checkSkillsRef(name) !== null);
+  const tags = (versionsQuery.data?.tags ?? []).map((tag) => tag.name);
+  const unusableNames = [...branches, ...tags].filter((name) => !isRefName(name));
 
   const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });
   const branchChoices = choices.filter((choice) => choice.kind === VersionKind.BRANCH);
   const tagChoices = choices.filter((choice) => choice.kind === VersionKind.TAG);
-  // 브랜치와 태그는 많아서 「다른 버전 고르기」 안에 접어 둔다
   const foldedChoices = [...branchChoices, ...tagChoices];
   const mainChoices = choices.filter((choice) => !foldedChoices.includes(choice));
 
@@ -53,13 +50,12 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
     if (kind === VersionKind.COMMIT) {
       return PIN_HINT;
     }
-    // 목록을 받기 전에는 브랜치나 태그도 직접 적은 이름으로 보이므로 설명하지 않는다
     return versionsQuery.isPending ? null : CUSTOM_HINT;
   }
 
   function applyTyped() {
     const name = typed.trim();
-    if (name === "" || checkSkillsRef(name) !== null) {
+    if (!isRefName(name)) {
       setProblem("영문, 숫자, . _ / - 로 된 이름이나 커밋 번호(40자)를 적어 주세요.");
       return;
     }
@@ -95,7 +91,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
       {mainChoices.map((choice) => renderRadio(choice, getHint(choice.kind)))}
       <p className={styles.status} role="status">
         {versionsQuery.isPending && "다른 버전을 가져오는 중이에요."}
-        {versionsQuery.isError &&
+        {versionsQuery.isLoadingError &&
           "지금 토큰으로는 다른 버전 목록을 읽지 못했어요. 이름을 알면 아래에 직접 적어 주세요."}
       </p>
       <details className={styles.more} open={foldedChoices.some(isPicked)}>
@@ -143,6 +139,62 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
       </details>
     </fieldset>
   );
+}
+
+interface VersionRadioProps {
+  choice: VersionChoice;
+  radioName: string;
+  isChecked: boolean;
+  isSaved: boolean;
+  hint: string | null;
+  onPick: (value: string) => void;
+}
+
+function VersionRadio({ choice, radioName, isChecked, isSaved, hint, onPick }: VersionRadioProps) {
+  return (
+    <label className={styles.version}>
+      <input
+        type="radio"
+        name={radioName}
+        checked={isChecked}
+        onChange={() => onPick(choice.value)}
+      />
+      <span>
+        <span className={styles.versionName}>
+          <span>
+            <VersionLabel choice={choice} isSaved={isSaved} />
+          </span>
+          {choice.kind === VersionKind.DEFAULT && <span className={styles.tag}>추천</span>}
+        </span>
+        {hint !== null && <span className={styles.versionHint}>{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+function VersionLabel({ choice, isSaved }: { choice: VersionChoice; isSaved: boolean }) {
+  const name = <span className="data">{choice.name}</span>;
+  const now = isSaved ? "지금: " : "";
+  switch (choice.kind) {
+    case VersionKind.DEFAULT:
+      return <>늘 최신 ({name})</>;
+    case VersionKind.COMMIT:
+      return (
+        <>
+          {now}특정 시점으로 고정 (커밋 번호 {name})
+        </>
+      );
+    case VersionKind.CUSTOM:
+      return (
+        <>
+          {now}
+          {name} (직접 적은 이름)
+        </>
+      );
+    case VersionKind.BRANCH:
+    case VersionKind.TAG:
+      return name;
+  }
 }
 
 function VersionGroup({ title, children }: { title: string; children: ReactNode }) {

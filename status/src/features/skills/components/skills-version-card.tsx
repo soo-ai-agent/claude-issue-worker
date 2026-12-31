@@ -1,4 +1,3 @@
-// 「저장소」 화면의 버전 카드. 저장된 버전과 최신 커밋을 견줘 보이고, 최신으로 올리거나 고정한다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -9,12 +8,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { skillChangesOptions } from "@/features/skills/api/shared-skills";
 import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { getVersionKind } from "@/features/skills/utils/skill-source";
+import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import { type SkillsRepository, VersionKind } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
 
-// 기본 브랜치를 따라가고 있으면 고정하고, 아니면 최신으로 올린다. 하는 일은 같고 부르는 말만 다르다
 const PIN_TEXTS = {
   button: "최신 커밋으로 고정하기",
   confirmTitle: "스킬을 최신 커밋으로 고정할까요?",
@@ -28,7 +26,6 @@ const UPGRADE_TEXTS = {
 
 interface SkillsVersionCardProps {
   repo: string;
-  // 설정에 적은 버전. 빈 글자면 기본 브랜치를 따라간다
   pinnedRef: string;
   skillsRepository: SkillsRepository;
 }
@@ -41,20 +38,20 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const defaultBranch = repository.default_branch;
   const branches = versionsQuery.data?.branches ?? [];
   const tags = versionsQuery.data?.tags ?? [];
-  const kind = getVersionKind(pinnedRef, defaultBranch, branches, tags);
-  const followsDefault = kind === VersionKind.DEFAULT;
-  const followsBranch = kind === VersionKind.BRANCH;
-  const isPinnedToLatest = !followsDefault && pinnedRef === headSha;
-  // 목록을 받기 전에는 적힌 이름이 브랜치인지 태그인지 모른다
-  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
+  const tagNames = tags.map((tag) => tag.name);
+  const kind = getVersionKind(pinnedRef, defaultBranch, branches, tagNames);
+  const isFollowingDefault = kind === VersionKind.DEFAULT;
+  const isFollowingBranch = kind === VersionKind.BRANCH;
+  const isPinnedToLatest = !isFollowingDefault && isPinnedToCommit(pinnedRef, headSha, tags);
+  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.data === undefined;
   const isUpgradeOff = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
-  const texts = followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
+  const texts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
   function closeConfirm() {
     setIsConfirming(false);
   }
 
-  function upgrade() {
+  function saveLatestVersion() {
     save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: closeConfirm });
   }
 
@@ -62,11 +59,13 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
     <section className={styles.card}>
       <div className={styles.cardHead}>
         <h3>저장된 버전</h3>
-        <VersionBadge
-          followsBranch={followsBranch}
-          isLatest={followsDefault || isPinnedToLatest}
-          hasCommits={headSha !== ""}
-        />
+        {!isKindUnknown && (
+          <VersionBadge
+            isFollowingBranch={isFollowingBranch}
+            isLatest={isFollowingDefault || isPinnedToLatest}
+            hasCommits={headSha !== ""}
+          />
+        )}
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
@@ -76,14 +75,14 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         </dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>
-      {followsBranch ? (
+      {isFollowingBranch ? (
         <p className={styles.description}>
           <span className="data">{pinnedRef}</span> 브랜치가 바뀌면 다음 실행부터 따라가요.
         </p>
       ) : (
         <div className={styles.row}>
           <Button
-            data-variant={followsDefault ? undefined : "primary"}
+            data-variant={isFollowingDefault ? undefined : "primary"}
             disabled={isUpgradeOff}
             onClick={() => setIsConfirming(true)}
           >
@@ -94,6 +93,9 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
           </span>
         </div>
       )}
+      {isKindUnknown && versionsQuery.isLoadingError && (
+        <QueryErrorNotice error={versionsQuery.error} />
+      )}
       {save.isError && <QueryErrorNotice error={save.error} />}
       {isConfirming && (
         <ConfirmDialog
@@ -101,9 +103,9 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
           confirmLabel={texts.confirmLabel}
           isPending={save.isPending}
           onClose={closeConfirm}
-          onConfirm={upgrade}
+          onConfirm={saveLatestVersion}
         >
-          {followsDefault ? (
+          {isFollowingDefault ? (
             <p>
               지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을
               계속 써요.
@@ -122,13 +124,13 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
 }
 
 interface VersionBadgeProps {
-  followsBranch: boolean;
+  isFollowingBranch: boolean;
   isLatest: boolean;
   hasCommits: boolean;
 }
 
-function VersionBadge({ followsBranch, isLatest, hasCommits }: VersionBadgeProps) {
-  if (followsBranch) {
+function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeProps) {
+  if (isFollowingBranch) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
   if (!hasCommits) {
@@ -147,7 +149,6 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
   return kind === VersionKind.COMMIT ? pinnedRef.slice(0, 7) : pinnedRef;
 }
 
-// 지금 버전과 최신 사이에 바뀐 스킬 파일
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }) {
   const changesQuery = useQuery(skillChangesOptions(repo, base, head));
   if (changesQuery.isPending) {

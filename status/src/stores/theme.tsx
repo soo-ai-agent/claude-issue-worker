@@ -1,7 +1,6 @@
-// 고른 화면 테마(시스템, 밝게, 어둡게)를 기억하고, 화면 전체에 그 색을 입힌다
 import { createContext, type ReactNode, useContext, useState, useSyncExternalStore } from "react";
 
-import { readStored, removeStored, writeStored } from "@/lib/storage";
+import { loadStoredText, saveStoredText } from "@/lib/storage";
 import { DARK_QUERY, getScreenTheme, ThemeMode } from "@/lib/theme";
 import styles from "./theme.module.css";
 
@@ -16,17 +15,12 @@ const ThemeContext = createContext<Theme | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState(readSavedMode);
-  // 컴퓨터의 어두운 화면 설정. 화면을 보는 동안 바뀌면 바로 따라간다
-  const prefersDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
-  const theme = getScreenTheme(mode, prefersDark);
+  const isSystemDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
+  const theme = getScreenTheme(mode, isSystemDark);
 
   function changeMode(newMode: ThemeMode) {
     setMode(newMode);
-    if (newMode === ThemeMode.SYSTEM) {
-      removeStored(THEME_KEY);
-    } else {
-      writeStored(THEME_KEY, newMode);
-    }
+    saveStoredText(THEME_KEY, newMode === ThemeMode.SYSTEM ? "" : newMode);
   }
 
   return (
@@ -47,7 +41,7 @@ export function useTheme(): Theme {
 }
 
 function readSavedMode(): ThemeMode {
-  const saved = readStored(THEME_KEY);
+  const saved = loadStoredText(THEME_KEY);
   if (saved === ThemeMode.LIGHT || saved === ThemeMode.DARK) {
     return saved;
   }

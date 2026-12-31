@@ -1,7 +1,5 @@
-// 회차별 점수를 잇는 선 그래프. 종합 점수와 평가 항목마다 선이 하나다
 import { EmptyState } from "@/components/ui/empty-state";
 import {
-  type Point,
   RATIO_RANGE,
   makeLinePath,
   makeLinePoints,
@@ -12,15 +10,14 @@ import { CRITERION_LABELS, makeValueText } from "@/features/eval/utils/eval";
 import { getFullTimeText } from "@/utils/time";
 import styles from "./trend-chart.module.css";
 import { type EvalPoint, MetricUnit } from "@/features/eval/types";
+import type { Point } from "@/types/shared";
 
 const WIDTH = 520;
 const HEIGHT = 200;
-// 선을 그리는 자리의 너비. 나머지 오른쪽에는 선의 이름을 적는다
 const PLOT_WIDTH = 400;
 const INSET = 10;
 const AXIS_LABEL_WIDTH = 36;
 const LABEL_GAP = 18;
-// 0%, 50%, 100% 자리의 가로 눈금
 const GRID = [0, 0.5, 1];
 const MAX_LABELED_POINTS = 5;
 
@@ -29,7 +26,6 @@ interface TrendLine {
   label: string;
   values: (number | null)[];
   points: (Point | null)[];
-  // 마지막 회차의 점. 값이 없으면 null
   end: Point | null;
 }
 
@@ -48,11 +44,7 @@ export function TrendChart({ points }: { points: EvalPoint[] }) {
     lines.map((line) => line.end?.y ?? HEIGHT),
     LABEL_GAP,
   );
-  // 회차마다의 가로 자리
-  const gap = (PLOT_WIDTH - INSET * 2) / (points.length - 1);
-  const xs = points.map((_point, index) => INSET + gap * index);
-  // 마우스를 올리면 그 회차의 값을 보이는 자리의 너비
-  const columnWidth = xs[1] - xs[0];
+  const columnWidth = (PLOT_WIDTH - INSET * 2) / (points.length - 1);
   return (
     <figure className={styles.figure}>
       <ul className={styles.legend} aria-hidden="true">
@@ -83,36 +75,16 @@ export function TrendChart({ points }: { points: EvalPoint[] }) {
         {lines.map((line, index) => (
           <LineEnd key={line.key} line={line} labelY={labelYs[index]} />
         ))}
-        {points.map((point, index) => {
-          const x = xs[index];
-          return (
-            <g key={`${point.sha}-${index}`} className={styles.column}>
-              <rect
-                className={styles.hit}
-                x={x - columnWidth / 2}
-                y={0}
-                width={columnWidth}
-                height={HEIGHT}
-              />
-              <line className={styles.crosshair} x1={x} x2={x} y1={INSET} y2={HEIGHT - INSET} />
-              <title>{makePointTitle(point, lines, index)}</title>
-            </g>
-          );
-        })}
-        {points.map(
-          (point, index) =>
-            hasCommitLabel(index, points.length) && (
-              <text
-                key={`${point.sha}-${index}-x`}
-                className={styles.tick}
-                x={xs[index]}
-                y={HEIGHT + 16}
-                textAnchor={getCommitLabelAnchor(index, points.length)}
-              >
-                {point.sha.slice(0, 7)}
-              </text>
-            ),
-        )}
+        {points.map((point, index) => (
+          <TrendColumn
+            key={`${point.sha}-${index}`}
+            commit={point.sha.slice(0, 7)}
+            title={makePointTitle(point, lines, index)}
+            index={index}
+            count={points.length}
+            width={columnWidth}
+          />
+        ))}
       </svg>
     </figure>
   );
@@ -151,7 +123,6 @@ function GridLine({ value }: { value: number }) {
   );
 }
 
-// 선 끝의 점과, 그 오른쪽의 이름과 마지막 값
 function LineEnd({ line, labelY }: { line: TrendLine; labelY: number }) {
   if (line.end === null) {
     return null;
@@ -168,7 +139,37 @@ function LineEnd({ line, labelY }: { line: TrendLine; labelY: number }) {
   );
 }
 
-// 마우스를 올리면 보이는 글. 첫 줄은 커밋과 시각, 다음 줄부터 선마다의 값이다
+interface TrendColumnProps {
+  commit: string;
+  title: string;
+  index: number;
+  count: number;
+  width: number;
+}
+
+function TrendColumn({ commit, title, index, count, width }: TrendColumnProps) {
+  const x = INSET + width * index;
+  return (
+    <>
+      <g className={styles.column}>
+        <rect className={styles.hit} x={x - width / 2} y={0} width={width} height={HEIGHT} />
+        <line className={styles.crosshair} x1={x} x2={x} y1={INSET} y2={HEIGHT - INSET} />
+        <title>{title}</title>
+      </g>
+      {hasCommitLabel(index, count) && (
+        <text
+          className={styles.tick}
+          x={x}
+          y={HEIGHT + 16}
+          textAnchor={getCommitLabelAnchor(index, count)}
+        >
+          {commit}
+        </text>
+      )}
+    </>
+  );
+}
+
 function makePointTitle(point: EvalPoint, lines: TrendLine[], index: number): string {
   const heading = `${point.sha.slice(0, 7)} · ${getFullTimeText(point.at)}`;
   const values = lines.map(
@@ -177,7 +178,6 @@ function makePointTitle(point: EvalPoint, lines: TrendLine[], index: number): st
   return [heading, ...values].join("\n");
 }
 
-// 회차가 많으면 글자가 겹쳐서 처음과 끝에만 커밋을 적는다
 function hasCommitLabel(index: number, count: number): boolean {
   return count <= MAX_LABELED_POINTS || index === 0 || index === count - 1;
 }

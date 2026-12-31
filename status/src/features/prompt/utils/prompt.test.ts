@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import {
   addPromptOptions,
-  describeOptions,
+  makeOptionsText,
   findCalledSkills,
   readPromptOptions,
 } from "@/features/prompt/utils/prompt-options";
@@ -17,7 +17,6 @@ import {
 test("고른 것을 붙인 글을 다시 읽으면 글과 고른 것으로 나뉜다", () => {
   const options = { model: "opus", effort: "", skills: ["review", "commit"] };
   const sent = addPromptOptions("고쳐 줘", options);
-  // 엔진(shared/request-options.sh)이 읽는 모양이다
   expect(sent).toBe(
     "고쳐 줘\n\n<!-- claude-options model=opus effort=default skills=review,commit -->",
   );
@@ -32,10 +31,10 @@ test("줄 맨 앞에 적은 있는 스킬만 부른 것으로 센다", () => {
 });
 
 test("고른 것을 한 줄로 적는다", () => {
-  expect(describeOptions({ model: "opus", effort: "high", skills: ["a"] })).toBe(
+  expect(makeOptionsText({ model: "opus", effort: "high", skills: ["a"] })).toBe(
     "opus · 노력 높음 · /a",
   );
-  expect(describeOptions({ model: "", effort: "", skills: [] })).toBe("");
+  expect(makeOptionsText({ model: "", effort: "", skills: [] })).toBe("");
 });
 
 test("줄 맨 앞의 / 낱말만 목록을 띄우고, 고르면 그 낱말만 바뀐다", () => {

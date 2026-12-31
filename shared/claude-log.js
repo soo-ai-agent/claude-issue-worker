@@ -1,6 +1,5 @@
-// 이 파일이 하는 일: Claude 의 출력(stream-json)을 받아, 한 일을 한 줄씩 짧게 찍는다
 const readline = require("readline");
-const { hasFailedSubtype, isFailedResult } = require("./claude-limit");
+const { hasFailedSubtype, isFailedResult } = require("./claude-events");
 
 const RUNNER_PATH = /\/home\/runner\/work\/[^/\s"'`\\]+\/[^/\s"'`\\]+\//g; // /home/runner/work/shop/shop/
 const INPUT_NAMES_TO_SHOW = ["file_path", "path", "command", "pattern", "description"];

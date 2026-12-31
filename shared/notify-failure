@@ -1,5 +1,4 @@
 #!/bin/bash
-# 역할이 실패하거나 취소되면 이슈나 PR 에 알린다. 쓰기: notify-failure <work|test|review>
 . "$(dirname "$0")/lib.sh"
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN
 
@@ -16,7 +15,6 @@ main() {
   esac
 }
 
-# 알릴 이슈나 PR 이 없거나, 역할이 멈추면서 이미 알렸으면(halt_pr) 조용히 끝낸다
 finish_if_nothing_to_tell() {
   local number="$1"
   if [ -z "$number" ] || [ -f /tmp/pr-was-told ]; then
@@ -24,7 +22,6 @@ finish_if_nothing_to_tell() {
   fi
 }
 
-# 일꾼은 이슈에서 시작했으면 이슈에, 재작업이면 PR 에 알린다
 tell_work_failed() {
   local number="$CLAUDE_CONTEXT_NUMBER" ask
   finish_if_nothing_to_tell "$number"
@@ -33,7 +30,7 @@ tell_work_failed() {
     set_step_label "$number" claude-halted
   else
     ask="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
-    github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
+    call_github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
   fi
   write_failure_comment "$number" "작업이 끝까지 가지 못했어요." "$ask"
   echo "실패 알림 남김: #${number}" >&2
@@ -59,11 +56,10 @@ write_failure_comment() {
   write_comment "$number" /tmp/fail-note.md
 }
 
-# 실패한 단계 이름과 Claude 가 마지막으로 한 일
 print_failure_reason() {
   local failed_steps=""
   if [ -n "$GITHUB_RUN_ID" ]; then
-    failed_steps=$(github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
+    failed_steps=$(call_github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
       | node "$SHARED_DIR/print-failed-steps.js" 2>/dev/null)
   fi
   if [ -n "$failed_steps" ]; then

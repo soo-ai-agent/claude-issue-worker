@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
 
-import { PersonAction, findPersonGuide } from "./person";
-import { type PersonLink, findFirstPersonLink, makePersonLinks } from "./person-links";
+import { findPersonGuide } from "./person";
+import { PersonAction } from "./person-guide-text";
+import {
+  type PersonLink,
+  findFirstPersonLink,
+  makeIssuePersonLinks,
+  makePersonLinks,
+} from "./person-links";
 import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
 
@@ -16,21 +22,21 @@ const WHY: Comment = {
   author_association: "OWNER",
 };
 
-function labels(why: Comment | null | undefined): string[] {
-  return makePersonLinks(ACTIONS, 7, why).map((link) => link.label);
+function labels(links: PersonLink[]): string[] {
+  return links.map((link) => link.label);
 }
 
 test("목록에서는 이유 보기를, 이슈 화면에서는 이유가 없을 때만 역할별 기록을 둔다", () => {
-  expect(labels(undefined)).toEqual(["이유 보기", "코멘트 남기기"]);
-  expect(labels(null)).toEqual(["역할별 기록 보기", "코멘트 남기기"]);
-  expect(labels(WHY)).toEqual(["코멘트 남기기"]);
+  expect(labels(makePersonLinks(ACTIONS, 7))).toEqual(["이유 보기", "코멘트 남기기"]);
+  expect(labels(makeIssuePersonLinks(ACTIONS, 7, null))).toEqual([
+    "역할별 기록 보기",
+    "코멘트 남기기",
+  ]);
+  expect(labels(makeIssuePersonLinks(ACTIONS, 7, WHY))).toEqual(["코멘트 남기기"]);
 });
 
 test("코멘트 링크만 코멘트 칸으로 간다는 표시를 넘긴다", () => {
-  expect(makePersonLinks(ACTIONS, 7, undefined).map((link) => link.state !== null)).toEqual([
-    false,
-    true,
-  ]);
+  expect(makePersonLinks(ACTIONS, 7).map((link) => link.state !== null)).toEqual([false, true]);
 });
 
 function firstLink(cause: PersonCause): PersonLink | null {
@@ -52,12 +58,10 @@ test("목록의 버튼은 첫 행동 하나이고, 그 자리에서 누르는 �
     path: "/issues/7/overview",
     state: { toComment: true },
   });
-  // 첫 행동이 「테스트와 리뷰 다시 돌리기」다
   expect(firstLink(PersonCause.NEXT_FAILED)).toEqual({
     label: "할 일 보기",
     path: "/issues/7/overview",
     state: null,
   });
-  // 답을 남기고 기다리는 이슈는 할 일이 없다
   expect(firstLink(PersonCause.REPLIED)).toBeNull();
 });

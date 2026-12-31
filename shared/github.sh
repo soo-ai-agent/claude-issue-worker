@@ -1,6 +1,4 @@
-# GitHub 에 요청을 보낸다. 코멘트, 단계 라벨, 계약 문서 받기
-
-github_api() {
+call_github_api() {
   local method="$1" path="$2"
   shift 2
   curl -s --fail-with-body --request "$method" \
@@ -16,25 +14,36 @@ print_comment_json() {
 write_comment() {
   local issue_or_pr_number="$1" text_file="$2"
   print_comment_json "$text_file" \
-    | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
+    | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
 }
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
 
-# PR 에는 단계 라벨을 하나만 남긴다
 set_step_label() {
   local pr_number="$1" new_label="$2" old_label
   for old_label in $STEP_LABELS; do
     if [ "$old_label" != "$new_label" ]; then
-      github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
+      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
     fi
   done
-  if ! github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then
+  if ! call_github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then
     echo "⚠ 단계 라벨을 붙이지 못했어요 — ${new_label}" >&2
   fi
 }
 
-# 여러 저장소가 함께 지키는 계약 문서를 다른 저장소(CLAUDE_CONTRACT_PROJECT)에서 받는다
+push_branch() {
+  local branch="$1" push_count=0
+  until git push -q origin "HEAD:refs/heads/${branch}"; do
+    push_count=$((push_count + 1))
+    if [ "$push_count" -ge 3 ]; then
+      return 1
+    fi
+    if ! git pull -q --rebase origin "$branch"; then
+      git rebase --abort 2>/dev/null
+    fi
+  done
+}
+
 download_contract() {
   if [ -z "$CLAUDE_CONTRACT_PROJECT" ]; then
     return 0

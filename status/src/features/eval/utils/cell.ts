@@ -1,4 +1,3 @@
-// 사례 표의 칸 하나를 글로 적는다
 import { getGrade } from "@/features/eval/utils/compare";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
 import {
@@ -16,15 +15,14 @@ const GRADE_LABELS: Record<Grade, string> = {
 };
 
 export function getColumnLabel(column: MatrixColumn): string {
-  return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
+  return column.kind === ColumnKind.CRITERION ? getCriterionLabel(column.name) : column.name;
 }
 
-// 표에 적는 짧은 글. 예: 「통과」, 「2/3」, 「S」
 export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "";
   }
-  if (column.kind === ColumnKind.AXIS) {
+  if (column.kind === ColumnKind.CRITERION) {
     return getGrade(value);
   }
   if (value === 1) {
@@ -36,7 +34,6 @@ export function makeCellText(column: MatrixColumn, value: number | null, runs: n
   return `${Math.round(value * runs)}/${runs}`;
 }
 
-// 옆 창에 적는 긴 글. 예: 「통과」, 「2/3」, 「강함 85점」
 export function makeCellDetailText(
   column: MatrixColumn,
   value: number | null,
@@ -45,22 +42,21 @@ export function makeCellDetailText(
   if (value === null) {
     return "없음";
   }
-  if (column.kind === ColumnKind.AXIS) {
+  if (column.kind === ColumnKind.CRITERION) {
     return `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`;
   }
   return makeCellText(column, value, runs);
 }
 
-// 마우스를 올리면 보이는 글. 예: 「detect-bug · 기준 통과 → 후보 실패」
 export function makeCellTitle(cell: MatrixCell): string {
   const label = getColumnLabel(cell.column);
-  const now = makeCellDetailText(cell.column, cell.now, cell.runs);
+  const candidate = makeCellDetailText(cell.column, cell.candidate, cell.runs);
   if (cell.change === CellChange.NEW) {
-    return `${label} · ${now} (기준 결과에 없던 칸)`;
+    return `${label} · ${candidate} (기준 결과에 없던 칸)`;
   }
   if (cell.change === CellChange.SAME) {
-    return `${label} · ${now}`;
+    return `${label} · ${candidate}`;
   }
-  const before = makeCellDetailText(cell.column, cell.before, cell.runs);
-  return `${label} · 기준 ${before} → 후보 ${now}`;
+  const baseline = makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns);
+  return `${label} · 기준 ${baseline} → 후보 ${candidate}`;
 }

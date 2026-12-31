@@ -1,10 +1,9 @@
-// 테스터가 낸 import 표(누가 누구를 가져다 쓰는지)를 읽는다. 모양이 하나라도 다르면 통째로 버린다
-import type { ImportGraph } from "@/features/impact/types";
+import type { FileIndex, ImportGraph } from "@/features/impact/types";
+import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
 // 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다
 const MAX_FILES = 20000;
 const MAX_PATH_LENGTH = 200;
-const SHA = /^[0-9a-f]{40}$/;
 
 export function parseImportGraph(text: string): ImportGraph | null {
   try {
@@ -14,13 +13,13 @@ export function parseImportGraph(text: string): ImportGraph | null {
   }
 }
 
-export function readImportGraph(value: unknown): ImportGraph | null {
+function readImportGraph(value: unknown): ImportGraph | null {
   if (!isObject(value) || value.version !== 1) {
     return null;
   }
   const { sha, scanned, files, importers, tests, ambient, unresolved } = value;
   const { hidden, brokenConfigs, unparsed } = value;
-  if (typeof sha !== "string" || !SHA.test(sha) || !isCount(scanned)) {
+  if (!isSha(sha) || !isCount(scanned)) {
     return null;
   }
   if (value.tooLarge === true) {
@@ -70,14 +69,6 @@ function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
   };
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
 function hasNoRepeats(list: unknown[]): boolean {
   return new Set(list).size === list.length;
 }
@@ -95,12 +86,11 @@ function isFilePath(value: unknown): boolean {
   return typeof value === "string" && value !== "" && value.length <= MAX_PATH_LENGTH;
 }
 
-// 표는 파일을 이름 대신 files 목록의 몇 번째인지(index)로 적는다
 function isIndex(value: unknown, fileCount: number): boolean {
   return isCount(value) && value < fileCount;
 }
 
-function isIndexList(value: unknown, fileCount: number): value is number[] {
+function isIndexList(value: unknown, fileCount: number): value is FileIndex[] {
   return (
     Array.isArray(value) &&
     value.length <= fileCount &&
@@ -109,8 +99,7 @@ function isIndexList(value: unknown, fileCount: number): value is number[] {
   );
 }
 
-// 파일마다 그 파일을 가져다 쓰는 파일의 목록. 예: [[2, 3], [], [1]]
-function isImporterTable(value: unknown, fileCount: number): value is number[][] {
+function isImporterTable(value: unknown, fileCount: number): value is FileIndex[][] {
   return (
     Array.isArray(value) &&
     value.length === fileCount &&
@@ -118,8 +107,7 @@ function isImporterTable(value: unknown, fileCount: number): value is number[][]
   );
 }
 
-// 파일과 그 파일에서 풀지 못한 import 의 수. 예: [[1, 2], [3, 1]]
-function isUnresolvedTable(value: unknown, fileCount: number): value is [number, number][] {
+function isUnresolvedTable(value: unknown, fileCount: number): value is [FileIndex, number][] {
   return (
     Array.isArray(value) &&
     value.length <= fileCount &&

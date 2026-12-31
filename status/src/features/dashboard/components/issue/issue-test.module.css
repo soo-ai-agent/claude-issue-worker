@@ -1,11 +1,9 @@
-/* 실패한 테스트, 가장 최근 결과, 접어 둔 앞선 결과를 같은 간격으로 쌓는다 */
 .results {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-/* 가장 최근 결과에서 실패한 테스트. 이름 한 줄, 그 아래 기대한 것과 실제로 나온 것 한 줄 */
 .failedTests {
   composes: data from global;
   display: flex;
@@ -22,12 +20,10 @@
   margin: 0;
 }
 
-/* 접어 둔 앞선 결과. 펴면 카드끼리 위와 같은 간격으로 띄운다 */
 .earlier > * + * {
   margin-top: var(--space-2);
 }
 
-/* 결과 아래, 테스터가 올린 커밋을 보러 가는 한 줄 */
 .more {
   margin: var(--space-3) 0 0;
   color: var(--ink-3);

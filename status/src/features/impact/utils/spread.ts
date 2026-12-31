@@ -1,5 +1,5 @@
-// 고친 파일에서 시작해, 그것을 가져다 쓰는 파일을 한 단계씩 바깥으로 따라간다
 import {
+  type FileIndex,
   ImpactCoverage,
   type ImpactHop,
   type ImportGraph,
@@ -16,11 +16,11 @@ const DOCUMENT_FILE = /\.(md|txt)$/i;
 const CONFIG_FILE = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
-  const indexByPath = new Map<string, number>();
+  const indexByPath = new Map<string, FileIndex>();
   graph.files.forEach((path, index) => indexByPath.set(path, index));
 
   const startPaths: string[] = [];
-  const startIndexes: number[] = [];
+  const startIndexes: FileIndex[] = [];
   const unknownPaths: string[] = [];
   for (const path of new Set(paths)) {
     const index = indexByPath.get(path);
@@ -52,7 +52,7 @@ export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
   };
 }
 
-function findFilesByHop(graph: ImportGraph, startIndexes: number[]): SpreadFile[][] {
+function findFilesByHop(graph: ImportGraph, startIndexes: FileIndex[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
   const seen = new Set(startIndexes);
   let viaByIndex = findImporters(graph, startIndexes, seen);
@@ -76,9 +76,8 @@ function findFilesByHop(graph: ImportGraph, startIndexes: number[]): SpreadFile[
   return filesByHop;
 }
 
-// 아직 보지 않은 파일 가운데 indexes 의 파일을 가져다 쓰는 것과, 어느 파일을 거쳐 닿았는지(via)
-function findImporters(graph: ImportGraph, indexes: number[], seen: Set<number>) {
-  const viaByIndex = new Map<number, number>();
+function findImporters(graph: ImportGraph, indexes: FileIndex[], seen: Set<FileIndex>) {
+  const viaByIndex = new Map<FileIndex, FileIndex>();
   for (const index of indexes) {
     for (const importer of graph.importers[index]) {
       if (!seen.has(importer) && !viaByIndex.has(importer)) {
@@ -101,7 +100,6 @@ function countTests(files: SpreadFile[]): number {
   return files.filter((file) => file.test).length;
 }
 
-// 고친 파일 때문에 영향 범위가 빠졌을 수 있는 까닭
 function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths: string[]) {
   const globalPaths = new Set([...graph.ambient].map((index) => graph.files[index]));
   const unknownCode = unknownPaths.filter((path) => CODE_FILE.test(path));
@@ -137,7 +135,6 @@ function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths:
   return reasons;
 }
 
-// 표를 온전히 만들지 못해 영향 범위가 빠졌을 수 있는 까닭
 function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>) {
   const unresolvedCount = countUnresolved(graph, reachedPaths);
   const reasons: string[] = [];

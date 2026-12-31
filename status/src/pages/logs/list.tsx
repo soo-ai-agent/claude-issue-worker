@@ -1,4 +1,3 @@
-// 「로그」 화면. 역할이나 대상(이슈, PR, 작업 공간)으로 걸러 실행마다 한 줄씩 보여 준다
 import { Link, useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -11,14 +10,12 @@ import { getTargetLabel, parseTargetKey } from "@/features/logs/utils/log-target
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 
 export function LogListRoute() {
-  // 거르는 조건은 주소에 적는다. 예: /logs?role=work&target=issue%2317
   const [searchParams] = useSearchParams();
   const roleKey = searchParams.get("role");
   const role = ROLES.find((found) => found.key === roleKey);
-  const showPeriodic = searchParams.get("periodic") === "1";
+  const isPeriodicShown = searchParams.get("periodic") === "1";
   const target = parseTargetKey(searchParams.get("target"));
 
-  // 역할을 바꿔도 대상으로 거른 조건은 그대로 둔다
   const allMenu: SubMenuItem = {
     to: makeNextSearch(searchParams, "role", null),
     label: "전체",
@@ -36,11 +33,11 @@ export function LogListRoute() {
       <SubMenu items={[allMenu, ...roleMenus]} label="역할" />
       {role === undefined ? (
         <p className={styles.hint}>
-          {showPeriodic
+          {isPeriodicShown
             ? "착수·지켜보기·정리를 「주기 점검」으로 묶었어요. "
             : "착수·지켜보기·정리는 숨겼어요. "}
-          <Link to={makeNextSearch(searchParams, "periodic", showPeriodic ? null : "1")}>
-            {showPeriodic ? "숨기기" : "함께 보기"}
+          <Link to={makeNextSearch(searchParams, "periodic", isPeriodicShown ? null : "1")}>
+            {isPeriodicShown ? "숨기기" : "함께 보기"}
           </Link>
         </p>
       ) : (
@@ -54,7 +51,7 @@ export function LogListRoute() {
           <Link to={makeNextSearch(searchParams, "target", null)}>모두 보기</Link>
         </p>
       )}
-      <LogList role={role} showPeriodic={showPeriodic} target={target} />
+      <LogList role={role} isPeriodicShown={isPeriodicShown} target={target} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
-// 코드 수정 요청을 이슈 코멘트로 쓰고, 코멘트에서 다시 읽는다
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { Comment } from "@/types/github";
+import { CommentStart, isReply } from "@/utils/comment-kind";
 import type { LineRange } from "@/utils/line-range";
 
 // 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
@@ -59,7 +59,6 @@ interface ShortCode {
   removedLineCount: number;
 }
 
-// 긴 코드는 앞뒤만 남기고 가운데를 줄인다
 export function makeShortCode(
   lines: string[],
   maxLength: number = SHORT_CODE_MAX_LENGTH,
@@ -97,10 +96,13 @@ function cutText(text: string, max: number): string {
   return HALF_EMOJI_AT_END.test(cut) ? cut.slice(0, -1) : cut;
 }
 
+const BACKTICKS = /`+/g;
+const BLANKS = /\s+/g;
+
 // 코드 안의 백틱이 코드 블록을 먼저 닫지 못하게 더 길게 친다.
 function makeFence(body: string, minLength: number): string {
   let length = minLength;
-  for (const [backticks] of body.matchAll(/`+/g)) {
+  for (const [backticks] of body.matchAll(BACKTICKS)) {
     length = Math.max(length, backticks.length + 1);
   }
   return "`".repeat(length);
@@ -112,7 +114,7 @@ function breakCommentMarks(text: string): string {
 }
 
 function makeInlineCode(text: string): string {
-  const oneLine = breakCommentMarks(text.replace(/\s+/g, " "));
+  const oneLine = breakCommentMarks(text.replace(BLANKS, " "));
   const fence = makeFence(oneLine, 1);
   return `${fence}${oneLine}${fence}`;
 }
@@ -126,19 +128,14 @@ interface SentCodeRequest {
   hasStartAfter: boolean;
 }
 
-// 저장소를 고칠 수 없는 사람이 같은 모양으로 쓴 코멘트를 거른다. 엔진도 이런 코멘트는 읽지 않는다.
-const TRUSTED_ASSOCIATIONS = ["OWNER", "MEMBER", "COLLABORATOR"];
-const START_COMMENT_START = "🤖 착수했어요";
-
-// 코멘트에서 보낸 요청만 골라 최근 것부터 돌려준다
 export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
   const lastStartIndex = comments.findLastIndex((comment) =>
-    comment.body.startsWith(START_COMMENT_START),
+    comment.body.startsWith(CommentStart.DISPATCH),
   );
   const requests: SentCodeRequest[] = [];
-  comments.forEach((comment, index) => {
+  for (const [index, comment] of comments.entries()) {
     const request = parseCodeRequest(comment.body);
-    if (request !== null && TRUSTED_ASSOCIATIONS.includes(comment.author_association)) {
+    if (request !== null && isReply(comment)) {
       requests.push({
         ...request,
         createdAt: comment.created_at,
@@ -146,8 +143,8 @@ export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
         hasStartAfter: index < lastStartIndex,
       });
     }
-  });
-  return requests.reverse();
+  }
+  return requests.toReversed();
 }
 
 // 예: "- 파일: `src/cart.js`" 에서 "src/cart.js". 경로에 백틱이 있으면 더 긴 백틱으로 감싼다
@@ -162,7 +159,6 @@ interface ParsedCodeRequest {
   text: string;
 }
 
-// buildCodeRequest 가 쓴 모양이 아니면 null
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   const { text } = readPromptOptions(body.replaceAll("\r\n", "\n"));
   const lines = text.split("\n");

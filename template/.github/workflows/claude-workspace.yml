@@ -1,6 +1,4 @@
-# 대화로 작업 — 대시보드의 「대화로 작업」 화면이 이 워크플로를 띄워요. 이슈 없이 요청 하나를 처리해요.
-#   Claude 는 등록한 작업의 브랜치에 커밋을 올리고, 대화는 claude-workspace 브랜치에 남겨요. PR 은 만들지 않아요.
-#   파일 이름을 바꾸면 대시보드가 찾지 못해요. 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+# 파일 이름을 바꾸면 대시보드가 찾지 못해요. 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
 name: claude-workspace
 # 대시보드가 어느 대화의 실행인지 이 이름으로 찾아요

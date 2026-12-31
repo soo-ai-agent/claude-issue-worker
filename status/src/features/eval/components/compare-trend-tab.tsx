@@ -1,4 +1,3 @@
-// 「추이」 탭. 커밋마다 매긴 점수를 선 그래프와 표로 보인다
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
@@ -28,7 +27,6 @@ export function CompareTrendTab({
   baselineSource,
   history,
 }: CompareTrendTabProps) {
-  // 모든 회차의 조건이 같으면 표에 조건 칸을 두지 않는다. 후보의 조건과 다를 때만 표 위에 적는다
   const sharedCondition = findSharedCondition(history);
   const hasOtherCondition =
     sharedCondition !== null && sharedCondition !== makeConditionText(candidate);
@@ -74,7 +72,6 @@ function makeConditionText(point: EvalPoint): string {
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
 }
 
-// 회차마다 조건이 다르거나 회차가 없으면 null
 function findSharedCondition(history: EvalPoint[]): string | null {
   const conditions = new Set(history.map(makeConditionText));
   return conditions.size === 1 ? [...conditions][0] : null;
@@ -92,16 +89,20 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
       <table className={tableStyles.table} aria-label="회차별 점수">
         <thead>
           <tr>
-            <th>커밋</th>
-            <th>때</th>
+            <th scope="col">커밋</th>
+            <th scope="col">때</th>
             {CRITERIA.map((criterion) => (
-              <th key={criterion} className={styles.num}>
+              <th key={criterion} scope="col" className={styles.num}>
                 {CRITERION_LABELS[criterion]}
               </th>
             ))}
-            <th className={styles.num}>종합 점수</th>
-            {hasConditionColumn && <th>조건</th>}
-            <th className={styles.num}>비용</th>
+            <th scope="col" className={styles.num}>
+              종합 점수
+            </th>
+            {hasConditionColumn && <th scope="col">조건</th>}
+            <th scope="col" className={styles.num}>
+              비용
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -121,7 +122,6 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
 
 interface HistoryRowProps {
   point: EvalPoint;
-  // 바로 앞 회차. 첫 회차에는 없다
   before: EvalPoint | undefined;
   hasConditionColumn: boolean;
 }
@@ -170,7 +170,6 @@ function ScoreCell({ criterion, point, before }: ScoreCellProps) {
   );
 }
 
-// 올랐으면 1, 내렸으면 -1, 그대로거나 견줄 값이 없으면 0. 색을 고르는 데 쓴다
 function getChangeSign(now: number | null, before: number | null): number {
   if (now === null || before === null) {
     return 0;

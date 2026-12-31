@@ -1,15 +1,14 @@
 import { redirect } from "react-router-dom";
 
 import { TOKEN_PATH } from "@/config/paths";
-import { api } from "@/lib/api-client";
+import { getRepository } from "@/lib/github/repository";
 import { loadToken, removeToken, saveToken } from "@/lib/token";
-import type { Repository } from "@/types/github";
 
 export async function saveTokenIfValid(token: string) {
   const previousToken = loadToken();
   saveToken(token);
   try {
-    await api.get<Repository>("");
+    await getRepository();
   } catch (error) {
     if (previousToken === "") {
       removeToken();
@@ -20,7 +19,7 @@ export async function saveTokenIfValid(token: string) {
   }
 }
 
-export function requireAuth(): Response | null {
+export function checkToken(): Response | null {
   if (loadToken() === "") {
     return redirect(TOKEN_PATH);
   }

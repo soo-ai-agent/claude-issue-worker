@@ -1,4 +1,3 @@
-// 사례 하나를 자세히 보는 옆 창. 기준과 후보의 답, 칸마다의 결과, 채점 근거를 보인다
 import { type MouseEvent, type SyntheticEvent, useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,13 +6,7 @@ import { ChangedCells, FailedGraders } from "@/features/eval/components/case-rea
 import { getColumnLabel, makeCellDetailText, makeCellTitle } from "@/features/eval/utils/cell";
 import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
-import {
-  type CaseDiff,
-  CellChange,
-  ColumnKind,
-  type MatrixCell,
-  MetricUnit,
-} from "@/features/eval/types";
+import { type CaseDiff, CellChange, ColumnKind, MetricUnit } from "@/features/eval/types";
 
 interface CaseDrawerProps {
   diff: CaseDiff;
@@ -36,7 +29,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
     return () => dialog.close();
   }, []);
 
-  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+  function closeOnCancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault();
     onClose();
   }
@@ -53,7 +46,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
       ref={dialogRef}
       className={styles.drawer}
       aria-labelledby="case-drawer-title"
-      onCancel={handleCancel}
+      onCancel={closeOnCancel}
       onClick={closeOnBackdrop}
     >
       <div className={styles.body}>
@@ -77,26 +70,26 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
             닫기
           </Button>
         </header>
-        {diff.before === null && (
+        {diff.baselineCase === null && (
           <p className={styles.banner} data-change={CellChange.NEW}>
             기준 결과에 없던 사례예요
           </p>
         )}
         <Counters diff={diff} />
         <div className={styles.outputs}>
-          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.before?.output ?? ""} />
+          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.baselineCase?.output ?? ""} />
           <CaseOutput label={`후보 ${candidateLabel}의 답`} text={evalCase.output} />
         </div>
         <div className={styles.lists}>
           <CellList
             title={`채점기 결과 · ${baselineLabel} → ${candidateLabel}`}
             diff={diff}
-            kind={ColumnKind.GATE}
+            kind={ColumnKind.GRADER}
           />
           <CellList
             title={`항목별 등급 · ${baselineLabel} → ${candidateLabel}`}
             diff={diff}
-            kind={ColumnKind.AXIS}
+            kind={ColumnKind.CRITERION}
           />
         </div>
         <ChangedCells diff={diff} />
@@ -112,12 +105,12 @@ function Counters({ diff }: { diff: CaseDiff }) {
       <div>
         <dt>채점 통과</dt>
         <dd>
-          {diff.gatesPassed}/{diff.gatesTotal}
+          {diff.passedGraderCount}/{diff.graderCount}
         </dd>
       </div>
       <div>
         <dt>항목 평균</dt>
-        <dd>{makeValueText(diff.axisMean, MetricUnit.SCORE)}</dd>
+        <dd>{makeValueText(diff.criterionAverage, MetricUnit.SCORE)}</dd>
       </div>
       <div>
         <dt>회귀</dt>
@@ -157,7 +150,7 @@ interface CellListProps {
 }
 
 function CellList({ title, diff, kind }: CellListProps) {
-  const cells = diff.cells.filter((cell) => cell.column.kind === kind && cell.now !== null);
+  const cells = diff.cells.filter((cell) => cell.column.kind === kind && cell.candidate !== null);
   return (
     <div>
       <h4>{title}</h4>
@@ -171,22 +164,16 @@ function CellList({ title, diff, kind }: CellListProps) {
           >
             <span className={styles.cellName}>{getColumnLabel(cell.column)}</span>
             <span className={styles.cellValues}>
-              {cell.before === null
+              {cell.baseline === null
                 ? "-"
-                : makeCellDetailText(cell.column, cell.before, getBeforeRuns(diff, cell))}
+                : makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns)}
               <span aria-hidden="true"> → </span>
               <span className="sr-only">에서 </span>
-              <strong>{makeCellDetailText(cell.column, cell.now, cell.runs)}</strong>
+              <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
             </span>
           </li>
         ))}
       </ul>
     </div>
   );
-}
-
-// 기준을 채점할 때의 반복 횟수. 모르면 후보의 횟수를 쓴다
-function getBeforeRuns(diff: CaseDiff, cell: MatrixCell): number {
-  const grader = diff.before?.graders.find((found) => found.name === cell.column.name);
-  return grader?.runs ?? cell.runs;
 }

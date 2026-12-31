@@ -1,4 +1,3 @@
-// 「파일」 화면. 저장소의 파일을 열어 고치고 커밋으로 올린다. 예: /files?branch=develop&path=src/cart.js
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -57,7 +56,6 @@ function BranchPicker({ defaultBranch, branch }: BranchProps) {
   const options = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
 
   function openBranch(nextBranch: string) {
-    // 기본 코드의 주소에는 브랜치를 적지 않는다
     void navigate(getFilesPath(nextBranch === defaultBranch ? null : nextBranch));
   }
 

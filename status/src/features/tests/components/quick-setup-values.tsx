@@ -1,4 +1,3 @@
-// 「빠른 설정」이 채울 값을 하나씩 보여 준다. 무엇을 하는 값인지와 지금 값에서 바뀌는지도 적는다
 import type { SetupOption } from "@/features/tests/utils/setup-options";
 import {
   isSameSetting,

@@ -14,10 +14,8 @@ export interface FileTreeViewProps {
   currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
-// 파일과 폴더를 폴더 모양으로 보여 준다. 폴더는 누르면 펼쳐지고, 파일은 누르면 골라진다
 export const FileTreeView = memo(FolderList);
 
-// 폴더 안에 또 폴더가 있으면 자기 자신을 한 번 더 그린다
 function FolderList(props: FileTreeViewProps) {
   return (
     <ul className={styles.tree}>

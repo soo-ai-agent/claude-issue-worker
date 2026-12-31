@@ -1,31 +1,24 @@
-// 「빠른 설정」이 추천하는 설정을 만든다. 추천마다 검사 명령과 테스트 경로가 다르다
-import { getFileName, getFolder, isPythonTest } from "@/features/tests/utils/test-paths";
+import { getFileName, getFolderPath, isPythonTest } from "@/features/tests/utils/test-paths";
 import type { TesterValues } from "@/features/tests/utils/tester-settings";
 
 export interface SetupOption {
   id: string;
   label: string;
-  // 검사 명령이 하는 일
   commandHint: string;
-  // 저장하기 전에 알아야 할 것
   caution?: string;
   values: TesterValues;
 }
 
-// 저장소를 읽어 알아낸 것
 export interface RepoFacts {
   paths: string[];
-  // package.json 이나 pyproject.toml 의 글
   manifest: string;
   hasTestScript: boolean;
   hasDependencies: boolean;
   testPaths: string;
   noTestsNotes: string[];
-  // 지금 테스트 경로에 맞는 파일
   matchedFiles: string[];
 }
 
-// 테스트가 아직 없는 저장소에서 테스터가 새로 만들 폴더
 export const NEW_TEST_FOLDER = "tests";
 
 const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
@@ -96,7 +89,7 @@ export function makePytestOption(repo: RepoFacts): SetupOption {
   });
 }
 
-// unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다. 그런 저장소에는 추천하지 않는다
+// unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다
 export function findUnittestOption(repo: RepoFacts): SetupOption | null {
   const folder = findUnittestFolder(repo.paths);
   if (folder === null) {
@@ -114,16 +107,15 @@ export function findUnittestOption(repo: RepoFacts): SetupOption | null {
   });
 }
 
-// 테스트가 모두 들어 있는 폴더. 맨 위면 빈 글이다.
-// unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않아서, 한 폴더에 모여 있지 않으면 없다(null)
+// unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
 function findUnittestFolder(paths: string[]): string | null {
   const tests = paths.filter(isPythonTest);
   if (tests.length === 0) {
     return NEW_TEST_FOLDER;
   }
-  const folder = getFolder(tests[0]);
+  const folder = getFolderPath(tests[0]);
   const isEveryTestFound = tests.every(
-    (path) => getFolder(path) === folder && getFileName(path).startsWith("test_"),
+    (path) => getFolderPath(path) === folder && getFileName(path).startsWith("test_"),
   );
   const isKnownFolder = ["", "tests", "test"].includes(folder);
   return isKnownFolder && isEveryTestFound ? folder : null;

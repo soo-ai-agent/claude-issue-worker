@@ -1,4 +1,3 @@
-// 작업의 「변경분」 탭. 작업 브랜치가 기준 브랜치와 무엇이 다른지 파일마다 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router-dom";
 
@@ -7,23 +6,24 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { REPOSITORY } from "@/config/dashboard";
 import { getWorkspacePath } from "@/config/paths";
+import { NoBranch } from "@/features/workspace/components/no-branch";
+import { getBaseBranch } from "@/features/workspace/utils/workspace";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { changesOptions } from "@/lib/github/workspace";
 import styles from "@/features/workspace/components/workspace-changes/workspace-changes.module.css";
 import type { ChangedFile, Workspace } from "@/types/shared";
+import { getDiffLineKind } from "@/utils/diff-lines";
 
 export function WorkspaceChangesRoute() {
   const workspace = useOutletContext<Workspace>();
   const repositoryQuery = useQuery(repositoryOptions());
   const settingsQuery = useQuery(settingsFileOptions());
-  // 설정에 기준 브랜치가 없거나 설정을 읽지 못하면 저장소의 기본 브랜치와 견준다
   let baseBranch: string | null = null;
-  if (repositoryQuery.data !== undefined && !settingsQuery.isPending) {
-    baseBranch =
-      settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
+  if (repositoryQuery.data !== undefined && settingsQuery.isFetched) {
+    const defaultBranch = repositoryQuery.data.default_branch;
+    baseBranch = getBaseBranch(settingsQuery.data?.values, defaultBranch);
   }
-  // 기준 브랜치를 알기 전에는 묻지 않는다
   const changesQuery = useQuery(changesOptions(baseBranch, workspace.branch));
 
   if (repositoryQuery.isLoadingError) {
@@ -36,23 +36,8 @@ export function WorkspaceChangesRoute() {
     return <QueryLoading />;
   }
   const files = changesQuery.data;
-  // 작업 브랜치가 아직 없으면 null 이 온다
   if (files === null) {
-    return (
-      <EmptyState
-        title="아직 브랜치가 없어요."
-        description="Claude 가 첫 요청을 받을 때 만들어요."
-        action={
-          <Link
-            className="button"
-            data-variant="primary"
-            to={getWorkspacePath(workspace.name, "chat")}
-          >
-            대화 열기
-          </Link>
-        }
-      />
-    );
+    return <NoBranch workspaceName={workspace.name} />;
   }
   return (
     <>
@@ -125,7 +110,6 @@ const FILE_STATUS_LABELS: Record<string, string> = {
   changed: "고침",
 };
 
-// 파일 하나에서 바뀐 줄. 더한 줄과 뺀 줄을 색으로 가른다
 function FileChange({ file }: { file: ChangedFile }) {
   return (
     <details className={styles.file} open>
@@ -148,7 +132,7 @@ function FileChange({ file }: { file: ChangedFile }) {
       ) : (
         <pre className={styles.patch}>
           {file.patch.split("\n").map((line, index) => (
-            <span key={index} className={styles.line} data-kind={getLineKind(line)}>
+            <span key={index} className={styles.line} data-kind={getDiffLineKind(line)}>
               {line}
               {"\n"}
             </span>
@@ -159,23 +143,8 @@ function FileChange({ file }: { file: ChangedFile }) {
   );
 }
 
-// 작업 브랜치를 기준 브랜치에 넣는 PR 을 여는 GitHub 화면의 주소
 function getNewPullRequestUrl(baseBranch: string, branch: string): string {
   const base = encodeURIComponent(baseBranch);
   const head = encodeURIComponent(branch);
   return `https://github.com/${REPOSITORY}/compare/${base}...${head}?expand=1`;
-}
-
-function getLineKind(line: string): string {
-  // 몇 번째 줄부터인지 알리는 줄. 예: @@ -1,4 +1,6 @@
-  if (line.startsWith("@@")) {
-    return "hunk";
-  }
-  if (line.startsWith("+")) {
-    return "add";
-  }
-  if (line.startsWith("-")) {
-    return "remove";
-  }
-  return "same";
 }

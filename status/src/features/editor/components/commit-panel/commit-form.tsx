@@ -1,5 +1,4 @@
-// 커밋의 종류, 제목, 설명을 적어 고친 파일을 올리는 칸
-import { type Dispatch, type FormEvent, type SetStateAction, useId, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,11 +9,7 @@ import { NEW_ISSUE_PATH } from "@/config/paths";
 import { BranchRefusedError } from "@/features/editor/api/commit";
 import styles from "@/features/editor/components/commit-panel.module.css";
 import { useCommitFiles } from "@/features/editor/hooks/use-commit-files";
-import {
-  type DraftSet,
-  makeCommitMessage,
-  removeUploadedDrafts,
-} from "@/features/editor/utils/drafts";
+import { type Draft, type DraftSet, makeCommitMessage } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
 import type { TreeEntry } from "@/types/shared";
 
@@ -26,10 +21,8 @@ interface CommitFormProps {
   codeRef: string;
   entries: TreeEntry[];
   drafts: DraftSet;
-  setDrafts: Dispatch<SetStateAction<DraftSet>>;
-  // 지금 올릴 수 없는 까닭. 올릴 수 있으면 null 이다
   blockedReason: string | null;
-  onCommitted: (sha: string) => void;
+  onCommitted: (sha: string, uploaded: Record<string, Draft>) => void;
 }
 
 export function CommitForm({
@@ -38,11 +31,10 @@ export function CommitForm({
   codeRef,
   entries,
   drafts,
-  setDrafts,
   blockedReason,
   onCommitted,
 }: CommitFormProps) {
-  const commit = useCommitFiles(branch, issueNumber);
+  const commit = useCommitFiles(branch, issueNumber, finishUpload);
   const [type, setType] = useState("fix");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -75,15 +67,13 @@ export function CommitForm({
       return;
     }
     const message = makeCommitMessage(type, title, description);
-    const request = { baseSha: codeRef, message, drafts: drafts.files, entries };
-    commit.mutate(request, {
-      onSuccess: (sha) => {
-        setDrafts((set) => ({ ...removeUploadedDrafts(set, request.drafts), committed: sha }));
-        setTitle("");
-        setDescription("");
-        onCommitted(sha);
-      },
-    });
+    commit.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
+  }
+
+  function finishUpload(sha: string, uploaded: Record<string, Draft>) {
+    onCommitted(sha, uploaded);
+    setTitle("");
+    setDescription("");
   }
 
   return (
@@ -194,7 +184,6 @@ export function CommitForm({
   );
 }
 
-// GitHub 이 올리기를 거절했을 때 짐작되는 까닭과 다음에 할 일
 function RefusedNotice({ reason, isDefault }: { reason: string; isDefault: boolean }) {
   return (
     <p className={styles.blocked} role="status">

@@ -1,4 +1,3 @@
-// Claude 실행 기록을 터미널처럼 보여 준다. ⏺ 옆에 한 일을, 그 아래 ⎿ 옆에 결과를 적는다
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,9 +8,7 @@ import styles from "./full-log-view.module.css";
 const VISIBLE_LINES = 5;
 
 interface LogBodyProps {
-  // 기록 파일이 없으면 null
   text: string | null;
-  // 적으면 마지막 몇 개만 보인다
   limit?: number;
   compact?: boolean;
   wrap?: boolean;
@@ -50,7 +47,6 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
   if (entry.kind === LogKind.RESULT) {
     return <LogOutput entry={entry} compact={compact} />;
   }
-  // 간단히 볼 때는 여러 줄 명령의 첫 줄만 보인다
   const isTitleCut = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
   const title = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
   return (
@@ -70,12 +66,10 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
   );
 }
 
-// 길면 앞의 몇 줄만 보이고, 「더 보기」를 누르면 모두 보인다
 function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const lines = entry.body.split("\n");
   const visibleCount = compact ? 1 : VISIBLE_LINES;
-  // 파일을 고친 내용은 간단히 볼 때만 줄인다
   const canHide = !isExpanded && (compact || !entry.isDiff);
   const hiddenCount = canHide ? Math.max(0, lines.length - visibleCount) : 0;
   const shownLines = lines.slice(0, lines.length - hiddenCount);

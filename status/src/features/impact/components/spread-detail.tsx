@@ -1,9 +1,8 @@
-// 영향 받는 파일의 그림, 단계별 표, 단계별 목록
 import { HopTable } from "@/features/impact/components/hop-table";
 import { PathItem } from "@/features/impact/components/path-item";
 import { Rings } from "@/features/impact/components/rings";
 import type { ImpactHop, Spread, SpreadFile } from "@/features/impact/types";
-import { layoutRings } from "@/features/impact/utils/ring-layout";
+import { makeRingLayout } from "@/features/impact/utils/ring-layout";
 import styles from "./file-impact.module.css";
 import sectionStyles from "./impact-section.module.css";
 
@@ -13,7 +12,6 @@ const MAX_LISTED_FILES = 200;
 
 interface SpreadDetailProps {
   spread: Spread;
-  // 고치는 파일의 수
   pathCount: number;
   isOldTable: boolean;
   knownPaths: Set<string>;
@@ -27,7 +25,7 @@ export function SpreadDetail({
   knownPaths,
   getHref,
 }: SpreadDetailProps) {
-  const layout = layoutRings(spread, MAX_DOTS);
+  const layout = makeRingLayout(spread, MAX_DOTS);
   const { firstOmittedHop } = layout;
   const oldTableNote = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return (
@@ -100,7 +98,6 @@ interface HopFilesProps {
   getHref: (path: string) => string;
 }
 
-// 한 단계의 파일 목록
 function HopFiles({ hop, files, knownPaths, getHref }: HopFilesProps) {
   const listedFiles = files.slice(0, MAX_LISTED_FILES);
   const hiddenCount = files.length - listedFiles.length;

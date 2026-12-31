@@ -13,7 +13,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* 머리 줄: 결과를 말하는 첫 줄이 먼저 읽히고, 시각은 오른쪽에 조용히 둔다 */
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -35,7 +34,6 @@
   color: var(--ink);
 }
 
-/* 제목 줄은 한 줄 마크다운(inline)이라 글자 크기와 굵기를 이 칸에서 물려받는다 */
 .headline {
   font-size: 15px;
   font-weight: 600;
@@ -60,7 +58,6 @@
   color: var(--ink-2);
 }
 
-/* 본문 제목이 카드 제목보다 커 보이지 않게 한 단계씩 줄인다. 글은 카드 폭을 다 쓴다 */
 .body.body :global(.wmde-markdown) :is(h1, h2) {
   padding-bottom: 0.25em;
   font-size: 15px;

@@ -1,9 +1,7 @@
-/* 탭 안의 구획을 위에서 아래로 쌓는다. 구획(Section)끼리는 Section 이 띄우고, 나머지는 16px 띄운다 */
 .page > * + * {
   margin-top: var(--space-3);
 }
 
-/* 설정처럼 폼을 읽는 화면은 폼과 같은 폭으로 맞춘다 */
 .narrow {
   max-width: var(--content-max);
 }
@@ -21,14 +19,12 @@
   color: var(--danger);
 }
 
-/* 판정 배지 옆에 보고로 가는 링크를 붙인다 */
 .verdict {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* 구획 안의 안내 글 */
 .body {
   max-width: var(--prose-max);
   margin: 0;
@@ -146,12 +142,10 @@
   list-style: none;
 }
 
-/* 목록 기본 여백은 지우되, 탭 안에서 위 구획과 띄우는 간격은 그대로 둔다 */
 .page > * + .list {
   margin-top: var(--space-3);
 }
 
-/* 접어 둔 앞선 보고. 펴면 요약 줄과 카드를 목록과 같은 간격으로 띄운다 */
 .earlier > * + * {
   margin-top: var(--space-2);
 }
@@ -174,7 +168,6 @@
   font-size: 14px;
 }
 
-/* 결과 보고 카드. 이슈 테스트 탭의 코멘트 카드(comment-list)와 같은 틀이다 */
 .reportCard {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -261,13 +254,11 @@
 
 .captures {
   display: grid;
-  /* 웹 화면은 넓게: 한 줄에 한두 장 */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
   align-items: start;
   gap: var(--space-3);
 }
 
-/* 모바일 화면은 휴대폰 비율의 좁은 틀 옆에 설명을 둔다: 한 줄에 여러 장 */
 .captures[data-kind="MOBILE"] {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
@@ -286,7 +277,6 @@
   align-items: start;
 }
 
-/* 그림을 담는 틀이자 크게 보는 버튼. 비율은 그림의 실제 크기에서 온다(style) */
 .capture .shot,
 .capture .shot:hover {
   position: relative;
@@ -320,7 +310,6 @@
   margin: 0 auto;
 }
 
-/* 아주 긴 그림은 위쪽만 보인다는 표시 */
 .cut {
   position: absolute;
   inset: auto 0 0;
@@ -364,7 +353,6 @@
   color: var(--data);
 }
 
-/* 테스트가 순서대로 하는 일. 테스터가 쓴 글이라 데이터 색, 머리 낱말은 화면 문구라 잉크 색 */
 .captureSteps {
   font-size: 13px;
   line-height: 20px;
@@ -377,7 +365,6 @@
   color: var(--ink-2);
 }
 
-/* 개요 맨 위의 한 줄 판정. 배지와 시각, 링크를 글줄 안에 나란히 둔다 */
 .headline {
   display: flex;
   flex-wrap: wrap;
@@ -389,7 +376,6 @@
   color: var(--ink);
 }
 
-/* 판정 배지 아래 한 줄 풀이 */
 .verdictHint {
   display: block;
   margin-top: 2px;
@@ -397,7 +383,6 @@
   color: var(--ink-2);
 }
 
-/* 설정 화면 맨 아래, 직접 설정하는 사람만 펼쳐 보는 풀이 */
 .devNote {
   margin-top: var(--space-4);
 }

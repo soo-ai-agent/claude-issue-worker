@@ -1,9 +1,7 @@
-// 「검사 명령」과 「테스트 경로」 설정을 쉬운 말로 푼다
 // ponytail: 흔한 명령만 알아보고 모르는 명령은 「직접 적은 명령」으로 보여 준다
 
 interface CommandStep {
   part: string;
-  // 모르는 명령이면 null
   meaning: string | null;
 }
 
@@ -44,9 +42,11 @@ const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
 ];
 
-// 「npm ci && npm test」 를 명령마다 나눠 뜻을 붙인다
+// 맞는 글의 보기: npm ci && npm test
+const COMMAND_JOINER = /&&|;/;
+
 export function readCommandSteps(command: string): CommandStep[] {
-  const parts = command.split(/&&|;/).map((part) => part.trim());
+  const parts = command.split(COMMAND_JOINER).map((part) => part.trim());
   const commands = parts.filter((part) => part !== "");
   return commands.map((part) => ({ part, meaning: findCommandMeaning(part) }));
 }

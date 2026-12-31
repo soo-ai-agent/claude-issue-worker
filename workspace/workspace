@@ -1,61 +1,55 @@
 #!/bin/bash
-# 이 파일이 하는 일: 대화로 작업. 이슈 없이 사람이 보낸 말 하나를 처리하고, 대화를 기록 브랜치에 남긴다.
-# main 이 할 일의 순서다. 그 아래 함수는 부르는 차례대로 놓여 있다.
-# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
 set -o pipefail
 WORKSPACE_DIR=$(dirname "$0")
 . "$WORKSPACE_DIR/../shared/lib.sh"
 . "$WORKSPACE_DIR/../shared/fill-prompt.sh"
+. "$WORKSPACE_DIR/thread.sh"
 
 main() {
   read_workspace_settings
   if [ "$CLAUDE_MODE" = "issue-draft" ]; then
     talk_about_issue_draft
   else
-    do_request_on_branch
+    run_request_on_branch
   fi
   exit "$CLAUDE_EXIT_CODE"
 }
 
-# 요청을 등록한 브랜치에서 처리하고 커밋을 올린다
-do_request_on_branch() {
-  stage "1/3 준비 — 작업 브랜치와 지시문"
+run_request_on_branch() {
+  print_stage "1/3 준비 — 작업 브랜치와 지시문"
   stop_if_uncommitted_changes
   switch_to_workspace_branch
   start_turn
   write_prompt
 
-  stage "2/3 처리 — Claude 가 요청을 처리해요"
+  print_stage "2/3 처리 — Claude 가 요청을 처리해요"
   run_claude \
     --permission-mode acceptEdits \
-    --allowedTools "$(allowed_tools)" \
-    --disallowedTools "$(blocked_tools)"
+    --allowedTools "$(list_allowed_tools)" \
+    --disallowedTools "$(list_blocked_tools)"
 
-  stage "3/3 올리기 — 커밋 push, 대화 기록"
+  print_stage "3/3 올리기 — 커밋 push, 대화 기록"
   commit_remaining_changes
-  push_or_refuse
-  finish_turn "$(did_sentence)"
+  push_changes
+  finish_turn "$(make_did_sentence)"
 }
 
-# 코드를 읽기만 하며 사람과 이슈 초안을 다듬는다. 브랜치를 만들지도, 커밋하지도 않고 대화 기록만 남긴다
 talk_about_issue_draft() {
-  stage "1/3 준비 — 작업 브랜치와 지시문"
+  print_stage "1/3 준비 — 작업 브랜치와 지시문"
   stop_if_uncommitted_changes
   start_turn
   write_draft_prompt
 
-  stage "2/3 처리 — Claude 가 요청을 처리해요"
+  print_stage "2/3 처리 — Claude 가 요청을 처리해요"
   run_claude \
     --permission-mode default \
     --allowedTools "Read,Glob,Grep,Bash(ls:*),Bash(git log:*)" \
-    --disallowedTools "$(blocked_tools),Edit,Write,NotebookEdit"
+    --disallowedTools "$(list_blocked_tools),Edit,Write,NotebookEdit"
 
-  stage "3/3 정리 — 변경 버리기, 대화 기록"
+  print_stage "3/3 정리 — 변경 버리기, 대화 기록"
   throw_away_changes
   finish_turn "대화로 이슈 초안을 다듬었어요."
 }
-
-# ── 시작 ──────────────────────────────────────────────
 
 read_workspace_settings() {
   check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH \
@@ -63,7 +57,7 @@ read_workspace_settings() {
   read_settings
 
   AGENT_MODEL="${CLAUDE_WORKSPACE_MODEL:-$CLAUDE_MODEL}"
-  # CLAUDE_PROMPT 는 그대로 둔다. 대화 기록에 남아 대시보드가 차례마다 무엇을 골랐는지 보여 준다
+  # CLAUDE_PROMPT 는 바꾸지 않는다. 대시보드가 대화 기록에서 차례마다 고른 것을 읽는다
   read_request_options "$CLAUDE_PROMPT"
   BASE_BRANCH="${CLAUDE_BASE_BRANCH:-$CLAUDE_DEFAULT_BRANCH}"
   COMMIT_RULE="$CLAUDE_COMMIT_RULE"
@@ -75,8 +69,6 @@ read_workspace_settings() {
   LOG_BRANCH=claude-workspace
   THREAD_PATH="threads/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}.json"
 }
-
-# ── 1/3 준비: 브랜치 ──────────────────────────────────
 
 switch_to_workspace_branch() {
   if git fetch -q origin "$CLAUDE_BRANCH" 2>/dev/null; then
@@ -94,74 +86,6 @@ switch_to_workspace_branch() {
   fi
 }
 
-# ── 1/3 준비: 대화 기록에 이번 차례 적기 ──────────────
-
-# 이번 차례를 「하는 중」으로 적고, 도중에 멈춰도 기록이 남게 한다
-start_turn() {
-  START_COMMIT=$(git rev-parse HEAD)
-  PUSHED=""
-  save_turn running "" ""
-  trap save_stopped_turn INT TERM
-}
-
-# 기록 브랜치의 대화 파일에 이번 차례를 넣거나 고친다. 동시에 고치면 409 가 나므로 다시 읽어 세 번까지 해 본다
-save_turn() {
-  local state="$1" reply="$2" activity="$3" attempt
-  for attempt in 1 2 3; do
-    read_thread_file
-    if node "$WORKSPACE_DIR/thread.js" put /tmp/thread-file.json "$state" "$reply" "$activity" "$(commit_list)" \
-      | github_api PUT "contents/${THREAD_PATH}" --data-binary @- >/dev/null; then
-      return 0
-    fi
-    sleep "$attempt"
-  done
-  echo "⚠ 대화 기록을 남기지 못했어요 — ${THREAD_PATH}" >&2
-}
-
-# 1MB 를 넘는 대화는 내용이 비어 오므로, 같은 모양(sha, content)으로 오는 blob 으로 다시 읽는다
-read_thread_file() {
-  local large_file_sha
-  download_or_empty "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" /tmp/thread-file.json
-  large_file_sha=$(node "$WORKSPACE_DIR/thread.js" large-file-sha /tmp/thread-file.json)
-  if [ -n "$large_file_sha" ]; then
-    download_or_empty "git/blobs/${large_file_sha}" /tmp/thread-file.json
-  fi
-}
-
-# 기록 파일이 아직 없으면 빈 파일을 남긴다
-download_or_empty() {
-  local path="$1" file="$2"
-  if ! github_api GET "$path" > "$file" 2>/dev/null; then
-    : > "$file"
-  fi
-}
-
-# 이번 차례에 한 커밋을 한 줄에 하나씩 낸다
-commit_list() {
-  if [ -z "$START_COMMIT" ] || [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
-    return 0
-  fi
-  git log --format='%H %s' "${START_COMMIT}..HEAD"
-}
-
-# 취소되거나 시간이 다 되면 차례가 「하는 중」으로 남지 않게 멈춤으로 남긴다. 러너가 곧 강제로 끄므로 할 수 있는 만큼만 한다
-save_stopped_turn() {
-  touch /tmp/workspace-finished
-  # 커밋은 끝에 한꺼번에 push 하므로 push 전에 멈춘 차례의 커밋은 원격에 없다. 없는 커밋을 기록에 싣지 않는다
-  if [ -z "$PUSHED" ]; then
-    START_COMMIT=""
-  fi
-  save_turn failed "⏹ 실행이 중간에 멈췄어요." "$(last_activity)"
-  exit 1
-}
-
-last_activity() {
-  tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt 2>/dev/null
-}
-
-# ── 1/3 준비: 지시문 ──────────────────────────────────
-
-# Claude 에게 줄 지시문을 /tmp/prompt.txt 에 쓴다
 write_prompt() {
   {
     cat "$WORKSPACE_DIR/chat-prompt.md"
@@ -190,9 +114,6 @@ print_earlier_turns() {
   node "$WORKSPACE_DIR/thread.js" history /tmp/thread-file.json
 }
 
-# ── 2/3 처리 ──────────────────────────────────────────
-
-# 권한 인자를 그대로 받아 Claude 를 돌린다. 답은 /tmp/claude-out.txt, 이번 차례의 상태는 TURN_STATE 에 남긴다
 run_claude() {
   : > /tmp/claude-activity.txt
   rm -f /tmp/workspace-finished
@@ -214,31 +135,26 @@ run_claude() {
   answer_usage_limit
 }
 
-# 묻지 않고 쓰게 할 명령. 쉼표로 잇는다
-allowed_tools() {
-  local tools="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
+list_allowed_tools() {
+  local tools="$COMMIT_TOOLS,Bash(git log:*)"
   local tools_in_settings="${CLAUDE_WORKSPACE_TOOLS:-$CLAUDE_ALLOWED_TOOLS}"
   if [ -n "$tools_in_settings" ]; then
     tools="$tools,$tools_in_settings"
   else
-    tools="$tools,Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*)"
-    tools="$tools,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npm test:*),Bash(npx tsc:*)"
-    tools="$tools,Bash(ls:*),Bash(cat:*),Bash(grep:*)"
+    tools="$tools,$INSTALL_AND_BUILD_TOOLS,Bash(npm test:*),Bash(ls:*),Bash(cat:*),Bash(grep:*)"
   fi
-  tools="$tools$(mcp_allowed_tools)"
+  tools="$tools$(list_mcp_tools)"
   printf '%s' "$tools"
 }
 
-# 도는 동안 활동 마지막 40줄을 대화 파일에 10초마다 남긴다. 대시보드가 터미널처럼 보여 준다
 save_activity_until_finished() {
   local saved="" now
   until [ -f /tmp/workspace-finished ]; do
     sleep "$ACTIVITY_INTERVAL_SECONDS"
-    now=$(last_activity)
+    now=$(read_last_activity)
     if [ -z "$now" ] || [ "$now" = "$saved" ]; then
       continue
     fi
-    # 기다리는 사이 Claude 가 끝났으면 마지막 기록에 맡긴다
     if [ -f /tmp/workspace-finished ]; then
       continue
     fi
@@ -247,7 +163,6 @@ save_activity_until_finished() {
   done
 }
 
-# 사용량 한도에 걸렸으면 답을 언제 다시 보내면 되는지로 바꾼다
 answer_usage_limit() {
   local reset_epoch reset_text
   reset_epoch=$(node "$SHARED_DIR/claude-limit.js")
@@ -255,11 +170,9 @@ answer_usage_limit() {
     return 0
   fi
   TURN_STATE=limited
-  reset_text=$(TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M')
+  reset_text=$(make_reset_text "$reset_epoch")
   printf '⏸ 사용량 한도에 걸렸어요. %s 뒤에 다시 보내 주세요.\n' "$reset_text" > /tmp/claude-out.txt
 }
-
-# ── 3/3 올리기 ────────────────────────────────────────
 
 commit_remaining_changes() {
   if [ -z "$(git status --porcelain)" ]; then
@@ -269,25 +182,24 @@ commit_remaining_changes() {
   git commit -q -m "chore:남은 변경 정리"
 }
 
-push_or_refuse() {
+push_changes() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
     return 0
   fi
   local settings_files
-  settings_files=$(changed_settings_files "$START_COMMIT")
+  settings_files=$(list_changed_settings_files "$START_COMMIT")
   if [ -n "$settings_files" ]; then
-    refuse_push "⚠️ 설정 파일($(in_one_line "$settings_files"))을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요."
+    cancel_push "⚠️ 설정 파일($(join_lines "$settings_files"))을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요."
     return 0
   fi
-  if ! push_commits; then
-    refuse_push "⚠️ 브랜치에 push 하지 못했어요."
+  if ! push_branch "$CLAUDE_BRANCH"; then
+    cancel_push "⚠️ 브랜치에 push 하지 못했어요."
     return 0
   fi
   PUSHED=yes
 }
 
-# 이번 차례의 커밋을 버리고, 올리지 않은 까닭을 답 뒤에 붙인다
-refuse_push() {
+cancel_push() {
   local why="$1"
   printf '\n\n%s\n' "$why" >> /tmp/claude-out.txt
   git reset -q --hard "$START_COMMIT"
@@ -295,59 +207,19 @@ refuse_push() {
   CLAUDE_EXIT_CODE=1
 }
 
-push_commits() {
-  local push_count=0
-  until git push -q origin "HEAD:refs/heads/${CLAUDE_BRANCH}"; do
-    push_count=$((push_count + 1))
-    if [ "$push_count" -ge 3 ]; then
-      return 1
-    fi
-    git pull -q --rebase origin "$CLAUDE_BRANCH"
-  done
-}
-
-# 초안 대화에서 혹시 생긴 변경을 버린다. START_COMMIT 을 비워 커밋도 세지 않는다
 throw_away_changes() {
   git reset -q --hard "$START_COMMIT"
   START_COMMIT=""
 }
 
-# 이 실행에서 한 일 한 문장
-did_sentence() {
+make_did_sentence() {
   local commits
-  commits=$(commit_list | wc -l)
+  commits=$(list_commits | wc -l)
   if [ "$commits" -gt 0 ]; then
     printf '대화에서 부탁받은 대로 고쳐 커밋 %d개를 만들었어요.\n' "$commits"
   else
     echo "대화에 답했고 코드는 바꾸지 않았어요."
   fi
-}
-
-finish_turn() {
-  local did="$1"
-  say_did "$did"
-  save_full_log
-  save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(last_activity)"
-}
-
-# CLI 화면과 같은 내용(Claude 의 말, 도구 입력과 결과 전체)을 대시보드가 펼쳐 보게 남긴다. 마지막 save_turn 보다 먼저 올려 끝난 차례엔 늘 기록이 있게 한다
-# 다시 돌린 실행은 같은 파일이 이미 있어 sha 를 함께 보낸다. 다른 작업 공간과 동시에 쓰면 409 가 나므로 세 번까지 해 본다
-save_full_log() {
-  local log_path="contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" attempt
-  # 비밀 값을 가리지 못하면 올리지 않는다
-  if ! node "$SHARED_DIR/scrub-secrets.js" < /tmp/claude-log.jsonl > /tmp/claude-log-scrubbed.jsonl; then
-    echo "⚠ 전체 기록을 남기지 못했어요 — 비밀 값을 가리지 못했어요" >&2
-    return 0
-  fi
-  for attempt in 1 2 3; do
-    download_or_empty "${log_path}?ref=${LOG_BRANCH}" /tmp/log-file.json
-    if node "$WORKSPACE_DIR/thread.js" log /tmp/claude-log-scrubbed.jsonl /tmp/log-file.json \
-      | github_api PUT "$log_path" --data-binary @- >/dev/null; then
-      return 0
-    fi
-    sleep "$attempt"
-  done
-  echo "⚠ 전체 기록을 남기지 못했어요" >&2
 }
 
 main

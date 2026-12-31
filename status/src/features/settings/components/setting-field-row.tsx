@@ -1,4 +1,3 @@
-// 설정 칸 하나. 이름, 입력 칸, 도움말과 고칠 점을 그린다
 import { useId } from "react";
 
 import { FieldKind, type SettingField } from "@/features/settings/types";
@@ -31,7 +30,6 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
       <div className={styles.labelRow}>
         <label
           className={styles.label}
-          // 체크 상자는 이름표 안에 들어 있어 따로 잇지 않는다
           htmlFor={isCheckbox ? undefined : inputId}
           title={`설정 파일의 이름: ${field.name}`}
         >
@@ -64,7 +62,7 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }) {
         <span className={styles.default}>
           기본값{" "}
           <strong>
-            {field.defaultValue}
+            {field.engineDefaultText}
             {field.unit}
           </strong>
         </span>
@@ -103,7 +101,7 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
 
   if (field.kind === FieldKind.SELECT) {
     const options = field.options ?? [];
-    const isInOptions = options.some(([optionValue]) => optionValue === value);
+    const isInOptions = options.some((option) => option.value === value);
     return (
       <select
         className={styles.select}
@@ -114,9 +112,9 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
         onChange={(event) => onChange(event.target.value)}
       >
         {!isInOptions && <option value={value}>{value} (파일에 적힌 값)</option>}
-        {options.map(([optionValue, text]) => (
-          <option key={optionValue} value={optionValue}>
-            {text}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>

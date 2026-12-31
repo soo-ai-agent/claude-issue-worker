@@ -1,9 +1,7 @@
-# 일꾼 — 착수(claude-dispatch), 테스터(claude-test), 리뷰(claude-review)가 이 워크플로를 띄워요. 손으로 띄워도 돼요.
-#   파일 이름을 바꾸면 엔진이 찾지 못해요 (착수, 테스터, 리뷰가 claude-work.yml 을 부릅니다).
-#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+# 파일 이름을 바꾸면 엔진이 찾지 못해요.
+# 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
 name: claude-work
-# Actions 목록에서 어느 PR 의 실행인지 보이게 해요
 run-name: "claude-work ${{ inputs.node || 'code' }} ${{ inputs.context_type }} #${{ inputs.context_number }}"
 
 on:

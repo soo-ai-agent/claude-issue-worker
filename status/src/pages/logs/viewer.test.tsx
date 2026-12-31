@@ -7,7 +7,6 @@ import { RoleKey } from "@/config/engine";
 import { logFilesOptions } from "@/lib/github/logs";
 import { LogViewerRoute } from "@/pages/logs/viewer";
 
-// 로그 화면에 들어온 주소의 조건으로 화면을 그린다
 function renderHtml(search: string): string {
   const client = new QueryClient();
   client.setQueryData(logFilesOptions().queryKey, {

@@ -19,7 +19,6 @@
   text-decoration: underline;
 }
 
-/* 실패는 아니지만 알아야 하는 것을 알리는 한 줄 */
 .refetchFailure,
 .warning {
   max-width: none;
@@ -40,7 +39,6 @@
   color: var(--ink-2);
 }
 
-/* 도는 고리. 움직임을 줄인 기기에서는 멈춘 고리만 둔다 */
 .spinner {
   flex: none;
   width: 14px;

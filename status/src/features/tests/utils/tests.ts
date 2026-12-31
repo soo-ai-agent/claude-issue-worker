@@ -1,3 +1,4 @@
+import { makeSpentTimeText } from "@/features/logs/utils/logs";
 import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
 import {
   readFailedTests,
@@ -21,7 +22,6 @@ export const VERDICT_HINT: Record<TestVerdict, string> = {
   [TestVerdict.NONE]: "테스터가 결과를 남기지 않았어요",
 };
 
-// 실행 하나의 판정 옆에 붙이는 한 줄. 실패한 테스트의 이름을 알면 그것을, 모르면 통과하지 못한 완료 기준을 적는다
 export function makeVerdictNote(row: TestRow): string {
   const { verdict, failedTests, unmetCriteria } = row;
   if (verdict !== TestVerdict.FAILED) {
@@ -61,8 +61,7 @@ const VERDICT_BY_TITLE: [string, TestVerdict][] = [
 
 // 맞는 글의 보기: claude-test PR #12
 const RUN_TITLE_PR = /PR #(\d+)\s*$/i;
-// 실행이 끝난 뒤에도 코멘트가 이만큼 늦게 달릴 수 있다
-const COMMENT_WAIT_MS = 2 * 60 * 1000;
+const MAX_COMMENT_DELAY_MS = 2 * 60 * 1000;
 
 export function findRunPr(run: WorkflowRun): number | null {
   const match = RUN_TITLE_PR.exec(run.display_title);
@@ -79,24 +78,23 @@ export function readCommentVerdict(comment: Comment): TestVerdict {
   return TestVerdict.NONE;
 }
 
-// 결과 파일(result.json)에 적힌 낱말을 판정으로 바꾼다. 모르는 낱말이면 「판정 없음」이다
 export function readVerdict(word: string): TestVerdict {
   const found = Object.values(TestVerdict).find((verdict) => verdict === word);
   return found ?? TestVerdict.NONE;
 }
 
-// 실행이 남긴 코멘트를 찾는다
 export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
   const marked = comments.findLast((comment) =>
     comment.body.includes(`<!-- claude-run:${run.id} -->`),
   );
-  if (marked !== undefined) {
-    return marked;
-  }
-  // 예전 코멘트에는 claude-run 표시가 없어 생긴 시각으로 짝짓는다
+  return marked ?? findOldCommentByTime(run, comments);
+}
+
+function findOldCommentByTime(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   const start = Date.parse(run.run_started_at);
-  const end = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_WAIT_MS : Infinity;
+  const end =
+    run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
   return comments.find((comment) => {
     const hasMark = comment.body.includes("<!-- claude-run:");
     const createdTime = Date.parse(comment.created_at);
@@ -121,7 +119,6 @@ export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comm
   });
 }
 
-// 끝난 실행을 판정마다 센다
 export function countVerdicts(rows: TestRow[]): Record<TestVerdict, number> {
   const counts = {
     [TestVerdict.PASSED]: 0,
@@ -141,13 +138,10 @@ export function getRunName(row: TestRow): string {
   return row.pr === null ? row.run.display_title : `PR #${row.pr}`;
 }
 
-// 실행이 걸린 시간. 아직 도는 중이면 지금까지 걸린 시간이다
 export function makeDurationText(run: WorkflowRun, now: number): string {
   const start = Date.parse(run.run_started_at);
   const end = run.status === "completed" ? Date.parse(run.updated_at) : now;
-  const seconds = Math.max(0, Math.round((end - start) / 1000));
-  const minutes = Math.floor(seconds / 60);
-  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
+  return makeSpentTimeText(start, end);
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다. 예: cart-합계가-보인다/test-finished-1.png
@@ -161,14 +155,12 @@ export function findCaptureTitle(name: string): string | null {
 }
 
 const NOT_LETTER_OR_DIGIT = /[^\p{L}\p{N}]/gu;
-// 이보다 짧게 겹치면 우연히 같은 것으로 본다
 const MIN_OVERLAP = 6;
 
 function keepLettersAndDigits(text: string): string {
   return text.toLowerCase().replace(NOT_LETTER_OR_DIGIT, "");
 }
 
-// 어느 테스트가 찍은 캡처인지 찾는다.
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
 export function findCaptureStep(name: string, steps: TestStep[]): TestStep | null {
   const folder = keepLettersAndDigits(getCaptureFolder(name));
@@ -184,7 +176,6 @@ export function findCaptureStep(name: string, steps: TestStep[]): TestStep | nul
   return bestStep;
 }
 
-// 테스트 이름의 앞부분이 폴더 이름에 몇 글자까지 들어 있는지 센다
 function countOverlap(testName: string, folder: string): number {
   let beginning = keepLettersAndDigits(testName);
   while (beginning !== "" && !folder.includes(beginning)) {
@@ -200,7 +191,6 @@ export enum CaptureKind {
 
 const MOBILE_MAX_WIDTH = 600;
 
-// 목록에서 그림을 담는 틀의 가장 길쭉한 비율(폭 ÷ 높이)
 const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
   [CaptureKind.WEB]: 1,
   [CaptureKind.MOBILE]: 9 / 20,
@@ -217,7 +207,6 @@ export function getFrameRatio(width: number, height: number): number {
   return Math.max(width / height, FRAME_MIN_RATIO[kind]);
 }
 
-// 그림이 틀보다 길쭉해 아래쪽이 잘려 보이는지
 export function isCutInFrame(width: number, height: number): boolean {
   return width / height < getFrameRatio(width, height);
 }

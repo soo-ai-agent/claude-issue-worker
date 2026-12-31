@@ -1,11 +1,14 @@
-// 이슈의 「역할별 처리 기록」을 만든다. 착수부터 병합까지 누가 무엇을 했는지 회차마다 카드로 늘어놓는다.
-// 읽는 차례: 재료 모으기 → 카드 만드는 다섯 걸음(makeRelayRounds) → 걸음마다 쓰는 함수.
-// 카드 한 장의 모양과, 코멘트를 카드로 바꾸는 법은 relay-card.ts 에 있다.
 import { EngineLabel } from "@/config/engine";
 import { Stage } from "@/features/dashboard/types";
+import { getStopTitle } from "@/features/dashboard/utils/comment-title";
+import {
+  findRunRole,
+  findUnfinishedRun,
+  getIssueTestRuns,
+  getPullRequestNumbers,
+} from "@/features/dashboard/utils/issue-runs";
 import {
   findQueueCard,
-  getFirstLine,
   makeCiCard,
   makeDataLine,
   makePlainLine,
@@ -15,14 +18,9 @@ import {
   type RelayCard,
   RelayStatus,
 } from "@/features/dashboard/utils/relay-card";
+import { getLabelNames } from "@/features/dashboard/utils/stage";
 import {
-  findRunRole,
-  findUnfinishedRun,
-  getIssueTestRuns,
-  getLabelNames,
-  getPullRequestNumbers,
-} from "@/features/dashboard/utils/stage";
-import {
+  getRoundEndTimes,
   getRoundIndex,
   isTesterCommit,
   mergeAllComments,
@@ -32,19 +30,16 @@ import type { IssueDetail } from "@/types/shared";
 import {
   CommentStart,
   isCiFailedComment,
-  isFailedVerdict,
+  isRestartOrVerdict,
   isReviewComment,
   isStopComment,
   isTestComment,
 } from "@/utils/comment-kind";
 
-// 회차: 일꾼이 만들거나 고친 것을 테스터, 리뷰어, CI 가 한 번씩 보는 묶음
 export interface RelayRound {
   round: number;
   cards: RelayCard[];
 }
-
-// ── 재료 모으기 ─────────────────────────────────────
 
 export interface RelaySource {
   comments: Comment[];
@@ -58,14 +53,15 @@ export interface RelaySource {
   isClosed: boolean;
 }
 
-export interface RunningRole {
+interface RunningRole {
   role: Stage;
   run: WorkflowRun;
 }
 
 export function makeRelaySource(detail: IssueDetail): RelaySource {
   const { issue, pullRequest } = detail;
-  const run = findUnfinishedRun(detail);
+  const prNumbers = getPullRequestNumbers(pullRequest);
+  const run = findUnfinishedRun(detail.runs, issue.number, prNumbers);
   const role = run === null ? null : findRunRole(run);
   const workingLabelEvent = detail.issueEvents.find(
     (event) =>
@@ -74,7 +70,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
   return {
     comments: mergeAllComments(detail),
     commits: detail.commits,
-    testRuns: getIssueTestRuns(detail.runs, issue.number, getPullRequestNumbers(pullRequest)),
+    testRuns: getIssueTestRuns(detail.runs, issue.number, prNumbers),
     running: run === null || role === null ? null : { role, run },
     workingLabelTime: workingLabelEvent?.created_at ?? null,
     prLabels: pullRequest?.state === "open" ? getLabelNames(pullRequest.labels) : [],
@@ -84,61 +80,47 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
   };
 }
 
-// ── 카드 만드는 다섯 걸음 ───────────────────────────
-
 export function makeRelayRounds(source: RelaySource): RelayRound[] {
-  // 1. 회차를 나눈다. 테스트, 리뷰, CI 가 실패하면 회차가 끝나고, 일꾼이 고치는 다음 회차가 시작된다.
-  const roundEnds = source.comments.filter(
-    (comment) => isFailedVerdict(comment) || isCiFailedComment(comment),
-  );
-  const roundEndTimes = roundEnds.map((comment) => comment.created_at);
-  const lastIndex = roundEndTimes.length;
+  const roundEndTimes = getRoundEndTimes(source.comments);
+  const recordedCards = makeRecordedCards(source, roundEndTimes);
+  const cardsWithRunning = addRunningCards(recordedCards, source);
+  const cardsWithStops = addStops(cardsWithRunning, source, roundEndTimes);
 
-  // 2. 회차마다 그동안의 코멘트와 커밋으로 카드를 만든다.
-  let cardsByRound: RelayCard[][] = [];
-  for (let index = 0; index <= lastIndex; index += 1) {
+  const allRounds = cardsWithStops.map((cards, index) => ({ round: index + 1, cards }));
+  const rounds = allRounds.filter((round) => round.cards.length > 0);
+  return addEndingToLastRound(rounds, source);
+}
+
+function makeRecordedCards(source: RelaySource, roundEndTimes: string[]): RelayCard[][] {
+  const cardsByRound: RelayCard[][] = [];
+  for (let index = 0; index <= roundEndTimes.length; index += 1) {
     const comments = source.comments.filter(
       (comment) => getRoundIndex(roundEndTimes, comment.created_at) === index,
     );
     const commits = source.commits.filter(
       (commit) => getRoundIndex(roundEndTimes, commit.commit.committer.date) === index,
     );
-    // 착수는 첫 회차에만 있다.
     const queueCard = index === 0 ? findQueueCard(comments, source.workingLabelTime) : null;
     const roleCards = makeRoleCards(comments, commits, source.testRuns);
     cardsByRound.push(queueCard === null ? roleCards : [queueCard, ...roleCards]);
   }
-
-  // 3. 마지막 회차에 지금 도는 역할을 「진행 중」으로 보여 준다.
-  const cardsWithRunning = addRunningRole(cardsByRound[lastIndex], source.running);
-  cardsByRound[lastIndex] = addWaitingCi(cardsWithRunning, source.prLabels);
-
-  // 4. ⚠️ 코멘트마다 멈춘 역할의 카드를 「멈춤」으로 바꾼다.
-  for (const stop of source.comments.filter(isStopComment)) {
-    const roundIndex = getRoundIndex(roundEndTimes, stop.created_at);
-    cardsByRound = addStop(cardsByRound, roundIndex, stop);
-  }
-
-  // 5. 카드가 없는 회차를 빼고, 마지막 회차의 끝에 사람이 할 일을 붙인다.
-  const rounds = cardsByRound
-    .map((cards, index) => ({ round: index + 1, cards }))
-    .filter((round) => round.cards.length > 0);
-  const lastRound = rounds.at(-1);
-  if (lastRound !== undefined) {
-    lastRound.cards = addEnding(lastRound.cards, source);
-  }
-  return rounds;
+  return cardsByRound;
 }
 
-// ── 걸음 2: 회차 하나의 카드 ────────────────────────
+const SKIPPED_TEST_CARD: RelayCard = {
+  role: Stage.TEST,
+  status: RelayStatus.SKIPPED,
+  doneLines: [makePlainLine("테스트 결과가 없어요")],
+  nextStepText: "건너뜀 → 리뷰어에게",
+  time: null,
+  url: null,
+};
 
-// 일꾼, 테스터, 리뷰어, CI 차례로 놓는다. 한 일이 없는 역할은 카드가 없다.
 function makeRoleCards(
   comments: Comment[],
   commits: Commit[],
   testRuns: WorkflowRun[],
 ): RelayCard[] {
-  // 한 역할이 코멘트를 여러 번 남겼으면 마지막 것만 쓴다.
   const workReport = comments.findLast((comment) =>
     comment.body.startsWith(CommentStart.WORK_REPORT),
   );
@@ -150,33 +132,19 @@ function makeRoleCards(
 
   const testerCommits = commits.filter((commit) => isTesterCommit(commit, testRuns));
   const workerCommits = commits.filter((commit) => {
-    // 기준 브랜치를 합친 커밋은 일꾼의 커밋으로 세지 않는다.
     const isMergeCommit = commit.commit.message.startsWith("Merge ");
     return !isMergeCommit && !testerCommits.includes(commit);
   });
 
   const cards: RelayCard[] = [];
   if (workerCommits.length > 0 || workReport !== undefined) {
-    let nextStepText = "마침";
-    if (testComment !== undefined) {
-      nextStepText = "마침 → 테스터에게";
-    } else if (reviewComment !== undefined) {
-      nextStepText = "마침 → 리뷰어에게";
-    }
+    const nextStepText = getWorkNextStepText(testComment, reviewComment);
     cards.push(makeWorkCard(workerCommits, workReport, nextStepText));
   }
   if (testComment !== undefined) {
     cards.push(makeTestCard(testComment, testerCommits.length));
   } else if (reviewComment !== undefined) {
-    // 테스트 없이 리뷰를 했으면 테스터를 건너뛴 것이다.
-    cards.push({
-      role: Stage.TEST,
-      status: RelayStatus.SKIPPED,
-      doneLines: [makePlainLine("테스트 결과가 없어요")],
-      nextStepText: "건너뜀 → 리뷰어에게",
-      time: null,
-      url: null,
-    });
+    cards.push(SKIPPED_TEST_CARD);
   }
   if (reviewComment !== undefined) {
     cards.push(makeReviewCard(reviewComment));
@@ -187,7 +155,24 @@ function makeRoleCards(
   return cards;
 }
 
-// ── 걸음 3: 지금 도는 역할 ──────────────────────────
+function getWorkNextStepText(
+  testComment: Comment | undefined,
+  reviewComment: Comment | undefined,
+): string {
+  if (testComment !== undefined) {
+    return "마침 → 테스터에게";
+  }
+  if (reviewComment !== undefined) {
+    return "마침 → 리뷰어에게";
+  }
+  return "마침";
+}
+
+function addRunningCards(cardsByRound: RelayCard[][], source: RelaySource): RelayCard[][] {
+  const lastCards = cardsByRound[cardsByRound.length - 1];
+  const cardsWithRunning = addRunningRole(lastCards, source.running);
+  return cardsByRound.with(-1, addWaitingCi(cardsWithRunning, source.prLabels));
+}
 
 function addRunningRole(cards: RelayCard[], running: RunningRole | null): RelayCard[] {
   if (running === null) {
@@ -223,15 +208,12 @@ function addWaitingCi(cards: RelayCard[], prLabels: string[]): RelayCard[] {
   return [...cards, ciCard];
 }
 
-// 같은 역할의 카드가 있으면 그 자리에 바꿔 넣고, 없으면 맨 뒤에 놓는다.
 function putCard(cards: RelayCard[], newCard: RelayCard): RelayCard[] {
   const index = cards.findIndex((card) => card.role === newCard.role);
   return index === -1 ? [...cards, newCard] : cards.with(index, newCard);
 }
 
-// ── 걸음 4: 멈춘 역할 ───────────────────────────────
-
-// 멈춤 코멘트의 ⚠️ 바로 뒤에 오는 말로 누가 멈췄는지 안다. 위에서부터 보고 처음 맞는 줄을 쓴다.
+// 엔진이 멈춤 코멘트의 ⚠️ 바로 뒤에 적는 말이다. 위에서부터 처음 맞는 줄을 쓰므로 차례를 바꾸지 않는다
 const ROLE_BY_STOP_WORD: [string, Stage][] = [
   ["작업", Stage.WORK],
   ["일꾼", Stage.WORK],
@@ -256,6 +238,31 @@ function findStopRole(stop: Comment): Stage | null {
   return null;
 }
 
+function addStops(
+  cardsByRound: RelayCard[][],
+  source: RelaySource,
+  roundEndTimes: string[],
+): RelayCard[][] {
+  const openStops = source.comments.filter(
+    (comment) => isStopComment(comment) && !isStopResolved(comment, source),
+  );
+  let result = cardsByRound;
+  for (const stop of openStops) {
+    result = addStop(result, getRoundIndex(roundEndTimes, stop.created_at), stop);
+  }
+  return result;
+}
+
+// 일꾼은 멈춤 코멘트 바로 뒤에 같은 실행의 보고를 남기므로 보고는 풀린 표시로 보지 않는다
+function isStopResolved(stop: Comment, source: RelaySource): boolean {
+  const { comments, running } = source;
+  if (running !== null && running.run.run_started_at > stop.created_at) {
+    return true;
+  }
+  const commentsAfterStop = comments.slice(comments.indexOf(stop) + 1);
+  return commentsAfterStop.some(isRestartOrVerdict);
+}
+
 function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment): RelayCard[][] {
   const role = findStopRole(stop);
   if (role === null) {
@@ -275,7 +282,6 @@ function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment)
   return cardsByRound.with(index, putCard(cards, haltedCard));
 }
 
-// 누가 멈췄는지 적혀 있지 않으면 멈추기 바로 앞의 카드로 본다.
 function addStopToPreviousCard(cardsByRound: RelayCard[][], stop: Comment): RelayCard[][] {
   const cardsBeforeStop = cardsByRound
     .flat()
@@ -293,17 +299,22 @@ function makeHaltedCard(
   card: Pick<RelayCard, "role" | "doneLines" | "time">,
   stop: Comment,
 ): RelayCard {
-  const reason = getFirstLine(stop.body).replace(/^⚠️\s*/, "");
   return {
     ...card,
     status: RelayStatus.HALTED,
-    doneLines: [...card.doneLines, makeDataLine(reason)],
+    doneLines: [...card.doneLines, makeDataLine(getStopTitle(stop.body))],
     nextStepText: "멈춤 → 사람 확인",
     url: stop.html_url,
   };
 }
 
-// ── 걸음 5: 마지막에 사람이 할 일 ───────────────────
+function addEndingToLastRound(rounds: RelayRound[], source: RelaySource): RelayRound[] {
+  const lastRound = rounds.at(-1);
+  if (lastRound === undefined) {
+    return rounds;
+  }
+  return rounds.with(-1, { ...lastRound, cards: addEnding(lastRound.cards, source) });
+}
 
 function addEnding(cards: RelayCard[], source: RelaySource): RelayCard[] {
   const lastCard = cards[cards.length - 1];
@@ -328,7 +339,7 @@ function findPersonCard(source: RelaySource, lastCard: RelayCard): RelayCard | n
   if (source.isClosed) {
     return makePersonCard(RelayStatus.DONE, "이슈를 닫았어요", "끝");
   }
-  if (lastCard.role === Stage.QUEUE) {
+  if (lastCard.role === Stage.QUEUE || source.running !== null) {
     return null;
   }
   if (source.prLabels.includes(EngineLabel.HALTED) || lastCard.status === RelayStatus.HALTED) {
@@ -352,9 +363,6 @@ function makePersonCard(status: RelayStatus, doneText: string, nextStepText: str
   };
 }
 
-// ── 카드의 「로그」 링크 ─────────────────────────────
-
-// 카드 시각보다 먼저 시작한 그 역할의 실행 가운데 가장 늦게 시작한 것을 고른다.
 // ponytail: 시각으로 짝지으므로 같은 역할이 겹쳐 돌면 다른 실행을 고를 수 있다.
 export function findCardRun(
   runs: WorkflowRun[],

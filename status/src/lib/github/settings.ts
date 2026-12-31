@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchTextFile, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, saveTextFile } from "@/lib/github/contents";
 import { parseSettings, writeSettings } from "@/utils/settings-file";
 
 export const SETTINGS_FILE_PATH = ".github/claude.yml";
@@ -14,15 +14,15 @@ interface SettingsFile {
   values: Record<string, string>;
 }
 
-async function fetchSettingsFile(): Promise<SettingsFile> {
-  const file = await fetchTextFile(SETTINGS_FILE_PATH, null);
+async function getSettingsFile(): Promise<SettingsFile> {
+  const file = await getTextFile(SETTINGS_FILE_PATH, null);
   const text = file === null ? "" : file.text;
   return { text, values: parseSettings(text) };
 }
 
-// 화면을 연 뒤 다른 사람이 고친 값을 덮지 않게 저장 바로 앞에 다시 읽는다
+// 저장 바로 앞에 다시 읽어야 그 사이 다른 사람이 고친 값을 덮지 않는다
 export async function saveSettings(changes: Record<string, string>) {
-  const file = await fetchTextFile(SETTINGS_FILE_PATH, null);
+  const file = await getTextFile(SETTINGS_FILE_PATH, null);
   await saveTextFile({
     path: SETTINGS_FILE_PATH,
     text: writeSettings(file === null ? "" : file.text, changes),
@@ -33,5 +33,5 @@ export async function saveSettings(changes: Record<string, string>) {
 }
 
 export function settingsFileOptions() {
-  return queryOptions({ queryKey: settingsQueryKeys.file, queryFn: fetchSettingsFile });
+  return queryOptions({ queryKey: settingsQueryKeys.file, queryFn: getSettingsFile });
 }

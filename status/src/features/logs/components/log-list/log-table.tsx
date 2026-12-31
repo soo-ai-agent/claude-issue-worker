@@ -1,4 +1,3 @@
-// 실행을 날짜로 묶어 보여 주는 표. 한 줄이 실행 한 번이다
 import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +6,7 @@ import { NoValue } from "@/components/ui/no-value";
 import { getRunUrl } from "@/config/dashboard";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { isChangeableRun, isUnreadRow } from "@/features/logs/utils/rows";
 import { getRunKey } from "@/utils/log-file";
@@ -15,11 +15,9 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
-import { RunBadge } from "./run-badge";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
-// 머리글의 칸 수와 같아야 한다
 const COLUMN_COUNT = 6;
 
 interface LogListDay {
@@ -88,7 +86,6 @@ interface DayRowsProps {
 }
 
 function DayRows({ day, isChanging, onChangeRun }: DayRowsProps) {
-  // 시각, 상태, 대상을 하나도 모르는 줄은 아래에 접어 둔다
   const unreadRows = day.items.map((item) => item.row).filter(isUnreadRow);
   const shownItems = day.items.filter((item) => !isUnreadRow(item.row));
   return (
@@ -158,7 +155,6 @@ function RoleText({ row }: { row: LogRow }) {
   );
 }
 
-// 로그가 없으면 GitHub 의 실행 화면으로 보낸다
 function LogLinks({ row }: { row: LogRow }) {
   const { search } = useLocation();
   if (row.files.length === 0) {
@@ -184,8 +180,7 @@ function LogLinks({ row }: { row: LogRow }) {
   ));
 }
 
-// 로그 화면의 ← 가 지금 거른 목록으로 돌아오게 거른 조건을 주소에 싣는다. 새 탭으로 열어도 남는다.
-// 예: /logs/work/7-1?back=%3Ftarget%3Dissue%252317
+// 새 탭으로 열어도 거른 목록으로 돌아가게 거른 조건을 주소에 싣는다
 function getLogLink(file: LogFile, listSearch: string): string {
   const back = new URLSearchParams({ back: listSearch });
   return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;

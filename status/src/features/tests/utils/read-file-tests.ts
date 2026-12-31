@@ -1,5 +1,3 @@
-// 테스트 파일의 글에서 테스트 이름을 읽는다. 코드를 돌리지 않고 줄의 모양만 본다
-
 export enum TestKind {
   SCREEN = "SCREEN",
   BASIC = "BASIC",
@@ -7,12 +5,10 @@ export enum TestKind {
 
 export interface ParsedTest {
   name: string;
-  // 테스트를 감싼 묶음(describe, class)의 이름. 바깥 것부터
   groups: string[];
   isSkipped: boolean;
 }
 
-// 이름을 찾은 줄 하나. 테스트이거나 테스트를 묶는 줄이다
 interface FoundLine {
   name: string;
   indent: number;
@@ -29,16 +25,14 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
   const isPython = isPythonFile(path);
   const lines = getCodeLines(text, isPython);
   const tests: ParsedTest[] = [];
-  // 지금 줄을 감싸고 있는 묶음
   let openGroups: FoundLine[] = [];
 
   lines.forEach((line, index) => {
     const nextLine = lines[index + 1] ?? "";
-    const found = isPython ? findPythonTest(line) : findJsTest(line, nextLine);
+    const found = isPython ? findPythonTest(lines, index) : findJsTest(line, nextLine);
     if (found === null) {
       return;
     }
-    // 묶음보다 더 들여 쓰지 않은 줄이 나오면 그 묶음은 끝난 것이다
     openGroups = openGroups.filter((group) => group.indent < found.indent);
     if (found.isGroup) {
       openGroups.push(found);
@@ -55,7 +49,6 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
 
 // 맞는 글의 보기: test("합계를 더한다", () => {
 //                 describe.skip('쿠폰', () => {
-// 차례로 들여쓰기, 건너뜀 표시 x, 부른 이름, .skip 같은 꼬리, 따옴표, 테스트 이름을 잡는다
 const JS_TEST_CALL =
   /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
 const ENDS_WITH_OPEN_PAREN = /\(\s*$/;
@@ -71,7 +64,6 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
     return null;
   }
   const [, indent, skipMark, caller, tail, quote, name] = match;
-  // `합계 ${n} 원` 처럼 코드로 만든 이름은 돌려 보기 전에는 모른다
   if (quote === "`" && name.includes("${")) {
     return null;
   }
@@ -95,8 +87,12 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
 // JS 의 \w 는 영문만 맞아 한글 이름은 \p{L} 로 받는다
 const PYTHON_TEST_DEF = /^(\s*)(?:async\s+)?(def|class)\s+([\p{L}\p{N}_]+)\s*[(:]/u;
 
-function findPythonTest(line: string): FoundLine | null {
-  const match = PYTHON_TEST_DEF.exec(line);
+// 맞는 글의 보기: @pytest.mark.skip(reason="고치는 중")
+//                 @unittest.skip("고치는 중")
+const PYTHON_SKIP_MARK = /^\s*@(?:\w+\.)*skip\b/;
+
+function findPythonTest(lines: string[], index: number): FoundLine | null {
+  const match = PYTHON_TEST_DEF.exec(lines[index]);
   if (match === null) {
     return null;
   }
@@ -106,7 +102,16 @@ function findPythonTest(line: string): FoundLine | null {
   if (!isGroup && !isTest) {
     return null;
   }
-  return { name, indent: indent.length, isGroup, isSkipped: false };
+  return { name, indent: indent.length, isGroup, isSkipped: hasPythonSkipMark(lines, index) };
+}
+
+// ponytail: 조건이 붙은 skipif 와 파일 전체를 끄는 pytestmark 는 건너뜀으로 보지 않는다
+function hasPythonSkipMark(lines: string[], defIndex: number): boolean {
+  // @ 표시는 여러 줄일 수 있어 앞의 def, class 까지 거슬러 찾는다
+  const nearest = lines
+    .slice(0, defIndex)
+    .findLast((line) => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line));
+  return nearest !== undefined && PYTHON_SKIP_MARK.test(nearest);
 }
 
 // 맞는 글의 보기: import { test } from "@playwright/test";
@@ -116,7 +121,6 @@ const JS_SCREEN_IMPORT =
 // 맞는 글의 보기: from playwright.sync_api import Page
 const PYTHON_SCREEN_IMPORT = /^\s*(?:from|import)\s+playwright\b/;
 
-// Playwright 를 가져다 쓰는 파일이면 화면 테스트다. hasConfig 는 저장소에 playwright.config 가 있는지다
 // ponytail: Playwright 를 다른 파일에서 다시 내보내 쓰면 기본 테스트로 보인다
 export function getTestKind(path: string, text: string, hasConfig: boolean): TestKind {
   const isPython = isPythonFile(path);
@@ -128,23 +132,19 @@ export function getTestKind(path: string, text: string, hasConfig: boolean): Tes
   return isScreen ? TestKind.SCREEN : TestKind.BASIC;
 }
 
-// 문자열이나 주석을 여는 글자. 긴 것부터 견준다
+// 앞에서부터 견주므로 긴 것을 먼저 둔다
 const PYTHON_OPENERS = ['"""', "'''", "#", '"', "'"];
 const JS_OPENERS = ["/*", "//", "`", '"', "'"];
-// 줄이 끝나도 닫히지 않는 것을 닫는 글자
 const MULTILINE_CLOSERS = ["*/", "`", '"""', "'''"];
 const LINE_END = "\n";
 // 이 글자 뒤의 / 는 나누기가 아니라 정규식의 시작이다
 const CHARS_BEFORE_REGEXP = "(,=:[!&|?{};+-*%~^";
 
 interface ReadState {
-  // 문자열이나 주석 안이면 그것을 닫는 글자, 밖이면 null
   closingMark: string | null;
-  // 바로 앞의 글자. 빈칸은 건너뛴다
   previousChar: string;
 }
 
-// 여러 줄 주석이나 문자열 안에서 시작하는 줄을 빈 줄로 바꾼다. 그 안의 test( 를 테스트로 세지 않기 위해서다
 function getCodeLines(text: string, isPython: boolean): string[] {
   const codeLines: string[] = [];
   let state: ReadState = { closingMark: null, previousChar: "" };
@@ -155,7 +155,6 @@ function getCodeLines(text: string, isPython: boolean): string[] {
   return codeLines;
 }
 
-// 한 줄을 글자마다 읽어, 줄이 끝났을 때 문자열이나 주석 안인지 알아낸다
 // ponytail: 템플릿 문자열의 ${ } 안에 든 ` 와 정규식의 [ ] 안에 든 / 는 가리지 못한다
 function readLine(line: string, start: ReadState, isPython: boolean): ReadState {
   let { closingMark, previousChar } = start;
@@ -175,7 +174,6 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
       index += closingMark.length;
       closingMark = null;
     } else {
-      // 문자열 안의 \" 는 문자열을 닫지 않으므로 두 글자를 함께 넘긴다
       const isEscape = char === "\\" && closingMark !== "*/";
       index += isEscape ? 2 : 1;
     }

@@ -1,11 +1,10 @@
-// 편집 칸의 줄 번호 왼쪽에 줄마다 고친 때를 붙이고, 커서가 있는 줄의 기록을 아래에 자세히 적는다
 import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@codemirror/view";
 
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import {
   type LineStamp,
-  makeChangesByLine,
+  makeChangeByLine,
   makeLineStamps,
   makeToneBySha,
 } from "@/features/editor/utils/line-history";
@@ -16,7 +15,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
     return [];
   }
   const originalLines = original.split("\n");
-  const changesByLine = makeChangesByLine(ranges, originalLines.length);
+  const changeByLine = makeChangeByLine(ranges, originalLines.length);
   const toneBySha = makeToneBySha(ranges);
   const editingMarker = new StampMarker("editing", 0);
   const markerByChange = new Map<LineChange, StampMarker>();
@@ -33,7 +32,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
 
   return [
     lineStamps.compute(["doc"], (state) =>
-      makeLineStamps(originalLines, changesByLine, state.doc.toJSON()),
+      makeLineStamps(originalLines, changeByLine, state.doc.toJSON()),
     ),
     showPanel.of(makeDetailPanel),
     gutter({
@@ -89,7 +88,7 @@ class StampMarker extends GutterMarker {
     }
     const { title, committedAt, author } = this.stamp;
     const day = document.createElement("span");
-    day.textContent = formatStampDay(committedAt);
+    day.textContent = getStampDayText(committedAt);
     box.append(day, makeElement("span", author, "cm-line-stamp-author"));
     const authorText = author === "" ? "알 수 없음" : author;
     box.title = `${title}\n${getFullTimeText(committedAt)} · 고친 사람 ${authorText}`;
@@ -97,8 +96,7 @@ class StampMarker extends GutterMarker {
   }
 }
 
-// 예: 2026.01.05
-function formatStampDay(time: string): string {
+function getStampDayText(time: string): string {
   const date = new Date(time);
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

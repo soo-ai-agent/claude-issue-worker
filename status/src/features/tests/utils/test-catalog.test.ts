@@ -213,6 +213,31 @@ describe("test-catalog", () => {
     ]);
   });
 
+  it("Python 에서 @ 줄로 꺼 둔 테스트와 묶음에 건너뜀을 붙인다", () => {
+    const source = [
+      "@pytest.mark.skip",
+      "def test_off(): pass",
+      "def test_on(): pass",
+      "@pytest.mark.skip(",
+      '    reason="고치는 중",',
+      ")",
+      '@pytest.mark.parametrize("x", [1])',
+      "def test_long_mark(x): pass",
+      '@pytest.mark.skipif(sys.platform == "win32", reason="")',
+      "def test_with_condition(): pass",
+      '@unittest.skip("고치는 중")',
+      "class CartTest(unittest.TestCase):",
+      "    def test_in_class(self): pass",
+    ].join("\n");
+    expect(getTestNames(readFileTests("test_a.py", source))).toEqual([
+      "test_off (건너뜀)",
+      "test_on",
+      "test_long_mark (건너뜀)",
+      "test_with_condition",
+      "CartTest>test_in_class (건너뜀)",
+    ]);
+  });
+
   it("Playwright 를 가져오는 줄이 있고 설정 파일이 있는 저장소에서만 화면 테스트로 본다", () => {
     expect(hasScreenConfig(["src/a.ts", "web/playwright.config.ts"])).toBe(true);
     expect(hasScreenConfig(["src/playwright.config.json", "vitest.config.ts"])).toBe(false);

@@ -15,7 +15,6 @@ import {
 import styles from "@/features/settings/components/settings.module.css";
 import { SETTINGS_FILE_PATH, settingsFileOptions } from "@/lib/github/settings";
 
-// 엔진의 본보기 설정 파일. 항목 이름과 뜻이 주석으로 적혀 있다
 const SETTINGS_SAMPLE_URL = `${ENGINE_REPOSITORY_URL}/blob/main/template/${SETTINGS_FILE_PATH}`;
 
 const TABS = [
@@ -40,10 +39,8 @@ export function SettingsLayout() {
   );
 }
 
-// 다른 메뉴와 설정 파일에만 있는 설정의 자리. 보조 정보라 탭마다 양식 아래에 둔다
 function SettingsElsewhere() {
   const settingsQuery = useQuery(settingsFileOptions());
-  // 설정 파일이 아직 없으면 「파일」 화면이 열지 못한다. 받는 중이거나 읽지 못했으면 있다고 본다
   const hasNoFile = settingsQuery.data?.text === "";
   return (
     <p className={styles.elsewhere}>

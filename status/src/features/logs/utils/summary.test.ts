@@ -144,7 +144,7 @@ test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
       "claude 라벨이 붙은 열린 이슈 0개를 봐요",
       "검사 0건, 착수 0건, 질문 0건",
     ]),
-  ).toMatchObject({ handoff: "맡을 이슈 없음", fromLog: false });
+  ).toMatchObject({ handoff: "맡을 이슈 없음", isLastLogLine: false });
   const many = [
     "issue #1: 착수해요",
     "issue #2: 착수해요",
@@ -158,13 +158,13 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
   expect(factsOf("watch", ["PR #8 CI success"])).toEqual({ "자동 검사": "#8 success" });
   expect(makeLogSummary("watch", ["PR #8 CI success"])).toMatchObject({
     handoff: "자동 검사 · #8 success",
-    fromLog: false,
+    isLastLogLine: false,
   });
   expect(
     makeLogSummary("watch", [
       "한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — PR 뒤 자동화 on, 자동 병합 observe",
     ]),
-  ).toEqual({ facts: [], handoff: "자동 검사 대기 없음", fromLog: false });
+  ).toEqual({ facts: [], handoff: "자동 검사 대기 없음", isLastLogLine: false });
   expect(
     makeLogSummary("watch", ["한도 라벨 1건, CI 대기(claude-ci) 2건을 봐요 — PR 뒤 자동화 on"])
       .handoff,
@@ -174,6 +174,12 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
       .handoff,
   ).toBe("PR #9 → 일꾼에게(자동 검사 고치기)");
   expect(makeLogSummary("watch", ["PR #9: 병합했어요"]).handoff).toBe("PR #9 병합함");
+  expect(makeLogSummary("watch", ["#17: 한도 리셋 시각 12-20 09:00 전이라 기다려요"]).handoff).toBe(
+    "#17 사용량 한도가 풀리기를 기다림",
+  );
+  expect(
+    makeLogSummary("watch", ["#17: 한도 리셋 시각이 지나 다시 돌렸어요 — run 5"]).handoff,
+  ).toBe("#17 의 멈춘 일을 다시 돌림");
   const gated = [
     "PR #8: CI success — 검사 성공 3 · 대기 0",
     "PR #8: 관문 ✓ 리뷰 승인",
@@ -192,7 +198,7 @@ test("정리: 닫은 이슈를 번호로, 없으면 「정리할 것 없음」",
   expect(makeLogSummary("cleanup", [])).toEqual({
     facts: [],
     handoff: "정리할 것 없음",
-    fromLog: false,
+    isLastLogLine: false,
   });
   expect(
     makeLogSummary("cleanup", [
@@ -249,7 +255,7 @@ test("모르는 형식은 깨지지 않고 마지막 줄로 물러난다", () =>
   expect(makeLogSummary("watch", ["알 수 없는 줄"])).toEqual({
     facts: [],
     handoff: "알 수 없는 줄",
-    fromLog: true,
+    isLastLogLine: true,
   });
 });
 

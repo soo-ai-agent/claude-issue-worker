@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: PR 을 만들거나 고칠 때 GitHub 에 보낼 JSON 을 쓰고, GitHub 의 답에서 PR 번호를 꺼낸다.
 const fs = require("fs");
 
 function printNewPr(title, sourceBranch, targetBranch, bodyFile) {
@@ -13,7 +12,7 @@ function printNewBody(bodyFile) {
   process.stdout.write(JSON.stringify({ body: body }));
 }
 
-// GitHub 이 오류로 답하면 JSON 이 아니거나 다른 모양일 수 있다. 그때는 null 이다
+// GitHub 이 오류로 답하면 JSON 이 아니거나 다른 모양일 수 있다
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));

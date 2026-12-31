@@ -1,18 +1,15 @@
-// 테스트와 리뷰를 거치지 않은 커밋이 작업 브랜치에 있다고 알린다
-import { useEffect, useRef } from "react";
-
 import { Button } from "@/components/ui/button";
 import { EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
+import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
 import type { IssueDetail } from "@/types/shared";
 import styles from "./commit-panel.module.css";
 
 interface UncheckedNoticeProps {
   detail: IssueDetail;
   sha: string;
-  // 이 화면에서 내가 올린 커밋인지
   isMine: boolean;
-  focusOnShow?: boolean;
+  isFocusedOnShow?: boolean;
   onDismiss?: () => void;
 }
 
@@ -20,16 +17,10 @@ export function UncheckedNotice({
   detail,
   sha,
   isMine,
-  focusOnShow = false,
+  isFocusedOnShow = false,
   onDismiss,
 }: UncheckedNoticeProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const focusOnShowRef = useRef(focusOnShow);
-  useEffect(() => {
-    if (focusOnShowRef.current) {
-      sectionRef.current?.focus();
-    }
-  }, []);
+  const sectionRef = useFocusOnShow(isFocusedOnShow);
 
   const hasPassedLabel = detail.pullRequest?.labels.some(
     (label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI,

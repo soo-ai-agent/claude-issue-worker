@@ -1,4 +1,3 @@
-// 코멘트 하나. 첫 줄을 제목으로, 나머지를 본문으로 보여 준다
 import { MarkdownView } from "@/components/ui/markdown";
 import { splitCommentBody } from "@/features/dashboard/utils/comment-title";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";

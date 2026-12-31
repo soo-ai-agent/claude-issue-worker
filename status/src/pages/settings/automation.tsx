@@ -1,4 +1,3 @@
-// 「설정 › 이슈 자동화」 화면. 탭마다 자동화 한 단계의 설정을 보여 준다
 import { Link, useSearchParams } from "react-router-dom";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
@@ -7,10 +6,8 @@ import styles from "@/features/settings/components/settings.module.css";
 import { AUTOMATION_GROUPS } from "@/pages/settings/automation-groups";
 
 export function SettingsAutomationRoute() {
-  // 고른 탭은 주소에 적는다. 예: /settings/automation?part=ci
   const [searchParams] = useSearchParams();
   const part = searchParams.get("part");
-  // 적지 않았거나 모르는 이름이면 없다. 그때는 「흐름」 탭을 보인다
   const openGroup = AUTOMATION_GROUPS.find((group) => group.part === part);
 
   const flowTab = { to: "?part=flow", label: "흐름", isActive: () => openGroup === undefined };
@@ -27,7 +24,7 @@ export function SettingsAutomationRoute() {
         <AutomationFlow />
       ) : (
         <SettingsForm
-          // 탭을 바꾸면 새로 그린다. 고치다 만 값이 있으면 폼이 먼저 묻고 나서 버린다
+          // key 가 없으면 앞 탭에서 고치다 만 값이 다음 탭의 폼에 남는다
           key={openGroup.part}
           title={openGroup.title}
           description={openGroup.description}

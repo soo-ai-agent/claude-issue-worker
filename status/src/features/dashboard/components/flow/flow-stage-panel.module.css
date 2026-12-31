@@ -8,7 +8,6 @@
   color: var(--ink);
 }
 
-/* 단계 설명 아래, 전체 규칙이 있는 화면으로 가는 한 줄 */
 .more {
   margin: var(--space-2) 0 0;
   color: var(--ink-2);

@@ -11,7 +11,6 @@ const GITHUB_PERMISSIONS = {
   secrets: "read",
 };
 
-// 이름, 저장소 주인, 필요한 권한이 미리 채워진 「새 토큰 만들기」 화면의 주소
 export function getGithubTokenUrl(repository: string = REPOSITORY): string {
   const query = new URLSearchParams({
     name: "Claude dashboard",

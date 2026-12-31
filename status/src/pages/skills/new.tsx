@@ -1,4 +1,3 @@
-// 「새 스킬」 화면. 그룹, 이름, 설명을 적으면 스킬의 틀을 만들어 PR 로 올린다
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -12,19 +11,17 @@ import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import {
-  checkNewSkillName,
+  getNewNameProblem,
   makePurposeTemplate,
   makeSkillTemplate,
 } from "@/features/skills/utils/shared-skills";
 import { SkillAction } from "@/features/skills/types";
 
-// 저장소에 스킬이 하나도 없을 때 쓰는 그룹
 const DEFAULT_GROUP = "common";
 
 export function NewSkillRoute() {
   const connected = useConnectedSkills();
   const saving = useChangeSharedSkill();
-  // 고르기 전에는 첫 그룹을 쓴다
   const [pickedGroup, setPickedGroup] = useState<string>();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -54,7 +51,7 @@ export function NewSkillRoute() {
   function openPull(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const usedNames = skills.map((skill) => skill.name);
-    const problem = checkNewSkillName(name, usedNames);
+    const problem = getNewNameProblem(name, usedNames);
     setNameProblem(problem);
     if (problem !== null) {
       return;
@@ -66,8 +63,12 @@ export function NewSkillRoute() {
       group,
       name,
       files: [
-        { path: `${folder}/SKILL.md`, text: makeSkillTemplate(name, description.trim()) },
-        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name) },
+        {
+          path: `${folder}/SKILL.md`,
+          text: makeSkillTemplate(name, description.trim()),
+          sha: null,
+        },
+        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name), sha: null },
       ],
     });
   }

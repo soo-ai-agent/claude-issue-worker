@@ -26,7 +26,6 @@ function readLogFile(path: string, bytes: number, allPaths: Set<string>): LogFil
   };
 }
 
-// claude-logs 브랜치의 파일 목록에서 실행 로그만 골라 최근 것부터 놓는다
 export function readLogFiles(entries: TreeEntry[]): LogFile[] {
   const files = entries.filter((entry) => entry.type === "blob");
   const paths = new Set(files.map((file) => file.path));

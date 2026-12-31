@@ -1,10 +1,10 @@
-// 고른 커밋 하나. 제목과 설명, 바뀐 파일마다의 코드, 이전과 다음 커밋 링크를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { TimeText } from "@/components/ui/time-text";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 import {
@@ -17,10 +17,9 @@ import {
 } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
-import type { Commit, CommitFile } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Commit } from "@/types/github";
+import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다
 const GITHUB_FILES_MAX = 300;
@@ -35,13 +34,11 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
   const { sha } = commit;
   const filesQuery = useQuery(commitFilesOptions(sha));
   const files = filesQuery.data;
-  // 고쳐 달라고 고른 줄. 커밋을 옮기면 sha 가 달라져 고르지 않은 것이 된다
   const [pickedLines, setPickedLines] = useState<PickedLines>();
   const articleRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const shownShaRef = useRef(sha);
 
-  // 다른 커밋으로 옮겼을 때만 맨 위로 올리고 제목에 초점을 준다. 처음 열 때는 그대로 둔다
   useEffect(() => {
     if (shownShaRef.current === sha) {
       return;
@@ -99,8 +96,7 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
 interface CommitHeaderProps {
   commit: Commit;
   order: number;
-  // 아직 받지 못했으면 undefined
-  files: CommitFile[] | undefined;
+  files: ChangedFile[] | undefined;
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
@@ -108,7 +104,6 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
   const subject = getCommitSubject(commit);
   const taskNumberText = findTaskNumberText(commit.commit.message);
   const shortSha = commit.sha.slice(0, 7);
-  const time = commit.commit.committer.date;
   return (
     <header className={styles.head}>
       <p className={styles.kicker}>
@@ -144,9 +139,7 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
             />
           </>
         )}
-        <time className="data" dateTime={time} title={getFullTimeText(time)}>
-          {getShortTimeText(time)}
-        </time>
+        <TimeText className="data" time={commit.commit.committer.date} />
       </p>
       {files !== undefined && isBigCommit(files) && (
         <p className={styles.big} role="note">
@@ -166,7 +159,6 @@ function sumNumbers(numbers: number[]): number {
   return numbers.reduce((total, number) => total + number, 0);
 }
 
-// 줄 번호를 눌러 고쳐 달라고 요청하는 법
 function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }) {
   if (!isIssueOpen) {
     return (
@@ -194,7 +186,6 @@ interface NeighborLinkProps {
 }
 
 function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps) {
-  // 첫 커밋과 마지막 커밋에서도 빈칸을 두어, 남은 링크가 제자리에 있게 한다
   if (commit === undefined) {
     return <span />;
   }

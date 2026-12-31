@@ -1,7 +1,4 @@
 #!/bin/bash
-# 이 파일이 하는 일: PR 의 바뀐 부분을 Claude 에게 읽혀 리뷰를 코멘트로 남기고, 판정에 따라 다음 역할로 넘긴다.
-# main 이 할 일의 순서다. 그 아래 함수는 main 이 부르는 차례대로 놓여 있다.
-# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
 set -o pipefail
 REVIEW_DIR=$(dirname "$0")
 . "$REVIEW_DIR/../shared/lib.sh"
@@ -12,7 +9,7 @@ main() {
   read_review_settings
   read_options "$@"
 
-  stage "1/3 준비 — PR 과 바뀐 부분, 규칙 파일"
+  print_stage "1/3 준비 — PR 과 바뀐 부분, 규칙 파일"
   read_pr 리뷰
   exit_if_tester_runs_first
   save_diff "$TARGET_BRANCH"
@@ -22,18 +19,16 @@ main() {
   join_rule_files
   download_contract
 
-  stage "2/3 검토 — Claude 가 바뀐 부분을 읽어요"
+  print_stage "2/3 검토 — Claude 가 바뀐 부분을 읽어요"
   write_prompt
   run_claude
   VERDICT=$(read_verdict /tmp/review.md)
 
-  stage "3/3 판정 올리기 — 리뷰 코멘트, 다음 역할"
+  print_stage "3/3 판정 올리기 — 리뷰 코멘트, 다음 역할"
   write_review_comment
-  say_did "$(did_sentence)"
+  say_did "$(make_did_sentence)"
   act_on_verdict
 }
-
-# ── 시작 ──────────────────────────────────────────────
 
 read_review_settings() {
   check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
@@ -58,6 +53,7 @@ read_options() {
       --skills) AGENT_SKILLS="$2" ;;
       *)        stop_with_message "모르는 인자: $1" ;;
     esac
+    stop_if_no_value "$@"
     shift 2
   done
   if [ -z "$PR_NUMBER" ]; then
@@ -71,10 +67,8 @@ read_options() {
   fi
 }
 
-# ── 1/3 준비 ──────────────────────────────────────────
-
 exit_if_tester_runs_first() {
-  if tester_runs_first; then
+  if is_tester_first; then
     echo "테스터가 먼저 돌아요 — 통과하면 테스터가 리뷰어를 띄워요"
     exit 0
   fi
@@ -87,7 +81,6 @@ exit_if_nothing_changed() {
   fi
 }
 
-# 리뷰 규칙 폴더의 글을 /tmp/rules.md 하나로 모은다. CLAUDE.md 가 @경로 로 이미 실은 규칙은 뺀다
 join_rule_files() {
   local rule_files="" already_imported rule_file
   if [ -n "$CLAUDE_REVIEW_RULES_DIR" ]; then
@@ -111,9 +104,6 @@ join_rule_files() {
   fi
 }
 
-# ── 2/3 검토 ──────────────────────────────────────────
-
-# Claude 에게 줄 지시문을 /tmp/prompt.txt 에 쓴다. 스펙, 테스터, 영향 범위의 글은 있을 때만 끼운다
 write_prompt() {
   local specs_note="" tester_note="" impact_note="" line_break=$'\n'
   if [ -d specs ]; then
@@ -152,13 +142,10 @@ print_diff_and_request_and_rules() {
   cat /tmp/rules.md
 }
 
-# ── 3/3 판정 올리기 ───────────────────────────────────
-
 write_review_comment() {
-  local result_text rounds_so_far this_round
+  local result_text rounds_so_far
   rounds_so_far=$(count_reviews)
-  this_round=$((rounds_so_far + 1))
-  result_text="$(verdict_in_words) (${this_round}/$(max_rounds))"
+  result_text="$(get_verdict_text)$(get_round_text "$rounds_so_far")"
   write_summary "### ${REVIEW_TITLE} — ${result_text} · PR #${PR_NUMBER}"
   {
     printf '## %s — %s\n\n' "$REVIEW_TITLE" "$result_text"
@@ -173,7 +160,7 @@ write_review_comment() {
   write_comment "$PR_NUMBER" /tmp/note.md
 }
 
-verdict_in_words() {
+get_verdict_text() {
   case "$VERDICT" in
     APPROVED)          echo "✅ 통과" ;;
     BLOCKED)           echo "⚠️ 판정 불가" ;;
@@ -186,8 +173,7 @@ count_reviews() {
   count_comments_with_title "$PR_NUMBER" "$REVIEW_TITLE"
 }
 
-# 이 실행에서 한 일 한 문장. 리뷰어가 적은 까닭 줄이 있으면 뒤에 붙인다
-did_sentence() {
+make_did_sentence() {
   local did
   case "$VERDICT" in
     APPROVED)          did="바뀐 코드를 읽고 고칠 점 없이 통과시켰어요." ;;
@@ -212,9 +198,9 @@ act_on_verdict() {
         "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
       ;;
     *)
-      halt_pr "$PR_NUMBER" "리뷰어가 통과인지 판단하지 못했어요." \
-        "$(reason_or /tmp/review.md "판단할 근거가 모자랐어요(판정: ${VERDICT}). 무엇이 모자란지는 바로 위 리뷰에 있어요.")" \
-        "$(ask_or /tmp/review.md "이 PR 의 바뀐 내용이 이슈에 적은 대로인지 직접 보고, 맞으면 병합해 주세요.")"
+      stop_pr "$PR_NUMBER" "리뷰어가 통과인지 판단하지 못했어요." \
+        "$(get_reason_or /tmp/review.md "판단할 근거가 모자랐어요(판정: ${VERDICT}). 무엇이 모자란지는 바로 위 리뷰에 있어요.")" \
+        "$(get_ask_or /tmp/review.md "이 PR 의 바뀐 내용이 이슈에 적은 대로인지 직접 보고, 맞으면 병합해 주세요.")"
       echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
       ;;
   esac
@@ -226,7 +212,7 @@ ask_fix_after_review() {
   ask_worker_to_fix "$rounds" /tmp/review.md \
     "리뷰에서 ${rounds}번 고쳐도 고칠 점이 남아 멈췄어요." \
     "리뷰에서 고칠 점이 나왔는데 일꾼을 다시 시작하지 못했어요." \
-    "$(ask_or /tmp/review.md "리뷰에 남은 고칠 점을 더 고칠지, 그대로 둘지 이 PR 의 이슈에 코멘트로 알려 주세요.")" \
+    "$(get_ask_or /tmp/review.md "리뷰에 남은 고칠 점을 더 고칠지, 그대로 둘지 이 PR 의 이슈에 코멘트로 알려 주세요.")" \
     "$(read_reason /tmp/review.md)"
 }
 

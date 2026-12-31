@@ -1,5 +1,11 @@
-// 고른 코드를 어떻게 고칠지 적어 Claude 에게 보내는 칸. 이슈에 코멘트로 남긴다
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import {
+  type Dispatch,
+  type KeyboardEvent,
+  type ReactNode,
+  type SetStateAction,
+  useEffect,
+  useRef,
+} from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,22 +16,23 @@ import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import {
   buildCodeRequest,
-  getSentCodeRequests,
   makeShortCode,
   REQUEST_TEXT_MAX,
 } from "@/features/dashboard/utils/code-request";
+import { getLabelNames } from "@/features/dashboard/utils/stage";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { IssueDetail } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
+import { getRepliesAfterStart } from "@/utils/comment-kind";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
-// 엔진(dispatch/conversation.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
-const PENDING_REQUESTS_MAX = 20;
+// dispatch/conversation.py 의 같은 이름과 값이 같아야 한다. 넘친 코멘트는 엔진이 읽지 않는다
+const MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20;
 
-// 칸이 열릴 때 초점을 받을 곳. 글 칸, 윗줄까지 넓히기 버튼, 아랫줄까지 넓히기 버튼
 export type FormFocus = "field" | "up" | "down";
 
 interface CodeRequestFormProps {
@@ -35,9 +42,8 @@ interface CodeRequestFormProps {
   codeVersion: string;
   lines: string[];
   text: string;
-  onTextChange: (text: string) => void;
+  onTextChange: Dispatch<SetStateAction<string>>;
   focus: FormFocus;
-  // 더 넓힐 수 없으면 null
   onGrowUp: (() => void) | null;
   onGrowDown: (() => void) | null;
   onClose: () => void;
@@ -68,7 +74,6 @@ export function CodeRequestForm({
   const downRef = useRef<HTMLButtonElement>(null);
   const firstFocusRef = useRef(focus);
 
-  // 칸이 열릴 때와 요청을 보낸 뒤에만 초점을 옮긴다. 안내 글이 떠 있으면 안내 글이 먼저다
   useEffect(() => {
     let growButton: HTMLButtonElement | null = null;
     if (firstFocusRef.current === "up") {
@@ -87,7 +92,7 @@ export function CodeRequestForm({
     }
   }, [isSent]);
 
-  function send(options: PromptOptions) {
+  async function send(options: PromptOptions) {
     const request = buildCodeRequest({
       path,
       range,
@@ -95,7 +100,13 @@ export function CodeRequestForm({
       codeLines: lines,
       text,
     });
-    creation.mutate(addPromptOptions(request, options), { onSuccess: () => onTextChange("") });
+    onTextChange("");
+    try {
+      await creation.mutateAsync(addPromptOptions(request, options));
+    } catch {
+      // mutate 의 onError 는 보내는 사이에 이 칸이 닫히면 불리지 않아 글을 되돌리지 못한다
+      onTextChange((typedText) => addUnsentText(typedText, text));
+    }
   }
 
   if (isSent) {
@@ -161,7 +172,7 @@ export function CodeRequestForm({
         )}
         <PromptComposer
           reader={PromptReader.WORKER}
-          isListInline
+          isInsideClippingBox
           fieldRef={fieldRef}
           label="어떻게 고치면 좋을까요?"
           maxLength={REQUEST_TEXT_MAX}
@@ -180,7 +191,6 @@ export function CodeRequestForm({
   );
 }
 
-// 요청 칸의 테두리. 안에서 Escape 를 누르면 닫힌다
 function RequestBox({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key === "Escape") {
@@ -195,7 +205,6 @@ function RequestBox({ onClose, children }: { onClose: () => void; children: Reac
   );
 }
 
-// 요청을 보내도 Claude 가 읽지 않을 때 그 까닭. 보낼 수 있으면 undefined
 function findBlockReason(detail: IssueDetail): string | undefined {
   if (detail.issue.state !== "open") {
     return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
@@ -203,18 +212,16 @@ function findBlockReason(detail: IssueDetail): string | undefined {
   if (!hasClaudeLabel(detail.issue)) {
     return "claude 라벨이 없는 이슈라 요청을 남겨도 Claude 가 읽지 않아요.";
   }
-  const requests = getSentCodeRequests(detail.comments);
-  const waitingCount = requests.filter((request) => !request.hasStartAfter).length;
-  if (waitingCount >= PENDING_REQUESTS_MAX) {
-    return `Claude 가 아직 읽지 않은 요청이 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 요청이 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
+  const waitingCount = getRepliesAfterStart(detail.comments).length;
+  if (waitingCount >= MAX_NEW_HUMAN_COMMENTS_IN_PROMPT) {
+    return `Claude 가 아직 읽지 않은 코멘트가 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 코멘트가 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
   }
   return undefined;
 }
 
-// 요청을 보낸 뒤 Claude 가 언제 고치기 시작하는지
 function getNextStepText(detail: IssueDetail): string {
-  const issueLabels = detail.issue.labels.map((label) => label.name);
-  const pullRequestLabels = (detail.pullRequest?.labels ?? []).map((label) => label.name);
+  const issueLabels = getLabelNames(detail.issue.labels);
+  const pullRequestLabels = getLabelNames(detail.pullRequest?.labels ?? []);
   if (issueLabels.includes(EngineLabel.WORKING)) {
     return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }

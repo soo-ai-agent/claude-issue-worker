@@ -1,4 +1,3 @@
-// 파일 이름으로 언어를 알아내고, 그 언어의 글자를 색칠하는 도구를 내려받는다
 import { StreamLanguage } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 
@@ -54,7 +53,6 @@ const LANGUAGE_BY_EXTENSION: Record<string, CodeLanguage> = {
 export function findLanguage(path: string): CodeLanguage | null {
   const name = path.slice(path.lastIndexOf("/") + 1);
   const dotIndex = name.lastIndexOf(".");
-  // .gitignore 처럼 점으로 시작하는 이름은 확장자가 없는 것으로 본다
   if (dotIndex <= 0) {
     return null;
   }
@@ -63,7 +61,6 @@ export function findLanguage(path: string): CodeLanguage | null {
   return Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
 }
 
-// 쓰지 않는 언어까지 받지 않게 언어마다 따로 내려받는다
 export async function loadLanguage(language: CodeLanguage): Promise<Extension> {
   switch (language) {
     case CodeLanguage.JAVASCRIPT:

@@ -1,4 +1,3 @@
-// 커밋이 바꾼 파일 하나. 파일 이름과 바뀐 줄 수, 바뀐 코드를 보여 준다
 import { Link } from "react-router-dom";
 
 import { getIssueBranch } from "@/config/dashboard";
@@ -7,8 +6,8 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 import { readPatchRows } from "@/features/dashboard/utils/code-rows";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
 import { SelectableCode } from "@/pages/issues/issue/selectable-code";
-import type { Commit, CommitFile } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Commit } from "@/types/github";
+import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
 const FILE_STATUS_TEXT: Record<string, string> = {
@@ -20,8 +19,7 @@ const FILE_STATUS_TEXT: Record<string, string> = {
 interface CommitFileProps {
   detail: IssueDetail;
   commit: Commit;
-  file: CommitFile;
-  // 이 파일에서 고른 줄. 고르지 않았으면 null
+  file: ChangedFile;
   range: LineRange | null;
   onRangeChange: (range: LineRange | null) => void;
 }

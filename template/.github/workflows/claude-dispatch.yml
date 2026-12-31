@@ -1,12 +1,8 @@
-# 착수와 정리 — 이슈가 바뀌거나 역할 하나가 끝날 때마다 claude 라벨 이슈를 확인해 하나씩 일꾼에게 넘기고,
-#   끝난 작업을 정리해요.
-#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+# 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
 name: claude-dispatch
 
 on:
-  # 사람이 이슈에 라벨을 붙이거나 본문을 고치거나 코멘트를 달면 바로 돌아요.
-  #   이슈를 닫아도 돌아 정리가 그 이슈의 열린 PR 을 바로 닫아요(작업 중이면 끝난 뒤에)
   issues:
     types: [labeled, edited, reopened, closed]
   issue_comment:
@@ -40,8 +36,6 @@ jobs:
       pull-requests: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main
 
-  # 지켜보기 — 사용량 한도로 멈춘 실행을 리셋 뒤 다시 돌리고, 리뷰를 통과한 PR 의 CI 를 봐요.
-  #   CI 가 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문(CLAUDE_AUTO_MERGE)을 봐요
   watch:
     needs: dispatch
     if: always()

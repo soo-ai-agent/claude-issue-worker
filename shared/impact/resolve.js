@@ -1,6 +1,3 @@
-// 이 파일이 하는 일: import 에 적힌 글("./cart", "@/cart", "react")이 어느 파일을 가리키는지 찾는다
-//
-// 답은 셋 중 하나다: 저장소 안의 파일 { kind: "file", path }, 외부 라이브러리(EXTERNAL), 못 찾음(MISSING)
 const fs = require("fs");
 const { builtinModules } = require("module");
 const path = require("path");
@@ -37,7 +34,7 @@ function findModule(repo, spec, file, lookup) {
   return found.resolvedModule;
 }
 
-function resolveWithCompiler(repo, spec, file, config) {
+function findWithCompiler(repo, spec, file, config) {
   const resolvedModule = findModule(repo, spec, file, config.lookup);
   if (!resolvedModule) {
     return [];
@@ -47,7 +44,7 @@ function resolveWithCompiler(repo, spec, file, config) {
     return [target];
   }
 
-  // .d.ts 는 자료형만 적은 파일이다. 실제 코드가 든 짝(.js)이 바뀌어도 영향을 받으므로 그 파일도 답에 넣는다
+  // .d.ts 는 자료형만 적은 파일이라, 실제 코드가 든 짝(.js)이 바뀌어도 영향을 받는다
   const implementation = findModule(repo, spec, file, config.implementationLookup);
   if (!implementation) {
     return [target];
@@ -56,7 +53,7 @@ function resolveWithCompiler(repo, spec, file, config) {
   return implementationTarget.kind === "file" ? [target, implementationTarget] : [target];
 }
 
-// 별칭 "@/*" 에 "@/cart/total" 을 대면 별표 자리의 글은 "cart/total" 이다. 별칭에 맞지 않으면 null 이다
+// 별칭 "@/*" 에 "@/cart/total" → "cart/total"
 function findStarText(spec, alias) {
   const [head, tail] = alias.split("*");
   if (tail === undefined) {
@@ -69,7 +66,6 @@ function findStarText(spec, alias) {
   return spec.slice(head.length, spec.length - tail.length);
 }
 
-// tsconfig 의 paths({ "@/*": ["./src/*"] })로 갈 수 있는 경로를 모은다. 맞는 별칭이 하나도 없으면 null 이다
 function findAliasPaths(repo, spec, options) {
   const base = options.pathsBasePath || options.baseUrl || repo.root;
   let aliasPaths = null;
@@ -90,8 +86,8 @@ function getPackageName(spec) {
   return spec.split("/").slice(0, partCount).join("/");
 }
 
-// typescript 가 모르는 것(CSS, 이미지, 설치하지 않은 라이브러리)은 적힌 이름만 보고 찾는다
-function resolveByName(repo, spec, file, options) {
+// typescript 는 CSS, 이미지, 설치하지 않은 라이브러리를 찾지 못한다
+function findByName(repo, spec, file, options) {
   const dir = path.posix.dirname(file);
   if (RELATIVE_PATH.test(spec) || path.isAbsolute(spec)) {
     return findListedFile(repo, [path.resolve(repo.root, dir, spec)]);
@@ -115,13 +111,13 @@ function resolveByName(repo, spec, file, options) {
   return MISSING;
 }
 
-function resolveImport(repo, rawSpec, file, config) {
+function findImportTargets(repo, rawSpec, file, config) {
   const spec = rawSpec.replace(QUERY_AFTER_PATH, "");
-  const targets = resolveWithCompiler(repo, spec, file, config);
+  const targets = findWithCompiler(repo, spec, file, config);
   if (targets.length > 0) {
     return targets;
   }
-  return [resolveByName(repo, spec, file, config.options)];
+  return [findByName(repo, spec, file, config.options)];
 }
 
-module.exports = { resolveImport, findListedFile };
+module.exports = { findImportTargets, findListedFile };

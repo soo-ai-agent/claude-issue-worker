@@ -29,7 +29,6 @@ test("토큰 탓일 수 있는 실패는 까닭마다 다른 문장과 다음에
 });
 
 test("요청 한도에 닿으면 풀리는 시각을 알리고, 시각을 모르면 길게 걸릴 수 있다고 알린다", () => {
-  // 오늘 안의 시각은 날짜 없이 시각만 적는다
   const resetTime = new Date();
   resetTime.setHours(23, 5, 0, 0);
   const reason = "API rate limit exceeded";
@@ -77,7 +76,6 @@ test("토큰을 받지 않았거나 권한이 모자랄 때만 토큰을 다시 
   expect(canTokenHelp(new ApiError(401, "GET", ""))).toBe(true);
   expect(canTokenHelp(new ApiError(403, "PUT", "/contents/a"))).toBe(true);
   expect(canTokenHelp(new ApiError(404, "GET", "/issues/9"))).toBe(true);
-  // 네트워크가 끊겼거나, 한도에 닿았거나, 값이 틀렸거나, 화면을 그리다 난 오류는 토큰과 상관없다
   expect(canTokenHelp(new ApiError(0, "GET", ""))).toBe(false);
   expect(canTokenHelp(new ApiError(403, "GET", "/issues", "API rate limit exceeded"))).toBe(false);
   expect(canTokenHelp(new ApiError(422, "POST", "/issues"))).toBe(false);

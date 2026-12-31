@@ -1,14 +1,13 @@
-// 작업 하나를 여는 화면의 틀. 작업 이름과 탭을 보여 주고, 그 아래에 고른 탭의 화면을 끼운다
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useParams } from "react-router-dom";
 
-import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { getWorkspacePath, WORKSPACE_PATH } from "@/config/paths";
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
 import { workspacesOptions } from "@/lib/github/workspace";
 import styles from "@/features/workspace/components/workspace-frame/workspace-frame.module.css";
 
@@ -48,7 +47,6 @@ export function WorkspaceLayout() {
           { to: getWorkspacePath(workspace.name, "changes"), label: "변경분" },
         ]}
       />
-      {/* 탭 화면은 이 작업을 useOutletContext 로 꺼내 쓴다 */}
       <Outlet context={workspace} />
     </>
   );
@@ -57,10 +55,7 @@ export function WorkspaceLayout() {
 function NotInList({ workspaceName }: { workspaceName: string }) {
   return (
     <section>
-      <PageHeader
-        title="대화로 작업"
-        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요. 검사까지 맡기려면 새 이슈를 써요."
-      />
+      <WorkspaceHeader />
       <EmptyState
         title="목록에 없는 작업이에요."
         description={

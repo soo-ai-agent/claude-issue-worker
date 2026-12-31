@@ -1,11 +1,3 @@
-// 이 파일이 하는 일: 「대화로 작업」의 대화 파일을 읽어 프롬프트에 붙일 글과 GitHub 에 올릴 요청 본문을 만든다
-//
-//   node thread.js history <대화 파일>                          앞선 대화를 글로 찍는다
-//   node thread.js large-file-sha <대화 파일>                    너무 커서 내용이 비어 온 파일의 sha 를 찍는다
-//   node thread.js put <대화 파일> <상태> <답> <활동> <커밋들>      이번 차례를 더한 대화 파일의 요청 본문을 찍는다
-//   node thread.js log <Claude 기록> <이미 올린 기록>             전체 기록의 요청 본문을 찍는다
-//
-// 대화 파일과 이미 올린 기록은 GitHub API 의 응답을 그대로 저장한 것이라, 내용이 base64 로 들어 있다
 const fs = require("fs");
 
 const LOG_BRANCH = "claude-workspace";
@@ -13,7 +5,7 @@ const HISTORY_TURNS = 10;
 const TITLE_MAX_LENGTH = 60;
 const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
-// 사람이 그 차례에 고른 모델과 노력(shared/request-options.sh). 앞선 대화로 다시 줄 때는 뺀다
+// 예: <!-- claude-options model=opus effort=high -->
 const OPTIONS_AT_END = /\s*<!-- claude-options .* -->$/;
 
 function readResponse(path) {
@@ -24,7 +16,6 @@ function readResponse(path) {
   }
 }
 
-// 대화 파일이 아직 없거나 읽지 못하면 thread 는 null 이다
 function readThreadFile(path) {
   try {
     const response = readResponse(path);
@@ -60,7 +51,7 @@ function printLargeFileSha(path) {
   }
 }
 
-// 이미 있는 파일을 고칠 때는 GitHub 가 지금 파일의 sha 를 함께 달라고 한다. 새 파일이면 sha 가 undefined 라 본문에서 빠진다
+// 이미 있는 파일을 고칠 때는 GitHub 가 지금 파일의 sha 를 요구한다. 새 파일이면 undefined 라 본문에서 빠진다
 function printPutBody(recordName, text, sha) {
   const body = {
     message: `chore:작업 ${process.env.CLAUDE_WORKSPACE} ${recordName}`,
@@ -71,7 +62,6 @@ function printPutBody(recordName, text, sha) {
   process.stdout.write(JSON.stringify(body));
 }
 
-// 한 줄에 커밋 하나씩 「sha 메시지」로 온다
 function readCommits(text) {
   const lines = text.split("\n").filter(Boolean);
   return lines.map((line) => {
@@ -91,7 +81,6 @@ function makeThread(env) {
   };
 }
 
-// 실행 하나를 시작할 때, 도는 동안, 끝날 때 여러 번 저장한다. 다시 저장할 때는 시작 시각(at)만 남기고 바꿔 넣는다
 function saveTurn(thread, turn) {
   const index = thread.turns.findIndex((savedTurn) => savedTurn.run === turn.run);
   if (index === -1) {
@@ -125,7 +114,6 @@ function cutText(text) {
   return `${text.slice(0, TOOL_RESULT_MAX_LENGTH)}\n… (${cutLength}자 줄임)`;
 }
 
-// 도구 결과는 글 하나이거나, 글과 그림 조각의 목록이다
 function cutToolResult(content) {
   if (Array.isArray(content)) {
     return content.map((item) => ({ ...item, text: cutText(item.text) }));
@@ -133,7 +121,6 @@ function cutToolResult(content) {
   return cutText(content);
 }
 
-// 읽지 못하는 줄은 "" 로 돌려주어 기록에서 빠지게 한다
 function shortenToolResults(line) {
   try {
     const event = JSON.parse(line);

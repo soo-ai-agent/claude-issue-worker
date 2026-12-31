@@ -1,4 +1,3 @@
-// 「단계별 흐름」 화면. 단계마다 세로 칸을 하나씩 두고, 그 단계에 있는 이슈를 카드로 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -14,7 +13,6 @@ import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
-// 「사람 확인 필요」는 닫힘 바로 앞에 둔다
 const COLUMN_STAGES = [
   Stage.QUEUE,
   Stage.WORK,
@@ -57,15 +55,11 @@ export function FlowRoute() {
 interface FlowColumnProps {
   stage: Stage;
   cards: IssueCardData[];
-  // 사람이 할 일이 있는 이슈만 있다
   personGuides: Map<number, PersonGuideWithReason>;
 }
 
 function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
-  // 닫힌 이슈는 많아서 최근 것만 보여 준다
   const shownCards = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
-  // 「사람 확인 필요」는 할 일까지 적어 주는 「내가 할 일」로 보낸다.
-  // 그 목록은 병합 대기도 담아 이 칸의 수보다 많을 수 있다
   const listPath = stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage);
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
@@ -78,8 +72,7 @@ function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
         <IssueCard
           key={card.issue.number}
           card={card}
-          // 홈, 이슈 목록과 같은 까닭을 말하게 코멘트까지 읽은 문장을 넘긴다
-          sentence={personGuides.get(card.issue.number)?.guide.whatHappened}
+          guide={personGuides.get(card.issue.number)?.guide}
         />
       ))}
       {shownCards.length < cards.length && (

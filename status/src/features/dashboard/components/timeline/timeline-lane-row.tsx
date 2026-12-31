@@ -1,4 +1,3 @@
-// 타임라인 표의 한 줄. 왼쪽에 이슈 이름, 오른쪽에 일한 동안을 나타내는 막대와 기록의 점을 그린다
 import { useId } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -30,7 +29,6 @@ export function TimelineLaneRow({ lane, axis, now, minMarkerGapMs }: TimelineLan
   const state = lane.card?.state;
   const firstEvent = lane.events[0];
   const lastEvent = lane.events[lane.events.length - 1];
-  // 지금 도는 이슈의 막대는 마지막 기록이 아니라 지금까지 이어진다
   const endTime = state?.progress === Progress.RUNNING ? now : Date.parse(lastEvent.time);
   const barLeft = getAxisPercent(axis, Date.parse(firstEvent.time));
   const barRight = getAxisPercent(axis, endTime);
@@ -67,10 +65,7 @@ export function TimelineLaneRow({ lane, axis, now, minMarkerGapMs }: TimelineLan
   );
 }
 
-// 이슈의 줄은 번호와 제목을 누르면 대시보드의 그 이슈 화면으로 간다.
-// 이슈의 「타임라인」 탭에서는 이미 그 이슈 화면이라 링크 없이 글자만 그린다
 function LaneLabel({ lane }: { lane: TimelineLane }) {
-  // 지금 열어 둔 이슈의 번호. 저장소 「타임라인」 화면에는 없다
   const openIssueNumber = useParams().issueNumber;
   const name = <span className={styles.key}>{getLaneName(lane)}</span>;
   if (lane.card === null) {
@@ -86,31 +81,29 @@ function LaneLabel({ lane }: { lane: TimelineLane }) {
   }
   const { issue, state } = lane.card;
   const title = <span className={styles.title}>{issue.title}</span>;
-  const isOpenIssue = String(issue.number) === openIssueNumber;
+  if (String(issue.number) === openIssueNumber) {
+    return (
+      <span className={styles.label}>
+        {name}
+        {title}
+      </span>
+    );
+  }
   return (
     <span className={styles.label}>
-      {isOpenIssue ? (
-        <>
-          {name}
-          {title}
-        </>
-      ) : (
-        <Link
-          className={styles.issueLink}
-          to={getIssuePath(issue.number, "overview")}
-          aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
-        >
-          {name}
-          {title}
-        </Link>
-      )}
-      {/* 이슈 화면에서는 위의 순서 띠가 단계와 상태를 말하므로 배지를 다시 그리지 않는다 */}
-      {!isOpenIssue && <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />}
+      <Link
+        className={styles.issueLink}
+        to={getIssuePath(issue.number, "overview")}
+        aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
+      >
+        {name}
+        {title}
+      </Link>
+      <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />
     </span>
   );
 }
 
-// 기록 하나의 점. 누르면 GitHub 의 그 기록으로 간다
 function EventMarker({ event, left }: { event: TimelineEvent; left: string }) {
   const text = `${getClockText(event.time)} ${event.actor} - ${event.text}`;
   return (
@@ -131,7 +124,6 @@ interface EventGroupMarkerProps {
   laneName: string;
 }
 
-// 가까이 붙은 기록 여러 개의 점. 수를 적어 두고, 누르면 목록이 펼쳐진다
 function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps) {
   const popoverId = useId();
   const summary = `${getClockText(events[0].time)}부터 기록 ${events.length}개`;

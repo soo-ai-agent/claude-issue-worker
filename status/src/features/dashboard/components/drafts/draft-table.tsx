@@ -1,4 +1,3 @@
-// 초안 대화의 표. 줄마다 고르는 칸이 있고, 맨 위 칸은 보이는 대화를 모두 고르거나 푼다
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -35,25 +34,24 @@ const OPEN_LINK_TEXT: Record<DraftState, string> = {
 
 interface DraftTableProps {
   drafts: DraftSummary[];
-  selectedIds: string[];
-  onSelect: (ids: string[]) => void;
+  pickedIds: string[];
+  onPick: (ids: string[]) => void;
   emptyMessage: ReactNode;
 }
 
-export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: DraftTableProps) {
+export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTableProps) {
   const removableIds = drafts.filter(canRemoveDraft).map((draft) => draft.id);
-  const isAllSelected =
-    removableIds.length > 0 && removableIds.every((id) => selectedIds.includes(id));
+  const isAllPicked = removableIds.length > 0 && removableIds.every((id) => pickedIds.includes(id));
 
-  function toggleAll() {
-    onSelect(isAllSelected ? [] : removableIds);
+  function switchAllPicks() {
+    onPick(isAllPicked ? [] : removableIds);
   }
 
-  function toggle(id: string) {
-    if (selectedIds.includes(id)) {
-      onSelect(selectedIds.filter((selectedId) => selectedId !== id));
+  function switchPick(id: string) {
+    if (pickedIds.includes(id)) {
+      onPick(pickedIds.filter((pickedId) => pickedId !== id));
     } else {
-      onSelect([...selectedIds, id]);
+      onPick([...pickedIds, id]);
     }
   }
 
@@ -66,9 +64,9 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
               <input
                 type="checkbox"
                 aria-label="보이는 대화 모두 고르기"
-                checked={isAllSelected}
+                checked={isAllPicked}
                 disabled={removableIds.length === 0}
-                onChange={toggleAll}
+                onChange={switchAllPicks}
               />
             </th>
             <th scope="col">제목</th>
@@ -86,8 +84,8 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
             <DraftRow
               key={draft.id}
               draft={draft}
-              isSelected={selectedIds.includes(draft.id)}
-              onToggle={() => toggle(draft.id)}
+              isPicked={pickedIds.includes(draft.id)}
+              onToggle={() => switchPick(draft.id)}
             />
           ))}
         </tbody>
@@ -99,11 +97,11 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
 
 interface DraftRowProps {
   draft: DraftSummary;
-  isSelected: boolean;
+  isPicked: boolean;
   onToggle: () => void;
 }
 
-function DraftRow({ draft, isSelected, onToggle }: DraftRowProps) {
+function DraftRow({ draft, isPicked, onToggle }: DraftRowProps) {
   const canRemove = canRemoveDraft(draft);
   return (
     <tr>
@@ -111,7 +109,7 @@ function DraftRow({ draft, isSelected, onToggle }: DraftRowProps) {
         <input
           type="checkbox"
           aria-label={`${draft.label} 고르기`}
-          checked={isSelected}
+          checked={isPicked}
           disabled={!canRemove}
           title={canRemove ? undefined : "Claude 가 답하는 중이라 지금은 지울 수 없어요"}
           onChange={onToggle}

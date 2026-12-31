@@ -25,7 +25,6 @@
   color: var(--ink);
 }
 
-/* 제목 옆의 브랜치·폴더는 이름표와 고정폭 글자로 제목과 나눈다 */
 .meta {
   display: inline-flex;
   flex-wrap: wrap;

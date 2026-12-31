@@ -5,7 +5,6 @@
   min-width: 0;
 }
 
-/* 머리말은 이름을 왼쪽 좁은 칸에, 값을 오른쪽에 둔다. 좁은 화면에서는 위아래로 쌓는다 */
 .properties {
   display: grid;
   margin: 0;

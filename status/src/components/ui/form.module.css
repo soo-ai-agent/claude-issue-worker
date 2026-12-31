@@ -23,7 +23,6 @@
   font-weight: 600;
 }
 
-/* 이름 옆의 환경 변수 이름과 도움말은 가볍게 */
 .field code {
   color: var(--ink-3);
   font-size: 12px;
@@ -54,7 +53,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* 폼 맨 위의 단계 안내 */
 ol.hint {
   display: flex;
   flex-direction: column;
@@ -64,7 +62,6 @@ ol.hint {
   line-height: 22px;
 }
 
-/* 폼 카드 맨 위 제목 */
 .formTitle {
   margin: 0;
   font-size: 16px;
@@ -72,7 +69,6 @@ ol.hint {
   line-height: 1.4;
 }
 
-/* 폼 위 현재 상태 줄. 이름, 배지, 짧은 설명을 한 줄에 둔다 */
 .state {
   display: flex;
   flex-wrap: wrap;
@@ -82,7 +78,6 @@ ol.hint {
   margin: 0 0 var(--space-3);
 }
 
-/* 상태 배지의 글이 길어(권한 안내) 좁은 화면에서 넘친다. 이 줄의 배지만 줄을 바꾸게 한다. 한 줄일 때 높이는 24px 그대로다 */
 .state > [data-tone] {
   height: auto;
   min-height: 24px;
@@ -96,7 +91,6 @@ ol.hint {
   font-size: 13px;
 }
 
-/* 번호를 동그라미로 매긴 단계 안내 */
 ol.steps {
   display: flex;
   flex-direction: column;

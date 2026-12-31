@@ -1,4 +1,3 @@
-// 정해진 결과 줄 없이 Claude 를 부르기만 하는 실행(대화로 작업, 스킬 채점, 모르는 역할)의 로그에서 요약을 뽑는다
 import {
   type RoleSummary,
   findLastValue,
@@ -13,12 +12,15 @@ import { StatusTone } from "@/types/shared";
 
 // 예: 「💬 테스트가 모두 통과해 커밋까지 마쳤어요.」
 const SAID_PATTERN = /^💬 (.+)$/;
-// git 의 출력, 빈칸으로 시작하는 줄, 호출이 끝난 줄, 단계 제목. 마지막에 한 일을 찾을 때 건너뛴다
+// 예: 「To https://github.com/…」, 「✅ 완료 …」, 「── 2/4 계획」
 const NOISE_LINE_PATTERN = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료|── )/;
 // 예: 「## 🧪 Eval — code-reviewer」
 const EVAL_SKILL_PATTERN = /^## 🧪 Eval — (\S+)/;
-// 점수 표의 합계 줄에서 굵게 적은 지금 점수를 읽는다. 예: 「| **전체** | 80% | **90%** | +10%p |」 → 90%
+// 예: 「| **전체** | 80% | **90%** | +10%p |」 → 90%
 const EVAL_TOTAL_SCORE_PATTERN = /^\| \*\*전체\*\* \| [^|]+ \| \*\*([^*]+)\*\*/;
+
+const MARKDOWN_MARKS = /[`*#]/g;
+const SPACES = /\s+/g;
 
 const MAX_SAID_LENGTH = 28;
 
@@ -51,10 +53,9 @@ export function makeClaudeSummary(lines: string[]): RoleSummary {
   return { facts, handoff: getLastLine(usefulLines) };
 }
 
-// 마크다운 기호를 지우고 한 줄로 줄인다
 function makeShortText(text: string): string {
-  const withoutMarks = text.replace(/[`*#]/g, "");
-  const oneLine = withoutMarks.replace(/\s+/g, " ");
+  const withoutMarks = text.replace(MARKDOWN_MARKS, "");
+  const oneLine = withoutMarks.replace(SPACES, " ");
   const plain = oneLine.replace(/…$/, "").trim();
   if (plain.length <= MAX_SAID_LENGTH) {
     return plain;
@@ -68,7 +69,6 @@ export function makeEvalDoneText(lines: string[]): string {
     return "";
   }
   const sentences = [`스킬 ${skills.join(", ")} 을 채점했어요.`];
-  // 스킬이 여럿이면 점수도 여럿이라 적지 않는다
   const score = skills.length === 1 ? findLastValue(lines, EVAL_TOTAL_SCORE_PATTERN) : null;
   if (score !== null) {
     sentences.push(`점수는 ${score} 예요.`);

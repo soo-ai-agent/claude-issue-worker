@@ -1,4 +1,3 @@
-// 리뷰어(바뀐 코드를 읽고 고칠 점을 찾는 역할)의 로그에서 요약을 뽑는다
 import {
   REASON_PATTERN,
   type RoleSummary,

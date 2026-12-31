@@ -1,4 +1,3 @@
-"""작업 저장소의 설정을 읽는다."""
 import os
 import sys
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -6,18 +5,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from github import REPOSITORY_URL, send_request
 
 
+# 셸 역할(shared/settings.sh)과 같게 환경변수가 이기고, 앞 파일이 뒤 파일을 이긴다
 def read_settings() -> dict[str, str]:
-    """설정 파일과 환경변수를 합친다. 환경변수가 이기고, 앞 파일이 뒤 파일을 이긴다(셸 역할과 같음).
-
-    파일이 없거나 PyYAML 이 없으면 환경변수만 쓴다.
-    """
     settings = {}
     paths = os.environ.get("CLAUDE_SETTINGS", ".github/claude.yml").split()
-    # 나중에 넣은 값이 이기므로 뒤 파일부터 넣는다
     for path in reversed(paths):
         try:
             values = read_settings_file(path)
-        except Exception as error:  # 설정을 못 읽어도 지켜보기는 기본값으로 돈다
+        except Exception as error:
             print(f"설정 파일을 읽지 못했어요({path}) — 엔진 기본값으로 돌아요: {error}", file=sys.stderr)
             continue
         for name, value in values.items():
@@ -39,14 +34,14 @@ def read_settings_file(path: str) -> dict:
     return values.get("variables") or values
 
 
-def setting_number(settings: dict[str, str], name: str, default: int) -> int:
+def read_number_setting(settings: dict[str, str], name: str, default: int) -> int:
     try:
         return int(settings.get(name, default))
     except ValueError:
         return default
 
 
-def setting_time_zone(settings: dict[str, str]) -> ZoneInfo:
+def read_time_zone_setting(settings: dict[str, str]) -> ZoneInfo:
     name = settings.get("CLAUDE_TIME_ZONE") or "Asia/Seoul"
     try:
         return ZoneInfo(name)

@@ -1,4 +1,3 @@
-// 왼쪽 메뉴를 접었는지를 기억하고, 여러 화면 조각이 함께 쓰게 나눠 준다
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 import { loadFolded, saveFolded } from "@/lib/fold";

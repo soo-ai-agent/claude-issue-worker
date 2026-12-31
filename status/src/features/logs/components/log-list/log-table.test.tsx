@@ -6,7 +6,6 @@ import { LogTable } from "./log-table";
 import { RoleKey } from "@/config/engine";
 import type { LogRow } from "@/features/logs/types";
 
-// 시각, 상태, 대상을 모르는 줄. 로그 링크만 그려진다
 const ROW: LogRow = {
   key: "work/7-1",
   runId: 7,
@@ -36,6 +35,6 @@ test("로그 링크는 지금 거른 조건을 주소의 back 에 싣는다", ()
       />
     </MemoryRouter>,
   );
-  // 로그 화면(pages/logs/viewer.test.tsx)이 이 주소를 읽어 /logs?target=issue%2317 로 돌아간다
+  // pages/logs/viewer.test.tsx 가 같은 주소를 읽는다
   expect(html).toContain('href="/logs/work/7-1?back=%3Ftarget%3Dissue%252317"');
 });

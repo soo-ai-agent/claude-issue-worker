@@ -1,4 +1,3 @@
-// PR 화면의 「영향 범위」. 엔진의 테스터가 계산해 둔 표(impact.json)를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -11,14 +10,13 @@ import { HopTable } from "@/features/impact/components/hop-table";
 import { type Impact, ImpactCoverage, type ImpactGroup } from "@/features/impact/types";
 import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
-import { fetchTestFile, testQueryKeys } from "@/lib/github/tests";
+import { getTestFile, testQueryKeys } from "@/lib/github/tests";
 import styles from "./impact-section.module.css";
 
 const OPEN_FILE_LIMIT = 30;
 
 interface ImpactSectionProps {
   pr: number;
-  // PR 의 마지막 커밋
   headSha: string;
   isOpen: boolean;
 }
@@ -26,7 +24,7 @@ interface ImpactSectionProps {
 export function ImpactSection({ pr, headSha, isOpen }: ImpactSectionProps) {
   const impactQuery = useQuery({
     queryKey: testQueryKeys.impact(pr),
-    queryFn: () => fetchImpact(pr),
+    queryFn: () => getImpact(pr),
     refetchInterval: isOpen ? RELOAD_INTERVAL_MS : false,
   });
   const impact = impactQuery.data;
@@ -57,8 +55,8 @@ export function ImpactSection({ pr, headSha, isOpen }: ImpactSectionProps) {
   );
 }
 
-async function fetchImpact(pr: number) {
-  const text = await fetchTestFile(pr, "impact.json");
+async function getImpact(pr: number) {
+  const text = await getTestFile(pr, "impact.json");
   return text === null ? null : parseImpact(text);
 }
 
@@ -170,7 +168,6 @@ function ImpactFiles({ impact }: { impact: Impact }) {
   );
 }
 
-// 한 단계의 파일 목록
 function HopFiles({ group, isOpen }: { group: ImpactGroup; isOpen: boolean }) {
   const { hop, files } = group;
   return (

@@ -1,4 +1,3 @@
-// 「단계별 흐름」에서 단계 하나를 골라 들어온 화면. 단계의 설명과 그 단계에 있는 이슈를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -13,7 +12,7 @@ import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { countIssuesByStage, findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import {
-  MODULE_TEXT,
+  ROLE_TEXT,
   STAGE_DESCRIPTION,
   STAGE_TEXT,
   makeIssueCards,
@@ -44,7 +43,7 @@ export function FlowStageRoute() {
       <div className={styles.body}>
         <Section
           title={`${STAGE_TEXT[stage]} 단계`}
-          description={<>담당: {MODULE_TEXT[stage]}</>}
+          description={<>담당: {ROLE_TEXT[stage]}</>}
           actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}
         >
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>

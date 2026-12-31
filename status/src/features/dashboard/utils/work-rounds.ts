@@ -1,5 +1,3 @@
-// 일꾼의 커밋을 회차로 나누고, 계획의 할 일과 짝짓는다.
-// 회차: 일꾼이 만들거나 고친 것을 테스터와 리뷰어가 한 번씩 보는 묶음. 실패할 때마다 다음 회차가 시작된다.
 import { Stage, TaskState, type WorkRound, type WorkTask } from "@/features/dashboard/types";
 import { readTaskNumber } from "@/features/dashboard/utils/checklist";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
@@ -12,8 +10,6 @@ import {
   isTestComment,
 } from "@/utils/comment-kind";
 
-// ── 회차와 할 일 ────────────────────────────────────
-
 export interface WorkRoundSource {
   commits: Commit[];
   taskTexts: string[];
@@ -24,29 +20,15 @@ export interface WorkRoundSource {
 }
 
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
-  // 1. 일꾼의 커밋만 골라 회차로 나눈다.
-  const failedComments = source.pullRequestComments.filter(isFailedVerdict);
-  const failedTimes = failedComments.map((comment) => comment.created_at);
+  const roundEndTimes = getRoundEndTimes(source.pullRequestComments);
   const workerCommits = source.commits.filter((commit) => !isTesterCommit(commit, source.testRuns));
   const commitsByRound = Map.groupBy(workerCommits, (commit) =>
-    getRoundIndex(failedTimes, commit.commit.committer.date),
+    getRoundIndex(roundEndTimes, commit.commit.committer.date),
   );
 
-  // 2. 첫 회차의 커밋을 계획의 할 일과 짝짓는다.
-  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 할 일과 짝짓지 않는다.
-  const { planTime } = source;
-  const firstCommits = commitsByRound.get(0) ?? [];
-  const planCommits = firstCommits.filter(
-    (commit) => planTime === null || planTime <= commit.commit.committer.date,
-  );
-  const isWorkingOnTasks = source.isWorkerRunning && failedTimes.length === 0;
-  const tasks = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
-  const taskCommits = tasks.flatMap((task) => task.commits);
-  const otherCommits = firstCommits.filter((commit) => !taskCommits.includes(commit));
-
-  // 3. 다음 회차부터는 커밋만 보여 준다. 커밋이 없는 회차는 뺀다.
-  const rounds: WorkRound[] = [{ round: 1, tasks, otherCommits }];
-  for (let index = 1; index <= failedTimes.length; index += 1) {
+  const isWorkingOnTasks = source.isWorkerRunning && roundEndTimes.length === 0;
+  const rounds = [makeFirstRound(source, commitsByRound.get(0) ?? [], isWorkingOnTasks)];
+  for (let index = 1; index <= roundEndTimes.length; index += 1) {
     const commits = commitsByRound.get(index) ?? [];
     if (commits.length > 0) {
       rounds.push({ round: index + 1, tasks: [], otherCommits: commits });
@@ -55,12 +37,33 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
   return rounds;
 }
 
-// 그 시각보다 먼저 끝난 회차의 수. 첫 회차는 0 이다.
+function makeFirstRound(
+  source: WorkRoundSource,
+  commits: Commit[],
+  isWorkingOnTasks: boolean,
+): WorkRound {
+  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 짝짓지 않는다
+  const { planTime } = source;
+  const planCommits = commits.filter(
+    (commit) => planTime === null || planTime <= commit.commit.committer.date,
+  );
+  const tasks = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
+  const taskCommits = tasks.flatMap((task) => task.commits);
+  const otherCommits = commits.filter((commit) => !taskCommits.includes(commit));
+  return { round: 1, tasks, otherCommits };
+}
+
+export function getRoundEndTimes(comments: Comment[]): string[] {
+  const roundEnds = comments.filter(
+    (comment) => isFailedVerdict(comment) || isCiFailedComment(comment),
+  );
+  return roundEnds.map((comment) => comment.created_at);
+}
+
 export function getRoundIndex(roundEndTimes: string[], time: string): number {
   return roundEndTimes.filter((endTime) => endTime < time).length;
 }
 
-// 테스트 실행이 도는 동안 올라온 커밋은 테스터의 커밋이다.
 export function isTesterCommit(commit: Commit, testRuns: WorkflowRun[]): boolean {
   const time = commit.commit.committer.date;
   return testRuns.some((run) => {
@@ -70,7 +73,6 @@ export function isTesterCommit(commit: Commit, testRuns: WorkflowRun[]): boolean
   });
 }
 
-// 커밋이 있는 할 일은 마친 것이다. 일꾼이 도는 동안에는 커밋이 없는 첫 할 일을 하는 중으로 본다.
 function makeTasks(taskTexts: string[], commits: Commit[], isWorking: boolean): WorkTask[] {
   const tasks: WorkTask[] = [];
   let hasDoingTask = false;
@@ -95,8 +97,6 @@ export function countDoneTasks(round: WorkRound): number {
   return round.tasks.filter((task) => task.state === TaskState.DONE).length;
 }
 
-// 일꾼이 어느 단계에서 되돌아와 다시 고치는가. 테스트, 리뷰, CI 의 결과 가운데 마지막 것이 실패일 때 그 단계다.
-// 마지막 결과가 통과이거나 아직 결과가 없으면 null 이다.
 export function findRefixStage(comments: Comment[]): Stage | null {
   const lastResult = comments.findLast(
     (comment) => isTestComment(comment) || isReviewComment(comment) || isCiFailedComment(comment),
@@ -113,15 +113,11 @@ export function findRefixStage(comments: Comment[]): Stage | null {
   return isTestComment(lastResult) ? Stage.TEST : Stage.REVIEW;
 }
 
-// 이슈와 PR 의 코멘트를 시간 순서로 합친다.
 export function mergeAllComments(detail: PersonComments): Comment[] {
   const comments = [...detail.comments, ...detail.pullRequestComments];
   return comments.toSorted((left, right) => left.created_at.localeCompare(right.created_at));
 }
 
-// ── 활동 코멘트(📡): 역할이 도는 동안 남긴 기록 ─────
-
-// 그 실행의 활동 코멘트를 찾는다.
 export function findRunActivity(comments: Comment[], run: WorkflowRun | null): Comment | undefined {
   const activities = comments.filter(isActivityComment);
   if (run === null) {
@@ -139,12 +135,12 @@ export function findRunActivity(comments: Comment[], run: WorkflowRun | null): C
   );
 }
 
-export interface ActivityMark {
+interface ActivityMark {
   run: number;
   total: number;
 }
 
-// 활동 코멘트에 숨은 표시. 예: 「<!-- claude-run:123 lines:41 -->」 는 실행 123 의 기록이고 모두 41줄이다.
+// 예: 「<!-- claude-run:123 lines:41 -->」 는 실행 123 의 기록이고 모두 41줄이다
 const ACTIVITY_MARK = /<!-- claude-run:(\d+) lines:(\d+) -->/;
 
 export function findActivityMark(comment: Comment): ActivityMark | null {
@@ -152,7 +148,6 @@ export function findActivityMark(comment: Comment): ActivityMark | null {
   return match === null ? null : { run: Number(match[1]), total: Number(match[2]) };
 }
 
-// 첫 줄(「📡 일꾼 활동이에요…」)과 글을 감싼 표시를 뺀 활동 기록의 줄
 export function getActivityLines(comment: Comment): string[] {
   const lines = comment.body.split("\n").filter((line) => {
     const isCodeFence = line.startsWith("````");

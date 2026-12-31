@@ -1,23 +1,20 @@
-/* 가로 타임라인 - Jira 처럼 왼쪽에 이슈, 오른쪽에 시간 축과 이슈마다 막대 하나 */
 .chart {
-  --label-width: clamp(200px, 24%, 300px);
+  --label-width-max: 300px;
+  --label-width: clamp(200px, 24%, var(--label-width-max));
   --track-gap: var(--space-4);
 
   margin-top: var(--space-2);
 }
 
-/* 좁은 화면에서는 줄이 짓눌리지 않게 옆으로 민다 */
 .scroll {
   overflow-x: auto;
-  /* 왼쪽에 붙은 이슈 칸(가장 넓을 때 300px) 아래로 점이 들어가지 않게, 점으로 옮겨 갈 때 그만큼 띄운다 */
-  scroll-padding-left: 300px;
+  scroll-padding-left: var(--label-width-max);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
 }
 
-/* 칸 수 x 칸 너비만큼 넓어지고, 칸이 적으면 화면 너비까지 늘어난다 */
 .grid {
   box-sizing: border-box;
   width: calc(
@@ -29,7 +26,7 @@
 
 .header,
 .lane {
-  /* 막대 글자가 마지막 칸 밖으로 나가 표가 넓어지지 않게 자른다. clip 은 sticky 를 깨지 않는다 */
+  /* hidden 으로 바꾸면 안쪽의 sticky 가 깨진다 */
   overflow-x: clip;
   display: grid;
   grid-template-columns: var(--label-width) minmax(0, 1fr);
@@ -44,7 +41,6 @@
   background: var(--surface-sunken);
 }
 
-/* 옆으로 밀어도 이슈 칸은 왼쪽에 붙어 있다 */
 .headerLabel,
 .label {
   position: sticky;
@@ -110,8 +106,6 @@
   white-space: nowrap;
 }
 
-/* 번호와 제목을 누르면 그 이슈 화면으로 간다. 링크 색이 아니라서 옅은 밑줄로 누를 수 있음을 알린다(로그의 이슈 링크와 같은 밑줄).
-   줄의 높이를 다 써서 누르는 곳을 넓힌다 */
 .issueLink {
   display: flex;
   flex: 1;
@@ -128,7 +122,6 @@
   text-decoration-color: var(--brand-ink);
 }
 
-/* 제목 없는 줄에 붙는 마지막 기록. 제목보다 흐리고 작게 둔다 */
 .lastText {
   flex: 1;
   min-width: 0;
@@ -143,7 +136,6 @@
   background: var(--surface);
 }
 
-/* 세로 눈금선은 칸마다 하나. 마지막 선은 오른쪽 끝 */
 .track {
   position: relative;
   height: 48px;
@@ -165,7 +157,6 @@
   transform: translateX(-1px);
 }
 
-/* 막대 색은 단계 배지와 같은 뜻: 도는 중 초록, 사람 확인 노랑, 그 밖 회색 */
 .bar {
   --tone: var(--muted);
 
@@ -190,11 +181,6 @@
   --tone: var(--warning);
 }
 
-.bar[data-tone="failed"] {
-  --tone: var(--danger);
-}
-
-/* 기록 하나하나는 막대 아래 작은 점. 마우스를 올리면 시각, 주체, 글이 나온다 */
 .marker {
   position: absolute;
   top: 33px;
@@ -207,14 +193,12 @@
   transform: translateX(-50%);
 }
 
-/* 점은 작아도 누르는 자리는 넓힌다 */
 .marker::after {
   position: absolute;
   inset: -6px;
   content: "";
 }
 
-/* 겹치는 기록 여럿을 묶은 점. 몇 개인지 적고, 누르면 목록이 뜬다 */
 .group {
   composes: marker;
   top: 30px;
@@ -240,7 +224,6 @@
   outline-offset: 1px;
 }
 
-/* 빨강은 실패에만 쓰므로 엔진은 회색으로 둔다 */
 .marker[data-actor="착수"],
 .legendDot[data-actor="착수"] {
   background: var(--accent);
@@ -301,7 +284,6 @@
   background: var(--muted);
 }
 
-/* 세그먼트. 바탕 위의 알약 안에서 고른 단위가 흰 면으로 떠오른다 */
 .units {
   display: inline-flex;
   gap: 2px;
@@ -333,7 +315,7 @@
   color: var(--ink);
 }
 
-/* 묶인 기록의 목록. 닫혀 있을 때는 브라우저가 숨기므로 display 는 건드리지 않는다 */
+/* display 를 적으면 닫힌 popover 도 보인다 */
 .popover {
   box-sizing: border-box;
   width: min(520px, calc(100vw - var(--space-4) * 2));
@@ -355,7 +337,6 @@
   margin-bottom: var(--space-2);
 }
 
-/* 기록의 글 목록. 묶인 점의 창과 이슈의 타임라인 탭이 함께 쓴다 */
 .eventList {
   margin: 0;
   padding: 0;
@@ -393,7 +374,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 표 아래에 날짜마다 적는 글 목록. 점을 가리킬 수 없는 터치 화면에서도 기록을 읽게 한다 */
 .days {
   margin-top: var(--space-4);
 }

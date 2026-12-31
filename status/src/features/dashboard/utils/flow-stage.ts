@@ -11,8 +11,10 @@ export function findFlowStage(name: string | undefined): Stage | null {
 }
 
 export function countIssuesByStage(cards: IssueCard[]): StageCount[] {
-  return FLOW_STAGES.map((stage): StageCount => ({
-    stage,
-    count: cards.filter((card) => card.state.stage === stage).length,
-  }));
+  return FLOW_STAGES.map(
+    (stage): StageCount => ({
+      stage,
+      count: cards.filter((card) => card.state.stage === stage).length,
+    }),
+  );
 }

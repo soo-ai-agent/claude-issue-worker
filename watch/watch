@@ -1,29 +1,20 @@
 #!/usr/bin/env python3
-"""지켜보기. 착수 워크플로가 돌 때마다 함께 돈다. Claude 를 부르지 않는다.
-
-하는 일과 그 파일:
-    resume.py  사용량 한도로 멈춘 실행(claude-limit 라벨)을 리셋 시각이 지나면 다시 돌린다.
-    ci.py      리뷰를 통과한 PR(claude-ci 라벨)의 CI 를 본다. 실패하면 일꾼에게 고쳐 달라고 한다.
-    gate.py    CI 를 통과하면(CI 가 없어도) 자동으로 병합해도 되는지 병합 관문을 본다.
-    merge.py   자동 병합이 켜져 있고 관문을 모두 지나면 병합하고 이슈를 닫는다.
-"""
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# github.py 는 shared/ 에 있다. 아래 import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 import github
 from ci import watch_ci
-from gate import Mode, merge_mode
-from github import all_pages
+from gate import Mode, read_merge_mode
+from github import get_all_pages
 from notes import CI_LABEL, DID, LIMIT_LABEL, set_step_label
 from resume import resume_if_reset
-from settings import read_settings, setting_time_zone
+from settings import read_settings, read_time_zone_setting
 
-# 이 프로그램이 보내는 모든 요청에서, 다른 주소로 넘겨지면 토큰을 뗀다
 github.OPENER = urllib.request.build_opener(github.DropAuthOnRedirect)
 
 
@@ -31,33 +22,43 @@ def main() -> int:
     settings = read_settings()
     now = datetime.now(timezone.utc)
     after_pr = settings.get("CLAUDE_AFTER_PR", "on")
-    auto_merge = merge_mode(settings.get("CLAUDE_AUTO_MERGE", Mode.OBSERVE))
-    limited_items = all_pages(f"issues?labels={LIMIT_LABEL}&state=open")
-    ci_items = all_pages(f"issues?labels={CI_LABEL}&state=open")
+    auto_merge = read_merge_mode(settings.get("CLAUDE_AUTO_MERGE", Mode.OBSERVE))
+    limited_items = get_all_pages(f"issues?labels={LIMIT_LABEL}&state=open")
+    ci_items = get_all_pages(f"issues?labels={CI_LABEL}&state=open")
     print(f"한도 라벨 {len(limited_items)}건, CI 대기({CI_LABEL}) {len(ci_items)}건을 봐요 — "
           f"PR 뒤 자동화 {after_pr}, 자동 병합 {auto_merge}", file=sys.stderr)
 
     if limited_items:
-        time_zone = setting_time_zone(settings)
+        time_zone = read_time_zone_setting(settings)
         for item in limited_items:
-            resume_if_reset(item["number"], now, time_zone)
+            try:
+                resume_if_reset(item, now, time_zone)
+            except urllib.error.HTTPError as error:
+                tell_skipped(item["number"], error)
 
     for item in ci_items:
         if "pull_request" not in item:
             continue
         number = item["number"]
-        if after_pr == "off":
-            # CI 도 관문도 보지 않고 사람에게 넘긴다
-            print(f"PR #{number}: PR 뒤 자동화(CLAUDE_AFTER_PR) 가 꺼져 CI 를 보지 않고 claude-passed 를 붙여요",
-                  file=sys.stderr)
-            set_step_label(number, "claude-passed")
-            DID.append(f"PR #{number} 을 사람이 병합하도록 넘겼어요.")
-        else:
-            watch_ci(number, settings, now)
+        try:
+            if after_pr == "off":
+                print(f"PR #{number}: PR 뒤 자동화(CLAUDE_AFTER_PR) 가 꺼져 CI 를 보지 않고 claude-passed 를 붙여요",
+                      file=sys.stderr)
+                set_step_label(number, "claude-passed")
+                DID.append(f"PR #{number} 을 사람이 병합하도록 넘겼어요.")
+            else:
+                watch_ci(number, settings, now)
+        except urllib.error.HTTPError as error:
+            tell_skipped(number, error)
 
     did = " ".join(DID) if DID else "지켜볼 PR 이 없었어요."
     print(f"한 일: {did}", file=sys.stderr)
     return 0
+
+
+def tell_skipped(number: int, error: urllib.error.HTTPError):
+    print(f"⚠ #{number}: GitHub 요청이 실패해({error.code}) 건너뛰어요", file=sys.stderr)
+    DID.append(f"#{number} 은 GitHub 요청이 실패해({error.code}) 끝까지 보지 못했어요.")
 
 
 if __name__ == "__main__":

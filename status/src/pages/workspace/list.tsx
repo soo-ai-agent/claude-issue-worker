@@ -1,4 +1,3 @@
-// 「대화로 작업」 화면. 등록한 작업의 목록과, 새 작업을 등록하는 칸을 보여 준다
 import {
   type UseMutationResult,
   useMutation,
@@ -8,7 +7,6 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
@@ -17,7 +15,9 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getWorkspacePath, NEW_ISSUE_PATH } from "@/config/paths";
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
 import { RegisterWorkspaceForm } from "@/features/workspace/components/workspace-list/register-workspace-form";
+import { getBaseBranch } from "@/features/workspace/utils/workspace";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { removeWorkspace, workspacesOptions } from "@/lib/github/workspace";
@@ -32,7 +32,8 @@ export function WorkspaceListRoute() {
     mutationFn: removeWorkspace,
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey }),
   });
-  if (workspacesQuery.isPending || repositoryQuery.isPending || settingsQuery.isPending) {
+  // 설정을 읽지 못해도 폼은 그린다. 다시 받는 동안 떼면 적던 글이 사라진다
+  if (workspacesQuery.isPending || repositoryQuery.isPending || !settingsQuery.isFetched) {
     return <QueryLoading />;
   }
   if (workspacesQuery.isLoadingError) {
@@ -42,19 +43,14 @@ export function WorkspaceListRoute() {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
   const defaultBranch = repositoryQuery.data.default_branch;
-  // 설정에 기준 브랜치가 없거나 설정을 읽지 못하면 기본 브랜치를 쓴다
-  const baseBranch = settingsQuery.data?.values.CLAUDE_BASE_BRANCH || defaultBranch;
+  const baseBranch = getBaseBranch(settingsQuery.data?.values, defaultBranch);
   return (
     <section>
-      <PageHeader
-        title="대화로 작업"
-        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요. 검사까지 맡기려면 새 이슈를 써요."
-      >
-        {/* 이 화면의 주 동작은 아래의 작업 등록이라 보통 모양으로 둔다 */}
+      <WorkspaceHeader>
         <Link className="button" to={NEW_ISSUE_PATH}>
           새 이슈 맡기기
         </Link>
-      </PageHeader>
+      </WorkspaceHeader>
       <Section title="등록한 작업" card={false}>
         {workspacesQuery.data.length === 0 ? (
           <EmptyState title="아직 등록한 작업이 없어요." description="아래에서 등록해 주세요." />
@@ -90,7 +86,6 @@ export function WorkspaceListRoute() {
 
 interface WorkspaceRowProps {
   workspace: Workspace;
-  // 하나를 빼는 동안 다른 줄의 버튼도 막으려고 목록이 가진 것을 함께 쓴다
   remove: UseMutationResult<void, Error, string>;
 }
 

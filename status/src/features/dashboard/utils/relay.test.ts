@@ -283,3 +283,28 @@ test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다
   expect(limited[0].cards.at(-1)?.nextStepText).toBe("한도가 풀리면 다시 돌아요");
   expect(closed[0].cards.at(-1)?.nextStepText).toBe("끝");
 });
+
+test("멈춘 뒤 다시 착수했으면 지난 멈춤을 카드에 남기지 않는다", () => {
+  const stop = createComment("⚠️ 작업이 끝까지 가지 못했어요.", "2026-01-01T02:00:00Z");
+  const answer = createComment("다시 해 주세요", "2026-01-01T03:00:00Z");
+  const restart = createComment("🤖 착수했어요", "2026-01-01T04:00:00Z");
+  const run = { status: "in_progress", run_started_at: "2026-01-01T04:01:00Z" } as WorkflowRun;
+  const workingAgain = createSource({
+    comments: [START, stop, answer, restart],
+    running: { role: Stage.WORK, run },
+    prLabels: ["claude-halted"],
+  });
+  expect(summary(makeRelayRounds(workingAgain))).toEqual([["queue:done", "work:running"]]);
+
+  const finished = createSource({
+    comments: [
+      ...workingAgain.comments,
+      createComment("🤖 Claude 실행 결과 (노드: code):", "2026-01-01T05:00:00Z"),
+      createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-01-01T06:00:00Z"),
+      createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과 (1/3)", "2026-01-01T07:00:00Z"),
+    ],
+  });
+  expect(summary(makeRelayRounds(finished))).toEqual([
+    ["queue:done", "work:done", "test:passed", "review:passed"],
+  ]);
+});

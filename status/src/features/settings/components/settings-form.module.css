@@ -1,4 +1,3 @@
-/* 묶음 하나의 칸들. 위에서 아래로 쌓는다. 카드와 제목은 Section 이 그린다 */
 .fields {
   display: flex;
   flex-direction: column;
@@ -7,7 +6,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* 칸 하나. 이름, 입력, 도움말을 붙여 두고 칸끼리는 카드 간격으로 뗀다 */
 .row,
 .checkRow {
   display: flex;
@@ -31,7 +29,6 @@
   font-weight: 600;
 }
 
-/* 켜고 끄는 칸은 상자를 이름 앞에 둔다 */
 .checkRow .label {
   cursor: pointer;
 }
@@ -43,7 +40,6 @@
   margin: 0;
 }
 
-/* 켜고 끄는 칸의 설명은 상자 너비만큼 들여 이름과 줄을 맞춘다 */
 .checkRow .notes {
   padding-left: calc(18px + var(--space-2));
 }
@@ -63,7 +59,6 @@
   max-width: 360px;
 }
 
-/* 숫자 칸과 단위 */
 .numberRow {
   display: inline-flex;
   align-items: center;
@@ -102,7 +97,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 기본값은 데이터라 데이터 색으로 둔다 */
 .default strong {
   color: var(--data-2);
   font-weight: 600;
@@ -123,7 +117,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* 묶음이 여럿일 때의 저장 줄. 카드들 아래에 따로 두어 모든 묶음을 함께 저장한다는 것을 보인다 */
 .footer {
   margin-top: var(--space-4);
 }
@@ -147,12 +140,10 @@
   }
 }
 
-/* 칸 위 안내(빈 자리)의 아래 여백은 칸 사이 간격이 대신한다 */
 .fields > div:not(:last-child) {
   margin-bottom: 0;
 }
 
-/* 대부분은 안 쓰는 칸을 접어 둔다 */
 .fold > summary {
   width: fit-content;
   color: var(--ink-2);

@@ -9,7 +9,6 @@ import { SettingsLayout } from "@/pages/settings/settings-layout";
 const FILE_LINK = 'href="/files?path=.github%2Fclaude.yml"';
 const SAMPLE_LINK = "/blob/main/template/.github/claude.yml";
 
-// text 가 없으면 설정 파일을 아직 받지 못한 것이다
 function renderHtml(text?: string): string {
   const client = new QueryClient();
   if (text !== undefined) {
@@ -33,7 +32,6 @@ describe("SettingsLayout", () => {
     const present = renderHtml('CLAUDE_MODEL: "opus"\n');
     expect(present).toContain(FILE_LINK);
     expect(present).not.toContain(SAMPLE_LINK);
-    // 아직 받지 못했으면 있다고 본다
     expect(renderHtml()).toContain(FILE_LINK);
   });
 });

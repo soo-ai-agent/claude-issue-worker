@@ -1,4 +1,3 @@
-// 프롬프트 칸에서 고른 모델과 노력. 화면을 옮겨도 그대로 남고, 여러 칸이 같은 것을 쓴다
 import { useSyncExternalStore } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
@@ -30,7 +29,6 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-// 저장한 글의 모양: "opus high". 고르지 않은 쪽은 비어 있다
 function loadChoice(): PromptChoice {
   const [model = "", effort = ""] = loadStoredText(CHOICE_KEY).split(" ");
   return {

@@ -1,10 +1,9 @@
-// 스킬을 만들거나 고치거나 지우는 PR 을 연다. 기본 브랜치에는 바로 쓰지 않는다
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { fetchTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
 import {
-  fetchHeadSha,
-  fetchTreeFiles,
+  getHeadSha,
+  getTreeFiles,
   makeRepositoryUrl,
   type TreeFile,
 } from "@/features/skills/api/shared-skills";
@@ -16,7 +15,7 @@ import {
   isSkillPathPart,
   makeSkillBranchName,
 } from "@/features/skills/utils/shared-skills";
-import { SkillAction, type SkillChange } from "@/features/skills/types";
+import { SkillAction, type SkillChange, type SkillChangeFile } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
 
 // 폴더를 벗어나는 / 가 없고 . 으로 시작하지 않는 이름. 예: SKILL.md
@@ -28,8 +27,7 @@ const ACTION_LABELS: Record<SkillAction, string> = {
   [SkillAction.DELETE]: "지우기",
 };
 
-// 연 PR 의 주소를 돌려준다
-export async function saveSkillChange(change: SkillChange): Promise<string> {
+export async function openSkillPull(change: SkillChange): Promise<string> {
   checkSkillName(change);
   const url = makeRepositoryUrl(change.repo);
   const repository = await api.get<Repository>(url);
@@ -37,34 +35,59 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   checkFilePaths(change.files, folder);
 
   const baseBranch = repository.default_branch;
-  const baseSha = await fetchHeadSha(url, baseBranch);
+  const baseSha = await getBaseSha(url, baseBranch);
+  const baseFiles = await getTreeFiles(url, baseSha);
+  const oldFiles = baseFiles.filter((file) => file.path.startsWith(folder));
+  if (change.action === SkillAction.CREATE) {
+    checkNameIsFree(change.name, baseFiles);
+  }
+  if (change.action === SkillAction.UPDATE) {
+    checkFilesAreUnchanged(change.files, oldFiles);
+  }
+  if (change.action === SkillAction.DELETE && oldFiles.length === 0) {
+    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
+  }
+
+  const branch = makeSkillBranchName(change.action, change.name, new Date());
+  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
+  const changedPaths = await commitFiles(change, oldFiles, url, branch);
+  return createPull(change, changedPaths, url, branch, baseBranch);
+}
+
+async function getBaseSha(url: string, baseBranch: string): Promise<string> {
+  const baseSha = await getHeadSha(url, baseBranch);
   if (baseSha === "") {
     throw new InputError(
       `스킬 저장소의 기본 브랜치 ${baseBranch} 에 커밋이 없어 PR 을 열 수 없어요.`,
     );
   }
-  const baseFiles = await fetchTreeFiles(url, baseSha);
-  if (change.action === SkillAction.CREATE) {
-    checkNameIsFree(change.name, baseFiles);
-  }
-  const oldFiles = baseFiles.filter((file) => file.path.startsWith(folder));
-  const isDelete = change.action === SkillAction.DELETE;
-  if (isDelete && oldFiles.length === 0) {
-    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
-  }
+  return baseSha;
+}
 
-  const label = ACTION_LABELS[change.action];
-  const branch = makeSkillBranchName(change.action, change.name, new Date());
-  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
-  const message = `docs:${change.name} 스킬 ${label}`;
-  if (isDelete) {
+async function commitFiles(
+  change: SkillChange,
+  oldFiles: TreeFile[],
+  url: string,
+  branch: string,
+): Promise<string[]> {
+  const message = `docs:${change.name} 스킬 ${ACTION_LABELS[change.action]}`;
+  if (change.action === SkillAction.DELETE) {
     await deleteFiles(oldFiles, url, branch, message);
-  } else {
-    await saveFiles(change.files, url, branch, message);
+    return oldFiles.map((file) => file.path);
   }
+  await saveFiles(change.files, url, branch, message);
+  return change.files.map((file) => file.path);
+}
 
-  const changedFiles = isDelete ? oldFiles : change.files;
-  const fileLines = changedFiles.map((file) => `- ${label}: \`${file.path}\``);
+async function createPull(
+  change: SkillChange,
+  changedPaths: string[],
+  url: string,
+  branch: string,
+  baseBranch: string,
+): Promise<string> {
+  const label = ACTION_LABELS[change.action];
+  const fileLines = changedPaths.map((path) => `- ${label}: \`${path}\``);
   const pull = await api.post<PullRequest>(`${url}/pulls`, {
     title: `스킬 ${change.name} ${label}`,
     head: branch,
@@ -74,7 +97,6 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   return pull.html_url;
 }
 
-// 새로 짓는 이름은 엄하게 보고, 이미 있는 스킬은 엔진이 싣는 이름이면 받는다
 function checkSkillName({ action, group, name }: SkillChange) {
   const isGoodNewName = isGroupName(group) && isSkillName(name);
   const isGoodOldName = isSkillPathPart(group) && isLoadedSkillName(name);
@@ -84,12 +106,23 @@ function checkSkillName({ action, group, name }: SkillChange) {
   }
 }
 
-function checkFilePaths(files: SkillChange["files"], folder: string) {
+function checkFilePaths(files: SkillChangeFile[], folder: string) {
   for (const file of files) {
     const fileName = file.path.slice(folder.length);
     const isInFolder = file.path.startsWith(folder) && FILE_NAME_PATTERN.test(fileName);
     if (!isInFolder) {
       throw new InputError(`스킬 폴더 밖의 파일이에요: ${file.path}`);
+    }
+  }
+}
+
+function checkFilesAreUnchanged(files: SkillChangeFile[], oldFiles: TreeFile[]) {
+  for (const file of files) {
+    const oldFile = oldFiles.find((found) => found.path === file.path);
+    if (oldFile?.sha !== file.sha) {
+      throw new InputError(
+        `고치는 사이 기본 브랜치의 ${file.path} 가 바뀌거나 지워졌어요. 쓴 글을 복사해 두고, 새로고침한 뒤 다시 고쳐 주세요.`,
+      );
     }
   }
 }
@@ -110,15 +143,10 @@ async function deleteFiles(files: TreeFile[], url: string, branch: string, messa
   }
 }
 
-async function saveFiles(
-  files: SkillChange["files"],
-  url: string,
-  branch: string,
-  message: string,
-) {
+async function saveFiles(files: SkillChangeFile[], url: string, branch: string, message: string) {
   for (const file of files) {
     // 있는 파일을 덮어쓰려면 GitHub 에 지금 파일의 sha 를 함께 보내야 한다
-    const oldFile = await fetchTextFile(file.path, branch, url);
+    const oldFile = await getTextFile(file.path, branch, url);
     await saveTextFile({
       path: file.path,
       text: file.text,

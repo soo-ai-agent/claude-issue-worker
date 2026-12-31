@@ -1,4 +1,3 @@
-/* 내가 고친 파일과 커밋 칸. 파일 나무와 편집 칸 위에 둔다 */
 .panel,
 .unchecked {
   margin: 0 0 var(--space-3);
@@ -59,7 +58,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 키보드 포커스를 데려오는 자리(tabindex -1). 누를 수 있는 것이 아니라 테두리를 그리지 않는다 */
 .panel:focus,
 .unchecked:focus {
   outline: none;
@@ -71,7 +69,6 @@
   font-size: 13px;
 }
 
-/* 줄 안의 작은 동작. 링크와 버튼이 같은 높이로 보이게 한다 */
 .action {
   display: inline-flex;
   align-items: center;
@@ -222,7 +219,6 @@
   }
 }
 
-/* 남는 너비를 다 쓰는 칸. 아래 클래스들을 한 이름으로 묶은 것 */
 .growField {
   composes: field grow;
 }

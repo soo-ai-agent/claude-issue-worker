@@ -1,19 +1,14 @@
-// 「설치 점검」 카드. 엔진이 돌려면 작업 저장소에 있어야 하는 것을 하나씩 확인하고, 빠진 것을 채우는 길을 알려 준다
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import noticeStyles from "@/components/query/query-notice.module.css";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
 import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
-import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import styles from "@/features/settings/components/settings.module.css";
 import {
   countUnready,
@@ -22,9 +17,9 @@ import {
   WorkflowState,
 } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
-import { isNotFound } from "@/lib/error-message";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { installCheckOptions } from "@/lib/github/setup";
+import { InstallActions } from "@/pages/settings/install-actions";
 import { StatusTone } from "@/types/shared";
 
 const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
@@ -32,18 +27,8 @@ const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 export function InstallCard() {
   const installQuery = useQuery(installCheckOptions());
   const settingsQuery = useQuery(settingsFileOptions());
-  const { enable: restart } = useChangeAutomation();
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  function closeConfirm() {
-    setIsConfirmOpen(false);
-  }
-
-  function confirmRestart() {
-    restart.mutate(undefined, { onSettled: closeConfirm });
-  }
-
-  function recheck() {
+  function checkAgain() {
     void installQuery.refetch();
     void settingsQuery.refetch();
   }
@@ -59,7 +44,6 @@ export function InstallCard() {
   const unreadyCount = countUnready(workflowChecks);
   const emptyTesterLabels = findEmptyTesterLabels(workflowChecks, settingsQuery.data?.values);
   const dispatchState = findState(workflowChecks, EngineWorkflow.DISPATCH);
-  const runLabel = getRunLabel(dispatchState);
 
   return (
     <Section
@@ -116,57 +100,9 @@ export function InstallCard() {
           label="직접 확인"
         />
       </ul>
-      <div className={styles.row}>
-        <Button onClick={recheck}>다시 점검</Button>
-        <Button
-          data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined}
-          // 자동화를 돌리는 파일이 없으면 눌러도 실패만 한다
-          disabled={restart.isPending || dispatchState === WorkflowState.MISSING}
-          onClick={() => setIsConfirmOpen(true)}
-        >
-          {restart.isPending ? "돌리는 중…" : runLabel}
-        </Button>
-        {/* 방금 누른 것이 실패했으면 아래의 빨간 알림이 같은 말을 한다 */}
-        {dispatchState === WorkflowState.MISSING && !restart.isError && (
-          <span className={styles.description}>
-            자동화를 돌리는 파일(claude-dispatch.yml)이 아직 없어요. 위에서 이 파일의 「넣을 파일
-            보기」로 넣은 뒤에 눌러 주세요.
-          </span>
-        )}
-        <span role="status" className={styles.done}>
-          {restart.isSuccess && "자동화를 한 번 돌렸어요."}
-        </span>
-      </div>
-      {restart.isError && <RestartFailure error={restart.error} />}
-      {isConfirmOpen && (
-        <ConfirmDialog
-          title="자동화를 지금 한 번 돌릴까요?"
-          confirmLabel={runLabel}
-          isPending={restart.isPending}
-          onConfirm={confirmRestart}
-          onClose={closeConfirm}
-        >
-          <p>
-            자동화가 꺼져 있으면 켜고, 바로 한 번 돌려요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.
-          </p>
-        </ConfirmDialog>
-      )}
+      <InstallActions dispatchState={dispatchState} onCheckAgain={checkAgain} />
     </Section>
   );
-}
-
-// 자동화를 돌리는 파일이 없어서 실패했으면(404) 토큰이 아니라 위의 「없음」 줄을 가리킨다.
-// 점검한 뒤에 파일이 지워졌을 때 온다. 실패하면 점검을 다시 읽으므로 그 줄은 이미 「없음」이다
-function RestartFailure({ error }: { error: Error }) {
-  if (isNotFound(error)) {
-    return (
-      <p className={noticeStyles.error} role="alert">
-        자동화를 돌리는 파일(claude-dispatch.yml)을 찾지 못했어요. 위에서 이 파일의 「넣을 파일
-        보기」로 넣어 주세요.
-      </p>
-    );
-  }
-  return <QueryErrorNotice error={error} />;
 }
 
 interface SummaryBadgeProps {
@@ -204,7 +140,6 @@ const WORKFLOW_LABELS: Record<WorkflowState, string> = {
 
 interface WorkflowRowProps {
   check: WorkflowCheck;
-  // 테스터 줄만 쓴다
   emptyTesterLabels: string[];
 }
 
@@ -242,7 +177,6 @@ function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps) {
   );
 }
 
-// 없거나 꺼진 워크플로를 고치는 길
 function WorkflowFix({ check }: { check: WorkflowCheck }) {
   const { file } = check.workflow;
   if (check.state === WorkflowState.MISSING) {
@@ -273,7 +207,6 @@ function getWorkflowTone(check: WorkflowCheck): StatusTone {
   return check.workflow.isRequired ? StatusTone.FAILED : StatusTone.IDLE;
 }
 
-// 토큰에 Secrets 권한이 없으면 GitHub 이 Secret 이 있는지 알려 주지 않아 hasSecret 이 null 이다
 function SecretRow({ hasSecret }: { hasSecret: boolean | null }) {
   const name = "Claude 로그인 키";
   const path = "CLAUDE_CODE_OAUTH_TOKEN";
@@ -321,7 +254,6 @@ interface CheckRowProps {
   label: string;
 }
 
-// 확인한 것 하나. 괜찮으면(OK) 이름만, 아니면 어디에 있는 무엇인지도 적는다
 function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps) {
   const isOk = tone === StatusTone.OK;
   return (
@@ -351,12 +283,10 @@ function findState(checks: WorkflowCheck[], file: EngineWorkflow): WorkflowState
   return found === undefined ? WorkflowState.MISSING : found.state;
 }
 
-// 테스터가 켜져 있는데 꼭 적어야 하는 설정이 비어 있으면 첫 PR 에서 테스터가 멈춘다. 그 설정의 이름을 돌려준다
 function findEmptyTesterLabels(
   checks: WorkflowCheck[],
   values: Record<string, string> | undefined,
 ): string[] {
-  // 설정 파일을 받는 중이거나 읽지 못했으면 비었다고 하지 않는다
   if (values === undefined) {
     return [];
   }
@@ -364,9 +294,4 @@ function findEmptyTesterLabels(
     return [];
   }
   return getMissingLabels(values);
-}
-
-// 자동화가 꺼져 있을 때는 「자동화」 화면의 버튼과 같은 말을 쓴다
-function getRunLabel(dispatchState: WorkflowState): string {
-  return dispatchState === WorkflowState.OFF ? "자동화 켜기" : "지금 한 번 돌리기";
 }

@@ -1,12 +1,11 @@
 #!/bin/bash
-# guard-edit.sh 가 남긴 체크포인트를 보고 되돌려요.
-#   bash .claude/hooks/restore.sh              체크포인트 목록 (최근 것부터)
-#   bash .claude/hooks/restore.sh restore <ref> 그 시점의 변경을 지금 작업 트리에 다시 얹기
+# bash .claude/hooks/restore.sh               체크포인트 목록 (최근 것부터)
+# bash .claude/hooks/restore.sh restore <ref> 그 시점의 변경을 지금 작업 트리에 다시 얹기
 
 checkpoint_ref() {
   case "$1" in
     refs/claude/checkpoints/*) printf '%s' "$1" ;;
-    # guard-edit.sh 는 번호를 세 자리로 채워요(001). 1766100000-1 처럼 적어도 찾아요
+    # guard-edit.sh 는 번호를 세 자리로 채워요. 예: 1766100000-1 → 1766100000-001
     *-[0-9] | *-[0-9][0-9]) printf 'refs/claude/checkpoints/%s-%03d' "${1%-*}" "$((10#${1##*-}))" ;;
     *) printf 'refs/claude/checkpoints/%s' "$1" ;;
   esac

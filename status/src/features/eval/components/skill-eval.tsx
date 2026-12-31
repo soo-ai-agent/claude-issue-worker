@@ -1,4 +1,3 @@
-// 스킬 하나의 채점 결과. 후보(지금 볼 결과)와 기준(견줄 앞 결과)을 골라 견준다
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
@@ -14,7 +13,6 @@ import styles from "./eval-board.module.css";
 import { type EvalPoint, type EvalSource, EvalSourceKind } from "@/features/eval/types";
 
 const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
-// 주소에 「baseline=none」이 있으면 견주지 않는다
 const NO_BASELINE = "none";
 
 export function SkillEval({ skill }: { skill: string }) {
@@ -31,7 +29,6 @@ export function SkillEval({ skill }: { skill: string }) {
   function changeCandidate(param: string) {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set("candidate", param);
-    // 후보가 바뀌면 그 후보에 맞는 기준을 다시 고른다
     nextParams.delete("baseline");
     setSearchParams(nextParams);
   }
@@ -42,7 +39,6 @@ export function SkillEval({ skill }: { skill: string }) {
     setSearchParams(nextParams);
   }
 
-  // 기준이 없으면 기준은 받지 않으므로 기다리지 않는다
   const isBaselinePending = baselineSource !== null && baselineQuery.isPending;
   if (
     historyQuery.isPending ||
@@ -52,10 +48,10 @@ export function SkillEval({ skill }: { skill: string }) {
   ) {
     return <QueryLoading />;
   }
-  const error =
-    historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
-  if (error !== null) {
-    return <QueryErrorNotice error={error} />;
+  const queries = [historyQuery, pullsQuery, candidateQuery, baselineQuery];
+  const failedQuery = queries.find((query) => query.isLoadingError);
+  if (failedQuery !== undefined) {
+    return <QueryErrorNotice error={failedQuery.error} />;
   }
 
   const candidate = candidateQuery.data ?? null;
@@ -101,7 +97,6 @@ export function SkillEval({ skill }: { skill: string }) {
   );
 }
 
-// 고른 기준이 없으면, PR 은 기본 브랜치의 최신 결과와 견주고 최신 결과는 바로 앞 결과와 견준다
 function pickBaseline(
   param: string | null,
   candidateSource: EvalSource,

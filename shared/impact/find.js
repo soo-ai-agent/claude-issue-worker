@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: 바뀐 파일에서 시작해 import 를 거꾸로 따라가며 영향을 받는 파일을 찾는다
 const path = require("path");
 const {
   CODE_FILE,
@@ -14,7 +13,6 @@ const { ts } = require("./typescript");
 const DOCUMENT_FILE = /\.(md|txt)$/i; // README.md, notes.txt
 const CONFIG_FILE = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/; // tsconfig.app.json, ui/package.json
 
-// 추적할 수 있는 파일이면 "" 를 돌려준다
 function getSkipReason(scanned, file) {
   if (!isInsidePath(file)) {
     return "outside";
@@ -44,7 +42,6 @@ function splitChangedPaths(scanned, changedPaths) {
   return { starts, skipped };
 }
 
-// 1홉은 바뀐 파일을 바로 import 하는 파일, 2홉은 1홉을 import 하는 파일이다
 function listAffectedFiles(importers, starts) {
   const seen = new Set(starts);
   const affected = [];
@@ -61,7 +58,6 @@ function listAffectedFiles(importers, starts) {
   return affected;
 }
 
-// total 은 그 홉까지 더한 수다
 function countHops(files) {
   const rows = [];
   let total = 0;
@@ -74,7 +70,6 @@ function countHops(files) {
   return rows;
 }
 
-// 목록에 빠진 파일이 있을 수 있는 까닭을 모은다. 하나도 없으면 목록이 전부다
 function listReasons({ scanned, changedPaths, starts, skipped, unresolved, hidden }) {
   const countSkipped = (reason) => skipped.filter((item) => item.reason === reason).length;
   const outsideCount = countSkipped("outside");
@@ -87,7 +82,7 @@ function listReasons({ scanned, changedPaths, starts, skipped, unresolved, hidde
 
   const reasons = [];
   if (skippedCount > 0) {
-    // shared/lib.sh 가 「지워졌거나 목록에 없음 1」 같은 글을 찾아 읽으므로 글자를 바꾸지 않는다
+    // shared/pull-request.sh 가 「지워졌거나 목록에 없음 1」 같은 글을 찾아 읽으므로 글자를 바꾸지 않는다
     const details = [
       `저장소 밖 ${outsideCount}`,
       `지워졌거나 목록에 없음 ${untrackedCount}`,
@@ -148,7 +143,6 @@ function findImpact(
   const tests = visible.filter((file) => file.test);
   const others = visible.filter((file) => !file.test);
 
-  // 테스트가 아닌 파일만 묶음으로 나눈다. cursor 는 묶음의 첫 번호다. 테스트는 어느 묶음에나 같이 싣는다
   const offset = cursor < others.length ? cursor : 0;
   const end = offset + maxFiles;
   const nextCursor = end < others.length ? end : null;

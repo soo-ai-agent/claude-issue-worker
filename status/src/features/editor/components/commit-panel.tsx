@@ -1,4 +1,3 @@
-// 내가 고친 파일의 목록과 커밋을 올리는 칸. 고친 파일이 있을 때만 보인다
 import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
@@ -11,18 +10,19 @@ import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
 import {
+  type Draft,
   type DraftSet,
   getConflictPaths,
   getDraftPaths,
   moveDraftsToBase,
   removeDrafts,
 } from "@/features/editor/utils/drafts";
+import { findFileEntry } from "@/features/editor/utils/file-list";
 import type { TreeEntry } from "@/types/shared";
 import styles from "./commit-panel.module.css";
 
 interface CommitPanelProps {
   branch: string;
-  // 기본 코드를 고칠 때는 null 이다
   issueNumber: number | null;
   codeRef: string;
   entries: TreeEntry[];
@@ -30,7 +30,7 @@ interface CommitPanelProps {
   setDrafts: Dispatch<SetStateAction<DraftSet>>;
   commitBlock: CommitBlock | null;
   selectedPath: string | null;
-  onCommitted: (sha: string) => void;
+  onCommitted: (sha: string, uploaded: Record<string, Draft>) => void;
   onLastDraftRemoved: () => void;
 }
 
@@ -52,7 +52,8 @@ export function CommitPanel({
   const titleId = useId();
   const draftPaths = getDraftPaths(drafts);
   const conflictPaths = getConflictPaths(drafts, entries);
-  // 보던 파일을 고쳤으면 그 파일의, 아니면 첫 파일의 영향 범위로 간다
+  const deletedPaths = conflictPaths.filter((path) => findFileEntry(entries, path) === null);
+  const changedPaths = conflictPaths.filter((path) => !deletedPaths.includes(path));
   const isSelectedEdited = selectedPath !== null && draftPaths.includes(selectedPath);
   const impactPath = isSelectedEdited ? selectedPath : draftPaths[0];
 
@@ -87,7 +88,8 @@ export function CommitPanel({
             <Link className={styles.file} to={getCodePath(address.branch, path, null)}>
               <code>{path}</code>
             </Link>
-            {conflictPaths.includes(path) && <span className={styles.conflict}>그 사이 바뀜</span>}
+            {changedPaths.includes(path) && <span className={styles.conflict}>그 사이 바뀜</span>}
+            {deletedPaths.includes(path) && <span className={styles.conflict}>그 사이 지워짐</span>}
             <Link
               className={styles.action}
               to={getCodePath(address.branch, path, null, CodeView.DIFF)}
@@ -107,7 +109,8 @@ export function CommitPanel({
         {" · "}고친 내용은 올릴 때까지 이 브라우저에 남아요.
       </p>
       <NewCommitNotice
-        conflictPaths={conflictPaths}
+        changedPaths={changedPaths}
+        deletedPaths={deletedPaths}
         base={drafts.base}
         codeRef={codeRef}
         onAccept={acceptNewCommit}
@@ -118,7 +121,6 @@ export function CommitPanel({
         codeRef={codeRef}
         entries={entries}
         drafts={drafts}
-        setDrafts={setDrafts}
         blockedReason={findBlockedReason(commitBlock, conflictPaths)}
         onCommitted={onCommitted}
       />
@@ -145,36 +147,46 @@ function findBlockedReason(commitBlock: CommitBlock | null, conflictPaths: strin
     return commitBlock.reason;
   }
   if (conflictPaths.length > 0) {
-    return "위의 「그 사이 바뀐 파일」을 먼저 정해 주세요.";
+    return "그 사이 바뀌거나 지워진 파일을 위에서 먼저 정해 주세요.";
   }
   return null;
 }
 
 interface NewCommitNoticeProps {
-  conflictPaths: string[];
-  // 고치기 시작했을 때의 커밋
+  changedPaths: string[];
+  deletedPaths: string[];
   base: string;
   codeRef: string;
   onAccept: () => void;
 }
 
-// 고치는 사이 다른 커밋이 올라왔으면 알린다
-function NewCommitNotice({ conflictPaths, base, codeRef, onAccept }: NewCommitNoticeProps) {
-  if (conflictPaths.length > 0) {
+function NewCommitNotice({
+  changedPaths,
+  deletedPaths,
+  base,
+  codeRef,
+  onAccept,
+}: NewCommitNoticeProps) {
+  if (deletedPaths.length > 0) {
+    return (
+      <div className={styles.warning} role="status">
+        <p>
+          <strong>그 사이 지워진 파일이 있어요.</strong> 다른 커밋이 이 파일을 지워서 내 수정을 올릴
+          수 없어요. 「되돌리기」로 내 수정을 버리면 나머지를 올릴 수 있어요.
+        </p>
+        <PathList paths={deletedPaths} />
+      </div>
+    );
+  }
+  if (changedPaths.length > 0) {
     return (
       <div className={styles.warning} role="status">
         <p>
           <strong>그 사이 바뀐 파일이 있어요.</strong> 내가 고치기 시작한 뒤에 다른 커밋이 이 파일을
-          고쳤거나 지웠어요. 이대로 올리면 그 커밋이 바꾼 내용이 내 것으로 덮여요. 「바뀐 곳
-          보기」에서 지워질 줄(−)을 확인해 주세요.
+          고쳤어요. 이대로 올리면 그 커밋이 바꾼 내용이 내 것으로 덮여요. 「바뀐 곳 보기」에서
+          지워질 줄(−)을 확인해 주세요.
         </p>
-        <ul>
-          {conflictPaths.map((path) => (
-            <li key={path}>
-              <code className="data">{path}</code>
-            </li>
-          ))}
-        </ul>
+        <PathList paths={changedPaths} />
         <Button onClick={onAccept}>확인했어요, 내 수정으로 올릴게요</Button>
       </div>
     );
@@ -192,4 +204,16 @@ function NewCommitNotice({ conflictPaths, base, codeRef, onAccept }: NewCommitNo
     );
   }
   return null;
+}
+
+function PathList({ paths }: { paths: string[] }) {
+  return (
+    <ul>
+      {paths.map((path) => (
+        <li key={path}>
+          <code className="data">{path}</code>
+        </li>
+      ))}
+    </ul>
+  );
 }

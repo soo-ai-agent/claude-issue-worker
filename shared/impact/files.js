@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: 저장소의 파일 목록을 읽고, 파일 이름만 보고 종류(코드, 테스트 등)를 가른다
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -24,7 +23,6 @@ function getRelativePath(root, file) {
   return path.relative(root, file).split(path.sep).join("/");
 }
 
-// 저장소 맨 위에서 잰 경로를 받는다. "src/a.ts" 는 안이고 "../a.ts" 는 밖이다
 function isInsidePath(relativePath) {
   if (relativePath === "" || relativePath === "..") {
     return false;
@@ -54,13 +52,12 @@ function isUnsafeText(text) {
   return INVISIBLE_CHAR.test(text) || text.includes("`") || text.includes("<!--");
 }
 
-// lstat 은 심볼릭 링크를 따라가지 않는다. 링크는 저장소 밖 파일을 가리킬 수 있어 목록에서 뺀다
+// 링크는 저장소 밖 파일을 가리킬 수 있어 목록에서 뺀다
 function isRealFile(absolutePath) {
   const stat = fs.lstatSync(absolutePath, { throwIfNoEntry: false });
   return Boolean(stat) && stat.isFile();
 }
 
-// git 이 아는 파일과 아직 더하지 않은 새 파일을 모은다. .gitignore 에 걸리는 파일은 빠진다
 function listFiles(root) {
   const output = execFileSync(
     "git",

@@ -1,18 +1,15 @@
-// 역할마다 로그 요약을 뽑을 때 함께 쓰는 것
 // ponytail: 엔진이 찍는 문구를 찾으므로 엔진의 문구가 바뀌면 요약에서 조용히 빠진다
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 
 export interface RoleSummary {
-  // 결과 표의 칸들. 예: 「커밋 — 2개 · feat: 장바구니 추가」
   facts: LogFact[];
-  // 결과 한 줄. 예: 「테스터에게 넘겼어요」
   handoff: string;
 }
 
-// 테스터와 리뷰어의 판정. 예: 「VERDICT: PASSED」
+// 예: 「VERDICT: PASSED」
 export const VERDICT_PATTERN = /^VERDICT:\s*(\S+)/;
-// 판정의 까닭. 예: 「REASON: 완료 기준 3개가 모두 통과했어요.」
+// 예: 「REASON: 완료 기준 3개가 모두 통과했어요.」
 export const REASON_PATTERN = /^REASON:\s*(.+)$/;
 
 // 예: 「커밋을 올렸어요: feat: getItemCount 추가」
@@ -25,13 +22,11 @@ export function findLastMatch(lines: string[], pattern: RegExp): RegExpExecArray
   return lastLine === undefined ? null : pattern.exec(lastLine);
 }
 
-// 정규식에 맞는 마지막 줄에서 첫 괄호의 글을 돌려준다
 export function findLastValue(lines: string[], pattern: RegExp): string | null {
   const match = findLastMatch(lines, pattern);
   return match === null ? null : match[1];
 }
 
-// 정규식에 맞는 줄마다 첫 괄호의 글을 모은다
 export function readValues(lines: string[], pattern: RegExp): string[] {
   const values: string[] = [];
   for (const line of lines) {

@@ -126,5 +126,5 @@ EVAL_BASELINE=/tmp/before/summary.json EVAL_OUT=/tmp/after /path/to/engine/eval/
 
 ```bash
 node --test eval/compare.test.js
-python3 -m unittest tests.test_roles -k Eval
+python3 -m unittest discover -s tests -p test_eval.py
 ```

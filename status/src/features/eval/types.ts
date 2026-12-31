@@ -1,12 +1,12 @@
 export interface CaseDiff {
   evalCase: EvalCase;
-  before: EvalCase | null;
+  baselineCase: EvalCase | null;
   cells: MatrixCell[];
   regressedCount: number;
   improvedCount: number;
-  gatesPassed: number;
-  gatesTotal: number;
-  axisMean: number | null;
+  passedGraderCount: number;
+  graderCount: number;
+  criterionAverage: number | null;
 }
 
 export enum CaseFilter {
@@ -24,8 +24,8 @@ export enum CellChange {
 }
 
 export enum ColumnKind {
-  GATE = "gate",
-  AXIS = "axis",
+  GRADER = "grader",
+  CRITERION = "criterion",
 }
 
 export type CriterionScores = Partial<Record<Criterion, number | null>>;
@@ -40,25 +40,15 @@ export interface EvalCase {
   name: string;
   description: string;
   tags: string[];
-  score: number;
   criteria: CriterionScores;
   allPassed: boolean;
   graders: EvalGrader[];
   output: string;
-  failures: EvalFailure[];
-}
-
-interface EvalFailure {
-  run: number;
-  grader: string;
-  explanation: string;
-  rubric: string;
-  output: string;
+  failures: unknown[];
 }
 
 export interface EvalGrader {
   name: string;
-  type: string;
   criterion: string;
   passRate: number;
   runs: number;
@@ -96,8 +86,6 @@ export type EvalSource =
   | { kind: EvalSourceKind.PULL; number: number };
 
 export interface EvalSummary extends EvalPoint {
-  skill: string;
-  pr: number | null;
   margin: number;
   cases: EvalCase[];
 }
@@ -111,7 +99,7 @@ export enum Grade {
 export enum KpiKey {
   ALL_GATES_PASS = "allGatesPass",
   GATE_PASS_RATE = "gatePassRate",
-  AXIS_SCORE = "axisScore",
+  CRITERION_SCORE = "criterionScore",
   JUDGE_REPRO = "judgeRepro",
   LATENCY = "latencyP50",
   COST = "costUsd",
@@ -119,20 +107,21 @@ export enum KpiKey {
 
 export interface Kpi {
   key: KpiKey;
-  now: number | null;
-  before: number | null;
+  candidate: number | null;
+  baseline: number | null;
   unit: MetricUnit;
-  higherIsBetter: boolean;
+  isHigherBetter: boolean;
   trend: (number | null)[];
   signal: Signal | null;
 }
 
 export interface MatrixCell {
   column: MatrixColumn;
-  now: number | null;
-  before: number | null;
+  candidate: number | null;
+  baseline: number | null;
   change: CellChange;
   runs: number;
+  baselineRuns: number;
 }
 
 export interface MatrixColumn {
@@ -150,8 +139,8 @@ export enum MetricUnit {
 
 export interface RateRow {
   name: string;
-  now: number | null;
-  before: number | null;
+  candidate: number | null;
+  baseline: number | null;
 }
 
 export enum Signal {

@@ -1,4 +1,3 @@
-// 「자동화」 화면. 이슈를 맡기는 착수 워크플로를 켜고 끄며, 최근에 돈 기록을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -12,18 +11,18 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TimeText } from "@/components/ui/time-text";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
 import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
-import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DISPATCH_RUN_COUNT = 5;
 
@@ -31,12 +30,11 @@ export function AutomationRoute() {
   const workflowQuery = useQuery(dispatchWorkflowOptions());
   const boardQuery = useQuery(boardOptions());
   const { enable, disable } = useChangeAutomation();
-  // 끌지 다시 묻는 창이 떠 있나
   const [isConfirming, setIsConfirming] = useState(false);
   if (workflowQuery.isPending || boardQuery.isPending) {
     return <QueryLoading />;
   }
-  // 저장소를 읽지 못하는 토큰이면 착수 파일도 404 로 오므로, 저장소를 읽지 못한 것부터 알린다
+  // 저장소를 읽지 못하는 토큰이면 착수 파일도 404 로 와서, 저장소 오류를 먼저 본다
   if (boardQuery.isLoadingError) {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
@@ -147,9 +145,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }) {
   return (
     <tr>
       <td>
-        <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
-          {getShortTimeText(run.run_started_at)}
-        </time>
+        <TimeText time={run.run_started_at} />
       </td>
       <td>
         <RunBadge run={run} />

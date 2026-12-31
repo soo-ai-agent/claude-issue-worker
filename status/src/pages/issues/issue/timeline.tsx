@@ -1,6 +1,4 @@
-// 이슈의 「타임라인」 탭. 이 이슈에서 일어난 일을 시간 차례로 표에 그리고, 아래에 날짜마다 글로 적는다
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
@@ -11,15 +9,10 @@ import {
   groupEventsByDay,
   makeIssueTimelineEvents,
 } from "@/features/dashboard/utils/timeline-events";
-import { issueDetailOptions } from "@/lib/github/issue";
+import type { IssueDetail } from "@/types/shared";
 
 export function IssueTimelineRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const days = groupEventsByDay(makeIssueTimelineEvents(detail));
   const card = {
     issue: detail.issue,

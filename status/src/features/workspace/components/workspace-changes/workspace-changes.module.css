@@ -13,7 +13,6 @@
   font-size: 13px;
 }
 
-/* 바뀐 파일 수와 줄 수를 한눈에 본다 */
 .totals {
   display: flex;
   flex-wrap: wrap;
@@ -45,8 +44,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 브랜치가 없거나 바뀐 파일이 없을 때. 무엇을 하면 되는지 한 줄 더 적는다 */
-/* 파일 상태 이름표. 색만이 아니라 글자로도 뜻을 보인다 */
 .kind {
   flex: none;
   padding: 1px 8px;
@@ -171,7 +168,7 @@
   box-shadow: inset 3px 0 0 var(--ok);
 }
 
-.line[data-kind="remove"] {
+.line[data-kind="del"] {
   background: var(--danger-soft);
   box-shadow: inset 3px 0 0 var(--danger);
 }

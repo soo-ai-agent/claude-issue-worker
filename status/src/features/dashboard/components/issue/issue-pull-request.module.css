@@ -1,4 +1,3 @@
-/* PR 머리는 카드 하나. 첫 줄에 제목과 상태, 둘째 줄에 브랜치, 오른쪽에 병합 */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -28,7 +27,6 @@
   margin-left: auto;
 }
 
-/* 병합할 수 없는 까닭은 주의 색 한 줄로 보인다 */
 .block {
   display: flex;
   align-items: center;
@@ -68,7 +66,6 @@
   color: var(--data);
 }
 
-/* 검사 표와 고친 기록 사이를 띄운다 */
 .stack {
   display: flex;
   flex-direction: column;
@@ -84,7 +81,6 @@
   }
 }
 
-/* 리뷰 뒤에 올라온 커밋 안내. PR 머리 카드 바로 아래에 둔다 */
 .unchecked {
   margin-top: var(--space-3);
 }

@@ -66,7 +66,6 @@
   font-weight: 600;
 }
 
-/* 작은 점도 누르기 쉽게 점 둘레에 보이지 않는 넓은 원을 둔다 */
 .hit {
   fill: transparent;
 }
@@ -86,31 +85,56 @@
   stroke-width: 3px;
 }
 
-/* 링크가 가장 많은 허브 노트는 이름을 굵게 해 중심을 알린다 */
 .node[data-hub] .label {
   font-size: 13px;
   font-weight: 600;
 }
 
-/* 폴더마다 한 색. 그래프 노드와 범례가 같은 규칙을 쓴다 */
 .dot[data-color="root"],
-.swatch[data-color="root"] { fill: var(--idle-dot); background: var(--idle-dot); }
+.swatch[data-color="root"] {
+  fill: var(--idle-dot);
+  background: var(--idle-dot);
+}
 .dot[data-color="0"],
-.swatch[data-color="0"] { fill: var(--brand); background: var(--brand); }
+.swatch[data-color="0"] {
+  fill: var(--brand);
+  background: var(--brand);
+}
 .dot[data-color="1"],
-.swatch[data-color="1"] { fill: var(--ok-dot); background: var(--ok-dot); }
+.swatch[data-color="1"] {
+  fill: var(--ok-dot);
+  background: var(--ok-dot);
+}
 .dot[data-color="2"],
-.swatch[data-color="2"] { fill: var(--warn-dot); background: var(--warn-dot); }
+.swatch[data-color="2"] {
+  fill: var(--warn-dot);
+  background: var(--warn-dot);
+}
 .dot[data-color="3"],
-.swatch[data-color="3"] { fill: var(--danger-dot); background: var(--danger-dot); }
+.swatch[data-color="3"] {
+  fill: var(--danger-dot);
+  background: var(--danger-dot);
+}
 .dot[data-color="4"],
-.swatch[data-color="4"] { fill: #8250df; background: #8250df; }
+.swatch[data-color="4"] {
+  fill: #8250df;
+  background: #8250df;
+}
 .dot[data-color="5"],
-.swatch[data-color="5"] { fill: #0e8a8a; background: #0e8a8a; }
+.swatch[data-color="5"] {
+  fill: #0e8a8a;
+  background: #0e8a8a;
+}
 .dot[data-color="6"],
-.swatch[data-color="6"] { fill: #c2410c; background: #c2410c; }
+.swatch[data-color="6"] {
+  fill: #c2410c;
+  background: #c2410c;
+}
 .dot[data-color="7"],
-.swatch[data-color="7"] { fill: #db2777; background: #db2777; }
+.swatch[data-color="7"] {
+  fill: #db2777;
+  background: #db2777;
+}
 
 .dot[data-ghost] {
   fill: var(--surface);
@@ -163,7 +187,6 @@
   color: var(--ink-3);
 }
 
-/* 좁은 화면에서는 그래프가 줄어 글자도 작아지므로 키운다 */
 @media (max-width: 600px) {
   .label {
     font-size: 26px;

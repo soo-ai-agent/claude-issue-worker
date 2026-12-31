@@ -1,8 +1,6 @@
-// 고치기 전과 뒤의 글을 줄마다 견줘, 더한 줄과 뺀 줄을 찾는다
 import { splitLines } from "@/features/editor/utils/code-lines";
 
 export interface DiffRow {
-  // hunk 는 떨어진 구간이 시작하는 곳을 알리는 줄, ctx 는 바뀌지 않은 줄이다
   kind: "add" | "del" | "ctx" | "hunk";
   text: string;
   line: number | null;
@@ -23,7 +21,7 @@ const NEAR_LINE_COUNT = 3;
 const SIGN: Record<ComparedLine["kind"], string> = { add: "+", del: "-", ctx: " " };
 
 export function makeLineDiff(before: string, after: string): LineDiff {
-  const lines = compareLines(splitDiffLines(before), splitDiffLines(after));
+  const lines = compareLines(listLines(before), listLines(after));
   return {
     rows: makeDiffRows(lines),
     added: lines.filter((line) => line.kind === "add").length,
@@ -31,11 +29,10 @@ export function makeLineDiff(before: string, after: string): LineDiff {
   };
 }
 
-function splitDiffLines(text: string): string[] {
+function listLines(text: string): string[] {
   return text === "" ? [] : splitLines(text);
 }
 
-// 바뀐 줄과 그 앞뒤 세 줄만 남긴다
 function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
   const isShown = markLinesNearChanges(lines);
   const rows: DiffRow[] = [];
@@ -73,7 +70,6 @@ function markLinesNearChanges(lines: ComparedLine[]): boolean[] {
   return isNear;
 }
 
-// 앞과 뒤의 같은 줄은 떼어 두고, 달라진 가운데만 견준다
 export function compareLines(before: string[], after: string[]): ComparedLine[] {
   const shorterLength = Math.min(before.length, after.length);
   const startCount = countSameStart(before, after, shorterLength);
@@ -111,29 +107,27 @@ function countSameEnd(before: string[], after: string[], maxCount: number): numb
   return count;
 }
 
-// 아래는 가장 적게 고쳐 left 를 right 로 만드는 길을 찾는 계산이다(Myers 의 O(ND) 방식).
-// 큰 파일도 조금 고쳤으면 글자를 칠 때마다 견줘도 빠르다.
-//
-// left 를 가로로, right 를 세로로 놓은 바둑판을 생각하면 된다.
-// 오른쪽으로 한 칸은 줄을 빼는 것, 아래로 한 칸은 줄을 더하는 것, 대각선은 같은 줄이라 거저 가는 것이다.
-// diagonal 은 대각선의 번호(가로 - 세로)이고, farthestLeft 는 대각선마다 가장 멀리 간 가로 위치다.
-
 // ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
 const MAX_EDITS = 2000;
 
+// Myers 의 O(ND) 방식
 function findShortestEdit(left: string[], right: string[]): ComparedLine[] | null {
   const maxEdits = Math.min(left.length + right.length, MAX_EDITS);
-  // 대각선 번호는 음수일 수 있어 배열의 가운데를 0번으로 쓴다
-  const center = maxEdits + 1;
-  const farthestLeft = new Int32Array(2 * center + 1);
+  const zeroDiagonalIndex = maxEdits + 1;
+  const farthestLeftByDiagonal = new Int32Array(2 * zeroDiagonalIndex + 1);
   const steps: Int32Array[] = [];
   for (let editCount = 0; editCount <= maxEdits; editCount += 1) {
-    steps.push(farthestLeft.slice(center - editCount - 1, center + editCount + 2));
+    steps.push(
+      farthestLeftByDiagonal.slice(
+        zeroDiagonalIndex - editCount - 1,
+        zeroDiagonalIndex + editCount + 2,
+      ),
+    );
     for (let diagonal = -editCount; diagonal <= editCount; diagonal += 2) {
-      const isAdding = isAddingStep(farthestLeft, center, diagonal, editCount);
+      const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
       let leftIndex = isAdding
-        ? farthestLeft[center + diagonal + 1]
-        : farthestLeft[center + diagonal - 1] + 1;
+        ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
+        : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
       let rightIndex = leftIndex - diagonal;
       while (
         leftIndex < left.length &&
@@ -143,7 +137,7 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
         leftIndex += 1;
         rightIndex += 1;
       }
-      farthestLeft[center + diagonal] = leftIndex;
+      farthestLeftByDiagonal[zeroDiagonalIndex + diagonal] = leftIndex;
       if (leftIndex >= left.length && rightIndex >= right.length) {
         return makeLinesFromSteps(left, right, steps);
       }
@@ -152,10 +146,9 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
   return null;
 }
 
-// 이 대각선에 줄을 더해서 왔는지, 빼서 왔는지. 더 멀리 간 쪽에서 온 것으로 본다
 function isAddingStep(
-  farthestLeft: Int32Array,
-  center: number,
+  farthestLeftByDiagonal: Int32Array,
+  zeroDiagonalIndex: number,
   diagonal: number,
   editCount: number,
 ): boolean {
@@ -165,21 +158,23 @@ function isAddingStep(
   if (diagonal === editCount) {
     return false;
   }
-  return farthestLeft[center + diagonal - 1] < farthestLeft[center + diagonal + 1];
+  return (
+    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] <
+    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
+  );
 }
 
-// 끝에서 처음으로 걸어온 길을 되짚으며 줄을 모은다
 function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]): ComparedLine[] {
   const linesFromEnd: ComparedLine[] = [];
   let leftIndex = left.length;
   let rightIndex = right.length;
   for (let editCount = steps.length - 1; editCount > 0; editCount -= 1) {
-    const farthestLeft = steps[editCount];
-    const center = editCount + 1;
+    const farthestLeftByDiagonal = steps[editCount];
+    const zeroDiagonalIndex = editCount + 1;
     const diagonal = leftIndex - rightIndex;
-    const isAdding = isAddingStep(farthestLeft, center, diagonal, editCount);
+    const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
     const previousDiagonal = isAdding ? diagonal + 1 : diagonal - 1;
-    const previousLeft = farthestLeft[center + previousDiagonal];
+    const previousLeft = farthestLeftByDiagonal[zeroDiagonalIndex + previousDiagonal];
     const previousRight = previousLeft - previousDiagonal;
     const sameStart = isAdding ? previousLeft : previousLeft + 1;
     while (leftIndex > sameStart) {

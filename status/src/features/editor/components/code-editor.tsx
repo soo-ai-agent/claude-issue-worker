@@ -1,4 +1,3 @@
-// 코드를 고치는 칸. 위에는 안내와 요청 버튼, 아래에는 커서가 있는 줄과 칸을 보여 준다
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,6 @@ import styles from "./code-editor.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 
 export interface CodeEditorProps extends CodeEditorInput {
-  // 고른 줄을 Claude 에게 고쳐 달라고 할 수 있는지
   canAsk: boolean;
   onAsk: (range: LineRange) => void;
   children: ReactNode;
@@ -59,7 +57,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
       <div
         ref={editor.frameRef}
         className={styles.frame}
-        onKeyDown={editor.announceLeaving}
+        onKeyDown={editor.checkLeaveKey}
         onBlur={editor.stopLeaving}
       />
       <p className={styles.status}>

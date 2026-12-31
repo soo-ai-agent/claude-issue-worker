@@ -1,5 +1,3 @@
-// Claude 가 남긴 실행 기록(stream-json)을 화면에 보일 항목으로 바꾼다. 기록은 한 줄이 JSON 하나다
-
 export enum LogKind {
   SAY = "say",
   TOOL = "tool",
@@ -41,41 +39,54 @@ interface ToolCall {
 
 export function readLogEntries(text: string): LogEntry[] {
   const entries: LogEntry[] = [];
-  // 도구를 부른 번호 -> 그 호출. 결과가 왔을 때 어느 호출의 결과인지 찾는다
   const toolCalls = new Map<string, ToolCall>();
+
+  function addSaid(part: LogPart) {
+    const said = part.text ?? "";
+    if (said.trim() !== "") {
+      entries.push(makeEntry(LogKind.SAY, said));
+    }
+  }
+
+  function addToolCall(part: LogPart) {
+    const entry = makeToolEntry(part);
+    toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
+    entries.push(entry);
+  }
+
+  function addToolResult(part: LogPart) {
+    const call = toolCalls.get(part.tool_use_id ?? "");
+    const entry = makeResultEntry(part, call?.name ?? "");
+    if (entry !== null) {
+      // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 온다
+      const index = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
+      entries.splice(index, 0, entry);
+    }
+  }
+
   for (const event of readLogEvents(text)) {
     if (event.type === "result") {
       entries.push(makeEndEntry(event));
       continue;
     }
-    const parts = event.message?.content;
-    if (!Array.isArray(parts)) {
-      continue;
-    }
-    for (const part of parts) {
+    for (const part of getMessageParts(event)) {
       if (event.type === "assistant" && part.type === "text") {
-        const said = part.text ?? "";
-        if (said.trim() !== "") {
-          entries.push(makeEntry(LogKind.SAY, said));
-        }
+        addSaid(part);
       }
       if (event.type === "assistant" && part.type === "tool_use") {
-        const entry = makeToolEntry(part);
-        toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
-        entries.push(entry);
+        addToolCall(part);
       }
       if (event.type === "user" && part.type === "tool_result") {
-        const call = toolCalls.get(part.tool_use_id ?? "");
-        const entry = makeResultEntry(part, call?.name ?? "");
-        if (entry !== null) {
-          // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 와서 저마다 자기 호출 바로 아래에 넣는다
-          const index = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
-          entries.splice(index, 0, entry);
-        }
+        addToolResult(part);
       }
     }
   }
   return entries;
+}
+
+function getMessageParts(event: LogEvent): LogPart[] {
+  const content = event.message?.content;
+  return Array.isArray(content) ? content : [];
 }
 
 function readLogEvents(text: string): LogEvent[] {
@@ -97,7 +108,6 @@ function makeEntry(kind: LogKind, title: string): LogEntry {
 const TOOL_LABELS: Record<string, string> = { Edit: "Update", MultiEdit: "Update" };
 const DIFF_TOOLS = ["Edit", "MultiEdit", "Write"];
 
-// 예: Bash(npm test), Read(a.ts)
 function makeToolEntry(part: LogPart): LogEntry {
   const name = part.name ?? "";
   const input = part.input ?? {};
@@ -110,7 +120,6 @@ function makeToolEntry(part: LogPart): LogEntry {
   return { ...makeEntry(LogKind.TOOL, title), body: makeDiff(name, input), isDiff: true };
 }
 
-// 도구에 준 값이 여럿이면 앞에 있는 이름의 값을 보인다
 const ARGUMENT_NAMES = ["command", "file_path", "path", "pattern", "url", "description", "query"];
 
 function getToolArgument(input: Record<string, unknown>): string {
@@ -118,7 +127,6 @@ function getToolArgument(input: Record<string, unknown>): string {
   return name === undefined ? "" : String(input[name]);
 }
 
-// 고치기 전 줄 앞에는 "- ", 고친 뒤 줄 앞에는 "+ " 를 붙인다
 function makeDiff(name: string, input: Record<string, unknown>): string {
   if (name === "Write") {
     return addToEachLine("+ ", input.content);
@@ -146,7 +154,6 @@ function makeResultEntry(part: LogPart, toolName: string): LogEntry | null {
   if (part.is_error === true) {
     return { ...entry, body: text, isError: true };
   }
-  // 고친 내용은 호출에 이미 보였으므로 결과를 또 보이지 않는다
   if (DIFF_TOOLS.includes(toolName)) {
     return null;
   }

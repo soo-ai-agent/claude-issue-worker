@@ -41,7 +41,6 @@ export function getDraftThreadPath(threadId: string): string {
   return `${NEW_ISSUE_PATH}?thread=${threadId}`;
 }
 
-// 대화마다 목록의 한 줄에 보일 것을 뽑아, 최근 대화부터 둔다
 export function makeDraftSummaries(
   threads: Thread[],
   runs: WorkflowRun[],
@@ -57,7 +56,6 @@ function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): Dra
   const lastTurn = thread.turns[thread.turns.length - 1];
   const draft = findLastDraft(thread.turns)?.draft;
   const checklistCount = draft === undefined ? 0 : readChecklist(draft.body).length;
-  // 초안의 제목, 대화의 제목, 처음 한 말 가운데 먼저 있는 것을 이름으로 쓴다
   const threadTitle = thread.title || removeAttachments(firstTurn.prompt);
   return {
     id: thread.id,

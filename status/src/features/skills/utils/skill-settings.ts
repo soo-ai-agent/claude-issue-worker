@@ -1,8 +1,46 @@
-// 설정 파일(.github/claude.yml)에 적을 값과 스킬을 지우는 PR 의 내용을 만든다
 import { hasSameNames, splitNames } from "@/features/skills/utils/shared-skills";
-import { type SharedSkill, SkillAction, type SkillChange } from "@/features/skills/types";
+import {
+  type SelectedSkill,
+  type SharedSkill,
+  SkillAction,
+  type SkillChange,
+  type SkillRow,
+} from "@/features/skills/types";
 
-// 저장된 것과 달라진 역할만 골라 설정 값으로 만든다
+const ROLE_SKILL_SETTINGS: [string, string][] = [
+  ["CLAUDE_WORK_SKILLS", "일꾼"],
+  ["CLAUDE_TEST_SKILLS", "테스터"],
+  ["CLAUDE_REVIEW_SKILLS", "리뷰어"],
+];
+
+export function findRolesUsingSkill(values: Record<string, string>, name: string): string[] {
+  const usingRoles = ROLE_SKILL_SETTINGS.filter(([setting]) => {
+    return splitNames(values[setting]).includes(name);
+  });
+  return usingRoles.map(([, role]) => role);
+}
+
+interface RoleSelection {
+  setting: string;
+  role: string;
+  selected: SelectedSkill[];
+}
+
+export function makeRoleSelections(
+  edited: Record<string, string[]>,
+  saved: Record<string, string>,
+  skills: SkillRow[],
+): RoleSelection[] {
+  return ROLE_SKILL_SETTINGS.map(([setting, role]) => {
+    const names = edited[setting] ?? splitNames(saved[setting]);
+    const selected = names.map((name) => ({
+      name,
+      row: skills.find((skill) => skill.name === name) ?? null,
+    }));
+    return { setting, role, selected };
+  });
+}
+
 export function makeChangedRoleSettings(
   edited: Record<string, string[]>,
   saved: Record<string, string>,
@@ -17,7 +55,14 @@ export function makeChangedRoleSettings(
   return changed;
 }
 
-// 저장소를 비우면 공유 스킬을 끄는 것이므로 버전과 그룹도 비운다
+export function removeSavedEdits(
+  latest: Record<string, string[]>,
+  sent: Record<string, string[]>,
+): Record<string, string[]> {
+  const unsaved = Object.entries(latest).filter(([setting, names]) => names !== sent[setting]);
+  return Object.fromEntries(unsaved);
+}
+
 export function makeConnectionSettings(
   repo: string,
   ref: string,

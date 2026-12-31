@@ -1,6 +1,5 @@
-// 새 스킬 저장소를 만들고, 설명 글과 예시 스킬을 넣어 둔다
 import { api, GITHUB_API } from "@/lib/api-client";
-import { fetchTextFile, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, saveTextFile } from "@/lib/github/contents";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 
@@ -21,6 +20,11 @@ skills/
 
 export async function createSkillsRepository(repo: string) {
   const url = makeRepositoryUrl(repo);
+  await createPrivateRepository(repo);
+  await addFirstFiles(url);
+}
+
+async function createPrivateRepository(repo: string) {
   const [owner, name] = repo.split("/");
   const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
   const isMine = user.login.toLowerCase() === owner.toLowerCase();
@@ -33,9 +37,11 @@ export async function createSkillsRepository(repo: string) {
     auto_init: true,
     description: "에이전트가 함께 쓰는 스킬",
   });
+}
 
+async function addFirstFiles(url: string) {
   // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
-  const readme = await fetchTextFile("README.md", null, url);
+  const readme = await getTextFile("README.md", null, url);
   const readmeSha = readme === null ? null : readme.sha;
   const exampleText = makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요.");
   await addFile(url, "README.md", README, readmeSha);

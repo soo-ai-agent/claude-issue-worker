@@ -1,15 +1,41 @@
-import { getOrNull } from "@/lib/api-error";
+import { ApiError, getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import type { Commit, PullRequest } from "@/types/github";
+import type { ChangedFile, CodeTree } from "@/types/shared";
 
 interface Comparison {
   commits: Commit[];
 }
 
-export async function fetchBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
+export async function getBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
   const comparePath = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;
   const comparison = await getOrNull(api.get<Comparison>(comparePath), [404]);
   return comparison === null ? [] : comparison.commits;
+}
+
+export async function hasBranch(branch: string): Promise<boolean> {
+  const found = await getOrNull(api.get<object>(`/branches/${encodeURIComponent(branch)}`), [404]);
+  return found !== null;
+}
+
+export function getTreeAt(ref: string): Promise<CodeTree> {
+  return api.get<CodeTree>(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+}
+
+// GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
+export async function getChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
+  try {
+    const comparison = await api.get<{ files?: ChangedFile[] }>(
+      `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
+    );
+    return comparison.files ?? [];
+  } catch (error) {
+    const isMissing = error instanceof ApiError && error.status === 404;
+    if (isMissing && !(await hasBranch(branch))) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export function findPullRequest(pullRequests: PullRequest[], branch: string): PullRequest | null {

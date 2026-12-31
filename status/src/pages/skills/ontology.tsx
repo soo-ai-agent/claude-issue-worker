@@ -1,4 +1,3 @@
-// 「스킬 › 분류」 화면. 용어집으로 스킬을 분류해, 이 저장소에 맞는 스킬 그룹을 추천하고 그래프로 보인다
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -36,7 +35,6 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
   const { groups } = useSkillsConnection();
   const inputsQuery = useQuery(ontologyInputsOptions(repo, readRef));
   const inputs = inputsQuery.data;
-  // 분류는 오래 걸려서 재료가 바뀔 때만 다시 한다
   const ontology = useMemo(
     () => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)),
     [inputs, sharedSkills],

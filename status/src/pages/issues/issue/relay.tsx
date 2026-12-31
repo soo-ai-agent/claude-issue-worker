@@ -1,10 +1,10 @@
-// 이슈의 「역할별」 탭. 착수부터 병합까지 역할마다 무엇을 하고 어떻게 넘겼는지 회차별로 보여 준다
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TimeText } from "@/components/ui/time-text";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 import { findCardRun, makeRelayRounds, makeRelaySource } from "@/features/dashboard/utils/relay";
@@ -13,14 +13,12 @@ import {
   type RelayCard,
   RelayStatus,
 } from "@/features/dashboard/utils/relay-card";
-import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
+import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
-import { issueDetailOptions } from "@/lib/github/issue";
 import { logFilesOptions } from "@/lib/github/logs";
 import type { Comment, WorkflowRun } from "@/types/github";
-import { type LogFile, StatusTone } from "@/types/shared";
+import { type IssueDetail, type LogFile, StatusTone } from "@/types/shared";
 import { getRunKey } from "@/utils/log-file";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.PASSED]: StatusTone.OK,
@@ -34,13 +32,8 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
 };
 
 export function IssueRelayRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
+  const detail = useOutletContext<IssueDetail>();
   const { data: logs } = useQuery(logFilesOptions());
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
-  if (detail === undefined) {
-    return null;
-  }
   const isClosed = detail.issue.state === "closed";
   const source = makeRelaySource(detail);
   const rounds = makeRelayRounds(source);
@@ -75,7 +68,6 @@ export function IssueRelayRoute() {
   );
 }
 
-// 카드를 남긴 GitHub Actions 실행의 번호. 코멘트의 글, 코멘트의 주소, 실행한 때 차례로 찾는다
 function findRunId(card: RelayCard, comments: Comment[], runs: WorkflowRun[]): number | undefined {
   const comment = comments.find((candidate) => candidate.html_url === card.url);
   const runIdInText = readRunId(comment?.body ?? null) ?? readRunId(card.url);
@@ -91,9 +83,8 @@ interface RoleCardProps {
   log: LogFile | undefined;
 }
 
-// 한 회차에서 한 역할이 한 일
 function RoleCard({ card, round, log }: RoleCardProps) {
-  const roleName = MODULE_TEXT[card.role];
+  const roleName = ROLE_TEXT[card.role];
   const hasFooter = card.time !== null || card.url !== null || log !== undefined;
   return (
     <li className={styles.card} data-status={card.status}>
@@ -103,7 +94,7 @@ function RoleCard({ card, round, log }: RoleCardProps) {
       </div>
       <p className={styles.caption}>무엇을 처리했나</p>
       {card.doneLines.map((line) => (
-        <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>
+        <p key={line.text} className={line.isFromRecord ? `data ${styles.line}` : styles.line}>
           {line.text}
         </p>
       ))}
@@ -111,11 +102,7 @@ function RoleCard({ card, round, log }: RoleCardProps) {
       <p className={styles.line}>{card.nextStepText}</p>
       {hasFooter && (
         <p className={styles.foot}>
-          {card.time !== null && (
-            <time className="data-muted" dateTime={card.time} title={getFullTimeText(card.time)}>
-              {getShortTimeText(card.time)}
-            </time>
-          )}
+          {card.time !== null && <TimeText className="data-muted" time={card.time} />}
           <span className={styles.links}>
             {log !== undefined && (
               <Link

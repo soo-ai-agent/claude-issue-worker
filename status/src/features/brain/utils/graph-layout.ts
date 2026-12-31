@@ -1,4 +1,3 @@
-// 그래프의 점(노트)을 놓을 자리를 계산한다
 import type { GraphEdge, Point } from "@/types/shared";
 
 export const VIEW_WIDTH = 800;
@@ -21,20 +20,17 @@ interface MovingNode {
   forceY: number;
 }
 
-// 선으로 이은 두 점
 interface LinkedPair {
   source: MovingNode;
   target: MovingNode;
 }
 
-// 점끼리는 서로 밀고, 선으로 이은 점끼리는 당기게 해서 조금씩 옮기면 이어진 노트끼리 모인다
 // ponytail: 노드 쌍을 모두 비교해 자리를 정하므로 노드가 300개를 넘으면 느려진다
-export function layoutGraph(ids: string[], edges: GraphEdge[]): Map<string, Point> {
+export function makeGraphLayout(ids: string[], edges: GraphEdge[]): Map<string, Point> {
   const spread = LINKED_DISTANCE * Math.sqrt(ids.length + 1);
   const nodes = ids.map((id) => makeStartNode(id, spread));
   const linkedPairs = findLinkedPairs(nodes, edges);
   for (let step = 0; step < STEP_COUNT; step += 1) {
-    // 처음에는 크게, 갈수록 조금씩 옮겨야 자리가 가라앉는다
     const maxMove = (spread / 4) * (1 - step / STEP_COUNT) + LAST_STEP_MOVE;
     pushNodesApart(nodes);
     pullLinkedNodes(linkedPairs);
@@ -43,7 +39,6 @@ export function layoutGraph(ids: string[], edges: GraphEdge[]): Map<string, Poin
   return new Map(nodes.map((node) => [node.id, { x: node.x, y: node.y }]));
 }
 
-// 같은 노트는 늘 같은 자리에서 시작하도록, 무작위 대신 id 로 만든 숫자로 처음 자리를 정한다
 function makeStartNode(id: string, spread: number): MovingNode {
   const hash = getTextHash(id);
   const angleRatio = (hash & 0xffff) / 0x10000;
@@ -53,12 +48,14 @@ function makeStartNode(id: string, spread: number): MovingNode {
   return { id, x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, forceX: 0, forceY: 0 };
 }
 
-// 글을 숫자 하나로 바꾼다. 널리 쓰는 FNV-1a 방식이고, 두 숫자는 그 방식이 정한 값이다
+const FNV_OFFSET_BASIS = 2166136261;
+const FNV_PRIME = 16777619;
+
 function getTextHash(text: string): number {
-  let hash = 2166136261;
+  let hash = FNV_OFFSET_BASIS;
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, FNV_PRIME);
   }
   return hash >>> 0;
 }
@@ -121,7 +118,6 @@ function moveNodes(nodes: MovingNode[], maxMove: number) {
   }
 }
 
-// 점이 모두 그림 칸 안에 들어오게 크기를 맞추고 가운데로 옮긴다
 export function fitToView(points: Map<string, Point>): Map<string, Point> {
   const allX = [...points.values()].map((point) => point.x);
   const allY = [...points.values()].map((point) => point.y);

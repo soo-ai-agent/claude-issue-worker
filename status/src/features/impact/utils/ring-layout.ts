@@ -1,5 +1,3 @@
-// 영향 범위 그림에서 파일마다 점을 놓을 자리를 정한다.
-// 고치는 파일을 가운데에 두고, 한 단계 멀어질 때마다 바깥 원에 놓는다
 import type {
   Ring,
   RingDot,
@@ -16,7 +14,7 @@ const RING_STEP = 70;
 const DOT_SPACING = 16;
 const PADDING = 40;
 
-export function layoutRings(spread: Spread, maxDots: number): RingLayout {
+export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
   const drawnFiles = spread.files.slice(0, maxDots);
   const dots: RingDot[] = [];
   const rings: Ring[] = [];
@@ -37,7 +35,6 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
   }
 
   const startFiles = spread.starts.map((path) => ({ path, test: false }));
-  // 고치는 파일이 하나면 한가운데에, 여럿이면 가운데의 작은 원에 둘러 놓는다
   let radius = startFiles.length === 1 ? 0 : getRingRadius(startFiles.length, START_RING_RADIUS);
   placeDots(startFiles, { hop: 0, radius }, makeEvenAngles(startFiles.length));
 
@@ -67,12 +64,10 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
   };
 }
 
-// 점이 많아 서로 닿을 것 같으면 원을 키운다
 function getRingRadius(dotCount: number, minRadius: number): number {
   return Math.max(minRadius, (dotCount * DOT_SPACING) / FULL_CIRCLE);
 }
 
-// 원을 count 개로 똑같이 나눈 각도. 맨 위에서 시작한다
 function makeEvenAngles(count: number): number[] {
   const angles: number[] = [];
   for (let index = 0; index < count; index += 1) {
@@ -81,13 +76,11 @@ function makeEvenAngles(count: number): number[] {
   return angles;
 }
 
-// 거쳐 온 파일(via)의 각도 차례로 늘어놓아야 선이 덜 엇갈린다
 function sortByViaAngle(files: SpreadFile[], angleByPath: Map<string, number>): SpreadFile[] {
   const getViaAngle = (file: SpreadFile) => angleByPath.get(file.via) ?? 0;
   return files.toSorted((left, right) => getViaAngle(left) - getViaAngle(right));
 }
 
-// 같은 파일을 거쳐 온 형제들을 그 파일의 각도 둘레에 모아 놓는다
 function makeAnglesNearVia(
   files: SpreadFile[],
   angleByPath: Map<string, number>,
@@ -103,13 +96,11 @@ function makeAnglesNearVia(
   return moveAnglesApart(wantedAngles, minGap);
 }
 
-// 이웃한 점이 minGap 보다 가까우면 벌린다
 export function moveAnglesApart(wantedAngles: number[], minGap: number): number[] {
   const angles = [...wantedAngles];
   for (let index = 1; index < angles.length; index += 1) {
     angles[index] = Math.max(angles[index], angles[index - 1] + minGap);
   }
-  // 끝이 한 바퀴를 넘어 처음과 겹치면 뒤에서부터 되당긴다
   const lastIndex = angles.length - 1;
   if (lastIndex > 0) {
     angles[lastIndex] = Math.min(angles[lastIndex], angles[0] + FULL_CIRCLE - minGap);

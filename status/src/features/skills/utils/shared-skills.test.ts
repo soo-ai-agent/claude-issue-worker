@@ -1,35 +1,34 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import {
-  checkNewSkillName,
-  checkSkillsRef,
-  checkSkillsRepository,
+  getNewNameProblem,
+  getRefProblem,
+  getRepositoryProblem,
   filterSkills,
   findSkill,
-  readNameAndDescription,
   groupSkills,
   mergeSkills,
-  makeRoleSelections,
-  findRolesUsingSkill,
   makeSkillBranchName,
   findSkillEntries,
   pickSkillsInGroups,
   makeSkillTemplate,
 } from "./shared-skills";
-import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
+import { openSkillPull } from "@/features/skills/api/save-skill-change";
+import { SkillAction, SkillSource } from "@/features/skills/types";
+import { api } from "@/lib/api-client";
+import { getSkillDescription } from "@/lib/github/setup";
+import { splitFrontmatter } from "@/utils/frontmatter";
 
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
-  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(checkSkillsRepository)).toEqual([
-    null,
-    null,
-    null,
-  ]);
+  expect(
+    ["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem),
+  ).toEqual([null, null, null, null]);
   expect(
     ["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every(
-      (value) => checkSkillsRepository(value) !== null,
+      (value) => getRepositoryProblem(value) !== null,
     ),
   ).toBe(true);
-  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(checkSkillsRef)).toEqual([
+  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual([
     null,
     null,
     null,
@@ -37,15 +36,15 @@ test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로�
     null,
   ]);
   expect(
-    ["a..b", "/main", "main/", "a b", "-x"].every((value) => checkSkillsRef(value) !== null),
+    ["a..b", "/main", "main/", "a b", "-x"].every((value) => getRefProblem(value) !== null),
   ).toBe(true);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", () => {
-  expect(checkNewSkillName("my-skill", ["other"])).toBeNull();
-  expect(checkNewSkillName("other", ["other"])).not.toBeNull();
+  expect(getNewNameProblem("my-skill", ["other"])).toBeNull();
+  expect(getNewNameProblem("other", ["other"])).not.toBeNull();
   expect(
-    ["My", "-a", "a_b", "../x", ""].every((name) => checkNewSkillName(name, []) !== null),
+    ["My", "-a", "a_b", "../x", ""].every((name) => getNewNameProblem(name, []) !== null),
   ).toBe(true);
 });
 
@@ -55,16 +54,46 @@ test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", () => {
   );
 });
 
+test("고치는 사이 기본 브랜치의 파일이 바뀌었거나 지워졌으면 브랜치를 만들지 않는다", async () => {
+  const path = "skills/common/a/SKILL.md";
+  const post = vi.spyOn(api, "post").mockResolvedValue({ html_url: "url" });
+  const put = vi.spyOn(api, "put").mockResolvedValue();
+  let baseFiles = [{ path, type: "blob", sha: "new" }];
+  vi.spyOn(api, "get").mockImplementation(async (url: string): Promise<any> => {
+    if (url.includes("/branches/")) {
+      return { commit: { sha: "base" } };
+    }
+    if (url.includes("/git/trees/")) {
+      return { tree: baseFiles };
+    }
+    if (url.includes("/contents/")) {
+      return { content: "", size: 0, sha: "new" };
+    }
+    return { default_branch: "main" };
+  });
+  const change = { repo: "me/skills", action: SkillAction.UPDATE, group: "common", name: "a" };
+
+  function openPull(sha: string) {
+    return openSkillPull({ ...change, files: [{ path, text: "내 글", sha }] });
+  }
+
+  await expect(openPull("old")).rejects.toThrow("기본 브랜치");
+  baseFiles = [];
+  await expect(openPull("new")).rejects.toThrow("기본 브랜치");
+  expect(post).not.toHaveBeenCalled();
+  expect(put).not.toHaveBeenCalled();
+
+  baseFiles = [{ path, type: "blob", sha: "new" }];
+  expect(await openPull("new")).toBe("url");
+  vi.restoreAllMocks();
+});
+
 test("머리말에서 name 과 description 을 읽고, 만든 틀은 다시 읽힌다", () => {
-  expect(readNameAndDescription("---\nname: a\ndescription: 설명\n---\n본문")).toEqual({
-    name: "a",
-    description: "설명",
-  });
-  expect(readNameAndDescription(makeSkillTemplate("b", "한 줄 설명"))).toEqual({
-    name: "b",
-    description: "한 줄 설명",
-  });
-  expect(readNameAndDescription("머리말 없음")).toEqual({ name: "", description: "" });
+  const template = makeSkillTemplate("b", "한 줄 설명");
+  expect(getSkillDescription("---\nname: a\ndescription: 설명\n---\n본문")).toBe("설명");
+  expect(getSkillDescription(template)).toBe("한 줄 설명");
+  expect(getSkillDescription("머리말 없음")).toBe("");
+  expect(splitFrontmatter(template).properties).toContainEqual(["name", "b"]);
 });
 
 test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를 모두 스킬로 고른다", () => {
@@ -100,15 +129,9 @@ test("로컬과 공유 스킬을 합치면 같은 이름은 로컬이 이긴다"
     ],
   );
   expect(rows).toEqual([
-    { name: "a", description: "로컬 a", source: SkillSource.LOCAL, overridesShared: true },
-    { name: "b", description: "공유 b", source: SkillSource.SHARED, overridesShared: false },
+    { name: "a", description: "로컬 a", source: SkillSource.LOCAL, isReplacingShared: true },
+    { name: "b", description: "공유 b", source: SkillSource.SHARED, isReplacingShared: false },
   ]);
-});
-
-test("지울 스킬을 늘 싣는 역할을 찾는다", () => {
-  expect(
-    findRolesUsingSkill({ CLAUDE_WORK_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b"),
-  ).toEqual(["일꾼", "리뷰어"]);
 });
 
 test("찾는 말은 그룹, 이름, 설명에서 대소문자 없이 찾고, 빈 말이면 모두 남긴다", () => {
@@ -141,25 +164,6 @@ test("주소의 그룹과 이름은 모양이 맞을 때만 찾는다", () => {
   expect(findSkill(skills, "..", "a")).toBeUndefined();
   expect(findSkill([{ group: "c/d", name: "a" }], "c/d", "a")).toBeUndefined();
   expect(findSkill(skills, undefined, "a")).toBeUndefined();
-});
-
-test("역할마다 고친 값을 저장된 값보다 먼저 쓰고, 없는 스킬은 row 가 null 이다", () => {
-  const row: SkillRow = {
-    name: "react",
-    description: "",
-    source: SkillSource.LOCAL,
-    overridesShared: false,
-  };
-  const roles = makeRoleSelections(
-    { CLAUDE_TEST_SKILLS: ["react"] },
-    { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" },
-    [row],
-  );
-  expect(roles.map((role) => role.selected)).toEqual([
-    [{ name: "gone", row: null }],
-    [{ name: "react", row }],
-    [],
-  ]);
 });
 
 test("그룹을 고르지 않았으면 모든 스킬을 남긴다", () => {

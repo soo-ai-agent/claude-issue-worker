@@ -1,4 +1,3 @@
-// 요청을 적어 보내는 칸. 도는 실행이 있으면 보내기를 막고 멈추기 버튼을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -6,6 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
@@ -21,9 +21,7 @@ import type { Workspace } from "@/types/shared";
 interface ChatComposerProps {
   workspace: Workspace;
   threadId: string;
-  // 이 작업에서 아직 끝나지 않은 실행
   busyRun: WorkflowRun | null;
-  // 보냈는데 실행이 아직 목록에 뜨지 않았다
   isWaitingForRun: boolean;
   onSent: () => void;
   onStartThread: () => void;
@@ -37,32 +35,34 @@ export function ChatComposer({
   onSent,
   onStartThread,
 }: ChatComposerProps) {
-  // 「파일」이나 「변경분」 탭을 보고 와도 쓰던 요청이 남게 브라우저에 저장한다
   const promptKey = getWritingKey(REPOSITORY, `workspace-prompt:${workspace.name}`);
   const [prompt, setPrompt] = useState(() => loadStoredText(promptKey));
   const queryClient = useQueryClient();
   const send = useMutation({
     mutationFn: sendMessage,
-    // 답이 오기 전에 다른 탭으로 옮겨도 불린다. 보낸 요청이 남아 있다 되살아나면 두 번 보내게 된다
-    onSuccess: () => saveStoredText(promptKey, ""),
+    onMutate: () => {
+      changePrompt("");
+      return prompt;
+    },
+    onError: (_error, _message, sentText) => restorePrompt(sentText ?? ""),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
-  // 워크플로 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
-  const isWorkflowMissing = isNotFound(send.error);
+  const isWorkflowFileMissing = isNotFound(send.error);
 
   function changePrompt(text: string) {
     setPrompt(text);
     saveStoredText(promptKey, text);
   }
 
+  // 다른 탭으로 옮긴 뒤에 실패해도 불려, 저장해 둔 글도 함께 되돌린다
+  function restorePrompt(sentText: string) {
+    setPrompt((typedText) => addUnsentText(typedText, sentText));
+    saveStoredText(promptKey, addUnsentText(loadStoredText(promptKey), sentText));
+  }
+
   function submit(options: PromptOptions) {
     const message = { workspace, threadId, prompt: addPromptOptions(prompt.trim(), options) };
-    send.mutate(message, {
-      onSuccess: () => {
-        setPrompt("");
-        onSent();
-      },
-    });
+    send.mutate(message, { onSuccess: onSent });
   }
 
   return (
@@ -74,14 +74,14 @@ export function ChatComposer({
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
         value={prompt}
         onChange={changePrompt}
-        hint={<Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun} />}
+        hint={<Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun || send.isPending} />}
         canSend={busyRun === null && !isWaitingForRun && !send.isPending}
         onSend={submit}
         onClear={onStartThread}
         actions={busyRun !== null && <StopRunButton run={busyRun} />}
       />
-      {isWorkflowMissing && <EngineMissingNotice />}
-      {send.error !== null && !isWorkflowMissing && <QueryErrorNotice error={send.error} />}
+      {isWorkflowFileMissing && <EngineMissingNotice />}
+      {send.error !== null && !isWorkflowFileMissing && <QueryErrorNotice error={send.error} />}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-// 이슈를 닫기 전에 한 번 더 묻는 창. 이슈 목록과 이슈 화면이 같은 설명으로 닫는다
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Issue } from "@/types/github";
 

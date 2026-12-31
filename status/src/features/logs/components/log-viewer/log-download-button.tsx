@@ -7,7 +7,6 @@ import styles from "@/features/logs/components/logs.module.css";
 interface LogDownloadButtonProps {
   name: string;
   text: string;
-  // 찾기 도구 줄의 오른쪽 끝에 놓는 단추면 true
   isTool?: boolean;
 }
 
@@ -15,7 +14,6 @@ export function LogDownloadButton({ name, text, isTool = false }: LogDownloadBut
   const [url, setUrl] = useState<string | null>(null);
   const linkRef = useRef<HTMLAnchorElement>(null);
 
-  // 글을 파일로 만들어 숨은 링크에 걸고 그 링크를 눌러 내려받는다
   function download() {
     const blobUrl = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     flushSync(() => setUrl(blobUrl));

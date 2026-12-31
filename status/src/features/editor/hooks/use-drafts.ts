@@ -1,13 +1,14 @@
-// 아직 올리지 않은 수정을 브라우저에 저장해 두고, 화면을 다시 열어도 이어서 고치게 한다
 import { type SetStateAction, useEffect, useRef, useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
 import {
+  type Draft,
   type DraftSet,
   EMPTY_DRAFTS,
   getDraftKey,
   isRepositoryDraftKey,
   parseDraftSet,
+  removeUploadedDrafts,
 } from "@/features/editor/utils/drafts";
 import {
   isStoredEvent,
@@ -33,7 +34,14 @@ export function useDrafts(branch: string) {
     setDraftsState(action);
   }
 
-  // 글자를 칠 때마다 저장하지 않고, 잠깐 멈추면 저장한다
+  // 올리는 사이 떠난 화면에서는 상태를 바꿔도 저장되지 않아 저장해 둔 수정도 바로 바꾼다
+  function finishCommit(sha: string, uploaded: Record<string, Draft>) {
+    const change = (set: DraftSet) => ({ ...removeUploadedDrafts(set, uploaded), committed: sha });
+    setDrafts(change);
+    saveDrafts(key, change(loadDrafts(key)));
+    sendStoredEvent(key);
+  }
+
   useEffect(() => {
     latestDraftsRef.current = drafts;
     if (!hasUnsavedRef.current) {
@@ -41,17 +49,16 @@ export function useDrafts(branch: string) {
     }
     const timer = window.setTimeout(() => {
       hasUnsavedRef.current = false;
-      setIsSaveFailed(!trySave(key, drafts));
+      setIsSaveFailed(!saveDrafts(key, drafts));
     }, SAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [key, drafts]);
 
-  // 화면을 떠날 때는 기다리지 않고 저장하고, 다른 탭이 저장한 수정은 받아 온다
   useEffect(() => {
     function saveNow() {
       if (hasUnsavedRef.current) {
         hasUnsavedRef.current = false;
-        trySave(key, latestDraftsRef.current);
+        saveDrafts(key, latestDraftsRef.current);
       }
     }
     function takeOtherTabDrafts(event: StorageEvent) {
@@ -68,7 +75,6 @@ export function useDrafts(branch: string) {
     };
   }, [key]);
 
-  // 올리지 않은 수정이 있으면 창을 닫기 전에 브라우저가 한 번 더 묻게 한다
   useEffect(() => {
     if (!hasDrafts) {
       return;
@@ -80,7 +86,7 @@ export function useDrafts(branch: string) {
     return () => window.removeEventListener("beforeunload", askBeforeClose);
   }, [hasDrafts]);
 
-  return { drafts, setDrafts, isSaveFailed };
+  return { drafts, setDrafts, finishCommit, isSaveFailed };
 }
 
 export function clearStoredDrafts() {
@@ -92,17 +98,26 @@ export function clearStoredDrafts() {
   }
 }
 
+// 브라우저는 storage 이벤트를 다른 탭에만 보내서, 떠났다가 돌아온 화면에는 직접 알린다
+function sendStoredEvent(key: string) {
+  try {
+    const newValue = readStored(key);
+    const storageArea = window.localStorage;
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue, storageArea }));
+  } catch {
+    // 저장소가 막힌 브라우저에는 알릴 수정도 없다
+  }
+}
+
 function loadDrafts(key: string): DraftSet {
   try {
     return parseDraftSet(readStored(key));
   } catch {
-    // 저장소가 막힌 브라우저에서는 빈 수정으로 시작한다
     return EMPTY_DRAFTS;
   }
 }
 
-// 저장하지 못했으면 false 를 돌려준다
-function trySave(key: string, set: DraftSet): boolean {
+function saveDrafts(key: string, set: DraftSet): boolean {
   const isEmpty = Object.keys(set.files).length === 0 && set.committed === null;
   try {
     if (isEmpty) {

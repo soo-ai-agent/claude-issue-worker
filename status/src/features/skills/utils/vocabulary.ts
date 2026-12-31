@@ -1,7 +1,8 @@
-// 스킬 저장소의 용어집(vocabulary.yml)과 스킬 머리말의 applies-to 를 읽는다. 모양 규칙은 스킬 저장소의 README 「용어집」과 같아야 한다
+// 모양 규칙은 스킬 저장소의 README 「용어집」과 같아야 한다
 import { parse } from "yaml";
 
 import type { DetectRule, Term, Vocabulary } from "@/features/skills/types";
+import { FRONTMATTER } from "@/utils/frontmatter";
 
 interface ParsedVocabulary {
   vocabulary: Vocabulary;
@@ -9,10 +10,7 @@ interface ParsedVocabulary {
 }
 
 const TERM_ID_PATTERN = /^[a-z0-9-]+$/;
-// 파일 맨 앞에서 --- 줄과 --- 줄 사이에 든 글
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
-// 틀린 용어와 값은 버리고, 무엇이 틀렸는지 problems 에 모은다
 export function parseVocabulary(text: string): ParsedVocabulary {
   let root: unknown;
   try {
@@ -99,7 +97,6 @@ function readStrings(value: unknown, where: string, problems: string[]): string[
   return value;
 }
 
-// 스킬이 어느 용어에 맞는지 SKILL.md 머리말에서 읽는다. 적지 않았으면 null 이다
 export function readAppliesTo(skillMdText: string): string[] | null {
   const frontmatter = FRONTMATTER.exec(skillMdText);
   if (frontmatter === null) {
@@ -107,7 +104,7 @@ export function readAppliesTo(skillMdText: string): string[] | null {
   }
   let head: unknown;
   try {
-    head = parse(frontmatter[1]);
+    head = parse(frontmatter[1] ?? "");
   } catch (error) {
     throw new Error(`앞머리를 YAML 로 읽지 못했어요: ${(error as Error).message}`);
   }

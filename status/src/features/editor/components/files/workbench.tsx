@@ -1,4 +1,3 @@
-// 「파일」 화면의 본문. 위에는 알림과 커밋 칸, 왼쪽에는 파일 목록, 오른쪽에는 연 파일을 둔다
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 
@@ -38,19 +37,17 @@ const LIST_FOLD_KEY = "claude-dashboard-files-list-folded";
 
 interface WorkbenchProps {
   branch: string;
-  // 기본 코드를 볼 때는 이슈가 없어 null 이다
   detail: IssueDetail | null;
 }
 
 export function Workbench({ branch, detail }: WorkbenchProps) {
   const address = useFileAddress();
-  const { drafts, setDrafts, isSaveFailed } = useDrafts(branch);
-  const [showsAllFiles, setShowsAllFiles] = useState(false);
-  const [showsHistory, setShowsHistory] = useState(false);
+  const { drafts, setDrafts, finishCommit, isSaveFailed } = useDrafts(branch);
+  const [isAllFilesShown, setIsAllFilesShown] = useState(false);
+  const [isHistoryShown, setIsHistoryShown] = useState(false);
   const [isListFolded, setIsListFolded] = useState(() => loadFolded(LIST_FOLD_KEY));
   const previewRef = useRef<HTMLElement>(null);
 
-  // 여기서 커밋을 올리면, 이슈와 브랜치를 다시 읽을 때까지 올린 커밋의 코드를 보여 준다
   const [uploaded, setUploaded] = useState<{ previousRef: string; sha: string }>();
   const isBranchOpen = detail === null || detail.issue.state === "open";
   const headQuery = useQuery(branchHeadOptions(branch, isBranchOpen));
@@ -65,7 +62,6 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
   const knownPaths = useMemo(() => getFilePaths(entries), [entries]);
   const changedPaths = useMemo(() => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
 
-  // 주소에 파일이 없으면 이 이슈에서 바뀐 첫 파일을 연다
   const firstChangedPath = [...changedPaths][0] ?? null;
   const selectedPath = address.path ?? firstChangedPath;
   const { openPaths, removeOpenPath } = useOpenPaths(selectedPath);
@@ -94,7 +90,6 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
     : findCommitBlock(detail, headQuery.data, codeRef);
 
   function openFile(path: string) {
-    // 영향 범위를 보던 중이면 다음 파일도 영향 범위로 연다
     const isImpactShown = address.view === CodeView.IMPACT;
     address.open(path, isImpactShown ? CodeView.IMPACT : CodeView.CODE, false);
   }
@@ -138,7 +133,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
         detail={detail}
         committed={drafts.committed}
         codeRef={codeRef}
-        focusOnShow={uploaded !== undefined}
+        isFocusedOnShow={uploaded !== undefined}
         onDismiss={() => setDrafts((set) => ({ ...set, committed: null }))}
       />
       {draftPaths.length > 0 && (
@@ -151,7 +146,10 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           setDrafts={setDrafts}
           commitBlock={commitBlock}
           selectedPath={selectedPath}
-          onCommitted={(sha) => setUploaded({ previousRef: loadedRef, sha })}
+          onCommitted={(sha, uploadedDrafts) => {
+            finishCommit(sha, uploadedDrafts);
+            setUploaded({ previousRef: loadedRef, sha });
+          }}
           onLastDraftRemoved={() => previewRef.current?.focus()}
         />
       )}
@@ -161,10 +159,10 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           changedPaths={changedPaths}
           draftPaths={draftPaths}
           selectedPath={selectedPath}
-          showsAll={showsAllFiles}
+          isAllFilesShown={isAllFilesShown}
           isFolded={isListFolded}
           onSelect={openFile}
-          onShowsAllChange={setShowsAllFiles}
+          onAllFilesShownChange={setIsAllFilesShown}
         />
         <section ref={previewRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
           <TabBar
@@ -190,8 +188,8 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
               drafts={drafts}
               setDrafts={setDrafts}
               commitBlock={commitBlock}
-              showsHistory={showsHistory}
-              onToggleHistory={() => setShowsHistory(!showsHistory)}
+              isHistoryShown={isHistoryShown}
+              onToggleHistory={() => setIsHistoryShown(!isHistoryShown)}
             />
           )}
         </section>
@@ -200,12 +198,10 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
   );
 }
 
-// 이슈의 코드가 어느 커밋인지 정한다. 아직 커밋이 없으면 저장소의 지금 코드(HEAD)다
 function getIssueCodeRef(detail: IssueDetail): string {
   return detail.pullRequest?.head.sha ?? detail.commits.at(-1)?.sha ?? "HEAD";
 }
 
-// 연 파일을 차례로 기억해 탭으로 보여 준다
 function useOpenPaths(selectedPath: string | null) {
   const [openPaths, setOpenPaths] = useState<string[]>([]);
   const [previousPath, setPreviousPath] = useState<string | null>(null);

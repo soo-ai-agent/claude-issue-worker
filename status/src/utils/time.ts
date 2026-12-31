@@ -1,4 +1,3 @@
-// GitHub 이 준 시각을 화면에 보일 말로 바꾼다
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
@@ -31,7 +30,6 @@ function getHourMinute(date: Date): string {
   return `${makeTwoDigits(date.getHours())}:${makeTwoDigits(date.getMinutes())}`;
 }
 
-// 오늘이면 시각만, 올해면 날짜와 시각을, 더 예전이면 해와 날짜를 적는다
 export function getShortTimeText(time: string, now: Date = new Date()): string {
   const date = new Date(time);
   const clock = getHourMinute(date);
@@ -49,6 +47,11 @@ export function getShortTimeText(time: string, now: Date = new Date()): string {
 export function getFullTimeText(time: string): string {
   const date = new Date(time);
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${getHourMinute(date)}`;
+}
+
+export function getTimeTextWithClock(time: string): string {
+  const isThisYear = new Date(time).getFullYear() === new Date().getFullYear();
+  return isThisYear ? getShortTimeText(time) : getFullTimeText(time);
 }
 
 // GitHub 은 마감일을 UTC 시각으로 보내므로, 시간대에 따라 하루 밀리지 않게 날짜 부분만 쓴다

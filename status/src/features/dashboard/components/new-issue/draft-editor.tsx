@@ -1,4 +1,3 @@
-// 오른쪽 칸. Claude 가 쓴 초안의 제목과 본문을 고친다. 이슈로 맡기는 일은 바닥 줄이 한다
 import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -17,12 +16,11 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
   [BodyMode.EDIT]: "직접 고치기",
 };
 
-// 직접 쓰는 사람에게 넣어 주는 뼈대. Claude 가 초안에 꼭 쓰는 두 절이고, 빈 항목은 완료 기준으로 세지 않는다
+// 엔진과 readChecklist 가 「## 완료 기준」 제목을 찾는다
 const BODY_TEMPLATE = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
 
 interface DraftEditorProps {
   threadId: string;
-  // 이 대화로 이미 만든 이슈의 번호. 없으면 null
   threadIssue: number | null;
   title: string;
   onChangeTitle: (title: string) => void;
@@ -31,7 +29,6 @@ interface DraftEditorProps {
   bodyMode: BodyMode;
   onChangeBodyMode: (mode: BodyMode) => void;
   receivedAt: string | null;
-  // 대화를 읽는 중인가. 다 읽기 전에는 이미 이슈로 맡긴 대화인지 모른다
   isLoading: boolean;
   isBusy: boolean;
   onRemoveSavedDraft: () => void;
@@ -58,10 +55,9 @@ export function DraftEditor({
   const hasBody = body.trim() !== "";
   let shownMode = bodyMode;
   if (isBusy) {
-    // Claude 가 답하는 동안 고친 글은 새 초안이 덮는다. 그동안에는 고치지 못하게 보기만 한다
+    // Claude 가 답하는 동안 고친 글은 새 초안이 덮는다
     shownMode = BodyMode.PREVIEW;
   } else if (!hasBody) {
-    // 본문이 비면 미리 볼 것이 없어 고치는 칸을 보인다
     shownMode = BodyMode.EDIT;
   }
 
@@ -72,7 +68,6 @@ export function DraftEditor({
 
   function insertTemplate() {
     changeBody(BODY_TEMPLATE);
-    // 누른 버튼이 사라지므로 초점을 본문 편집 칸으로 옮긴다. 본문이 비면 늘 편집 칸이 떠 있다
     bodyFieldRef.current?.querySelector("textarea")?.focus();
   }
 
@@ -117,18 +112,7 @@ export function DraftEditor({
             </div>
           </div>
           {shownMode === BodyMode.PREVIEW ? (
-            <div
-              className={styles.preview}
-              tabIndex={0}
-              role="region"
-              aria-labelledby="draft-body-label"
-            >
-              {hasBody ? (
-                <MarkdownView text={body} />
-              ) : (
-                <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
-              )}
-            </div>
+            <DraftPreview body={body} />
           ) : (
             <MarkdownEditor
               label="이슈 본문"
@@ -152,6 +136,18 @@ export function DraftEditor({
         onRemoveSavedDraft={onRemoveSavedDraft}
       />
     </section>
+  );
+}
+
+function DraftPreview({ body }: { body: string }) {
+  return (
+    <div className={styles.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
+      {body.trim() === "" ? (
+        <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
+      ) : (
+        <MarkdownView text={body} />
+      )}
+    </div>
   );
 }
 

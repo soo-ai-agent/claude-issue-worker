@@ -1,4 +1,3 @@
-// 단계마다 이슈가 몇 개인지 보여 주는 줄. 누르면 그 단계의 화면으로 간다
 import { Link } from "react-router-dom";
 
 import { getFlowStagePath } from "@/config/paths";

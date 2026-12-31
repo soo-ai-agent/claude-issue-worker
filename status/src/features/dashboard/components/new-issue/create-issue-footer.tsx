@@ -1,4 +1,3 @@
-// 초안 칸의 바닥 줄. 초안을 이슈로 맡기고, 맡긴 뒤에는 다음에 할 일을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -8,7 +7,7 @@ import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
-import { addPromptOptions, describeOptions } from "@/features/prompt/utils/prompt-options";
+import { addPromptOptions, makeOptionsText } from "@/features/prompt/utils/prompt-options";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
@@ -51,12 +50,10 @@ export function CreateIssueFooter({
     },
   });
   const createdIssue = creation.data;
-  // 방금 만든 이슈가 없으면 전에 이 대화로 만든 이슈를 쓴다. 한 대화로 이슈를 두 번 만들지 않는다
   const issueNumber = createdIssue?.number ?? threadIssue;
   const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
 
-  // 읽어 둔 대화에 이슈 번호를 바로 적는다. 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때
-  // 맡기기가 켜져 있다. 한 마디도 보내지 않은 대화는 읽어 둔 것이 없어 그대로 둔다
+  // 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때 이슈를 또 만들 수 있다
   function saveIssueToThreadCache(issueNumber: number) {
     const threadKey = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
     queryClient.setQueryData<Thread | null>(threadKey, (thread) => {
@@ -75,16 +72,15 @@ export function CreateIssueFooter({
     } catch {
       return;
     }
-    // 대화 파일에 적기 전에 다시 읽은 옛 대화가 번호를 덮었을 수 있어 한 번 더 적는다
+    // 그 사이 다시 읽은 옛 대화가 번호를 덮었을 수 있다
     saveIssueToThreadCache(issue.number);
     await queryClient.invalidateQueries({
       queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
     });
   }
 
-  // 일꾼도 「대화」 칸에서 고른 모델과 노력으로 일한다
   const options = { ...choice, skills: [] };
-  const choiceText = describeOptions(options);
+  const choiceText = makeOptionsText(options);
 
   function create() {
     creation.mutate({ title: title.trim(), body: addPromptOptions(body, options) });
@@ -149,7 +145,6 @@ export function CreateIssueFooter({
   );
 }
 
-// 맡기기 버튼이 사라지므로 초점을 결과 알림으로 옮긴다
 function focusNotice(notice: HTMLElement | null) {
   notice?.focus();
 }

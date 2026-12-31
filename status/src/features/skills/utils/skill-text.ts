@@ -11,5 +11,6 @@ export function splitSkillText(text: string): SkillTextParts {
 }
 
 export function joinSkillText(head: string, body: string): string {
-  return (head === "" || head.endsWith("\n") ? head : `${head}\n`) + body;
+  const isJoined = head === "" || body === "" || head.endsWith("\n");
+  return isJoined ? head + body : `${head}\n${body}`;
 }

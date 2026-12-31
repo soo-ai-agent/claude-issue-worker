@@ -1,4 +1,3 @@
-// 스킬 저장소로 고를 수 있는 저장소와, 그 저장소의 브랜치와 태그를 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { STALE_MS } from "@/config/refresh-interval";
@@ -6,7 +5,11 @@ import { api, GITHUB_API } from "@/lib/api-client";
 import { InputError } from "@/lib/api-error";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
-import type { RepoCandidate } from "@/features/skills/types";
+import { CANDIDATE_PAGE_SIZE } from "@/features/skills/utils/skill-source";
+import type { RepoCandidate, VersionTag } from "@/features/skills/types";
+
+// 예: soo-ai-agent
+const OWNER_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 interface RepositoryRow {
   full_name: string;
@@ -19,13 +22,13 @@ interface RepositoryRow {
 // ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
 interface SkillsVersions {
   branches: string[];
-  tags: string[];
+  tags: VersionTag[];
 }
 
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: ["skill-sources", "candidates", owner],
-    queryFn: () => fetchRepoCandidates(owner),
+    queryFn: () => getRepoCandidates(owner),
     staleTime: STALE_MS.repoCandidates,
   });
 }
@@ -42,15 +45,14 @@ export function repoSearchOptions(owner: string, term: string, isEnabled: boolea
 export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: ["skill-sources", "versions", repo],
-    queryFn: () => fetchSkillsVersions(repo),
+    queryFn: () => getSkillsVersions(repo),
     enabled: repo !== "",
     staleTime: STALE_MS.skillVersions,
   });
 }
 
-// 내가 볼 수 있는 저장소와 주인의 공개 저장소를 함께 읽는다. 한쪽만 실패하면 읽은 쪽만 쓴다
-async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
-  const listQuery = "sort=pushed&per_page=100";
+async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
+  const listQuery = `sort=pushed&per_page=${CANDIDATE_PAGE_SIZE}`;
   const [mine, owners] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?${listQuery}`),
@@ -65,7 +67,7 @@ async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
 }
 
 function encodeOwner(owner: string): string {
-  if (!/^[A-Za-z0-9_.-]+$/.test(owner)) {
+  if (!OWNER_PATTERN.test(owner)) {
     throw new InputError(`저장소 주인 이름이 잘못됐어요: ${owner}`);
   }
   return encodeURIComponent(owner);
@@ -89,11 +91,14 @@ function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
   }));
 }
 
-async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
+async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
   const url = makeRepositoryUrl(repo);
   const [branches, tags] = await Promise.all([
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
-    api.get<{ name: string }[]>(`${url}/tags?per_page=100`),
+    api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`),
   ]);
-  return { branches: branches.map((branch) => branch.name), tags: tags.map((tag) => tag.name) };
+  return {
+    branches: branches.map((branch) => branch.name),
+    tags: tags.map((tag) => ({ name: tag.name, sha: tag.commit.sha })),
+  };
 }

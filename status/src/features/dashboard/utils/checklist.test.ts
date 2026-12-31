@@ -9,6 +9,10 @@ test("완료 기준 절의 항목만 꺼낸다", () => {
   expect(readChecklist("## 완료 기준\n- [x] `npm test` 통과\n\n---\n**참고**\n")).toEqual([
     "`npm test` 통과",
   ]);
+  expect(readChecklist("## 완료기준\r\n-버튼이 보인다\r\n- [ ] 눌린다\r\n---\r\n")).toEqual([
+    "버튼이 보인다",
+    "눌린다",
+  ]);
 });
 
 test("계획의 할 일 절에서 번호 목록을 꺼낸다", () => {

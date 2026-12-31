@@ -8,7 +8,6 @@ import type { Comment, WorkflowRun } from "@/types/github";
 type TestRows =
   | { status: "pending" }
   | { status: "error"; error: Error }
-  // 저장소에 테스터 워크플로(claude-test.yml)가 없다
   | { status: "absent" }
   | {
       status: "success";
@@ -17,7 +16,6 @@ type TestRows =
       isRefetchError: boolean;
     };
 
-// 테스터가 돌린 실행과, 실행이 PR 에 남긴 결과 코멘트를 짝지어 돌려준다. E2E 테스트의 여러 화면이 함께 쓴다
 export function useTestRows(): TestRows {
   const runsQuery = useQuery(testRunsOptions());
   const runs = runsQuery.data ?? [];
@@ -28,7 +26,7 @@ export function useTestRows(): TestRows {
     enabled: runsQuery.isSuccess && hasPrs,
   });
 
-  // PR 이 없으면 코멘트를 읽지 않으므로 기다리지 않는다
+  // 꺼 둔(enabled: false) 조회는 isPending 이 늘 true 다
   if (runsQuery.isPending || (hasPrs && commentsQuery.isPending)) {
     return { status: "pending" };
   }
@@ -50,7 +48,6 @@ export function useTestRows(): TestRows {
   };
 }
 
-// 실행이 확인한 PR 번호. 겹치지 않게, 작은 번호부터
 function getRunPrs(runs: WorkflowRun[]): number[] {
   const prs = new Set<number>();
   for (const run of runs) {

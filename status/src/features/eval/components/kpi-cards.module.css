@@ -80,7 +80,6 @@
   color: var(--danger);
 }
 
-/* 흔들림/신호는 차이를 풀이하는 보조 글자라 차이보다 조용하게 둔다 */
 .signal {
   border: 0;
   background: none;
@@ -115,7 +114,6 @@
   stroke-width: 2;
 }
 
-/* 카드 아래 한 줄 풀이. ▲▼, 흔들림, 신호가 무엇인지 알린다 */
 .legend {
   max-width: var(--prose-max);
   margin: var(--space-2) 0 0;

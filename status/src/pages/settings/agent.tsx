@@ -1,39 +1,42 @@
-// 「설정 › 에이전트」 화면. 역할마다 쓸 모델과, 일을 나눠 맡길 서브 에이전트를 정한다
 import { useQuery } from "@tanstack/react-query";
 
 import { CLAUDE_MODELS } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
+import {
+  type SettingGroup,
+  SettingsGroupsForm,
+} from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute() {
   const agentsQuery = useQuery(agentsOptions());
-  if (agentsQuery.isPending) {
+  // 실패한 조회를 다시 받는 동안 isPending 이 되어, 그때 폼을 떼면 고치던 값이 사라진다
+  if (!agentsQuery.isFetched) {
     return <QueryLoading />;
   }
-  const modelGroup = { title: "모델", fields: MODEL_FIELDS };
-  // 역할 파일 목록을 읽지 못해도 모델은 고칠 수 있게 한다
-  if (agentsQuery.isLoadingError) {
-    return (
-      <>
-        <SettingsGroupsForm groups={[modelGroup]} />
-        <QueryErrorNotice error={agentsQuery.error} />
-      </>
-    );
+  const groups = [MODEL_GROUP];
+  if (agentsQuery.data !== undefined) {
+    groups.push(makeAgentGroup(agentsQuery.data));
   }
-  const agents = agentsQuery.data;
-  const agentGroup = {
+  return (
+    <>
+      <SettingsGroupsForm groups={groups} />
+      {agentsQuery.isLoadingError && <QueryErrorNotice error={agentsQuery.error} />}
+    </>
+  );
+}
+
+function makeAgentGroup(agents: string[]): SettingGroup {
+  return {
     title: "서브 에이전트",
     description:
       "큰 일을 서브 에이전트에게 나눠 맡길지, 역할마다 어느 역할 파일(.claude/agents)을 따를지 정해요.",
     notice: agents.length === 0 && <NoAgents />,
     fields: makeAgentFields(agents),
   };
-  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
-  return <SettingsGroupsForm groups={[modelGroup, agentGroup]} />;
 }
 
 function NoAgents() {
@@ -79,6 +82,8 @@ const MODEL_FIELDS = [
   ),
 ];
 
+const MODEL_GROUP: SettingGroup = { title: "모델", fields: MODEL_FIELDS };
+
 function makeModelField(
   name: string,
   label: string,
@@ -90,23 +95,20 @@ function makeModelField(
     label,
     kind: FieldKind.SELECT,
     options: [
-      ["", emptyText],
-      ...CLAUDE_MODELS.map((model): [string, string] => [
-        model.value,
-        `${model.name} — ${model.help}`,
-      ]),
+      { value: "", label: emptyText },
+      ...CLAUDE_MODELS.map((model) => ({
+        value: model.value,
+        label: `${model.name} — ${model.help}`,
+      })),
     ],
     help,
   };
 }
 
-// agents 는 저장소의 .claude/agents 폴더에 있는 역할 파일의 이름이다
 function makeAgentFields(agents: string[]): SettingField[] {
   const hasAgents = agents.length > 0;
-  const options: [string, string][] = [["", "역할 파일 없이 (기본)"]];
-  for (const agent of agents) {
-    options.push([agent, agent]);
-  }
+  const agentOptions = agents.map((agent) => ({ value: agent, label: agent }));
+  const options = [{ value: "", label: "역할 파일 없이 (기본)" }, ...agentOptions];
 
   return [
     {
@@ -116,7 +118,7 @@ function makeAgentFields(agents: string[]): SettingField[] {
       checkedValue: "on",
       uncheckedValue: "",
       help: "켜면 일꾼, 테스터, 「대화로 작업」이 일을 나눠 맡겨요.",
-      defaultValue: "꺼짐",
+      engineDefaultText: "꺼짐",
     },
     {
       name: "CLAUDE_NODE_AGENTS",

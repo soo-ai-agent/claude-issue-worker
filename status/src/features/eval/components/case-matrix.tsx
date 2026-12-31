@@ -1,4 +1,3 @@
-// 사례(줄)와 채점 칸(열)을 엮은 표. 사례를 누르면 그 사례의 답과 채점 근거를 연다
 import { type MouseEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,8 +37,8 @@ interface CaseMatrixProps {
 export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
   const [shownFilter, setShownFilter] = useState(CaseFilter.ALL);
   const shownDiffs = filterCases(diffs, shownFilter);
-  const gateCount = columns.filter((column) => column.kind === ColumnKind.GATE).length;
-  const axisCount = columns.length - gateCount;
+  const graderCount = columns.filter((column) => column.kind === ColumnKind.GRADER).length;
+  const criterionCount = columns.length - graderCount;
   return (
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
@@ -57,19 +56,24 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
         <table className={`${tableStyles.table} ${styles.matrix}`}>
           <thead>
             <tr>
-              <th rowSpan={2}>사례</th>
-              {gateCount > 0 && (
-                <th colSpan={gateCount} className={styles.group}>
+              <th scope="col" rowSpan={2}>
+                사례
+              </th>
+              {graderCount > 0 && (
+                <th scope="colgroup" colSpan={graderCount} className={styles.group}>
                   채점기 · 통과/실패
                 </th>
               )}
-              <th colSpan={axisCount} className={styles.group}>
-                평가 항목 · S 강함 · A 보통 · W 약함
-              </th>
+              {criterionCount > 0 && (
+                <th scope="colgroup" colSpan={criterionCount} className={styles.group}>
+                  평가 항목 · S 강함 · A 보통 · W 약함
+                </th>
+              )}
             </tr>
             <tr>
               {columns.map((column) => (
                 <th
+                  scope="col"
                   key={`${column.kind}:${column.name}`}
                   className={styles.columnHead}
                   data-kind={column.kind}
@@ -98,7 +102,6 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
     onOpen(diff.evalCase.name);
   }
 
-  // 단추를 누르면 줄의 onClick 까지 두 번 불리지 않게 막는다
   function openByButton(event: MouseEvent<HTMLButtonElement>) {
     event.stopPropagation();
     open();
@@ -129,13 +132,13 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
 }
 
 function GradeCell({ cell }: { cell: MatrixCell }) {
-  const text = makeCellText(cell.column, cell.now, cell.runs);
+  const text = makeCellText(cell.column, cell.candidate, cell.runs);
   const hasValue = text !== "";
   return (
     <td
       className={styles.cell}
       data-change={cell.change}
-      data-value={cell.column.kind === ColumnKind.GATE ? cell.now : undefined}
+      data-value={cell.column.kind === ColumnKind.GRADER ? cell.candidate : undefined}
       title={hasValue ? makeCellTitle(cell) : undefined}
     >
       {hasValue ? (

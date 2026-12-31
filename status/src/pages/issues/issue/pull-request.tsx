@@ -1,6 +1,5 @@
-// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 병합 관문의 결과, 영향 범위, 자동 검사(CI)를 보여 준다
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,7 +7,8 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
+import { TimeText } from "@/components/ui/time-text";
+import { getAutomationSettingsPath, getIssuePath } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
@@ -16,24 +16,16 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
-import { issueDetailOptions } from "@/lib/github/issue";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
 import type { PullRequest } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
-import { hasPersonReply } from "@/utils/comment-kind";
+import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
 import { getRunStatus } from "@/utils/run-status";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
-
-const CI_FIX_START = "## 🛠";
-const GATE_START = "## 🚦";
-// 「설정 › 이슈 자동화 › 자동 병합」 탭
-const AUTO_MERGE_SETTINGS_PATH = `${SETTINGS_AUTOMATION_PATH}?part=merge`;
 
 type Phase = "open" | "merged" | "closed";
 
 interface PhaseText {
   badge: { tone: StatusTone; label: string };
-  // 기록이 없을 때 적는 글
   noCiFix: { title: string };
   noGate: { title: string; description?: string };
 }
@@ -63,12 +55,7 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
 };
 
 export function IssuePullRequestRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const { pullRequest, pullRequestComments } = detail;
   if (pullRequest === null) {
     return <NoPullRequest isClosed={detail.issue.state === "closed"} />;
@@ -76,15 +63,15 @@ export function IssuePullRequestRoute() {
   const phase = getPhase(pullRequest);
   const text = TEXT_BY_PHASE[phase];
   const headSha = pullRequest.head.sha;
-  const ciFixes = pullRequestComments.filter((comment) => comment.body.startsWith(CI_FIX_START));
-  const gates = pullRequestComments.filter((comment) => comment.body.startsWith(GATE_START));
-  // 관문을 봤는데도 아직 병합되지 않았으면, 봇이 병합하게 바꾸는 설정으로 가는 길을 둔다
+  const ciFixes = pullRequestComments.filter(isCiFailedComment);
+  const gates = pullRequestComments.filter(isGateComment);
   const isLeftToPerson = phase === "open" && gates.length > 0;
-  const mergeSettingsLink = <Link to={AUTO_MERGE_SETTINGS_PATH}>자동 병합 설정 보기</Link>;
+  const mergeSettingsLink = (
+    <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>
+  );
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
-      {/* 병합을 사람에게 넘긴 까닭이 여기 적혀 있어 병합 버튼 바로 아래에 둔다 */}
       <Section
         card={false}
         divided
@@ -143,13 +130,12 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const mergedAt = pullRequest.merged_at;
   const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
   const closing = useChangeIssue().close;
-  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈라 병합해도 닫지 않는다
-  const closesIssue = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
+  const isIssueClosedToo = detail.issue.state === "open" && !hasPersonReply(detail.comments);
 
-  // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다.
-  // 열어 두면 정리가 닫을 때까지 끝난 이슈가 사람이 할 일로 다시 뜬다.
+  // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
   function closeMergedIssue() {
-    if (closesIssue) {
+    if (isIssueClosedToo) {
       closing.mutate(detail.issue.number);
     }
   }
@@ -166,9 +152,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
           {mergedAt !== null && (
             <span className={styles.merged}>
               {" · "}
-              <time dateTime={mergedAt} title={getFullTimeText(mergedAt)}>
-                {getShortTimeText(mergedAt)}
-              </time>
+              <TimeText time={mergedAt} />
               {" 병합"}
             </span>
           )}
@@ -179,13 +163,12 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
             <MergeButton
               pullRequest={pullRequest}
               isUnreviewed={unreviewedSha !== null}
-              closesIssue={closesIssue}
+              isIssueClosedToo={isIssueClosedToo}
               onMerged={closeMergedIssue}
             />
           </div>
         )}
       </div>
-      {/* 닫기 요청은 실패해도 GitHub 이 병합을 보고 이슈를 스스로 닫았으면 알리지 않는다 */}
       {closing.isError && detail.issue.state === "open" && (
         <>
           <p role="alert">
@@ -203,7 +186,6 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   );
 }
 
-// 커밋 하나에서 돌린 CI 검사와 그 결과
 function CheckTable({ sha }: { sha: string }) {
   const checksQuery = useQuery(checksOptions(sha));
   if (checksQuery.isPending) {

@@ -1,5 +1,5 @@
-// 「설정 › 스킬」 화면. 역할(일꾼, 테스터, 리뷰어)마다 늘 읽을 스킬을 고른다
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -17,10 +17,11 @@ import styles from "@/features/skills/components/skills-card.module.css";
 export function SettingsSkillsRoute() {
   const settingsQuery = useQuery(settingsFileOptions());
   const values = settingsQuery.data?.values ?? {};
-  // 설정을 받기 전에는 undefined 를 넘겨 로컬 스킬을 아직 묻지 않는다
+  // undefined 를 넘기면 로컬 스킬을 아직 묻지 않는다
   const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
   const localQuery = useQuery(localSkillsOptions(addDirs));
   const { repo, groups, repository, shared } = useReadSkillsConnection(values);
+  const [isSharedReady, setIsSharedReady] = useState(false);
 
   if (settingsQuery.isLoadingError) {
     return <QueryErrorNotice error={settingsQuery.error} />;
@@ -34,10 +35,13 @@ export function SettingsSkillsRoute() {
   const isFound = repository.status === "success" && repository.data !== null;
   const isUnreadable = repository.status === "success" && repository.data === null;
   const isSharedPending = isFound && shared.status === "pending";
-  if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
-    return <QueryLoading />;
+  if (!isSharedReady) {
+    if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
+      return <QueryLoading />;
+    }
+    // 실패한 조회를 다시 받으면 pending 으로 돌아가, 그때 폼을 떼면 고르던 스킬이 사라진다
+    setIsSharedReady(true);
   }
-  // 공유 스킬을 읽지 못해도 로컬 스킬은 고를 수 있게 한다
   const sharedSkills = shared.status === "success" ? shared.data : [];
   const skills = mergeSkills(localQuery.data, pickSkillsInGroups(sharedSkills, groups));
 

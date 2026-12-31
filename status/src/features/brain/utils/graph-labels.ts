@@ -1,11 +1,10 @@
-// 이름을 보일 점을 고른다. 이름을 모두 적으면 글자가 겹쳐 읽을 수 없다
 import { sortByLinkCount } from "@/features/brain/utils/graph";
 import type { GraphNode } from "@/features/brain/types";
 import type { Point } from "@/types/shared";
 
 const MAX_LABELS = 15;
+const LAST_NARROW_LETTER = "\u2e7f";
 
-// 이름표가 차지하는 네모 칸
 interface LabelBox {
   id: string;
   centerX: number;
@@ -41,12 +40,10 @@ export function pickLabelledIds(
   return pickFreeLabels(boxes);
 }
 
-// 링크가 많은 노트일수록 점이 크다
 export function getNodeRadius(node: GraphNode): number {
   return 4 + Math.sqrt(node.linkCount) * 2.5;
 }
 
-// 이름은 점 바로 아래에 적는다
 export function getLabelY(node: GraphNode, point: Point): number {
   return point.y + getNodeRadius(node) + 12;
 }
@@ -54,14 +51,12 @@ export function getLabelY(node: GraphNode, point: Point): number {
 export function guessTextWidth(text: string, fontSize: number): number {
   let width = 0;
   for (const letter of text) {
-    // 유니코드에서 이 글자까지는 영문과 숫자처럼 폭이 좁고, 그 뒤의 한글과 한자는 넓다
-    const isNarrowLetter = letter <= "\u2e7f";
+    const isNarrowLetter = letter <= LAST_NARROW_LETTER;
     width += isNarrowLetter ? fontSize * 0.6 : fontSize;
   }
   return width;
 }
 
-// 앞에 있는 이름표부터 놓고, 이미 놓은 것과 겹치면 뺀다
 export function pickFreeLabels(boxes: LabelBox[]): Set<string> {
   const placed: LabelBox[] = [];
   for (const box of boxes) {

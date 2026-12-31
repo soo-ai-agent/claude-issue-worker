@@ -1,4 +1,3 @@
-// 「스킬」 메뉴의 틀. 연결한 스킬 저장소를 한 번 읽어 아래 탭 화면들과 나눠 쓴다
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet } from "react-router-dom";
 
@@ -49,9 +48,7 @@ export function SkillsLayout() {
   );
 }
 
-// 스킬을 보고 고치고 만드는 화면(/skills/common/commit 등)에서도 「목록」 탭을 켜 둔다
 function isListTab(pathname: string): boolean {
-  const otherTabs = ["ontology", "pulls", "repo"];
-  const isOtherTab = otherTabs.some((tab) => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
-  return !isOtherTab;
+  const otherTabs = TABS.filter((tab) => tab.isActive === undefined);
+  return otherTabs.every((tab) => tab.to !== pathname);
 }

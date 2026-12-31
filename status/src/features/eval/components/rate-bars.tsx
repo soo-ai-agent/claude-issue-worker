@@ -1,12 +1,15 @@
-// 비율을 가로 막대로 견준다. 막대가 후보, 세로 금이 기준이다
-import { getCriterionLabel, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
+import {
+  getCriterionLabel,
+  getDeltaSign,
+  makeDeltaText,
+  makeValueText,
+} from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
-import type { MetricUnit, RateRow } from "@/features/eval/types";
+import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface RateBarsProps {
   rows: RateRow[];
   unit: MetricUnit;
-  // 줄 이름이 평가 항목이 아니라 채점기의 코드 이름이면 true. 이름을 그대로 적는다
   isCodeName?: boolean;
 }
 
@@ -15,11 +18,11 @@ export function RateBars({ rows, unit, isCodeName = false }: RateBarsProps) {
     <div>
       <ul className={styles.legend} aria-hidden="true">
         <li>
-          <span className={styles.keyNow} />
+          <span className={styles.keyCandidate} />
           후보
         </li>
         <li>
-          <span className={styles.keyBefore} />
+          <span className={styles.keyBaseline} />
           기준
         </li>
       </ul>
@@ -40,28 +43,31 @@ interface RateBarProps {
 
 function RateBar({ row, unit, isCodeName }: RateBarProps) {
   const label = isCodeName ? row.name : getCriterionLabel(row.name);
-  const nowText = makeValueText(row.now, unit);
-  const beforeText = makeValueText(row.before, unit);
+  const candidateText = makeValueText(row.candidate, unit);
+  const baselineText = makeValueText(row.baseline, unit);
   return (
     <li
       className={styles.row}
       tabIndex={0}
-      title={`${label} · 후보 ${nowText} · 기준 ${beforeText}`}
+      title={`${label} · 후보 ${candidateText} · 기준 ${baselineText}`}
     >
-      <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>
+      <span
+        className={styles.name}
+        data-kind={isCodeName ? ColumnKind.GRADER : ColumnKind.CRITERION}
+      >
         {label}
       </span>
       <span className={styles.track}>
-        {row.now !== null && (
-          <span className={styles.bar} style={{ width: makeCssPercent(row.now) }} />
+        {row.candidate !== null && (
+          <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} />
         )}
-        {row.before !== null && (
-          <span className={styles.tick} style={{ left: makeCssPercent(row.before) }} />
+        {row.baseline !== null && (
+          <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} />
         )}
       </span>
-      <span className={styles.value}>{nowText}</span>
-      <span className={styles.delta} data-sign={getChangeSign(row)}>
-        {makeDeltaText(row.now, row.before, unit)}
+      <span className={styles.value}>{candidateText}</span>
+      <span className={styles.delta} data-sign={getDeltaSign(row.candidate, row.baseline, unit)}>
+        {makeDeltaText(row.candidate, row.baseline, unit)}
       </span>
     </li>
   );
@@ -69,12 +75,4 @@ function RateBar({ row, unit, isCodeName }: RateBarProps) {
 
 function makeCssPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
-}
-
-// 올랐으면 1, 내렸으면 -1, 그대로거나 견줄 값이 없으면 0. 색을 고르는 데 쓴다
-function getChangeSign(row: RateRow): number {
-  if (row.now === null || row.before === null) {
-    return 0;
-  }
-  return Math.sign(row.now - row.before);
 }

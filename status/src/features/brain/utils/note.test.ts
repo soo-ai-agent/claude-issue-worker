@@ -21,7 +21,7 @@ const TEXT = [
   "`[[코드 안]]`",
 ].join("\n");
 
-test("앞머리 속성과 태그, 별칭·제목·폴더를 뗀 링크, 낱말 수를 읽는다", () => {
+test("앞머리 속성과 태그, 별칭·제목을 뗀 링크, 낱말 수를 읽는다", () => {
   expect(parseNote({ path: "brain/Main.md", text: TEXT })).toEqual({
     path: "brain/Main.md",
     name: "Main",
@@ -31,8 +31,7 @@ test("앞머리 속성과 태그, 별칭·제목·폴더를 뗀 링크, 낱말 �
       repo: "storefront-web",
       stack: ["Next.js 15", "TypeScript"],
     },
-    tags: ["codebase", "hub"],
-    linkedNames: ["ADR-014 결제 상태머신", "주문"],
+    linkedNames: ["ADR-014 결제 상태머신", "모듈/주문", "주문"],
     wordCount: 23,
   });
 });
@@ -45,12 +44,31 @@ test("글을 링크 조각으로 나누고 별칭을 보일 글로 쓴다", () =
   ]);
 });
 
+test("끼워 넣은 그림은 노트 링크로 세지 않고, 끼워 넣은 노트와 점이 든 노트 이름은 센다", () => {
+  const text = "![[그림.png]] ![[assets/흐름.svg|300]] ![[주문]] [[Next.js]] [[결제.md]]";
+  expect(parseNote({ path: "brain/Main.md", text }).linkedNames).toEqual([
+    "주문",
+    "Next.js",
+    "결제",
+  ]);
+});
+
+test("속성이 비었으면 본문의 가로줄까지를 속성으로 읽지 않는다", () => {
+  const text = "---\n---\n할일: [[Main]]\n\n---\n끝";
+  expect(parseNote({ path: "brain/기록.md", text })).toMatchObject({
+    properties: {},
+    linkedNames: ["Main"],
+    wordCount: 4,
+  });
+});
+
 test("인용 첫 줄의 [!종류] 제목을 콜아웃으로 읽고, 모르는 종류는 메모로 본다", () => {
   expect(parseCallout("[!note] 허브 노트\n작업 전에 본다.")).toEqual({
-    callout: { type: "note", label: "메모", tone: CalloutTone.INFO, title: "허브 노트" },
+    callout: { label: "메모", tone: CalloutTone.INFO, title: "허브 노트" },
     rest: "작업 전에 본다.",
   });
   expect(parseCallout("[!WARNING]- 조심\n본문")?.callout.tone).toBe(CalloutTone.WARN);
   expect(parseCallout("[!custom]")?.callout.label).toBe("메모");
+  expect(parseCallout("[!constructor]")?.callout.label).toBe("메모");
   expect(parseCallout("그냥 인용")).toBeNull();
 });

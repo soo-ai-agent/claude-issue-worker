@@ -1,4 +1,3 @@
-// 정리(일이 끝난 이슈와 PR 을 닫는 역할)의 로그에서 요약을 뽑는다
 import { type RoleSummary, getLastLine } from "@/features/logs/utils/role-summary/shared";
 import { StatusTone } from "@/types/shared";
 

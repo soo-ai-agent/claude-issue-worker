@@ -1,4 +1,3 @@
-/* 설정 하위 화면 전체의 폭. 칸이 너무 넓어지지 않게 묶는다 */
 .content {
   max-width: var(--content-max);
 }
@@ -22,7 +21,6 @@
   border-top: 0;
 }
 
-/* 점검 줄의 이름. 이름, 선택 표시, 파일 경로를 한 줄에, 설명은 그 아래 줄에 둔다 */
 .checkName {
   display: flex;
   flex: 1;
@@ -50,7 +48,6 @@
   word-break: keep-all;
 }
 
-/* 없어도 엔진이 도는 항목 표시 */
 .optional {
   padding: 0 6px;
   border: 1px solid var(--line);
@@ -60,14 +57,12 @@
   line-height: 18px;
 }
 
-/* 버튼 옆에 잠깐 뜨는 끝난 알림 */
 .done {
   color: var(--ok);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-/* 늘 그려 두는 알림 자리. 글이 없을 때는 자리를 차지하지 않는다 */
 .done:empty {
   margin: 0;
 }
@@ -88,6 +83,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .form {
@@ -97,16 +93,10 @@
   align-items: end;
 }
 
-/* 입력 칸 둘과 버튼 하나. 버튼은 글자 폭만큼만 */
-.formWithButton {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
-}
-
 .mcpForm {
   grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;
 }
 
-.formWithButton > button,
 .mcpForm > button {
   justify-self: start;
 }
@@ -127,11 +117,6 @@
   color: var(--ink-2);
 }
 
-.row:not(.card .row) {
-  margin-top: var(--space-3);
-}
-
-/* 양식 아래의 보조 안내. 다른 메뉴에 있는 설정으로 잇는다 */
 .elsewhere {
   composes: description;
   max-width: var(--prose-max);
@@ -140,7 +125,6 @@
   word-break: keep-all;
 }
 
-/* 고칠 칸이 없는 설명 묶음. 카드와 달리 바탕에 얹는다 */
 .note {
   max-width: var(--content-max);
   margin: 0 0 var(--space-4);
@@ -165,7 +149,6 @@
   word-break: keep-all;
 }
 
-/* 단계 흐름. 번호를 매겨 차례대로 읽힌다 */
 .flow {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -212,7 +195,6 @@
   font-weight: 600;
 }
 
-/* 등록된 서버의 실행 명령이나 주소. .mcp.json 에서 읽은 데이터다 */
 .serverWhere {
   color: var(--data-2);
   font-family: var(--font-mono);
@@ -221,7 +203,6 @@
 }
 
 @media (max-width: 600px) {
-  .formWithButton,
   .mcpForm {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -231,7 +212,6 @@
   }
 }
 
-/* 폼 아래 칸마다의 도움말 */
 .formHelp {
   display: flex;
   flex-direction: column;
@@ -244,13 +224,11 @@
   word-break: keep-all;
 }
 
-/* Section 카드 안에서 버튼 줄 아래 설명을 버튼과 떨어뜨린다 */
 .row + .description,
 .row + p {
   margin: var(--space-3) 0 0;
 }
 
-/* 꼭 읽어야 할 주의 안내. 이슈 고치기 화면의 안내 띠와 같은 꼴이에요 */
 .warning {
   max-width: var(--prose-max);
   margin: 0 0 var(--space-3);
@@ -276,17 +254,14 @@
   font-size: 12.5px;
 }
 
-/* MCP 서버 추가 폼. 아래 클래스들을 한 이름으로 묶은 것 */
 .mcpAddForm {
   composes: form mcpForm;
 }
 
-/* 폼 한 줄을 다 쓰는 도움말. 아래 클래스들을 한 이름으로 묶은 것 */
 .formHelpRow {
   composes: formHelp fullRow;
 }
 
-/* 폼 한 줄을 다 쓰는 문제 알림. 아래 클래스들을 한 이름으로 묶은 것 */
 .problemRow {
   composes: problem fullRow;
 }

@@ -1,7 +1,3 @@
-// 이 파일이 하는 일: 채점 결과(result.json)를 스킬 하나의 요약(summary.json)으로 줄인다
-//
-// 사례(case)를 여러 번 돌리고(run), 돌릴 때마다 채점기(grader) 여럿이 통과인지 아닌지를 매긴다
-// 채점기 이름의 앞부분이 기준이다: detect-comment 는 detect(결함 탐지) 기준이다
 const fs = require("fs");
 
 const OUTPUT_MAX_LENGTH = 4000;
@@ -49,7 +45,6 @@ function isPassed(grader) {
   return Boolean(grader.passed);
 }
 
-// 채점 모델이 매기는 채점기만 표(judgeVotes)가 여럿이다
 function hasManyVotes(grader) {
   return Array.isArray(grader.judgeVotes) && grader.judgeVotes.length > 1;
 }
@@ -67,7 +62,6 @@ function listScoredGraders(run) {
   return graders.filter((grader) => grader.scored !== false);
 }
 
-// 사례의 prompt.md 맨 위, --- 와 --- 사이의 글
 function readFrontmatter(casesDir, caseName) {
   const path = `${casesDir}/${caseName}/prompt.md`;
   if (!casesDir || !fs.existsSync(path)) {
@@ -80,7 +74,7 @@ function readFrontmatter(casesDir, caseName) {
   return text.split(FRONTMATTER_LINE)[1] ?? "";
 }
 
-// 머리말의 「description: 주석을 짚는가」 줄에서 뒤의 값만 꺼낸다
+// 예: description: 주석을 짚는가
 function readField(frontmatter, name) {
   const fieldLine = new RegExp(`^${name}:\\s*(.*)$`, "m");
   const match = frontmatter.match(fieldLine);
@@ -103,7 +97,6 @@ function getCriteriaScores(graders) {
   return scores;
 }
 
-// 채점기 이름 → 채점기가 보는 글(llm 은 기준 문장, regex 는 정규식)
 function getRubrics(testCase) {
   const rubrics = {};
   for (const { name, config } of testCase.graders ?? []) {
@@ -120,7 +113,6 @@ function getGraderTypes(testCase) {
   return types;
 }
 
-// 채점기 하나가 모든 회차에서 낸 결과를 하나로 모은다. 설명은 실패한 회차의 것을 먼저 고른다
 function summarizeGrader(name, results, type, rubric) {
   const judged = results.filter(hasManyVotes);
   const firstFailed = results.find((grader) => !grader.passed);
@@ -179,7 +171,6 @@ function hasPassedAll(graders, runs) {
   return graders.every((grader) => grader.passRate === 1);
 }
 
-// 첫 회차에서 스킬이 낸 답. 채점기가 근거(evidence)로 남긴 것을 쓴다
 function getFirstOutput(runs) {
   const graders = runs[0]?.graders ?? [];
   const evidences = graders.map((grader) => grader.evidence);

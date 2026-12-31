@@ -1,6 +1,5 @@
-// 이 파일이 하는 일: 요약(summary.json)을 사람이 읽는 글로 바꾼다. 앞선 결과와 견준 보고와 실패 로그를 만든다
-
 const CRITERIA = { detect: "결함 탐지", fp: "오탐 없음", evidence: "근거 정확성" };
+const ROUNDING_ERROR = 1e-9; // 0.8 - 0.1 은 0.7000000000000001 이다
 
 function isMissing(value) {
   return value === null || value === undefined;
@@ -13,7 +12,6 @@ function formatPercent(value) {
   return `${Math.round(value * 100)}%`;
 }
 
-// 0.6 에서 0.8 로 오르면 "+20%p"
 function formatChange(now, before) {
   if (isMissing(before) || isMissing(now)) {
     return "";
@@ -36,7 +34,7 @@ function listDroppedCriteria(now, before, margin) {
   const problems = [];
   for (const [name, score] of Object.entries(now.criteria)) {
     const oldScore = before.criteria[name];
-    const hasDropped = !isMissing(oldScore) && score < oldScore - margin;
+    const hasDropped = !isMissing(oldScore) && score < oldScore - margin - ROUNDING_ERROR;
     if (hasDropped) {
       const label = CRITERIA[name] ?? name;
       const change = `${formatPercent(oldScore)} → ${formatPercent(score)}`;
@@ -130,7 +128,7 @@ function makeCaseFailureLog(testCase) {
     lines.push("요청:", "", testCase.prompt, "");
   }
 
-  const outputs = new Map(); // 회차 → 그 회차에 스킬이 낸 답
+  const outputs = new Map();
   for (const failure of testCase.failures) {
     const explanation = makeOneLine(failure.explanation);
     lines.push(`- ${failure.run}회차 \`${failure.grader}\` 실패: ${explanation}`);

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { api } from "@/lib/api-client";
-import { fetchTextFile, getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
+import { getTextFile, getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
 import { makeBase64Text } from "@/utils/base64";
 
 it("확장자로 글이 아닌 파일을 가린다", () => {
@@ -25,7 +25,7 @@ it("1MB 를 넘어 내용이 비어 온 파일은 blob 으로 다시 읽는다",
       git_url: "https://api.github.com/blobs/big",
     })
     .mockResolvedValueOnce({ content: makeBase64Text("큰 글") });
-  expect(await fetchTextFile("threads/web/t.json", "claude-workspace")).toEqual({
+  expect(await getTextFile("threads/web/t.json", "claude-workspace")).toEqual({
     text: "큰 글",
     sha: "big",
   });

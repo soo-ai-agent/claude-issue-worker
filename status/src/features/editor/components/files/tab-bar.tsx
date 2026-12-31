@@ -1,4 +1,3 @@
-// 파일 내용 위의 막대. 파일 목록을 접는 버튼과 열어 둔 파일의 탭을 둔다
 import { type Ref, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -41,7 +40,6 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
   const tabButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const closedIndexRef = useRef<number | null>(null);
 
-  // 고른 탭이 막대 밖에 있으면 보이는 데까지만 옆으로 민다
   useEffect(() => {
     const nav = navRef.current;
     if (nav === null || selectedTabRef.current === null) {
@@ -56,7 +54,7 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
     }
   }, [selectedPath]);
 
-  // 탭을 닫으면 누른 버튼이 사라지므로, 그 자리에 온 탭으로 포커스를 옮긴다
+  // 닫으면 누른 버튼이 사라져 포커스가 문서 맨 위로 떨어진다
   useEffect(() => {
     if (closedIndexRef.current === null) {
       return;
@@ -84,14 +82,14 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
       <ul>
         {tabs.map((path, index) => {
           const isSelected = path === selectedPath;
-          const isEdited = draftPaths.includes(path);
+          const hasDraft = draftPaths.includes(path);
           return (
             <OpenTab
               key={path}
               path={path}
               isSelected={isSelected}
-              isEdited={isEdited}
-              canClose={!isEdited && tabs.length > 1}
+              hasDraft={hasDraft}
+              canClose={!hasDraft && tabs.length > 1}
               itemRef={isSelected ? selectedTabRef : null}
               buttonRef={(button) => rememberButton(path, button)}
               onSelect={() => onSelect(path)}
@@ -107,7 +105,7 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
 interface OpenTabProps {
   path: string;
   isSelected: boolean;
-  isEdited: boolean;
+  hasDraft: boolean;
   canClose: boolean;
   itemRef: Ref<HTMLLIElement>;
   buttonRef: Ref<HTMLButtonElement>;
@@ -118,7 +116,7 @@ interface OpenTabProps {
 function OpenTab({
   path,
   isSelected,
-  isEdited,
+  hasDraft,
   canClose,
   itemRef,
   buttonRef,
@@ -136,7 +134,7 @@ function OpenTab({
         onClick={onSelect}
       >
         <span className="data">{fileName}</span>
-        {isEdited && <span className={styles.editing}>고치는 중</span>}
+        {hasDraft && <span className={styles.editing}>고치는 중</span>}
       </Button>
       {canClose && (
         <Button className={styles.close} aria-label={`${path} 탭 닫기`} onClick={onClose}>

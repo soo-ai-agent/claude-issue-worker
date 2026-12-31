@@ -1,4 +1,3 @@
-// 내가 바꾼 줄과 그 둘레의 줄. 더한 줄은 +, 뺀 줄은 - 로 시작한다
 import codeStyles from "@/components/ui/selectable-code.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { makeLineDiff } from "@/features/editor/utils/line-diff";
@@ -12,6 +11,9 @@ interface DraftDiffProps {
 
 export function DraftDiff({ path, original, text }: DraftDiffProps) {
   const diff = makeLineDiff(original, text);
+  if (diff.rows.length === 0 && text !== original) {
+    return <p className={styles.summary}>파일 끝의 줄바꿈만 바뀌었어요.</p>;
+  }
   if (diff.rows.length === 0) {
     return (
       <div className={styles.blank}>

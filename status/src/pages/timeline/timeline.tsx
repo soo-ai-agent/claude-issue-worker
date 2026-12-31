@@ -1,4 +1,3 @@
-// 「타임라인」 화면. 저장소의 모든 이슈와 PR 에서 일어난 일을 시간 순서로 보여 준다
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/layouts/page-header";

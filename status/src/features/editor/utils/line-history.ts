@@ -1,32 +1,27 @@
-// 줄마다 「언제 누가 마지막으로 고쳤는지」를 맞춘다
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import { compareLines } from "@/features/editor/utils/line-diff";
 
-// 줄 하나의 기록. 아직 올리지 않은 줄은 "editing", 기록이 없는 줄은 null 이다
 export type LineStamp = LineChange | "editing" | null;
 
-// 가장 오래된 커밋이 0, 가장 최근 커밋이 4 다. 클수록 짙게 칠한다
 const TONE_MAX = 4;
 
-// 줄 번호를 열쇠로 쓰는 배열이다. 0번은 비어 있다
-export function makeChangesByLine(
+export function makeChangeByLine(
   ranges: LineHistoryRange[],
   lineCount: number,
-): (LineChange | undefined)[] {
-  const changes: (LineChange | undefined)[] = [];
+): Map<number, LineChange> {
+  const changeByLine = new Map<number, LineChange>();
   for (const range of ranges) {
     const lastLine = Math.min(range.endLine, lineCount);
     for (let line = range.startLine; line <= lastLine; line += 1) {
-      changes[line] = range.change;
+      changeByLine.set(line, range.change);
     }
   }
-  return changes;
+  return changeByLine;
 }
 
-// 줄을 넣거나 빼도 남은 줄의 기록은 제 줄을 따라간다
 export function makeLineStamps(
   originalLines: string[],
-  changes: (LineChange | undefined)[],
+  changeByLine: Map<number, LineChange>,
   currentLines: string[],
 ): LineStamp[] {
   const stamps: LineStamp[] = [];
@@ -37,7 +32,7 @@ export function makeLineStamps(
       continue;
     }
     if (line.kind === "ctx") {
-      stamps.push(changes[originalLine] ?? null);
+      stamps.push(changeByLine.get(originalLine) ?? null);
     }
     originalLine += 1;
   }

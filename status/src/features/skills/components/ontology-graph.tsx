@@ -1,4 +1,3 @@
-// 「분류」 화면의 그래프. 용어와 스킬이 어떻게 이어졌는지 그림과 표로 보인다
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -11,11 +10,10 @@ import {
   type OntologyTermRow,
 } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, EdgeKind } from "@/features/skills/utils/ontology-graph";
-import { layoutOntology } from "@/features/skills/utils/ontology-layout";
+import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
 import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
 
-// 점이 이보다 많으면 그림 없이 표만 보인다
 const MAX_NODES = 300;
 
 interface OntologyGraphProps {
@@ -26,19 +24,19 @@ interface OntologyGraphProps {
 
 export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {
   const navigate = useNavigate();
-  const [termsOnly, setTermsOnly] = useState(false);
+  const [isTermsOnly, setIsTermsOnly] = useState(false);
   const projectTermIds = useMemo(
     () => new Set(recommendation.projectTerms.map((match) => match.termId)),
     [recommendation],
   );
-  // 자리 계산은 오래 걸려서 재료가 바뀔 때만 다시 한다
   const drawing = useMemo(() => {
     const recommended = recommendation.skills;
-    const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, termsOnly);
-    return makeOntologyDrawing(graph, layoutOntology(graph));
-  }, [vocabulary, skills, projectTermIds, recommendation, termsOnly]);
+    const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
+    return makeOntologyDrawing(graph, makeOntologyLayout(graph));
+  }, [vocabulary, skills, projectTermIds, recommendation, isTermsOnly]);
 
-  const nodeCount = termsOnly ? vocabulary.terms.length : vocabulary.terms.length + skills.length;
+  const skillCount = isTermsOnly ? 0 : skills.length;
+  const nodeCount = vocabulary.terms.length + skillCount;
   const summary =
     `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` +
     `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
@@ -52,7 +50,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
       {nodeCount > MAX_NODES ? (
         <p className={styles.tooLarge}>
           점이 <span className="data">{nodeCount}개</span>로 많아 그래프를 그리지 않아요.
-          {termsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
+          {isTermsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
         </p>
       ) : (
         <OntologyPicture drawing={drawing} summary={summary} onOpenSkill={openSkill} />
@@ -63,8 +61,8 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
           <label className={styles.toggle}>
             <input
               type="checkbox"
-              checked={termsOnly}
-              onChange={(event) => setTermsOnly(event.target.checked)}
+              checked={isTermsOnly}
+              onChange={(event) => setIsTermsOnly(event.target.checked)}
             />
             용어만 보기
           </label>

@@ -1,5 +1,4 @@
 #!/bin/bash
-# SessionStart(compact): /compact 로 대화가 요약된 뒤 꼭 다시 알아야 할 맥락을 넣어요.
 # 이 훅이 stdout 에 쓴 글은 압축 뒤 대화 맨 앞에 붙어요.
 
 cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" 2>/dev/null || exit 0

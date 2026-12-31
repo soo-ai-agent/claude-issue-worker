@@ -1,26 +1,21 @@
-// 고른 줄을 어떻게 고칠지 적어 Claude 에게 보내는 창
-import { useLayoutEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useLayoutEffect, useRef } from "react";
 
-import { CodeRequestForm } from "@/features/dashboard/components/code-request-form";
+import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { getLinesInRange } from "@/features/editor/utils/code-lines";
 import type { IssueDetail } from "@/types/shared";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";
 
-// 줄을 넓힌 뒤 포커스를 둘 곳. 글 칸, 「윗줄까지」 버튼, 「아랫줄까지」 버튼
-export type GrowFocus = "field" | "up" | "down";
-
 interface AskDialogProps {
   detail: IssueDetail;
   codeRef: string;
   path: string;
-  // 파일의 모든 줄
   lines: string[];
   range: LineRange;
-  focus: GrowFocus;
+  focus: FormFocus;
   text: string;
-  onTextChange: (text: string) => void;
-  onRangeChange: (range: LineRange, focus: GrowFocus) => void;
+  onTextChange: Dispatch<SetStateAction<string>>;
+  onRangeChange: (range: LineRange, focus: FormFocus) => void;
   onClose: () => void;
 }
 

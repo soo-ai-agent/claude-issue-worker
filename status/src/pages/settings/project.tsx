@@ -1,4 +1,3 @@
-// 「설정 › 대상 프로젝트」 화면. 일꾼이 일하는 브랜치와 병합 방식, 개발 방식을 정한다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -20,7 +19,6 @@ export function SettingsProjectRoute() {
     fields: makeBranchFields(repositoryQuery.data.default_branch),
   };
   const devGroup = { title: "일꾼이 일하는 순서", fields: DEV_FIELDS };
-  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
   return <SettingsGroupsForm groups={[branchGroup, devGroup]} />;
 }
 
@@ -30,8 +28,8 @@ const DEV_FIELDS: SettingField[] = [
     label: "개발 방식",
     kind: FieldKind.SELECT,
     options: [
-      ["", "SDD — 명세 먼저 (기본)"],
-      ["tdd", "TDD — 테스트 먼저"],
+      { value: "", label: "SDD — 명세 먼저 (기본)" },
+      { value: "tdd", label: "TDD — 테스트 먼저" },
     ],
     help: "화면 위주면 SDD, 입력과 결과가 분명한 로직이 많으면 TDD 가 맞아요.",
   },
@@ -44,16 +42,16 @@ function makeBranchFields(defaultBranch: string): SettingField[] {
       label: "개발 브랜치",
       kind: FieldKind.TEXT,
       help: "일꾼이 이 브랜치에서 일을 시작하고, 끝나면 이 브랜치로 PR 을 열어요.",
-      defaultValue: defaultBranch,
+      engineDefaultText: defaultBranch,
     },
     {
       name: "CLAUDE_MERGE_METHOD",
       label: "병합 방식",
       kind: FieldKind.SELECT,
       options: [
-        ["", "merge — 커밋을 그대로 합쳐요 (기본)"],
-        ["squash", "squash — 커밋을 하나로 묶어 합쳐요"],
-        ["rebase", "rebase — 커밋을 한 줄로 이어 붙여요"],
+        { value: "", label: "merge — 커밋을 그대로 합쳐요 (기본)" },
+        { value: "squash", label: "squash — 커밋을 하나로 묶어 합쳐요" },
+        { value: "rebase", label: "rebase — 커밋을 한 줄로 이어 붙여요" },
       ],
     },
   ];

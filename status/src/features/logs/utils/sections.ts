@@ -1,4 +1,3 @@
-// 실행 로그의 줄을 접었다 펼 수 있는 구획으로 나눈다. 구획은 단계(「── 2/4 계획」), Claude 호출, git 출력 같은 묶음이다
 import { countErrorLines } from "@/features/logs/utils/logs";
 import type { LogLine, LogSection } from "@/features/logs/types";
 
@@ -25,12 +24,12 @@ const GIT_LINE_STARTS = [
   " * branch",
   " * [new",
 ];
-// git push 와 git pull 의 출력. 예: 「   0c8f190..d35ca74  claude/issue-7 -> claude/issue-7」
-const COMMIT_RANGE_PATTERN = /^\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s/;
+// 예: 「   0c8f190..d35ca74  claude/issue-7 -> claude/issue-7」
+export const COMMIT_RANGE_PATTERN = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
 const TEST_LINE_STARTS = ["✔", "ℹ", "> ", "테스트 명령 종료 코드"];
-// 단계 제목의 앞부분. 예: 「2/4 계획 — 무엇을 어떻게 고칠지 정해요」
+// 예: 「2/4 계획 — 무엇을 어떻게 고칠지 정해요」
 const STAGE_PATTERN = /^(\d+)\/(\d+)\s/;
-// git push 뒤에 GitHub 이 보내는 안내. 예: 「remote: Create a pull request for …」
+// 예: 「remote: Create a pull request for …」
 const REMOTE_PATTERN = /^remote:\s*(.*)$/;
 export const URL_LINE_PATTERN = /^https?:\/\/\S+$/;
 
@@ -70,7 +69,6 @@ function isGitLine(text: string): boolean {
   return URL_LINE_PATTERN.test(text) || COMMIT_RANGE_PATTERN.test(text);
 }
 
-// 「remote:」 줄은 주소만 남기고 빈 줄과 안내 문구는 뺀다
 export function removeRemoteNotices(lines: LogLine[]): LogLine[] {
   const kept: LogLine[] = [];
   for (const line of lines) {
@@ -88,7 +86,6 @@ export function removeRemoteNotices(lines: LogLine[]): LogLine[] {
 }
 
 interface SectionTitle {
-  // 예: 「2/4」. 단계가 아니면 null
   stage: string | null;
   title: string;
   errorCount: number;
@@ -104,13 +101,9 @@ export function makeSectionTitle(section: LogSection): SectionTitle {
   return { stage: `${stage[1]}/${stage[2]}`, title: titleAfterStage, errorCount };
 }
 
-// 구획의 종류에 따라 다음 줄을 어디까지 담을지가 다르다
 enum BlockKind {
-  // 「── 2/4 …」 단계. 다음 제목 줄까지 모두 담는다
   STAGE = "stage",
-  // 번호 없는 제목(「── 계획을 세워요」)과 보고서
   NAMED = "named",
-  // Claude 호출이 도는 중. 「✅ 완료」 줄까지 모두 담는다
   CLAUDE_OPEN = "claude-open",
   CLAUDE_DONE = "claude-done",
   GIT = "git",
@@ -124,7 +117,6 @@ interface OpenSection {
   blockKind: BlockKind;
 }
 
-// 줄을 위에서부터 읽으며 마지막 구획에 담거나 새 구획을 연다
 export function splitSections(lines: LogLine[]): LogSection[] {
   const sections: OpenSection[] = [];
   let callCount = 0;
@@ -171,7 +163,6 @@ function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: numb
   const callTitle = `Claude 호출 ${callCount}`;
   const blockKind = getClaudeBlockKind(line);
 
-  // 바로 위가 제목 줄뿐인 구획이면 새로 열지 않고 그 구획에 이어 담는다
   const current = sections.at(-1);
   if (current?.blockKind === BlockKind.NAMED && current.lines.length === 1) {
     current.title = `${current.title} · ${callTitle}`;
@@ -180,9 +171,9 @@ function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: numb
     return;
   }
 
-  // 단계 줄이 없던 옛 일꾼 로그는 계획 바로 다음 호출이 구현이다
   const hasPlan = sections.some((section) => section.title.startsWith("계획"));
-  const title = callCount === 2 && hasPlan ? `구현 · ${callTitle}` : callTitle;
+  const isOldWorkerImplementCall = callCount === 2 && hasPlan;
+  const title = isOldWorkerImplementCall ? `구현 · ${callTitle}` : callTitle;
   sections.push({ title, lines: [line], blockKind });
 }
 
@@ -214,7 +205,6 @@ function canJoin(current: OpenSection, next: OpenSection): boolean {
   return current.blockKind === BlockKind.NAMED && next.blockKind === BlockKind.PLAIN;
 }
 
-// 뒤에서부터 max 줄만 남긴다. 걸친 구획은 앞부분을 자르고 제목에 적는다
 export function pickLastSections(sections: LogSection[], max: number): LogSection[] {
   const picked: LogSection[] = [];
   let roomCount = max;

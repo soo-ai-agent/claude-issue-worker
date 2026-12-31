@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { getPlaceholder, makeSettingRows } from "./setting-row";
+import { getChangedSettings, getPlaceholder, makeSettingRows } from "./setting-row";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 
 const COUNT: SettingField = {
   name: "COUNT",
   label: "횟수",
   kind: FieldKind.NUMBER,
-  defaultValue: "3",
+  engineDefaultText: "3",
   check: (value) => (value === "0" ? "1 이상이어야 해요." : null),
 };
+
+describe("getChangedSettings", () => {
+  it("저장된 값과 다른 칸만 남긴다. 저장된 적 없는 칸은 빈 글자와 견준다", () => {
+    expect(getChangedSettings({ A: "1", B: "2", C: "" }, { A: "1", B: "0" })).toEqual({ B: "2" });
+  });
+});
 
 describe("makeSettingRows", () => {
   it("고친 값을 먼저 보이고, 바뀐 칸만 검사한다", () => {

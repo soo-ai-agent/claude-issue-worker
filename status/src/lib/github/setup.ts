@@ -1,15 +1,16 @@
-// 설정 화면이 쓰는 것. 설치 확인, 스킬과 에이전트 목록, MCP 서버, 설정 묶음 주고받기
 import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
-import { fetchFolder, fetchTextFile, saveTextFile } from "@/lib/github/contents";
+import { getFolderEntries, getTextFile, saveTextFile } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
+import { splitFrontmatter } from "@/utils/frontmatter";
 import type { ContentEntry, Repository, Workflow } from "@/types/github";
 
 const MCP_PATH = ".mcp.json";
-const BUNDLE_PATHS = [SETTINGS_FILE_PATH, MCP_PATH];
+export const BUNDLE_PATHS = [SETTINGS_FILE_PATH, MCP_PATH];
 
 const setupQueryKeys = {
   install: ["install-check"] as const,
@@ -23,7 +24,7 @@ export interface InstallCheck {
   workflows: Workflow[];
   hasSettings: boolean;
   hasLabel: boolean;
-  // 비밀값 목록을 볼 권한이 없으면 null
+  // Secrets 를 볼 권한이 없으면 GitHub 이 있는지 알려 주지 않아 null 이다
   hasSecret: boolean | null;
 }
 
@@ -35,19 +36,17 @@ function hasClaudeToken(secrets: SecretList): boolean {
   return secrets.secrets.some((secret) => secret.name === "CLAUDE_CODE_OAUTH_TOKEN");
 }
 
-async function fetchInstallCheck(): Promise<InstallCheck> {
-  const workflowsRequest = api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100");
-  const settingsRequest = fetchTextFile(SETTINGS_FILE_PATH, null);
-  const labelRequest = getOrNull(api.get<unknown>("/labels/claude"), [403, 404]);
-  const secretsRequest = getOrNull(
-    api.get<SecretList>("/actions/secrets?per_page=100"),
-    [403, 404],
-  );
-  const secrets = await secretsRequest;
+async function getInstallCheck(): Promise<InstallCheck> {
+  const [workflowList, settings, label, secrets] = await Promise.all([
+    api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100"),
+    getTextFile(SETTINGS_FILE_PATH, null),
+    getOrNull(api.get<unknown>("/labels/claude"), [403, 404]),
+    getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"), [403, 404]),
+  ]);
   return {
-    workflows: (await workflowsRequest).workflows,
-    hasSettings: (await settingsRequest) !== null,
-    hasLabel: (await labelRequest) !== null,
+    workflows: workflowList.workflows,
+    hasSettings: settings !== null,
+    hasLabel: label !== null,
     hasSecret: secrets === null ? null : hasClaudeToken(secrets),
   };
 }
@@ -58,16 +57,16 @@ export interface GitHubTest {
   limit: number;
 }
 
-async function fetchGitHubTest(): Promise<GitHubTest> {
-  const repository = await api.get<Repository>("");
+async function getGitHubTest(): Promise<GitHubTest> {
+  const repository = await getRepository();
   const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(
     `${GITHUB_API}/rate_limit`,
   );
   return { repository, remaining: rate.remaining, limit: rate.limit };
 }
 
-async function fetchAgents(): Promise<string[]> {
-  const entries = await fetchFolder(".claude/agents", null);
+async function getAgents(): Promise<string[]> {
+  const entries = await getFolderEntries(".claude/agents", null);
   const files = entries.filter((entry) => entry.type === "file" && entry.name.endsWith(".md"));
   return files.map((file) => file.name.replace(/\.md$/, ""));
 }
@@ -77,46 +76,17 @@ export interface Skill {
   description: string;
 }
 
-const DESCRIPTION_KEY = "description:";
-// 값을 다음 줄부터 적는다는 표시. 예: description: >-
-const BLOCK_MARK = /^[>|][+-]?$/;
-
-// SKILL.md 맨 앞의 --- 사이에 적은 description 값
 export function getSkillDescription(text: string): string {
-  if (!text.startsWith("---")) {
-    return "";
-  }
-  const lines = text.split("\n---")[0].split("\n");
-  const keyIndex = lines.findIndex((line) => line.startsWith(DESCRIPTION_KEY));
-  if (keyIndex === -1) {
-    return "";
-  }
-  const value = lines[keyIndex].slice(DESCRIPTION_KEY.length).trim();
-  if (value === "" || BLOCK_MARK.test(value)) {
-    return joinIndentedLines(lines.slice(keyIndex + 1));
-  }
-  // 앞뒤 따옴표를 뗀다
-  return value.replace(/^["']|["']$/g, "");
+  const { properties } = splitFrontmatter(text);
+  const description = properties.find(([name]) => name === "description");
+  return description === undefined ? "" : description[1];
 }
 
-// 들여 쓴 줄이 끝날 때까지 이어 붙인다
-function joinIndentedLines(lines: string[]): string {
-  const indentedLines: string[] = [];
-  for (const line of lines) {
-    if (!line.startsWith(" ")) {
-      break;
-    }
-    indentedLines.push(line.trim());
-  }
-  return indentedLines.join(" ");
-}
-
-// 설정에 빈칸으로 나눠 적은 폴더마다 스킬 폴더가 하나씩 더 있다. 예: "./apps/web/ packages"
 function getSkillRoots(addDirs: string): string[] {
   const roots = [".claude/skills"];
   for (const dir of addDirs.split(/\s+/)) {
     if (dir !== "") {
-      // 앞의 ./ 와 뒤의 / 를 뗀다. 예: "./apps/web/" -> "apps/web"
+      // 예: ./apps/web/ -> apps/web
       const cleanDir = dir.replace(/^\.\/|\/+$/g, "");
       roots.push(`${cleanDir}/.claude/skills`);
     }
@@ -124,11 +94,12 @@ function getSkillRoots(addDirs: string): string[] {
   return roots;
 }
 
-async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
-  const lists = await Promise.all(getSkillRoots(addDirs).map((root) => fetchFolder(root, null)));
+async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
+  const lists = await Promise.all(
+    getSkillRoots(addDirs).map((root) => getFolderEntries(root, null)),
+  );
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
-    // 이름이 같은 스킬이 여럿이면 먼저 찾은 것만 남긴다
     const isFound = folders.some((folder) => folder.name === entry.name);
     if (entry.type === "dir" && !isFound) {
       folders.push(entry);
@@ -137,14 +108,14 @@ async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
   return folders;
 }
 
-async function fetchSkill(folder: ContentEntry): Promise<Skill> {
-  const file = await fetchTextFile(`${folder.path}/SKILL.md`, null);
+async function getSkill(folder: ContentEntry): Promise<Skill> {
+  const file = await getTextFile(`${folder.path}/SKILL.md`, null);
   return { name: folder.name, description: file === null ? "" : getSkillDescription(file.text) };
 }
 
-async function fetchSkills(addDirs: string): Promise<Skill[]> {
-  const folders = await fetchSkillFolders(addDirs);
-  return Promise.all(folders.map(fetchSkill));
+async function getSkills(addDirs: string): Promise<Skill[]> {
+  const folders = await getSkillFolders(addDirs);
+  return Promise.all(folders.map(getSkill));
 }
 
 export interface McpServer {
@@ -156,18 +127,19 @@ export interface McpServer {
 
 export type McpServers = Record<string, McpServer>;
 
-async function fetchMcpServers(): Promise<McpServers> {
-  const file = await fetchTextFile(MCP_PATH, null);
+async function getMcpServers(): Promise<McpServers> {
+  const file = await getTextFile(MCP_PATH, null);
   if (file === null) {
     return {};
   }
   return JSON.parse(file.text).mcpServers ?? {};
 }
 
-export async function saveMcpServers(servers: McpServers) {
-  const file = await fetchTextFile(MCP_PATH, null);
-  // 서버 말고 파일에 적힌 다른 값은 그대로 둔다
+// 저장 바로 앞에 다시 읽어야 그 사이 남이 더한 서버가 지워지지 않는다
+export async function saveMcpServers(change: (servers: McpServers) => McpServers) {
+  const file = await getTextFile(MCP_PATH, null);
   const saved = file === null ? {} : JSON.parse(file.text);
+  const servers = change(saved.mcpServers ?? {});
   await saveTextFile({
     path: MCP_PATH,
     text: `${JSON.stringify({ ...saved, mcpServers: servers }, null, 2)}\n`,
@@ -179,12 +151,11 @@ export async function saveMcpServers(servers: McpServers) {
 
 export interface Bundle {
   repository: string;
-  // 파일 경로 -> 내용. 저장소에 없는 파일은 null
   files: Record<string, string | null>;
 }
 
-export async function exportBundle(): Promise<Bundle> {
-  const savedFiles = await Promise.all(BUNDLE_PATHS.map((path) => fetchTextFile(path, null)));
+export async function getBundle(): Promise<Bundle> {
+  const savedFiles = await Promise.all(BUNDLE_PATHS.map((path) => getTextFile(path, null)));
   const files: Bundle["files"] = {};
   BUNDLE_PATHS.forEach((path, index) => {
     files[path] = savedFiles[index]?.text ?? null;
@@ -192,15 +163,14 @@ export async function exportBundle(): Promise<Bundle> {
   return { repository: REPOSITORY, files };
 }
 
-// 내용이 달라 새로 쓴 파일의 경로를 돌려준다
-export async function importBundle(bundle: Bundle): Promise<string[]> {
+export async function saveBundle(bundle: Bundle): Promise<string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
     const text = bundle.files[path];
     if (text === null || text === undefined) {
       continue;
     }
-    const file = await fetchTextFile(path, null);
+    const file = await getTextFile(path, null);
     if (file?.text === text) {
       continue;
     }
@@ -217,29 +187,29 @@ export async function importBundle(bundle: Bundle): Promise<string[]> {
 }
 
 export function installCheckOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.install, queryFn: fetchInstallCheck });
+  return queryOptions({ queryKey: setupQueryKeys.install, queryFn: getInstallCheck });
 }
 
 export function agentsOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.agents, queryFn: fetchAgents });
+  return queryOptions({ queryKey: setupQueryKeys.agents, queryFn: getAgents });
 }
 
 export function localSkillsOptions(addDirs: string | undefined) {
   return queryOptions({
     queryKey: setupQueryKeys.skills(addDirs ?? ""),
-    queryFn: () => fetchSkills(addDirs ?? ""),
+    queryFn: () => getSkills(addDirs ?? ""),
     enabled: addDirs !== undefined,
   });
 }
 
 export function mcpServersOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.mcp, queryFn: fetchMcpServers });
+  return queryOptions({ queryKey: setupQueryKeys.mcp, queryFn: getMcpServers });
 }
 
 export function githubTestOptions() {
   return queryOptions({
     queryKey: setupQueryKeys.githubTest,
-    queryFn: fetchGitHubTest,
+    queryFn: getGitHubTest,
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

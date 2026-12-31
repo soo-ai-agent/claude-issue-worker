@@ -1,6 +1,5 @@
 import type { LineRange } from "@/utils/line-range";
 
-// 끝의 줄바꿈은 줄로 세지 않는다. 예: "a\nb\n" 은 두 줄이다
 export function splitLines(text: string): string[] {
   const withoutLastLineEnd = text.endsWith("\n") ? text.slice(0, -1) : text;
   return withoutLastLineEnd.split("\n");

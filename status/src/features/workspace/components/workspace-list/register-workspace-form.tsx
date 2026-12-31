@@ -1,4 +1,3 @@
-// 새 작업을 등록하는 칸. 이름만 적으면 브랜치는 workspace/이름 으로 정해진다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
@@ -6,7 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import { findWorkspaceProblem } from "@/features/workspace/utils/workspace";
-import { registerWorkspace, workspacesOptions } from "@/lib/github/workspace";
+import { addWorkspace, workspacesOptions } from "@/lib/github/workspace";
 import styles from "./register-workspace-form.module.css";
 
 interface RegisterWorkspaceFormProps {
@@ -18,14 +17,20 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
   const [name, setName] = useState("");
   const [branch, setBranch] = useState("");
   const [folder, setFolder] = useState("");
-  // 적은 값에 문제가 있으면 등록하지 않고 까닭을 보인다
   const [problem, setProblem] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const register = useMutation({
-    mutationFn: registerWorkspace,
+    mutationFn: addWorkspace,
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey }),
   });
   const cleanName = name.trim();
+
+  // 등록하는 사이에 적은 다음 작업은 남긴다
+  function clearRegistered() {
+    setName((now) => (now === name ? "" : now));
+    setBranch((now) => (now === branch ? "" : now));
+    setFolder((now) => (now === folder ? "" : now));
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +42,7 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
     const foundProblem = findWorkspaceProblem(workspace, defaultBranch, baseBranch);
     setProblem(foundProblem);
     if (foundProblem === null) {
-      register.mutate(workspace, { onSuccess: () => setName("") });
+      register.mutate(workspace, { onSuccess: clearRegistered });
     }
   }
 

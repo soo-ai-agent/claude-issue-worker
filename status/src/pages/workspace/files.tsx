@@ -1,4 +1,3 @@
-// 작업의 「파일」 탭. 왼쪽에서 작업 브랜치의 파일을 고르면 오른쪽에 내용을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams, useOutletContext } from "react-router-dom";
 
@@ -6,8 +5,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownFile } from "@/components/ui/markdown-file";
-import { getWorkspacePath, WORKSPACE_PATH } from "@/config/paths";
+import { WORKSPACE_PATH } from "@/config/paths";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
+import { NoBranch } from "@/features/workspace/components/no-branch";
 import { buildTree, isMarkdownPath } from "@/features/workspace/utils/file-tree";
 import { isNotFound } from "@/lib/error-message";
 import { getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
@@ -17,7 +17,6 @@ import type { Workspace } from "@/types/shared";
 
 export function WorkspaceFilesRoute() {
   const workspace = useOutletContext<Workspace>();
-  // 고른 파일의 경로는 주소에 적는다. 예: /workspace/web/files?path=src/cart.js
   const [searchParams, setSearchParams] = useSearchParams();
   const treeQuery = useQuery(treeOptions(workspace.branch));
   if (treeQuery.isPending) {
@@ -28,21 +27,7 @@ export function WorkspaceFilesRoute() {
   }
   const entries = treeQuery.data;
   if (entries.length === 0) {
-    return (
-      <EmptyState
-        title="아직 브랜치가 없어요."
-        description="Claude 가 첫 요청을 받을 때 만들어요."
-        action={
-          <Link
-            className="button"
-            data-variant="primary"
-            to={getWorkspacePath(workspace.name, "chat")}
-          >
-            대화 열기
-          </Link>
-        }
-      />
-    );
+    return <NoBranch workspaceName={workspace.name} />;
   }
   const nodes = buildTree(entries, workspace.folder);
   if (nodes.length === 0) {

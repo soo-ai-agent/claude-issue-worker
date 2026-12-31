@@ -86,15 +86,19 @@ describe("getConflictPaths", () => {
     expect(getConflictPaths(SET, [])).toEqual(["a.ts"]);
   });
 
-  it("받아들이면 지금 내용 위의 수정이 되고, 지워진 파일의 수정은 버린다", () => {
+  it("받아들이면 지금 내용 위의 수정이 되고, 지워진 파일의 수정은 겹친 채로 남는다", () => {
     const two = updateDraft(SET, "gone.ts", "x", "", "b9", "c1");
-    const next = moveDraftsToBase(two, [{ path: "a.ts", type: "blob", sha: "b2" }], "c2");
+    const entries = [{ path: "a.ts", type: "blob", sha: "b2" }];
+    const next = moveDraftsToBase(two, entries, "c2");
     expect(next).toEqual({
       base: "c2",
-      files: { "a.ts": { text: "새 글\n", blobSha: "b2" } },
+      files: {
+        "a.ts": { text: "새 글\n", blobSha: "b2" },
+        "gone.ts": { text: "x", blobSha: "b9" },
+      },
       committed: null,
     });
-    expect(getConflictPaths(next, [{ path: "a.ts", type: "blob", sha: "b2" }])).toEqual([]);
+    expect(getConflictPaths(next, entries)).toEqual(["gone.ts"]);
   });
 });
 

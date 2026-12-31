@@ -1,25 +1,7 @@
-// 마크다운 보기와 편집기. 라이브러리가 커서 처음 쓸 때 따로 받고, 받지 못하면 꾸미지 않은 글로 보여 준다
 import { lazy, Suspense } from "react";
 
 import styles from "./markdown.module.css";
-
-export interface MarkdownEditorProps {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-  id?: string;
-  describedBy?: string;
-  placeholder?: string;
-  required?: boolean;
-  height?: number | string;
-  preview?: "edit" | "live" | "preview";
-}
-
-export interface MarkdownViewProps {
-  text: string;
-  compact?: boolean;
-  inline?: boolean;
-}
+import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown-impl";
 
 const EditorImpl = lazy(() => import("./markdown-impl").catch(() => ({ default: PlainEditor })));
 const ViewImpl = lazy(() =>

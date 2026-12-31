@@ -27,7 +27,6 @@ function getCommandOrUrl(server: McpServer): string {
   return [command, ...args].join(" ");
 }
 
-// 쓸 수 없는 이름이면 고칠 말을, 괜찮으면 null 을 돌려준다
 export function checkMcpServerName(name: string, servers: McpServers): string | null {
   if (!SERVER_NAME.test(name)) {
     return "이름은 영문, 숫자, -, _ 로 지어 주세요.";

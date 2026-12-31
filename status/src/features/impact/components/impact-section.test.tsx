@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import { testQueryKeys } from "@/lib/github/tests";
 import { ImpactSection } from "@/features/impact/components/impact-section";
-import { readImpact } from "@/features/impact/utils/impact";
+import { parseImpact } from "@/features/impact/utils/impact";
 
 const HEAD = "a".repeat(40);
+
+const readImpact = (value: unknown) => parseImpact(JSON.stringify(value));
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
