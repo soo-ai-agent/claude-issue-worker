@@ -59,9 +59,12 @@ export interface SkillRow {
   isReplacingShared: boolean;
 }
 
-export interface SelectedSkill {
-  name: string;
-  row: SkillRow | null;
+export enum AgentPart {
+  ISSUE = "issue",
+  CHAT = "chat",
+  WORK = "work",
+  TEST = "test",
+  REVIEW = "review",
 }
 
 export interface SkillConnection {

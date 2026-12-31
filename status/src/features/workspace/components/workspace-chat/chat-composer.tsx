@@ -7,8 +7,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import { type PromptOptions, PromptReader } from "@/features/prompt/types";
+import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { AgentPart } from "@/features/skills/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { cancelRun } from "@/lib/github/run";
@@ -68,7 +69,7 @@ export function ChatComposer({
   return (
     <div className={styles.composer}>
       <PromptComposer
-        reader={PromptReader.CHAT}
+        part={AgentPart.CHAT}
         label="요청"
         isLabelHidden
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"

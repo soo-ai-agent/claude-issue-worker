@@ -22,8 +22,9 @@ import {
 import { getLabelNames } from "@/features/dashboard/utils/stage";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import { type PromptOptions, PromptReader } from "@/features/prompt/types";
+import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { AgentPart } from "@/features/skills/types";
 import type { IssueDetail } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRepliesAfterStart } from "@/utils/comment-kind";
@@ -171,7 +172,7 @@ export function CodeRequestForm({
           </p>
         )}
         <PromptComposer
-          reader={PromptReader.WORKER}
+          part={AgentPart.WORK}
           isInsideClippingBox
           fieldRef={fieldRef}
           label="어떻게 고치면 좋을까요?"

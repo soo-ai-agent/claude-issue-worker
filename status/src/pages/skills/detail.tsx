@@ -22,7 +22,7 @@ import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { findSkill } from "@/features/skills/utils/shared-skills";
-import { findRolesUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
+import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
 import type { SharedSkill } from "@/features/skills/types";
 
 export function SkillDetailRoute() {
@@ -95,7 +95,7 @@ function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
   const { values } = useSkillsConnection();
   const saving = useChangeSharedSkill();
   const [isConfirming, setIsConfirming] = useState(false);
-  const usingRoles = findRolesUsingSkill(values, skill.name);
+  const usingParts = findPartsUsingSkill(values, skill.name);
 
   function closeConfirm() {
     setIsConfirming(false);
@@ -127,9 +127,9 @@ function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
             {skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로
             써요.
           </p>
-          {usingRoles.length > 0 && (
+          {usingParts.length > 0 && (
             <p className={cardStyles.warn}>
-              {usingRoles.join(", ")}에게 늘 싣는 스킬이에요. 설정 › 스킬에서도 빼 주세요.
+              늘 읽는 곳: {usingParts.join(", ")}. 설정 › 스킬에서도 빼 주세요.
             </p>
           )}
         </ConfirmDialog>

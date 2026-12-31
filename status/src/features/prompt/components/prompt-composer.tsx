@@ -16,12 +16,7 @@ import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
 import { SkillsPanel } from "@/features/prompt/components/skills-panel";
 import { getItemId, SlashMenu } from "@/features/prompt/components/slash-menu";
 import { usePromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
-import {
-  CommandName,
-  type PromptOptions,
-  type PromptReader,
-  type SlashItem,
-} from "@/features/prompt/types";
+import { CommandName, type PromptOptions, type SlashItem } from "@/features/prompt/types";
 import {
   FOLLOWS_SETTINGS,
   findCalledSkills,
@@ -37,10 +32,11 @@ import {
   replaceSlashWord,
 } from "@/features/prompt/utils/slash";
 import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
+import type { AgentPart } from "@/features/skills/types";
 import styles from "./prompt.module.css";
 
 interface PromptComposerProps {
-  reader: PromptReader;
+  part: AgentPart;
   label: string;
   isLabelHidden?: boolean;
   value: string;
@@ -77,7 +73,7 @@ export function PromptComposer(props: PromptComposerProps) {
 
   const hasSlash = hasSlashLine(value);
   const { defaultModel, alwaysNames, skills, isPending, error } = usePromptSkills(
-    props.reader,
+    props.part,
     hasSlash || isSkillsOpen,
   );
   const isListKnown = !isPending && error === null;
@@ -268,6 +264,7 @@ export function PromptComposer(props: PromptComposerProps) {
           />
           {isSkillsOpen && (
             <SkillsPanel
+              part={props.part}
               alwaysNames={alwaysNames}
               calledNames={calledSkills.filter((name) => !alwaysNames.includes(name))}
               skills={skills}

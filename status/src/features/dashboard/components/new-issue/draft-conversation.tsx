@@ -18,7 +18,8 @@ import {
 } from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import { type PromptOptions, PromptReader } from "@/features/prompt/types";
+import type { PromptOptions } from "@/features/prompt/types";
+import { AgentPart } from "@/features/skills/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
@@ -129,7 +130,7 @@ export function DraftConversation(props: DraftConversationProps) {
         {props.sendError !== null && <SendError error={props.sendError} />}
         {props.threadError !== null && <QueryErrorNotice error={props.threadError} />}
         <PromptComposer
-          reader={PromptReader.CHAT}
+          part={AgentPart.ISSUE}
           fieldRef={textareaRef}
           rows={2}
           autoFocus={hasRecommendRequest}

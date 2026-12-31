@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SETTINGS_PATH, SKILLS_REPO_PATH } from "@/config/paths";
+import { SETTINGS_SKILLS_PATH, SKILLS_REPO_PATH } from "@/config/paths";
 import type { SkillsUnavailableView } from "@/features/skills/types";
 
 export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
@@ -19,7 +19,7 @@ export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
       description={
         <>
           {view.message} 작업 저장소에 이미 든 스킬은{" "}
-          <Link to={`${SETTINGS_PATH}/skills`}>설정 › 스킬</Link>에서 볼 수 있어요.
+          <Link to={SETTINGS_SKILLS_PATH}>설정 › 스킬</Link>에서 볼 수 있어요.
         </>
       }
       action={

@@ -1,8 +1,3 @@
-export enum PromptReader {
-  CHAT = "chat",
-  WORKER = "worker",
-}
-
 export interface PromptChoice {
   model: string;
   effort: string;

@@ -1,67 +1,24 @@
 import { describe, expect, it, test } from "vitest";
 
 import {
+  isHelpfulSkill,
   makeDeleteChange,
-  makeChangedRoleSettings,
   makeConnectionSettings,
-  makeRoleSelections,
-  findRolesUsingSkill,
-  removeSavedEdits,
+  findPartsUsingSkill,
 } from "./skill-settings";
-import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
+import { AgentPart, SkillAction } from "@/features/skills/types";
 
-test("지울 스킬을 늘 싣는 역할을 찾는다", () => {
+test("지울 스킬을 늘 읽는 기능을 찾는다", () => {
   expect(
-    findRolesUsingSkill({ CLAUDE_WORK_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b"),
-  ).toEqual(["일꾼", "리뷰어"]);
+    findPartsUsingSkill({ CLAUDE_ISSUE_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b"),
+  ).toEqual(["새 이슈", "리뷰어"]);
 });
 
-test("역할마다 고친 값을 저장된 값보다 먼저 쓰고, 없는 스킬은 row 가 null 이다", () => {
-  const row: SkillRow = {
-    name: "react",
-    description: "",
-    source: SkillSource.LOCAL,
-    isReplacingShared: false,
-  };
-  const roles = makeRoleSelections(
-    { CLAUDE_TEST_SKILLS: ["react"] },
-    { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" },
-    [row],
-  );
-  expect(roles.map((role) => role.selected)).toEqual([
-    [{ name: "gone", row: null }],
-    [{ name: "react", row }],
-    [],
-  ]);
-});
-
-describe("makeChangedRoleSettings", () => {
-  it("스킬 이름들을 쉼표로 잇는다", () => {
-    expect(
-      makeChangedRoleSettings(
-        { WORKER_SKILLS: ["a", "b"], TESTER_SKILLS: [] },
-        { TESTER_SKILLS: "x" },
-      ),
-    ).toEqual({ WORKER_SKILLS: "a,b", TESTER_SKILLS: "" });
-  });
-
-  it("저장된 값과 같은 스킬을 고른 역할은 뺀다. 순서와 빈칸은 따지지 않는다", () => {
-    expect(
-      makeChangedRoleSettings(
-        { WORKER_SKILLS: [], TESTER_SKILLS: ["b", "a"], REVIEWER_SKILLS: ["a"] },
-        { TESTER_SKILLS: "a, b", REVIEWER_SKILLS: "a,b" },
-      ),
-    ).toEqual({ REVIEWER_SKILLS: "a" });
-  });
-});
-
-test("저장을 누른 뒤 더 고친 역할만 남긴다", () => {
-  const sent = { WORKER_SKILLS: ["a"], TESTER_SKILLS: ["b"] };
-  const latest = { ...sent, TESTER_SKILLS: ["b", "c"], REVIEWER_SKILLS: ["d"] };
-  expect(removeSavedEdits(latest, sent)).toEqual({
-    TESTER_SKILLS: ["b", "c"],
-    REVIEWER_SKILLS: ["d"],
-  });
+test("이름의 낱말로 그 기능에 도움되는 스킬을 가린다", () => {
+  expect(isHelpfulSkill("claude-issue", AgentPart.ISSUE)).toBe(true);
+  expect(isHelpfulSkill("code-reviewer", AgentPart.REVIEW)).toBe(true);
+  expect(isHelpfulSkill("code-reviewer", AgentPart.ISSUE)).toBe(false);
+  expect(isHelpfulSkill("latest-news", AgentPart.TEST)).toBe(false);
 });
 
 describe("makeConnectionSettings", () => {
