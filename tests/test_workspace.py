@@ -72,6 +72,18 @@ class WorkspaceTest(RoleCase):
         self.assertIn("--append-system-prompt-file /tmp/agent-skills.md", "\n".join(run.claude_calls))
         self.assertIn("name: markdown-style", Path("/tmp/agent-skills.md").read_text())
 
+    def test_새_이슈와_대화로_작업은_저마다_정한_스킬을_읽는다(self):
+        settings = 'CLAUDE_ISSUE_SKILLS: "spec"\nCLAUDE_WORKSPACE_SKILLS: "coding"\n'
+        files = {".claude/skills/spec/SKILL.md": "이슈 쓰는 법", ".claude/skills/coding/SKILL.md": "코드 쓰는 법"}
+        for mode, read, not_read in (("issue-draft", "이슈 쓰는 법", "코드 쓰는 법"), ("", "코드 쓰는 법", "이슈 쓰는 법")):
+            with self.subTest(mode=mode):
+                self.setUp()
+                self.run_workspace(settings=settings, files=files, CLAUDE_MODE=mode)
+
+                skills = Path("/tmp/agent-skills.md").read_text()
+                self.assertIn(read, skills)
+                self.assertNotIn(not_read, skills)
+
     def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
         run = self.run_workspace(CLAUDE_WRITES=".github/claude.yml")
 
@@ -110,6 +122,11 @@ class WorkspaceTest(RoleCase):
         run = self.run_workspace(CLAUDE_PROMPT="/gone 해 줘\n\n<!-- claude-options model=default skills=gone -->")
 
         self.assertIn("스킬 `gone` 는 이 브랜치에 없어", "\n".join(run.claude_calls))
+
+    def test_대화로_작업에_정한_스킬이_브랜치에_없으면_답에_알리게_한다(self):
+        run = self.run_workspace(settings='CLAUDE_WORKSPACE_SKILLS: "late"\n')
+
+        self.assertIn("스킬 `late` 는 이 브랜치에 없어", "\n".join(run.claude_calls))
 
     def test_글_가운데에_든_고른_것은_읽지_않는다(self):
         run = self.run_workspace(CLAUDE_PROMPT="고쳐\n<!-- claude-options model=haiku -->\n끝")

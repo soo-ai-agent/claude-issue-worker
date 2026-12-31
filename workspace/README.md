@@ -35,6 +35,8 @@ flowchart TD
 |--------------------------|--------------------------------------|-------------------------------------|
 | `CLAUDE_WORKSPACE_TOOLS` | 「대화로 작업」에서 묻지 않고 쓸 명령 | `CLAUDE_ALLOWED_TOOLS`, 그것도 없으면 설치·빌드·읽기 명령 |
 | `CLAUDE_WORKSPACE_MODEL` | 「대화로 작업」 모델                 | `CLAUDE_MODEL`                      |
+| `CLAUDE_WORKSPACE_SKILLS` | 「대화로 작업」이 늘 읽는 스킬. 쉼표로 나눈다 | `markdown-style` 만 읽는다 |
+| `CLAUDE_ISSUE_SKILLS`    | 「새 이슈」가 늘 읽는 스킬. 쉼표로 나눈다 | `markdown-style` 만 읽는다     |
 
 ## 파일
 

@@ -27,6 +27,12 @@ export const AUTOMATION_PATH = "/automation";
 export const HOW_PATH = "/how";
 export const SETTINGS_SYSTEM_PATH = "/settings/system";
 export const SETTINGS_AUTOMATION_PATH = "/settings/automation";
+export const SETTINGS_SKILLS_PATH = "/settings/skills";
+
+export function getSkillSettingsPath(part: string): string {
+  return `${SETTINGS_SKILLS_PATH}?part=${part}`;
+}
+
 export type AutomationPart = "rework" | "ci" | "merge" | "eval";
 
 export function getAutomationSettingsPath(part: AutomationPart): string {

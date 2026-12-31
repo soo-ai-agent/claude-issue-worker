@@ -1,18 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { REQUIRED_SKILLS } from "@/config/claude";
-import { PromptReader } from "@/features/prompt/types";
 import { useReadSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SkillRow } from "@/features/skills/types";
+import { AgentPart, type SkillRow } from "@/features/skills/types";
 import { mergeSkills, pickSkillsInGroups, splitNames } from "@/features/skills/utils/shared-skills";
+import { AGENT_PARTS } from "@/features/skills/utils/skill-settings";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { localSkillsOptions } from "@/lib/github/setup";
-
-// 엔진의 workspace/workspace 와 work/work 가 읽는 설정 이름
-const SETTINGS: Record<PromptReader, { model: string; skills: string | null }> = {
-  [PromptReader.CHAT]: { model: "CLAUDE_WORKSPACE_MODEL", skills: null },
-  [PromptReader.WORKER]: { model: "CLAUDE_WORK_MODEL", skills: "CLAUDE_WORK_SKILLS" },
-};
 
 interface PromptSkills {
   defaultModel: string;
@@ -22,7 +16,7 @@ interface PromptSkills {
   error: Error | null;
 }
 
-export function usePromptSkills(reader: PromptReader, isListNeeded: boolean): PromptSkills {
+export function usePromptSkills(part: AgentPart, isListNeeded: boolean): PromptSkills {
   const settingsQuery = useQuery(settingsFileOptions());
   const values = settingsQuery.data?.values ?? {};
   const canReadList = isListNeeded && settingsQuery.data !== undefined;
@@ -38,9 +32,9 @@ export function usePromptSkills(reader: PromptReader, isListNeeded: boolean): Pr
     (repository.status === "pending" || (isRepositoryFound && shared.status === "pending"));
   const failedLoad = [repository, shared].find((loaded) => loaded.status === "error");
 
-  const setting = SETTINGS[reader];
-  const settingNames = setting.skills === null ? [] : splitNames(values[setting.skills]);
-  const defaultModel = values[setting.model] || values.CLAUDE_MODEL || "";
+  const modelSetting = part === AgentPart.WORK ? "CLAUDE_WORK_MODEL" : "CLAUDE_WORKSPACE_MODEL";
+  const settingNames = splitNames(values[AGENT_PARTS[part].setting]);
+  const defaultModel = values[modelSetting] || values.CLAUDE_MODEL || "";
   const alwaysNames = [...new Set([...settingNames, ...REQUIRED_SKILLS])];
 
   const pickedSkills = pickSkillsInGroups(sharedSkills, groups);

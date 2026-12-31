@@ -69,7 +69,7 @@ import "@/features/dashboard/components/person-issue-list.module.css";
 import "@/features/settings/components/settings-form.module.css";
 import "@/features/settings/components/settings.module.css";
 import "@/features/skills/components/skills-card.module.css";
-import "@/features/skills/components/role-skills.module.css";
+import "@/features/skills/components/part-skills.module.css";
 import "@/components/ui/markdown-file.module.css";
 import "@/features/skills/components/skill-document.module.css";
 import "@/features/skills/components/skill-detail.module.css";

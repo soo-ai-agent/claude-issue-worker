@@ -115,18 +115,6 @@
   }
 }
 
-.formHelp {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.6;
-  word-break: keep-all;
-}
-
 .row + .description,
 .row + p {
   margin: var(--space-3) 0 0;

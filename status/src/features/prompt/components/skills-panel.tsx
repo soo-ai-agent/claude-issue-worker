@@ -1,11 +1,15 @@
 import { type ReactNode, useId } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import type { SkillRow } from "@/features/skills/types";
+import { getSkillSettingsPath } from "@/config/paths";
+import type { AgentPart, SkillRow } from "@/features/skills/types";
+import { AGENT_PARTS, isHelpfulSkill } from "@/features/skills/utils/skill-settings";
 import styles from "./prompt.module.css";
 
 interface SkillsPanelProps {
+  part: AgentPart;
   alwaysNames: string[];
   calledNames: string[];
   skills: SkillRow[];
@@ -15,6 +19,7 @@ interface SkillsPanelProps {
 }
 
 export function SkillsPanel({
+  part,
   alwaysNames,
   calledNames,
   skills,
@@ -23,11 +28,18 @@ export function SkillsPanel({
   onCall,
 }: SkillsPanelProps) {
   const usedNames = [...alwaysNames, ...calledNames];
-  const otherSkills = skills.filter((skill) => !usedNames.includes(skill.name));
+  const unusedSkills = skills.filter((skill) => !usedNames.includes(skill.name));
+  const helpfulSkills = unusedSkills.filter((skill) => isHelpfulSkill(skill.name, part));
+  const otherSkills = unusedSkills.filter((skill) => !helpfulSkills.includes(skill));
+  const partName = AGENT_PARTS[part].name;
   return (
     // 목록 안의 글을 눌러도 초점이 칸 밖으로 나가지 않게 초점을 받는다
     <div className={styles.skills} role="region" aria-label="스킬" tabIndex={-1}>
-      <SkillGroup title="늘 읽어요">
+      {/* 같은 탭에서 열면 쓰던 글이 사라지는 칸이 있다 */}
+      <Link className={styles.settings} to={getSkillSettingsPath(part)} target="_blank">
+        늘 읽을 스킬 바꾸기 ↗<span className="sr-only"> (새 탭)</span>
+      </Link>
+      <SkillGroup title={`${partName} · 늘 읽어요`}>
         {alwaysNames.map((name) => (
           <SkillLine key={name} name={name} skills={skills} />
         ))}
@@ -39,8 +51,15 @@ export function SkillsPanel({
           ))}
         </SkillGroup>
       )}
+      {helpfulSkills.length > 0 && (
+        <SkillGroup title={`${partName} · 도움되는 스킬. 누르면 이번 요청에서 불러요`}>
+          {helpfulSkills.map(({ name }) => (
+            <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
+          ))}
+        </SkillGroup>
+      )}
       {otherSkills.length > 0 && (
-        <SkillGroup title="누르면 이번 요청에서 불러요">
+        <SkillGroup title="그 밖의 스킬. 누르면 이번 요청에서 불러요">
           {otherSkills.map(({ name }) => (
             <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
           ))}

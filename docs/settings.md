@@ -30,6 +30,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 |------------------------------------|--------------------------------------------------------------------|-----------------------------------------------|
 | 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               | 설정 > 에이전트                               |
 | 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` | 설정 > 스킬                                   |
+| 새 이슈, 대화로 작업에 스킬 싣기   | `CLAUDE_ISSUE_SKILLS`, `CLAUDE_WORKSPACE_SKILLS`                   | 설정 > 스킬                                   |
 | 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              | E2E 테스트 > 설정                             |
 | 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              | 설정 > 에이전트                               |
 | 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          | 없다                                          |

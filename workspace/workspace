@@ -57,6 +57,10 @@ read_workspace_settings() {
   read_settings
 
   AGENT_MODEL="${CLAUDE_WORKSPACE_MODEL:-$CLAUDE_MODEL}"
+  AGENT_SKILLS="$CLAUDE_WORKSPACE_SKILLS"
+  if [ "$CLAUDE_MODE" = "issue-draft" ]; then
+    AGENT_SKILLS="$CLAUDE_ISSUE_SKILLS"
+  fi
   # CLAUDE_PROMPT 는 바꾸지 않는다. 대시보드가 대화 기록에서 차례마다 고른 것을 읽는다
   read_request_options "$CLAUDE_PROMPT"
   BASE_BRANCH="${CLAUDE_BASE_BRANCH:-$CLAUDE_DEFAULT_BRANCH}"
@@ -95,6 +99,7 @@ write_prompt() {
       printf '## 작업 폴더\n\n이번 작업 범위는 `%s` 폴더다. 그 밖의 파일은 꼭 필요할 때만 고친다.\n\n' "$CLAUDE_FOLDER"
     fi
     printf '## 이번 요청\n\n%s\n\n' "$REQUEST_TEXT"
+    print_missing_skills_note "$AGENT_SKILLS"
     print_request_skills_note
     fill_prompt "$WORKSPACE_DIR/commit-and-answer-prompt.md" "COMMIT_RULE=$COMMIT_RULE"
   } > /tmp/prompt.txt
