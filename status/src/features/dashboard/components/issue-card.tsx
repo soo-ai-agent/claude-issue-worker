@@ -3,10 +3,7 @@ import { Link } from "react-router";
 
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue-card.module.css";
-import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
+import { type IssueCard as IssueCardData, PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { makeStageSentence } from "@/features/dashboard/utils/stage";
 

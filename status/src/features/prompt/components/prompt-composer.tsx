@@ -6,17 +6,12 @@ import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
 import { SkillsPanel } from "@/features/prompt/components/skills-panel";
 import { getItemId, SlashMenu } from "@/features/prompt/components/slash-menu";
 import { usePromptSkills, type PromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
-import { CommandName } from "@/features/prompt/types/command-name";
-import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
-import type { PromptOptions } from "@/features/prompt/types/prompt-options";
-import type { SlashItem } from "@/features/prompt/types/slash-item";
+import { CommandName, type PromptOptions, type SlashItem, type PromptChoice } from "@/features/prompt/types";
 import { FOLLOWS_SETTINGS, findCalledSkills, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
 import { filterSlashItems, findSlashWord, hasSlashLine, makeSlashItems, readCommand, replaceSlashWord } from "@/features/prompt/utils/slash";
 import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
-import type { AgentPart } from "@/features/skills/types/agent-part";
-import type { SkillRow } from "@/features/skills/types/skill-row";
+import type { AgentPart, SkillRow } from "@/features/skills/types";
 import styles from "./prompt.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface PromptComposerProps {
   part: AgentPart;
@@ -199,7 +194,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
 
   return (
     <form className={styles.composer} onSubmit={submit} onBlur={closeWhenLeft} onKeyDown={closeByEscape}>
-      <label className={props.isLabelHidden ? baseStyles.srOnly : styles.label} htmlFor={fieldId}>
+      <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
       <div className={styles.box} data-inline={props.isInsideClippingBox ? "" : undefined}>

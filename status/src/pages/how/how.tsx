@@ -9,11 +9,9 @@ import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey, type LabelInfo } from "@/config/engine";
 import { AUTOMATION_PATH, getAutomationSettingsPath, LOGS_PATH, SETTINGS_PATH, SETTINGS_SYSTEM_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
-import { Stage } from "@/features/dashboard/types/stage";
+import { Stage } from "@/features/dashboard/types";
 import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { StatusTone } from "@/types/status-tone";
-import { PageContainer } from "@/components/layouts/page-container";
-import baseStyles from "@/components/ui/base.module.css";
+import { StatusTone } from "@/types/shared";
 
 const ROLE_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 const ROLE_STEPS: string[] = ROLE_STAGES.map((stage: Stage): string => `${STAGE_TEXT[stage]} · ${ROLE_TEXT[stage]}`);
@@ -49,14 +47,6 @@ const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
 };
 
 export function HowRoute(): JSX.Element {
-  return (
-    <PageContainer>
-      <HowContent />
-    </PageContainer>
-  );
-}
-
-function HowContent(): JSX.Element {
   return (
     <>
       <PageHeader title="동작 방식" description="이슈 하나가 PR 이 되기까지 거치는 단계와 역할이에요." />
@@ -186,7 +176,7 @@ function HandoffRow({ handoff }: { handoff: Handoff }): JSX.Element {
     <li className={styles.handoff}>
       <TextWithCode text={handoff.when} />
       <span aria-hidden="true">→</span>
-      <span className={baseStyles.srOnly}>붙는 라벨:</span>
+      <span className="sr-only">붙는 라벨:</span>
       {handoff.labels.length === 0 ? <span className={styles.none}>라벨 없음</span> : <></>}
       {handoff.labels.map(
         (label: EngineLabel): JSX.Element => (
@@ -194,7 +184,7 @@ function HandoffRow({ handoff }: { handoff: Handoff }): JSX.Element {
         ),
       )}
       <span aria-hidden="true">→</span>
-      <span className={baseStyles.srOnly}>다음:</span>
+      <span className="sr-only">다음:</span>
       <strong>{getRoleName(handoff.nextRole)}</strong>
     </li>
   );

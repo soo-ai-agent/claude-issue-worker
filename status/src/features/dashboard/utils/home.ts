@@ -1,12 +1,10 @@
 import { findRunRole } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
+import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
 import { WorkflowState, makeWorkflowChecks, type WorkflowCheck } from "@/features/settings/utils/install-workflows";
 import type { InstallCheck } from "@/lib/github/setup";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { StatusTone } from "@/types/status-tone";
+import type { WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export interface HomeHeadline {
   tone: StatusTone;

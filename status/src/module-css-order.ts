@@ -84,5 +84,3 @@ import "@/features/tests/components/quick-setup.module.css";
 import "@/features/tests/components/tester-settings-meaning.module.css";
 import "@/features/dashboard/components/now-bar.module.css";
 import "@/components/layouts/app-layout.module.css";
-// .data, .srOnly 는 다른 모듈의 글자색과 입력 칸 규칙을 이겨야 해서 끝에 둔다
-import "@/components/ui/base.module.css";

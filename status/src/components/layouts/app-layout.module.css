@@ -234,7 +234,13 @@
   grid-column: 2;
   box-sizing: border-box;
   width: 100%;
+  max-width: 1296px;
+  margin: 0 auto;
   padding: 32px;
+}
+
+.main:has([data-full-width]) {
+  max-width: none;
 }
 
 /* 메뉴 칸은 묶음 이름까지 넣으면 834px 이라, 더 낮은 창에서는 「토큰」과 「메뉴 접기」가 창 밖으로 밀린다 */

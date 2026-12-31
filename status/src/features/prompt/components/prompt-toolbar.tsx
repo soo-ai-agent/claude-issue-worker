@@ -1,4 +1,4 @@
-import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
+import type { PromptChoice } from "@/features/prompt/types";
 import type { Ref, ChangeEvent, JSX } from "react";
 
 import { Button } from "@/components/ui/button";

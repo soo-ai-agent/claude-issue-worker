@@ -9,10 +9,7 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { filterSkills, hasSameNames } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS, getChosenNames, isHelpfulSkill, type AgentPartInfo } from "@/features/skills/utils/skill-settings";
 import styles from "./part-skills.module.css";
-import type { AgentPart } from "@/features/skills/types/agent-part";
-import type { SkillRow } from "@/features/skills/types/skill-row";
-import { SkillSource } from "@/features/skills/types/skill-source";
-import baseStyles from "@/components/ui/base.module.css";
+import { type AgentPart, type SkillRow, SkillSource } from "@/features/skills/types";
 
 interface PartSkillsFormProps {
   part: AgentPart;
@@ -135,7 +132,7 @@ function OptionGroup({ title, skills, names, onToggle }: OptionGroupProps): JSX.
   return (
     <section>
       <h4>
-        {title} <span className={baseStyles.data}>{skills.length}</span>
+        {title} <span className="data">{skills.length}</span>
       </h4>
       <ul className={styles.options}>
         {skills.map(

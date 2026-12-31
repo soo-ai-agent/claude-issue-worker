@@ -1,17 +1,14 @@
-import type { LogFact } from "@/features/logs/types/log-fact";
-import type { LogSummary } from "@/features/logs/types/log-summary";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { LogFact, LogSummary } from "@/features/logs/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, type JSX } from "react";
 
 import styles from "@/features/logs/components/logs.module.css";
 import { readLogSummary } from "@/features/logs/utils/summary";
-import { getLogFilePath } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetLogText } from "@/hooks/use-get-log-text";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
+import type { LogFile } from "@/types/shared";
 
 export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
+  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));
   const text: string | undefined = textQuery.data;
   const summary: LogSummary | null = useMemo((): LogSummary | null => (text === undefined ? null : readLogSummary(text, file.role)), [text, file.role]);
   if (summary === null) {
@@ -22,14 +19,14 @@ export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
       {summary.doneText !== "" ? (
         <p className={styles.did}>
           <span className={styles.handoffLabel}>한 일</span>
-          <span className={baseStyles.data}>{summary.doneText}</span>
+          <span className="data">{summary.doneText}</span>
         </p>
       ) : (
         <></>
       )}
       <p className={styles.handoff}>
         <span className={styles.handoffLabel}>결과</span>
-        <span className={summary.isLastLogLine ? baseStyles.data : undefined}>{summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}</span>
+        <span className={summary.isLastLogLine ? "data" : undefined}>{summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}</span>
       </p>
       {summary.facts.length > 0 ? (
         <dl className={styles.facts}>
@@ -62,7 +59,7 @@ function FactValue({ value }: { value: string }): string | JSX.Element {
   }
   return (
     <>
-      {main} <span className={baseStyles.dataMuted}>{reasons.join(" — ")}</span>
+      {main} <span className="data-muted">{reasons.join(" — ")}</span>
     </>
   );
 }

@@ -1,5 +1,4 @@
-import type { FileIndex } from "@/features/impact/types/file-index";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { FileIndex, ImportGraph } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
 // 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다

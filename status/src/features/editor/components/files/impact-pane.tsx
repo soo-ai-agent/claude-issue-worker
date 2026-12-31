@@ -1,13 +1,12 @@
 import type { JSX } from "react";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { PullRequest } from "@/types/github";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types/code-view";
+import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { BorrowedImpact, FileImpact } from "@/features/impact/components/file-impact";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 import styles from "./files.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface ImpactPaneProps {
   detail: IssueDetail | null;
@@ -43,7 +42,7 @@ export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canR
           <label>
             <input type="radio" name="impact-scope" checked={address.isAllEdited} onChange={(): void => address.open(path, CodeView.IMPACT, true)} />
             <span>
-              내가 고친 파일 <span className={baseStyles.data}>{draftPaths.length}</span>개 모두
+              내가 고친 파일 <span className="data">{draftPaths.length}</span>개 모두
             </span>
           </label>
         </fieldset>

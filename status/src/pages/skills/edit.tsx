@@ -1,6 +1,6 @@
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { useParams, type Params } from "react-router";
+import { Link, useParams, type Params } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { getSkillPath, TOKEN_PATH } from "@/config/paths";
+import { skillTextOptions } from "@/features/skills/api/shared-skills";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
@@ -17,13 +18,8 @@ import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { joinSkillText, splitSkillText, type SkillTextParts } from "@/features/skills/utils/skill-text";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { SkillAction } from "@/features/skills/types/skill-action";
-import type { SkillChange } from "@/features/skills/types/skill-change";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
+import { type SharedSkill, SkillAction, type SkillChange, type SkillsUnavailableView } from "@/features/skills/types";
 import type { TextFile } from "@/lib/github/contents";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
 
 const MAX_HEAD_ROWS: number = 12;
 
@@ -43,7 +39,11 @@ export function SkillEditRoute(): JSX.Element {
       <EmptyState
         title="지금 토큰으로는 스킬을 고칠 수 없어요."
         description="스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 고칠 수 있어요."
-        action={<ButtonLink to={TOKEN_PATH}>토큰 바꾸기</ButtonLink>}
+        action={
+          <Link className="button" to={TOKEN_PATH}>
+            토큰 바꾸기
+          </Link>
+        }
       />
     );
   }
@@ -66,7 +66,7 @@ interface SkillEditorProps {
 
 function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps): JSX.Element {
   const filePath: string = `${skill.path}/SKILL.md`;
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, defaultBranch, filePath);
+  const textQuery: UseQueryResult<TextFile | null, Error> = useQuery(skillTextOptions(repo, defaultBranch, filePath));
   const saving: UseMutationResult<string, Error, SkillChange> = useChangeSharedSkill();
   // 고치는 사이 다시 받은 파일로 바뀌면 남의 변경을 모르고 덮으므로, 고치기 시작한 파일을 든다
   const [startFile, setStartFile] = useState<TextFile>();
@@ -87,7 +87,11 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps): JSX.Elem
       <EmptyState
         title="기본 브랜치에는 없는 스킬이에요."
         description="지웠거나 이름을 바꾼 스킬이라 고칠 수 없어요. 지금 쓰는 버전에만 남아 있어요."
-        action={<ButtonLink to={skillPath}>상세로 돌아가기</ButtonLink>}
+        action={
+          <Link className="button" to={skillPath}>
+            상세로 돌아가기
+          </Link>
+        }
       />
     );
   }
@@ -141,7 +145,9 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps): JSX.Elem
       )}
       <MarkdownEditor label={hasHead ? "SKILL.md 본문" : "SKILL.md"} value={body} onChange={changeBody} preview="live" height={560} />
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <ButtonLink to={skillPath}>{saving.isSuccess ? "상세로 돌아가기" : "취소"}</ButtonLink>
+        <Link className="button" to={skillPath}>
+          {saving.isSuccess ? "상세로 돌아가기" : "취소"}
+        </Link>
         <Button type="submit" data-variant="primary" disabled={!isChanged || saving.isPending || saving.isSuccess}>
           PR 올리기
         </Button>

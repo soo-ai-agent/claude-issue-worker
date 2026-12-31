@@ -1,5 +1,5 @@
 import { getIssueBranch } from "@/config/dashboard";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 export interface BranchOption {
   branch: string;

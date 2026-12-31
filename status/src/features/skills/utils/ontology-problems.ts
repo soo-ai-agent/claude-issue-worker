@@ -1,8 +1,6 @@
 // 검사 규칙은 스킬 저장소의 CI, README 「용어집」과 같아야 한다
 import { groupSkills, type SkillGroup } from "@/features/skills/utils/shared-skills";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
+import type { SharedSkill, SkillNode, Term } from "@/features/skills/types";
 
 export function findParentProblems(terms: readonly Term[]): string[] {
   const termById: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));

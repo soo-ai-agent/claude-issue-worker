@@ -1,28 +1,19 @@
 import type { JSX } from "react";
-import type { TimelineSource } from "@/types/timeline-source";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { TimelineSource } from "@/types/shared";
+import type { TimelineEvent } from "@/features/dashboard/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { timelineOptions } from "@/features/dashboard/api/timeline";
 import { TimelineList } from "@/features/dashboard/components/timeline/timeline-list";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { groupEventsByDay, makeRepositoryTimelineEvents } from "@/features/dashboard/utils/timeline-events";
-import { PageContainer } from "@/components/layouts/page-container";
-import { useGetTimeline } from "@/features/dashboard/hooks/use-get-timeline";
 
 export function TimelineRoute(): JSX.Element {
-  return (
-    <PageContainer>
-      <TimelineContent />
-    </PageContainer>
-  );
-}
-
-function TimelineContent(): JSX.Element {
-  const timelineQuery: UseQueryResult<TimelineSource, Error> = useGetTimeline();
+  const timelineQuery: UseQueryResult<TimelineSource, Error> = useQuery(timelineOptions());
   if (timelineQuery.isPending) {
     return <QueryLoading />;
   }

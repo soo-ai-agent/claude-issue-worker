@@ -1,8 +1,5 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
-import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
-import type { SkillAction } from "@/features/skills/types/skill-action";
-import type { SkillRow } from "@/features/skills/types/skill-row";
-import { SkillSource } from "@/features/skills/types/skill-source";
+import { type SharedSkillEntry, type SkillAction, type SkillRow, SkillSource } from "@/features/skills/types";
 
 // 예: soo-ai-agent/agent-skills, kim_acme/skills(기업 관리 계정)
 const REPOSITORY_PATTERN: RegExp = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;

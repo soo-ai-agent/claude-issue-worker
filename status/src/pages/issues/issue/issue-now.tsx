@@ -1,21 +1,19 @@
 import type { JSX } from "react";
-import type { FailedTest } from "@/features/tests/types/failed-test";
+import type { FailedTest } from "@/features/tests/types";
 import { Link } from "react-router";
 
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
+import { Stage, type StageState } from "@/features/dashboard/types";
 import { PERSON_ACTION_TEXT, type PersonGuideWithReason, findPersonActionPath } from "@/features/dashboard/utils/person";
 import { PersonAction } from "@/features/dashboard/utils/person-guide-text";
 import { makeIssuePersonLinks, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { NEXT_TEXT } from "@/features/dashboard/utils/stage";
 import { findRefixStage, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { readFailedTests } from "@/features/tests/utils/test-report";
-import type { Comment } from "@/types/github/comment";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment, PullRequest } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import { isTestComment } from "@/utils/comment-kind";
 

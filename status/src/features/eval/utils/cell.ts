@@ -1,10 +1,6 @@
 import { getGrade } from "@/features/eval/utils/compare";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import { Grade } from "@/features/eval/types/grade";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
+import { CellChange, ColumnKind, Grade, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
 
 const GRADE_LABELS: Record<Grade, string> = {
   [Grade.STRONG]: "강함",

@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ComponentType, lazy, Suspense, useMemo, useState, type JSX, type LazyExoticComponent } from "react";
 import { Link } from "react-router";
 
@@ -7,22 +7,20 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { FormFocus } from "@/features/dashboard/components/code-request-form";
+import { lineHistoryOptions } from "@/features/editor/api/line-history";
 import type { CodeEditorProps } from "@/features/editor/components/code-editor";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
-import type { LineHistoryView } from "@/features/editor/types/line-history-view";
+import { CodeView, type LineHistoryView, type LineHistoryRange } from "@/features/editor/types";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
 import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
 import { isNotFound } from "@/lib/error-message";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 import { readAddedLines } from "@/utils/diff-lines";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";
-import { useGetLineHistory } from "@/features/editor/hooks/use-get-line-history";
 
 const FILE_MAX_LINES: number = 5000;
 const NO_LINES: Set<number> = new Set<number>();
@@ -58,7 +56,7 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
   const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(patch), [patch]);
   const isCurrentText: boolean = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
   const needsHistory: boolean = isHistoryShown && view === CodeView.CODE && isCurrentText;
-  const historyQuery: UseQueryResult<LineHistoryRange[], Error> = useGetLineHistory(codeRef, path, needsHistory);
+  const historyQuery: UseQueryResult<LineHistoryRange[], Error> = useQuery(lineHistoryOptions(codeRef, path, needsHistory));
 
   if (sourceQuery.isPending) {
     return <QueryLoading />;

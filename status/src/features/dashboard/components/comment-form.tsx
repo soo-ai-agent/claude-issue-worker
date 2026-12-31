@@ -7,11 +7,10 @@ import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment"
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import type { PromptOptions } from "@/features/prompt/types/prompt-options";
+import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { AgentPart } from "@/features/skills/types/agent-part";
-import type { Comment } from "@/types/github/comment";
-import type { Issue } from "@/types/github/issue";
+import { AgentPart } from "@/features/skills/types";
+import type { Issue, Comment } from "@/types/github";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 

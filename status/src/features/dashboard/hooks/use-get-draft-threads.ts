@@ -1,15 +1,14 @@
-import type { Thread } from "@/types/thread";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Thread } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
 import { useQuery, type Query, type UseQueryResult } from "@tanstack/react-query";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interval";
 import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
-import { threadsOptions } from "@/lib/github/workspace";
-import { useGetWorkspaceRuns } from "@/hooks/use-get-workspace-runs";
+import { threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
 export function useGetDraftThreads(): UseQueryResult<Thread[], Error> {
-  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useGetWorkspaceRuns();
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
   return useQuery({
     ...threadsOptions(ISSUE_DRAFT_WORKSPACE),
     refetchInterval: (query: Query<Thread[], Error, Thread[], readonly ["workspace-threads", string]>): number => {

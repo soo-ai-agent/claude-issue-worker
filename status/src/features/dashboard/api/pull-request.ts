@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
-import type { CheckRun } from "@/types/github/check-run";
+import type { CheckRun } from "@/types/github";
 
 interface CheckRunList {
   check_runs: CheckRun[];

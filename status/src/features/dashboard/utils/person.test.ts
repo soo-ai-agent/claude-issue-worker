@@ -5,12 +5,9 @@ import { expect, test } from "vitest";
 import { findPersonActionPath, findPersonGuide, findGuideWithReason } from "./person";
 import { PersonAction, findStopGuide } from "./person-guide-text";
 import { makeStageSentence } from "./stage";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import type { Comment } from "@/types/github/comment";
-import type { PersonComments } from "@/types/person-comments";
+import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
+import type { Comment } from "@/types/github";
+import type { PersonComments } from "@/types/shared";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
   return { body, created_at: createdAt, author_association: "OWNER" } as Comment;

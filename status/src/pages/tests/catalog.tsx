@@ -1,6 +1,7 @@
 import type { JSX } from "react";
-import type { RepoSurvey } from "@/types/repo-survey";
-import { useQueries, type QueryObserverLoadingErrorResult, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
+import type { RepoSurvey } from "@/types/shared";
+import { useQueries, useQuery, type QueryObserverLoadingErrorResult, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -11,24 +12,19 @@ import { CatalogView } from "@/features/tests/components/catalog-view";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { getRecentPrs, hasScreenConfig, makeCatalog, makeReportSteps, pickCatalogPaths, type PickedPaths, type ReportStep } from "@/features/tests/utils/test-catalog";
-import { type SettingsFile } from "@/lib/github/settings";
-import { testReportOptions } from "@/lib/github/tests";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetTestSources } from "@/hooks/use-get-test-sources";
-import { useGetRepoSurvey } from "@/hooks/use-get-repo-survey";
-import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import { repoSurveyOptions, testReportOptions, testSourcesOptions } from "@/lib/github/tests";
 
 export function TestCatalogRoute(): JSX.Element {
   const tests = useTestRows();
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
-  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useGetRepoSurvey();
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useQuery(repoSurveyOptions());
   const testPaths: string = settingsQuery.data?.values.CLAUDE_TEST_PATHS ?? "";
   const repoPaths: string[] = surveyQuery.data?.paths ?? [];
 
   const picked: PickedPaths = pickCatalogPaths(repoPaths, testPaths);
   const hasPicked: boolean = picked.paths.length > 0;
-  const sourcesQuery: UseQueryResult<[string, string | null][], Error> = useGetTestSources(picked.paths);
+  const sourcesQuery: UseQueryResult<[string, string | null][], Error> = useQuery(testSourcesOptions(picked.paths));
   const prs: number[] = getRecentPrs(tests.status === "success" ? tests.rows : []);
   const reportQueries = useQueries({
     queries: prs.map((pr: number) => testReportOptions(pr, hasPicked)),
@@ -97,7 +93,7 @@ function NoTests({ testPaths }: { testPaths: string }): JSX.Element {
       title="아직 테스트가 없어요."
       description={
         <>
-          테스터가 PR 을 확인할 때 만들어요. 지금 테스트 경로는 <code className={baseStyles.data}>{testPaths}</code> 예요.
+          테스터가 PR 을 확인할 때 만들어요. 지금 테스트 경로는 <code className="data">{testPaths}</code> 예요.
         </>
       }
       action={<SettingsLink text="테스트 경로 바꾸기" />}
@@ -106,5 +102,9 @@ function NoTests({ testPaths }: { testPaths: string }): JSX.Element {
 }
 
 function SettingsLink({ text }: { text: string }): JSX.Element {
-  return <ButtonLink to={`${TESTS_PATH}/settings`}>{text}</ButtonLink>;
+  return (
+    <Link className="button" to={`${TESTS_PATH}/settings`}>
+      {text}
+    </Link>
+  );
 }

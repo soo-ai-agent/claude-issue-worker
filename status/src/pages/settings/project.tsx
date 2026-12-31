@@ -1,16 +1,15 @@
 import type { JSX } from "react";
-import type { Repository } from "@/types/github/repository";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { Repository } from "@/types/github";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import { useGetRepository } from "@/hooks/use-get-repository";
+import { FieldKind, type SettingField } from "@/features/settings/types";
+import { repositoryOptions } from "@/lib/github/repository";
 
 export function SettingsProjectRoute(): JSX.Element {
-  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;
   }

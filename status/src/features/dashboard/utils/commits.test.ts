@@ -2,8 +2,8 @@ import type { CommitGroup } from "@/features/dashboard/utils/commits";
 import { expect, test } from "vitest";
 
 import { getBodyWithoutTask, findCommit, groupCommits, hasNoChangedLines, isBigCommit, getCommitsAround, findTaskNumberText, getCommitTypeLabel } from "./commits";
-import type { Commit } from "@/types/github/commit";
-import type { ChangedFile } from "@/types/changed-file";
+import type { Commit } from "@/types/github";
+import type { ChangedFile } from "@/types/shared";
 
 function createCommit(sha: string, message: string): Commit {
   return {

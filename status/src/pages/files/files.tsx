@@ -1,11 +1,9 @@
 import type { ChangeEvent, JSX } from "react";
-import type { Repository } from "@/types/github/repository";
-import type { Board } from "@/types/board";
-import type { IssueDetail } from "@/types/issue-detail";
-import { type UseQueryResult } from "@tanstack/react-query";
-import { useNavigate, useSearchParams, type NavigateFunction } from "react-router";
+import type { Repository } from "@/types/github";
+import type { Board, IssueDetail } from "@/types/shared";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router";
 
-import { PageContainer } from "@/components/layouts/page-container";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -16,24 +14,22 @@ import styles from "@/features/editor/components/files/files.module.css";
 import { Workbench } from "@/features/editor/components/files/workbench";
 import { makeBranchOptions, type BranchOption } from "@/features/editor/utils/branch-options";
 import { isNotFound } from "@/lib/error-message";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetIssueDetail } from "@/hooks/use-get-issue-detail";
-import { useGetBoard } from "@/hooks/use-get-board";
-import { useGetRepository } from "@/hooks/use-get-repository";
+import { boardOptions } from "@/lib/github/board";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { repositoryOptions } from "@/lib/github/repository";
 
 export function FilesRoute(): JSX.Element {
   return (
-    <PageContainer isFullWidth>
+    <div data-full-width="">
       <PageHeader title="파일" description="파일을 열어 고치고 커밋으로 올려요." />
       <Files />
-    </PageContainer>
+    </div>
   );
 }
 
 function Files(): JSX.Element {
   const [searchParams] = useSearchParams();
-  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;
   }
@@ -57,7 +53,7 @@ interface BranchProps {
 
 function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const isDefault: boolean = branch === defaultBranch;
   const issueNumber: number | null = isDefault ? null : findIssueNumber(branch);
   const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
@@ -105,16 +101,20 @@ function BranchFiles({ defaultBranch, branch }: BranchProps): JSX.Element {
       title="여기서는 볼 수 없는 코드예요."
       description={
         <>
-          <code className={baseStyles.data}>{branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요.
+          <code className="data">{branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요.
         </>
       }
-      action={<ButtonLink to={FILES_PATH}>기본 코드 보기</ButtonLink>}
+      action={
+        <Link className="button" to={FILES_PATH}>
+          기본 코드 보기
+        </Link>
+      }
     />
   );
 }
 
 function IssueFiles({ issueNumber }: { issueNumber: number }): JSX.Element {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }
@@ -125,7 +125,7 @@ function IssueFiles({ issueNumber }: { issueNumber: number }): JSX.Element {
         title="이 이슈를 찾지 못했어요."
         description={
           <>
-            이슈 <span className={baseStyles.data}>#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.
+            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.
           </>
         }
       />

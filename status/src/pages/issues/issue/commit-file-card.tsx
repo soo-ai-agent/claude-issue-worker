@@ -7,9 +7,8 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 import { readPatchRows } from "@/features/dashboard/utils/code-rows";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
 import { SelectableCode } from "@/pages/issues/issue/selectable-code";
-import type { Commit } from "@/types/github/commit";
-import type { ChangedFile } from "@/types/changed-file";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Commit } from "@/types/github";
+import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
 const FILE_STATUS_TEXT: Record<string, string> = {

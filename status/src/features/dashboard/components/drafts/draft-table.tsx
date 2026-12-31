@@ -7,9 +7,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DRAFT_STATE_TEXT, DraftState, type DraftSummary, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
-import { StatusTone } from "@/types/status-tone";
+import { StatusTone } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
 
 const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {
   [DraftState.ANSWERING]: StatusTone.RUNNING,
@@ -64,7 +63,7 @@ export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTab
             <th scope="col">주고받은 횟수</th>
             <th scope="col">마지막 대화</th>
             <th scope="col">
-              <span className={baseStyles.srOnly}>동작</span>
+              <span className="sr-only">동작</span>
             </th>
           </tr>
         </thead>

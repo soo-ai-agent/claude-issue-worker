@@ -10,7 +10,6 @@ import { useMenuFold, type MenuFold } from "@/stores/menu-fold";
 import { useTheme, type Theme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
 import { scrollToCurrentLink } from "./scroll-to-current-link";
-import baseStyles from "@/components/ui/base.module.css";
 
 // index.html 의 <title> 과 같은 글이어야 한다
 const PRODUCT_NAME: string = "Claude 대시보드";
@@ -147,7 +146,7 @@ function MenuLink({ to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkPro
           <span className={styles.menuCount} aria-hidden="true">
             {todoCount}
           </span>
-          <span className={baseStyles.srOnly}> 할 일 {todoCount}개</span>
+          <span className="sr-only"> 할 일 {todoCount}개</span>
         </>
       ) : (
         <></>

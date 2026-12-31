@@ -1,5 +1,4 @@
-import type { LogLine } from "@/features/logs/types/log-line";
-import type { LogSection } from "@/features/logs/types/log-section";
+import type { LogLine, LogSection } from "@/features/logs/types";
 import { describe, expect, it } from "vitest";
 import { makeLogLines } from "@/features/logs/utils/logs";
 import { splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";

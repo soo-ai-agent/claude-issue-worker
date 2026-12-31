@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type ClipboardEvent, type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 import { Link, Navigate } from "react-router";
 
@@ -16,22 +16,11 @@ import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
-import { type InstallCheck } from "@/lib/github/setup";
+import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
-import { StatusTone } from "@/types/status-tone";
-import { PageContainer } from "@/components/layouts/page-container";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetInstallCheck } from "@/hooks/use-get-install-check";
+import { StatusTone } from "@/types/shared";
 
 export function TokenRoute(): JSX.Element {
-  return (
-    <PageContainer>
-      <TokenContent />
-    </PageContainer>
-  );
-}
-
-function TokenContent(): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
   const [hasToken, setHasToken] = useState<boolean>((): boolean => loadToken() !== "");
   const [isJustSaved, setIsJustSaved] = useState<boolean>(false);
@@ -93,7 +82,7 @@ function TokenContent(): JSX.Element {
 }
 
 function PermissionBadge(): JSX.Element {
-  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
@@ -113,7 +102,7 @@ function PermissionBadge(): JSX.Element {
 
 // 저장할 때는 저장소가 읽히는지만 봐서, Secrets 권한이 없는 토큰도 저장된다
 function SavedTokenCheck(): JSX.Element {
-  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
@@ -231,14 +220,13 @@ function TokenSteps(): JSX.Element {
     <ol className={styles.steps}>
       <li>
         <span className={styles.stepText}>필요한 권한이 미리 채워진 GitHub 화면을 열어요.</span>
-        <a className={baseStyles.button} data-button="" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
-          GitHub 에서 토큰 만들기<span className={baseStyles.srOnly}> (새 탭)</span>
+        <a className="button" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
+          GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
         </a>
       </li>
       <li>
         <span className={styles.stepText}>
-          <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를 고르고 <code className={baseStyles.data}>{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면 그것도
-          함께 넣어요.
+          <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를 고르고 <code className="data">{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면 그것도 함께 넣어요.
         </span>
       </li>
       <li>

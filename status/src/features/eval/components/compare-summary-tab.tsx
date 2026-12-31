@@ -7,12 +7,7 @@ import { CRITERIA, getCriterionScore, makeGraderRateRows } from "@/features/eval
 import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import { makeKpis } from "@/features/eval/utils/kpi";
 import styles from "./eval-board.module.css";
-import type { Criterion } from "@/features/eval/types/criterion";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
+import { type EvalPoint, type EvalSummary, type MatrixColumn, MetricUnit, type RateRow, type Criterion } from "@/features/eval/types";
 
 const criterionTexts: string[] = CRITERIA.map((criterion: Criterion): string => `${criterion} = ${CRITERION_LABELS[criterion]}`);
 const CRITERIA_TEXT: string = criterionTexts.join(", ");

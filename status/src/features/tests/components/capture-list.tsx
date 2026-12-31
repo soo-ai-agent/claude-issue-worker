@@ -1,4 +1,4 @@
-import { useQueries, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
+import { useQueries, useQuery, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,9 +10,8 @@ import styles from "@/features/tests/components/tests.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import { CaptureKind, findCaptureStep, findCaptureTitle, getCaptureKind, getFrameRatio, isCutInFrame } from "@/features/tests/utils/tests";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
-import type { TestResult } from "@/types/test-result";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetTestFile } from "@/hooks/use-get-test-file";
+import { testFileOptions } from "@/lib/github/tests";
+import type { TestResult } from "@/types/shared";
 
 interface Shot extends ViewerImage {
   kind: CaptureKind;
@@ -26,7 +25,7 @@ interface OtherFile {
 
 export function CaptureList({ pr, result }: { pr: number; result: TestResult }): JSX.Element {
   const [openName, setOpenName] = useState<string>();
-  const reportQuery: UseQueryResult<string | null, Error> = useGetTestFile(pr, result.at, "report.md");
+  const reportQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(pr, result.at, "report.md"));
   const captureQueries = useQueries({
     queries: result.captures.map((name: string) => captureOptions(pr, result.at, name)),
   });
@@ -62,7 +61,7 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
             {otherFiles.map(
               ({ name, blob }: OtherFile): JSX.Element => (
                 <li key={name}>
-                  <span className={baseStyles.data}>{name}</span>
+                  <span className="data">{name}</span>
                   {blob === undefined ? <span className={styles.warn}>읽지 못했어요.</span> : <FileLink name={name} blob={blob} />}
                 </li>
               ),
@@ -150,7 +149,7 @@ function FileLink({ name, blob }: { name: string; blob: Blob }): JSX.Element {
   }
   return (
     <a href={url} target="_blank" rel="noopener noreferrer">
-      새 탭에서 열기<span className={baseStyles.srOnly}> — {name}</span>
+      새 탭에서 열기<span className="sr-only"> — {name}</span>
     </a>
   );
 }

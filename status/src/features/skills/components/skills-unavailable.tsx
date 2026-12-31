@@ -5,8 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SETTINGS_SKILLS_PATH, SKILLS_REPO_PATH } from "@/config/paths";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import { ButtonLink } from "@/components/ui/button-link";
+import type { SkillsUnavailableView } from "@/features/skills/types";
 
 export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }): JSX.Element {
   if (view.status === "pending") {
@@ -24,9 +23,9 @@ export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }): JS
         </>
       }
       action={
-        <ButtonLink data-variant="primary" to={SKILLS_REPO_PATH}>
+        <Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>
           저장소 연결하기
-        </ButtonLink>
+        </Link>
       }
     />
   );

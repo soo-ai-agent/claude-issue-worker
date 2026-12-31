@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -6,17 +6,16 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogBody } from "@/features/logs/components/log-viewer/full-log-view";
-import { getLogFilePath } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
 import { LogDownloadButton } from "./log-download-button";
 import { LogToggle } from "./log-toggle";
-import type { LogFile } from "@/types/log-file";
-import { useGetLogText } from "@/hooks/use-get-log-text";
+import type { LogFile } from "@/types/shared";
 
 const MAX_SHOWN_ENTRIES: number = 500;
 
 export function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "jsonl"));
+  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "jsonl")));
   const [isCompact, setIsCompact] = useState<boolean>(true);
   const [isWrapped, setIsWrapped] = useState<boolean>(false);
 

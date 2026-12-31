@@ -5,9 +5,8 @@ import { CRITERIA, getCriterionScore } from "@/features/eval/utils/compare";
 import { CRITERION_LABELS, makeValueText } from "@/features/eval/utils/eval";
 import { getFullTimeText } from "@/utils/time";
 import styles from "./trend-chart.module.css";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { Point } from "@/types/point";
+import { type EvalPoint, MetricUnit } from "@/features/eval/types";
+import type { Point } from "@/types/shared";
 
 const WIDTH: number = 520;
 const HEIGHT: number = 200;

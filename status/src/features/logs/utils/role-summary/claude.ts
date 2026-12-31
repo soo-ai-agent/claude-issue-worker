@@ -1,6 +1,6 @@
 import { type RoleSummary, findLastValue, getLastLine, makeCommitFact, makeToolErrorFact, readCommitTitles, readValues } from "@/features/logs/utils/role-summary/shared";
-import type { LogFact } from "@/features/logs/types/log-fact";
-import { StatusTone } from "@/types/status-tone";
+import type { LogFact } from "@/features/logs/types";
+import { StatusTone } from "@/types/shared";
 
 // 예: 「💬 테스트가 모두 통과해 커밋까지 마쳤어요.」
 const SAID_PATTERN: RegExp = /^💬 (.+)$/;

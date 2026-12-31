@@ -1,6 +1,6 @@
 import { type RoleSummary, findLastMatch, findLastValue, getLastLine, readValues } from "@/features/logs/utils/role-summary/shared";
-import type { LogFact } from "@/features/logs/types/log-fact";
-import { StatusTone } from "@/types/status-tone";
+import type { LogFact } from "@/features/logs/types";
+import { StatusTone } from "@/types/shared";
 
 // 예: 「issue #7: 착수해요」, 옛 로그는 「issue #7 착수」
 const STARTED_ISSUE_PATTERN: RegExp = /^issue #(\d+):? 착수/;

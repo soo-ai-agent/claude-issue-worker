@@ -9,7 +9,6 @@ import { EngineMissingNotice } from "@/features/settings/components/engine-missi
 import { isNotFound } from "@/lib/error-message";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
 import styles from "./run-checks.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
@@ -28,7 +27,7 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
       {hasNoTester ? (
         <EngineMissingNotice>
           토큰에 Actions 쓰기 권한이 없을 때도 이렇게 돼요. GitHub 의 Actions 에서 리뷰(
-          <code>{EngineWorkflow.REVIEW}</code>)를 PR 번호 <span className={baseStyles.data}>{pr}</span> 로 직접 띄울 수 있어요.{" "}
+          <code>{EngineWorkflow.REVIEW}</code>)를 PR 번호 <span className="data">{pr}</span> 로 직접 띄울 수 있어요.{" "}
           <a href={`https://github.com/${REPOSITORY}/actions/workflows/${EngineWorkflow.REVIEW}`} target="_blank" rel="noopener noreferrer">
             Actions 열기(새 탭)
           </a>

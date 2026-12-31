@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
-import type { Impact } from "@/features/impact/types/impact";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactFile } from "@/features/impact/types/impact-file";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
+import { ImpactCoverage, type Impact, type ImpactFile, type ImpactGroup } from "@/features/impact/types";
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {

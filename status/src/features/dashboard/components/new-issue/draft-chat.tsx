@@ -1,6 +1,5 @@
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
+import type { WorkflowRun } from "@/types/github";
+import type { Thread, Turn } from "@/types/shared";
 import { useMutation, useQuery, useQueryClient, type Query, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
 
@@ -10,11 +9,11 @@ import { DraftConversation } from "@/features/dashboard/components/new-issue/dra
 import { DraftEditor } from "@/features/dashboard/components/new-issue/draft-editor";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { loadSavedDraft, saveDraft, type SavedDraft } from "@/features/dashboard/components/new-issue/saved-draft";
-import { BodyMode } from "@/features/dashboard/types/body-mode";
+import { BodyMode } from "@/features/dashboard/types";
 import { findDraftProgressText, findUnfinishedDraftRun, getRunsWithoutReply, isAnsweringDraft, isStoppedDraftTurn } from "@/features/dashboard/utils/draft-run";
 import { RECOMMEND_REQUEST, addCurrentDraft, addIssueList, findLastDraft, type ReceivedDraft } from "@/features/dashboard/utils/issue-draft";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
-import type { PromptOptions } from "@/features/prompt/types/prompt-options";
+import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
 import { getThreadById, sendMessage, workspaceQueryKeys, workspaceRunsOptions, type Message } from "@/lib/github/workspace";

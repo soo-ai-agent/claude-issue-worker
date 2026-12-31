@@ -1,10 +1,11 @@
-import { type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState, type JSX, type RefObject } from "react";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { SETTINGS_SKILLS_PATH } from "@/config/paths";
+import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
@@ -13,12 +14,7 @@ import { isSameConnection } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
-import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
-import type { SkillConnection } from "@/features/skills/types/skill-connection";
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
-import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
+import type { SharedSkillEntry, SkillConnection, SkillsRepository } from "@/features/skills/types";
 
 export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.Element {
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
@@ -28,12 +24,12 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
   const findButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const isOff: boolean = repo === "";
 
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useGetSkillsRepository(repo);
+  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
   const found: SkillsRepository | null | undefined = repositoryQuery.data;
   const readableRepo: string = found && found.headSha !== "" ? repo : "";
   const defaultBranch: string = found?.repository.default_branch ?? "";
   const readRef: string = gitRef === "" ? defaultBranch : gitRef;
-  const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useGetSkillEntries(readableRepo, readRef);
+  const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useQuery(skillEntriesOptions(readableRepo, readRef));
 
   const isChanged: boolean = !isSameConnection(saved, { repo, ref: gitRef, groups });
   const isReadable: boolean = isOff || Boolean(found);
@@ -83,7 +79,7 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
             "아직 고른 스킬 저장소가 없어요."
           ) : (
             <>
-              스킬 저장소 <strong className={baseStyles.data}>{repo}</strong>
+              스킬 저장소 <strong className="data">{repo}</strong>
             </>
           )}
         </p>
@@ -158,7 +154,7 @@ function makeCheckMessage(repo: string, repositoryQuery: UseQueryResult<SkillsRe
   if (repositoryQuery.data === null) {
     const text: JSX.Element = (
       <>
-        <span className={baseStyles.data}>{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이 볼 수 없어요. 다시 고르거나 아래에서 새로 만들 수 있어요.
+        <span className="data">{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이 볼 수 없어요. 다시 고르거나 아래에서 새로 만들 수 있어요.
       </>
     );
     return { text, isWarning: true };
@@ -181,7 +177,7 @@ function makeCheckMessage(repo: string, repositoryQuery: UseQueryResult<SkillsRe
   const groups: Set<string> = new Set(entries.map((entry: SharedSkillEntry): string => entry.group));
   const text: JSX.Element = (
     <>
-      스킬 <span className={baseStyles.data}>{entries.length}개</span> · 그룹 <span className={baseStyles.data}>{groups.size}개</span>를 찾았어요.
+      스킬 <span className="data">{entries.length}개</span> · 그룹 <span className="data">{groups.size}개</span>를 찾았어요.
     </>
   );
   return { text, isWarning: false };

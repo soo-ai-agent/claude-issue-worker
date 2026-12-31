@@ -1,9 +1,4 @@
-import type { FileIndex } from "@/features/impact/types/file-index";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
-import type { Spread } from "@/features/impact/types/spread";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
+import { type FileIndex, ImpactCoverage, type ImpactHop, type ImportGraph, type Spread, type SpreadFile } from "@/features/impact/types";
 
 // 아래 정규식은 엔진(shared/impact 의 files.js, find.js)과 같아야 두 결과가 어긋나지 않는다
 // 예: a.js a.tsx a.mjs a.cts

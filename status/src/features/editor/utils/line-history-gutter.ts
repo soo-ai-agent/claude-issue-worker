@@ -1,11 +1,9 @@
 import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel, type BlockInfo, type ViewUpdate } from "@codemirror/view";
 
-import type { LineChange } from "@/features/editor/types/line-change";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import { type LineStamp, makeChangeByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
 
 export function makeLineHistoryGutter(original: string, ranges: readonly LineHistoryRange[]): Extension {
   if (ranges.length === 0) {
@@ -133,7 +131,7 @@ function makeDetailPanel(view: EditorView): Panel {
 
 function makeDetailElements(line: number, stamp: LineStamp): HTMLElement[] {
   const lineText: HTMLElement = makeElement("span", "");
-  lineText.append(makeElement("span", String(line), baseStyles.data));
+  lineText.append(makeElement("span", String(line), "data"));
   if (stamp === null) {
     lineText.append("번째 줄에는 고친 기록이 없어요.");
     return [lineText];
@@ -143,15 +141,15 @@ function makeDetailElements(line: number, stamp: LineStamp): HTMLElement[] {
     return [lineText];
   }
 
-  const time: HTMLElement = makeElement("time", getFullTimeText(stamp.committedAt), baseStyles.data);
+  const time: HTMLElement = makeElement("time", getFullTimeText(stamp.committedAt), "data");
   time.setAttribute("datetime", stamp.committedAt);
   lineText.append("번째 줄을 마지막으로 고친 때 ", time);
 
   const author: HTMLElement = makeElement("span", "고친 사람 ");
-  author.append(stamp.author === "" ? "알 수 없음" : makeElement("span", stamp.author, baseStyles.data));
+  author.append(stamp.author === "" ? "알 수 없음" : makeElement("span", stamp.author, "data"));
 
   const title: HTMLElement = makeElement("span", "한 일 ");
-  title.append(stamp.title === "" ? "적혀 있지 않음" : makeElement("span", stamp.title, baseStyles.data));
+  title.append(stamp.title === "" ? "적혀 있지 않음" : makeElement("span", stamp.title, "data"));
 
   const link: HTMLElement = makeElement("a", "GitHub 에서 이 고침 보기(새 탭)");
   link.setAttribute("href", stamp.url);

@@ -1,5 +1,5 @@
 import type { TextFile } from "@/lib/github/contents";
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link, useParams, type Params } from "react-router";
 
@@ -12,6 +12,7 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { MarkdownFile } from "@/components/ui/markdown-file";
 import { Section } from "@/components/ui/section";
 import { getSkillPath, SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/paths";
+import { skillTextOptions } from "@/features/skills/api/shared-skills";
 import styles from "@/features/skills/components/skill-detail.module.css";
 import documentStyles from "@/features/skills/components/skill-document.module.css";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
@@ -23,12 +24,7 @@ import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hook
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillChange } from "@/features/skills/types/skill-change";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
+import type { SharedSkill, SkillChange, SkillsUnavailableView } from "@/features/skills/types";
 
 export function SkillDetailRoute(): JSX.Element {
   const { group = "", name = "" }: Readonly<Params<string>> = useParams();
@@ -52,7 +48,7 @@ export function SkillDetailRoute(): JSX.Element {
         </Link>
         <h2>{skill.name}</h2>
         <span className={styles.group}>
-          그룹 <code className={baseStyles.data}>{skill.group}</code>
+          그룹 <code className="data">{skill.group}</code>
         </span>
       </div>
       {editPath === undefined ? (
@@ -61,7 +57,9 @@ export function SkillDetailRoute(): JSX.Element {
         </p>
       ) : (
         <div className={styles.actions}>
-          <ButtonLink to={editPath}>고치기</ButtonLink>
+          <Link className="button" to={editPath}>
+            고치기
+          </Link>
           <DeleteButton key={skill.path} repo={repo} skill={skill} />
           <span className={styles.note}>고치거나 지우면 PR 로 올라가요.</span>
         </div>
@@ -123,7 +121,7 @@ interface SkillFileProps {
 }
 
 function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps): JSX.Element {
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, readRef, `${folder}/${fileName}`);
+  const textQuery: UseQueryResult<TextFile | null, Error> = useQuery(skillTextOptions(repo, readRef, `${folder}/${fileName}`));
   if (textQuery.isPending) {
     return <QueryLoading />;
   }
@@ -138,5 +136,15 @@ function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps
   if (editPath === undefined) {
     return <EmptyState compact title={title} description="스킬 저장소에서 이 파일을 채우면 여기에 보여요." />;
   }
-  return <EmptyState compact title={title} action={<ButtonLink to={editPath}>고치기</ButtonLink>} />;
+  return (
+    <EmptyState
+      compact
+      title={title}
+      action={
+        <Link className="button" to={editPath}>
+          고치기
+        </Link>
+      }
+    />
+  );
 }

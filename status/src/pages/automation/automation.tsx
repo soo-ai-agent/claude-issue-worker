@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -14,33 +14,21 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
 import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
+import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
-import type { Workflow } from "@/types/github/workflow";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Board } from "@/types/board";
-import { StatusTone } from "@/types/status-tone";
-import { PageContainer } from "@/components/layouts/page-container";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetBoard } from "@/hooks/use-get-board";
-import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
+import { boardOptions } from "@/lib/github/board";
+import type { WorkflowRun, Workflow } from "@/types/github";
+import { StatusTone, type Board } from "@/types/shared";
 
 const DISPATCH_RUN_COUNT: number = 5;
 
 export function AutomationRoute(): JSX.Element {
-  return (
-    <PageContainer>
-      <AutomationContent />
-    </PageContainer>
-  );
-}
-
-function AutomationContent(): JSX.Element {
-  const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const workflowQuery: UseQueryResult<Workflow, Error> = useQuery(dispatchWorkflowOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const { enable, disable } = useChangeAutomation();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   if (workflowQuery.isPending || boardQuery.isPending) {
@@ -125,7 +113,7 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }): JSX.Element {
               <th scope="col">시작한 때</th>
               <th scope="col">실행</th>
               <th scope="col">
-                <span className={baseStyles.srOnly}>동작</span>
+                <span className="sr-only">동작</span>
               </th>
             </tr>
           </thead>
@@ -161,7 +149,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }): JSX.Element {
       <td>
         <div className={tableStyles.actions}>
           <a href={run.html_url} target="_blank" rel="noopener noreferrer">
-            GitHub 에서 보기<span className={baseStyles.srOnly}> (새 탭)</span>
+            GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
         </div>
       </td>

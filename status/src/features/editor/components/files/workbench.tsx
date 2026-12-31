@@ -1,9 +1,11 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type JSX, type RefObject } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { branchHeadOptions } from "@/features/editor/api/commit";
+import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { CommitPanel } from "@/features/editor/components/commit-panel";
 import { CommitNotice } from "@/features/editor/components/files/commit-notice";
 import { FileList } from "@/features/editor/components/files/file-list";
@@ -13,22 +15,14 @@ import { TabBar } from "@/features/editor/components/files/tab-bar";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
 import { useDrafts } from "@/features/editor/hooks/use-drafts";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types/code-view";
+import { CodeView } from "@/features/editor/types";
 import { findCommitBlock, LOADING_NEW_CODE, type CommitBlock } from "@/features/editor/utils/commit-block";
 import { getDraftPaths, type Draft, type DraftSet, type FileSource } from "@/features/editor/utils/drafts";
 import { canShowFile, findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
 import { loadFolded, saveFolded } from "@/lib/fold";
-import { CHANGED_FILES_MAX } from "@/lib/github/issue";
-import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { TreeEntry } from "@/types/tree-entry";
+import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
+import type { ChangedFile, IssueDetail, TreeEntry, CodeTree } from "@/types/shared";
 import styles from "./files.module.css";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetFileSource } from "@/features/editor/hooks/use-get-file-source";
-import { useGetIssueChangedFiles } from "@/hooks/use-get-issue-changed-files";
-import { useGetCodeTree } from "@/hooks/use-get-code-tree";
-import { useGetBranchHead } from "@/features/editor/hooks/use-get-branch-head";
 
 const EMPTY_ENTRIES: TreeEntry[] = [];
 const EMPTY_CHANGES: ChangedFile[] = [];
@@ -49,13 +43,13 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
 
   const [uploaded, setUploaded] = useState<{ previousRef: string; sha: string }>();
   const isBranchOpen: boolean = detail === null || detail.issue.state === "open";
-  const headQuery: UseQueryResult<string | null, Error> = useGetBranchHead(branch, isBranchOpen);
+  const headQuery: UseQueryResult<string | null, Error> = useQuery(branchHeadOptions(branch, isBranchOpen));
   const issueRef: string = detail === null ? "" : getIssueCodeRef(detail);
   const loadedRef: string = detail === null ? (headQuery.data ?? "") : issueRef;
   const codeRef: string = uploaded?.previousRef === loadedRef ? uploaded.sha : loadedRef;
 
-  const treeQuery: UseQueryResult<CodeTree, Error> = useGetCodeTree(codeRef);
-  const changesQuery: UseQueryResult<ChangedFile[], Error> = useGetIssueChangedFiles(detail, issueRef);
+  const treeQuery: UseQueryResult<CodeTree, Error> = useQuery(codeTreeOptions(codeRef));
+  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(issueChangedFilesOptions(detail, issueRef));
   const entries: TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
   const changes: ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
   const knownPaths: Set<string> = useMemo((): Set<string> => getFilePaths(entries), [entries]);
@@ -67,7 +61,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
   const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
   const canShow: boolean = selectedEntry !== null && canShowFile(selectedEntry);
-  const sourceQuery: UseQueryResult<FileSource, Error> = useGetFileSource(codeRef, canShow ? selectedPath : null);
+  const sourceQuery: UseQueryResult<FileSource, Error> = useQuery(fileSourceOptions(codeRef, canShow ? selectedPath : null));
 
   if (detail === null && headQuery.isLoadingError) {
     return <QueryErrorNotice error={headQuery.error} />;
@@ -218,7 +212,7 @@ function NoBranch({ branch }: { branch: string }): JSX.Element {
       title="이 코드를 찾지 못했어요."
       description={
         <>
-          저장소에 <code className={baseStyles.data}>{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은 저장소일 수 있어요.
+          저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은 저장소일 수 있어요.
         </>
       }
     />

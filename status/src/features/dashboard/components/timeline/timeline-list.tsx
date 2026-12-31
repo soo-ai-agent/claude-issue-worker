@@ -4,12 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TimelineLaneRow } from "@/features/dashboard/components/timeline/timeline-lane-row";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
-import { Actor } from "@/features/dashboard/types/actor";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { TimeUnit } from "@/features/dashboard/types/time-unit";
-import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import { Actor, type IssueCard, type TimelineDay, type TimelineEvent, TimeUnit, type TimelineLane } from "@/features/dashboard/types";
 import { type TimeAxis, getAxisPercent, getAxisRatio, getDefaultUnit, makeColumnText, makeTimeAxis, makeTimelineLanes } from "@/features/dashboard/utils/timeline-chart";
 
 const COLUMN_WIDTH_PX: number = 96;

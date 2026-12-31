@@ -1,7 +1,7 @@
 import { getIssuePath } from "@/config/paths";
 import { PERSON_ACTION_TEXT, findPersonActionPath } from "@/features/dashboard/utils/person";
 import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/person-guide-text";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 interface ToCommentState {
   toComment: true;

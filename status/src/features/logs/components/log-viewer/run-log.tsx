@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { memo, useDeferredValue, useMemo, useState, type ChangeEvent, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,22 +10,19 @@ import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/logs/components/logs.module.css";
 import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
 import { URL_LINE_PATTERN, getLineKind, makeSectionTitle, pickLastSections, removeRemoteNotices, splitSections, type SectionTitle } from "@/features/logs/utils/sections";
-import { getLogFilePath } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import { LogDownloadButton } from "./log-download-button";
 import { LogToggle } from "./log-toggle";
-import type { LogLine } from "@/features/logs/types/log-line";
-import type { LogSection } from "@/features/logs/types/log-section";
-import type { LogFile } from "@/types/log-file";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetLogText } from "@/hooks/use-get-log-text";
+import type { LogLine, LogSection } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 // ponytail: 5MB 로그를 줄마다 모두 그리면 화면이 멈춰서 마지막 줄만 그린다
 const MAX_SHOWN_LINES: number = 3000;
 
 export function RunLog({ file }: { file: LogFile }): JSX.Element {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
+  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));
   const [search, setSearch] = useState<string>("");
   const [isOnlyErrors, setIsOnlyErrors] = useState<boolean>(false);
   const [isWrapped, setIsWrapped] = useState<boolean>(false);
@@ -54,22 +51,22 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
       card={false}
       actions={
         <>
-          <a className={baseStyles.button} data-button="" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">
-            GitHub 에서 보기<span className={baseStyles.srOnly}> (새 탭)</span>
+          <a className="button" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">
+            GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
           <LogDownloadButton name={`${file.role}-${getRunKey(file)}.log`} text={text} />
         </>
       }
     >
       <div className={styles.tools}>
-        <label className={baseStyles.srOnly} htmlFor="log-search">
+        <label className="sr-only" htmlFor="log-search">
           로그에서 찾기
         </label>
         <input id="log-search" type="search" placeholder="찾을 말" value={search} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setSearch(event.target.value)} />
         <LogToggle label="오류만 보기" isOn={isOnlyErrors} onChange={setIsOnlyErrors} />
         <LogToggle label="긴 줄 펼치기" isOn={isWrapped} onChange={setIsWrapped} />
         <span className={styles.count} aria-live="polite">
-          <span className={baseStyles.data}>{foundLines.length}</span>/<span className={baseStyles.data}>{allLines.length}</span>줄 · 오류 <span className={baseStyles.data}>{errorCount}</span>줄
+          <span className="data">{foundLines.length}</span>/<span className="data">{allLines.length}</span>줄 · 오류 <span className="data">{errorCount}</span>줄
         </span>
         {!isFiltering && sections.length > 1 ? (
           <Button className={styles.foldAll} onClick={(): void => setIsAllOpen(!isAllOpen)}>
@@ -157,7 +154,7 @@ const LineRow = memo(function LineRow({ line }: { line: LogLine }): JSX.Element 
         {line.isError ? "!" : ""}
       </span>
       <span className={styles.text} title={line.text}>
-        {line.isError ? <span className={baseStyles.srOnly}>오류: </span> : <></>}
+        {line.isError ? <span className="sr-only">오류: </span> : <></>}
         {isUrl ? (
           <a href={line.text} target="_blank" rel="noopener noreferrer">
             {line.text}

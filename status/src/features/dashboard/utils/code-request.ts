@@ -1,5 +1,5 @@
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 import { CommentStart, isReply } from "@/utils/comment-kind";
 import type { LineRange } from "@/utils/line-range";
 

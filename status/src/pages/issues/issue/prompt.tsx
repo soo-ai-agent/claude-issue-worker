@@ -4,7 +4,7 @@ import { useOutletContext } from "react-router";
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 import { isPromptComment } from "@/utils/comment-kind";
 
 export function IssuePromptRoute(): JSX.Element {

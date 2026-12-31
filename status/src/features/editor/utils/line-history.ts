@@ -1,5 +1,4 @@
-import type { LineChange } from "@/features/editor/types/line-change";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import { compareLines } from "@/features/editor/utils/line-diff";
 
 export type LineStamp = LineChange | "editing" | null;

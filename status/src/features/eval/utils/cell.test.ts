@@ -1,8 +1,7 @@
 import { expect, test } from "vitest";
 
 import { makeCellDetailText, makeCellText, makeCellTitle } from "./cell";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
+import { CellChange, ColumnKind } from "@/features/eval/types";
 
 const GRADER = { kind: ColumnKind.GRADER, name: "detect-bug", criterion: "detect" };
 const CRITERION = { kind: ColumnKind.CRITERION, name: "detect", criterion: "detect" };

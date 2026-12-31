@@ -12,8 +12,7 @@ import styles from "@/features/editor/components/commit-panel.module.css";
 import { useCommitFiles, type CommitRequest } from "@/features/editor/hooks/use-commit-files";
 import { type Draft, type DraftSet, makeCommitMessage } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
-import type { TreeEntry } from "@/types/tree-entry";
-import baseStyles from "@/components/ui/base.module.css";
+import type { TreeEntry } from "@/types/shared";
 
 const TITLE_MAX: number = 72;
 
@@ -114,11 +113,11 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
           <code className={styles.preview}>{makeCommitMessage(type, title === "" ? "제목" : title, "")}</code>{" "}
           {isDefault ? (
             <>
-              커밋을 기본 코드(<code className={baseStyles.data}>{branch}</code>)에 올려요.
+              커밋을 기본 코드(<code className="data">{branch}</code>)에 올려요.
             </>
           ) : (
             <>
-              커밋을 이 이슈의 작업 브랜치 <code className={baseStyles.data}>{branch}</code> 에 올려요.
+              커밋을 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 에 올려요.
             </>
           )}
         </p>
@@ -155,8 +154,8 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
       {isConfirming ? (
         <ConfirmDialog title="기본 코드에 바로 올릴까요?" confirmLabel="바로 올리기" isPending={false} onClose={(): void => setIsConfirming(false)} onConfirm={confirmUpload}>
           <p>
-            고친 파일 <span className={baseStyles.data}>{fileCount}</span>개를 기본 코드(
-            <code className={baseStyles.data}>{branch}</code>)에 올려요. 테스트와 리뷰 없이 바로 반영되고, 올린 뒤에는 여기서 되돌릴 수 없어요.
+            고친 파일 <span className="data">{fileCount}</span>개를 기본 코드(
+            <code className="data">{branch}</code>)에 올려요. 테스트와 리뷰 없이 바로 반영되고, 올린 뒤에는 여기서 되돌릴 수 없어요.
           </p>
         </ConfirmDialog>
       ) : (
@@ -173,7 +172,7 @@ function RefusedNotice({ reason, isDefault }: { reason: string; isDefault: boole
       {reason !== "" ? (
         <>
           {" "}
-          GitHub 이 알려 준 이유: <span className={baseStyles.data}>{reason}</span>
+          GitHub 이 알려 준 이유: <span className="data">{reason}</span>
         </>
       ) : (
         <></>

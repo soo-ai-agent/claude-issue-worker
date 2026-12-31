@@ -1,9 +1,7 @@
 import type { JSX } from "react";
 import { getCriterionLabel, getDeltaSign, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
+import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface RateBarsProps {
   rows: RateRow[];

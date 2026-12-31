@@ -10,7 +10,7 @@ import { makeFixIssue } from "@/features/eval/utils/eval";
 import { InputError } from "@/lib/api-error";
 import { createIssue } from "@/lib/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 export function FixSkillButton({ skill }: { skill: string }): JSX.Element {
   const navigate: NavigateFunction = useNavigate();

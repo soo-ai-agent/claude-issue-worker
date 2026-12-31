@@ -4,13 +4,9 @@ import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { Stage } from "@/features/dashboard/types/stage";
-import type { Issue } from "@/types/github/issue";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { StatusTone } from "@/types/status-tone";
+import { type IssueCard, PersonCause, Progress, type Stage } from "@/features/dashboard/types";
+import type { WorkflowRun, Issue } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export interface NowLine {
   tone: StatusTone;

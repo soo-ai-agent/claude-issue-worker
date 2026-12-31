@@ -7,22 +7,15 @@ import { Section } from "@/components/ui/section";
 import { getIssuePath } from "@/config/paths";
 import commitStyles from "@/features/dashboard/components/commit-item.module.css";
 import styles from "@/features/dashboard/components/work-round-section.module.css";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { TaskState } from "@/features/dashboard/types/task-state";
-import type { WorkRound } from "@/features/dashboard/types/work-round";
-import type { WorkTask } from "@/features/dashboard/types/work-task";
+import { Progress, Stage, TaskState, type WorkRound, type WorkTask, type StageState } from "@/features/dashboard/types";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { countDoneTasks, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Commit, Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { isPlanComment } from "@/utils/comment-kind";
-import baseStyles from "@/components/ui/base.module.css";
 
 const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.DONE]: "끝남",
@@ -68,12 +61,12 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
   return (
     <section className={styles.round}>
       <h4>
-        <span className={baseStyles.data}>{round.round}</span>회차
+        <span className="data">{round.round}</span>회차
         {round.tasks.length > 0 ? (
           <>
             {" "}
             · 할 일{" "}
-            <span className={baseStyles.data}>
+            <span className="data">
               {countDoneTasks(round)}/{round.tasks.length}
             </span>
           </>

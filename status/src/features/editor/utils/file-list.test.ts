@@ -1,8 +1,7 @@
 import { expect, it } from "vitest";
 
 import { getChangedPaths, filterEntriesByPath, getFilePaths, findTabAfterClose, getTabPaths } from "@/features/editor/utils/file-list";
-import type { ChangedFile } from "@/types/changed-file";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { ChangedFile, TreeEntry } from "@/types/shared";
 
 const ENTRIES: TreeEntry[] = [
   { path: "src", type: "tree" },

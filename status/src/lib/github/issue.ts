@@ -8,16 +8,8 @@ import { getRepository } from "@/lib/github/repository";
 import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
-import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { NewIssue } from "@/types/new-issue";
-import type { PersonComments } from "@/types/person-comments";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { Issue } from "@/types/github/issue";
-import type { IssueEvent } from "@/types/github/issue-event";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { ChangedFile, IssueDetail, NewIssue, PersonComments, CodeTree } from "@/types/shared";
+import type { Comment, Commit, Issue, IssueEvent, PullRequest } from "@/types/github";
 
 export interface IssueChange {
   issueNumber: number;

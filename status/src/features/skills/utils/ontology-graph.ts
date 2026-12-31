@@ -1,8 +1,5 @@
-import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import type { GraphEdge } from "@/types/graph-edge";
+import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types";
+import type { GraphEdge } from "@/types/shared";
 
 export enum NodeKind {
   TERM = "term",

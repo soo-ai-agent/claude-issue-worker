@@ -1,21 +1,18 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/board";
+import type { Board } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "react-router";
 
-import { PageContainer } from "@/components/layouts/page-container";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DRAFTS_PATH, FILES_PATH, HOME_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, getIssuePath } from "@/config/paths";
+import { DRAFTS_PATH, HOME_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/now-bar.module.css";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Stage } from "@/features/dashboard/types/stage";
+import { Stage, type IssueCard } from "@/features/dashboard/types";
 import { type NowLine, makeNowLine } from "@/features/dashboard/utils/now";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetBoard } from "@/hooks/use-get-board";
+import { boardOptions } from "@/lib/github/board";
 
 // 예: /issues/31/overview
 const ONE_ISSUE_PATH: RegExp = /^\/issues\/\d+(\/|$)/;
@@ -28,20 +25,14 @@ export function NowLayout(): JSX.Element {
   const isIssueTab: boolean = ISSUE_TAB_PATHS.includes(pathname) || pathname.startsWith(`${ISSUES_FLOW_PATH}/`);
   return (
     <>
-      {!isHome && !isOneIssue && !isIssueTab ? (
-        <PageContainer isFullWidth={pathname === FILES_PATH}>
-          <NowBar />
-        </PageContainer>
-      ) : (
-        <></>
-      )}
+      {!isHome && !isOneIssue && !isIssueTab ? <NowBar /> : <></>}
       <Outlet />
     </>
   );
 }
 
 function NowBar(): JSX.Element {
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.data === undefined) {
     return <></>;
@@ -103,7 +94,7 @@ function LastRunParts({ parts }: { parts: string[] }): JSX.Element[] {
     (part: string, index: number): JSX.Element => (
       <span key={part}>
         {index > 0 && " · "}
-        <span className={baseStyles.data}>{part}</span>
+        <span className="data">{part}</span>
       </span>
     ),
   );

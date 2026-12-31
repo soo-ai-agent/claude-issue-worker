@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/board";
+import type { Board } from "@/types/shared";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -12,44 +12,28 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AUTOMATION_PATH, NEW_ISSUE_PATH, RECOMMEND_ISSUE_PATH, SETTINGS_SYSTEM_PATH, getIssuePath } from "@/config/paths";
+import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/home/home-board.module.css";
 import { ReasonItems } from "@/features/dashboard/components/person-todo";
 import { PersonIssueHead } from "@/features/dashboard/components/person-todo-list-item";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Stage } from "@/features/dashboard/types/stage";
+import { type IssueCard, PersonCause, Stage } from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { findInstallProblem, makeHomeHeadline, type HomeHeadline } from "@/features/dashboard/utils/home";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { type PersonTodoItem, makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
-import { type InstallCheck } from "@/lib/github/setup";
-import type { Issue } from "@/types/github/issue";
-import type { Workflow } from "@/types/github/workflow";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { PageContainer } from "@/components/layouts/page-container";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetInstallCheck } from "@/hooks/use-get-install-check";
-import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import { useGetBoard } from "@/hooks/use-get-board";
+import { boardOptions } from "@/lib/github/board";
+import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
+import type { Issue, WorkflowRun, Workflow } from "@/types/github";
 
 const ENGINE_STAGES: Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 
 export function HomeRoute(): JSX.Element {
-  return (
-    <PageContainer>
-      <HomeContent />
-    </PageContainer>
-  );
-}
-
-function HomeContent(): JSX.Element {
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const workflowQuery: UseQueryResult<Workflow, Error> = useQuery(dispatchWorkflowOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -71,9 +55,9 @@ function HomeContent(): JSX.Element {
   return (
     <section>
       <PageHeader title="홈">
-        <ButtonLink data-variant="primary" to={NEW_ISSUE_PATH}>
+        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
           새 이슈
-        </ButtonLink>
+        </Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <Headline cards={cards} todoCards={todoCards} isAutomationOn={isAutomationOn} />
@@ -104,7 +88,7 @@ function HomeContent(): JSX.Element {
               (card: IssueCard): JSX.Element => (
                 <li key={card.issue.number} className={styles.row}>
                   <IssueLink issue={card.issue} />
-                  <span className={baseStyles.dataMuted}>{makeActiveSentence(card, personGuides)}</span>
+                  <span className="data-muted">{makeActiveSentence(card, personGuides)}</span>
                 </li>
               ),
             )}
@@ -148,7 +132,7 @@ function getAutomationText(isAutomationOn: boolean | null): string {
 }
 
 function InstallNotice({ runs }: { runs: WorkflowRun[] }): JSX.Element {
-  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
   if (installQuery.data === undefined) {
     return <></>;
   }
@@ -177,16 +161,16 @@ function HomeTodo({ item }: { item: PersonTodoItem }): JSX.Element {
         {reason !== null ? <ReasonItems reason={reason} /> : <></>}
         {reason !== null && reason.moreCount > 0 ? (
           <p className={styles.todoMore}>
-            그 밖에 <span className={baseStyles.data}>{reason.moreCount}</span>개
+            그 밖에 <span className="data">{reason.moreCount}</span>개
           </p>
         ) : (
           <></>
         )}
       </div>
       {link !== null ? (
-        <ButtonLink to={link.path} state={link.state}>
+        <Link className="button" to={link.path} state={link.state}>
           {link.label}
-        </ButtonLink>
+        </Link>
       ) : (
         <></>
       )}
@@ -205,7 +189,7 @@ function makeActiveSentence(card: IssueCard, personGuides: Map<number, PersonGui
 function IssueLink({ issue }: { issue: Issue }): JSX.Element {
   return (
     <Link to={getIssuePath(issue.number, "overview")}>
-      #{issue.number} <span className={baseStyles.data}>{issue.title}</span>
+      #{issue.number} <span className="data">{issue.title}</span>
     </Link>
   );
 }

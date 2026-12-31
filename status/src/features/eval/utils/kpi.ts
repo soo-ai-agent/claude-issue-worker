@@ -1,13 +1,7 @@
 import { CRITERIA, ROUNDING_ERROR, getAverage, getCriterionScore } from "@/features/eval/utils/compare";
 import { isRatio } from "@/features/eval/utils/eval";
 import { makeTrendPoints } from "@/features/eval/utils/history";
-import type { Criterion } from "@/features/eval/types/criterion";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { Kpi } from "@/features/eval/types/kpi";
-import { KpiKey } from "@/features/eval/types/kpi-key";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import { Signal } from "@/features/eval/types/signal";
+import { type EvalPoint, type EvalSummary, type Kpi, KpiKey, MetricUnit, Signal, type Criterion } from "@/features/eval/types";
 
 interface KpiSpec {
   key: KpiKey;

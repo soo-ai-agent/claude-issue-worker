@@ -3,10 +3,8 @@ import { expect, test } from "vitest";
 
 import { type RelayRound, type RelaySource, makeRelayRounds, findCardRun } from "./relay";
 import { type RelayCard, RelayStatus } from "./relay-card";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { Stage } from "@/features/dashboard/types";
+import type { Comment, Commit, WorkflowRun } from "@/types/github";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return {

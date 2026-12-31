@@ -1,4 +1,4 @@
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState, type JSX, type ToggleEvent } from "react";
 import { Link, useOutletContext, useParams, type Params } from "react-router";
 
@@ -8,12 +8,8 @@ import styles from "@/features/dashboard/components/issue/issue-commits.module.c
 import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
-import type { Commit } from "@/types/github/commit";
-import type { ChangedFile } from "@/types/changed-file";
-import type { IssueDetail } from "@/types/issue-detail";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetCommitFiles } from "@/hooks/use-get-commit-files";
+import type { Commit } from "@/types/github";
+import type { IssueDetail, ChangedFile } from "@/types/shared";
 
 // issue-commits.module.css 의 미디어쿼리와 같은 폭이어야 한다
 const TWO_COLUMN_QUERY: string = "(min-width: 1181px)";
@@ -35,7 +31,11 @@ export function IssueCommitsRoute(): JSX.Element {
           <EmptyState
             title="이 이슈의 커밋이 아니에요."
             description="커밋을 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
-            action={<ButtonLink to={getIssuePath(issueNumber, "commits")}>커밋 목록으로</ButtonLink>}
+            action={
+              <Link className="button" to={getIssuePath(issueNumber, "commits")}>
+                커밋 목록으로
+              </Link>
+            }
           />
         ) : (
           <CommitPage detail={detail} commit={openCommit} />
@@ -54,7 +54,7 @@ interface CommitListProps {
 function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
   // 고른 커밋의 파일이 도착하면 목록도 다시 그리려고, 결과를 쓰지 않고 구독만 한다
-  useGetCommitFiles(openSha ?? "");
+  useQuery(commitFilesOptions(openSha ?? ""));
   const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const [isListOpen, setIsListOpen] = useState<boolean>((): boolean => window.matchMedia(TWO_COLUMN_QUERY).matches);
   const openIndex: number = commits.findIndex((commit: Commit): boolean => commit.sha === openSha);
@@ -69,11 +69,11 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Ele
       <details open={isListOpen} onToggle={(event: ToggleEvent<HTMLDetailsElement>): void => setIsListOpen(event.currentTarget.open)}>
         <summary>
           <h3 id="commit-list-title">
-            커밋 <span className={baseStyles.data}>{commits.length}</span>개
+            커밋 <span className="data">{commits.length}</span>개
           </h3>
           {openIndex !== -1 ? (
             <span className={styles.now}>
-              지금 <span className={baseStyles.data}>{openIndex + 1}</span>번째
+              지금 <span className="data">{openIndex + 1}</span>번째
             </span>
           ) : (
             <></>
@@ -84,7 +84,7 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Ele
           (group: CommitGroup): JSX.Element => (
             <section key={group.label}>
               <h4>
-                {group.label} <span className={baseStyles.data}>{group.entries.length}</span>개
+                {group.label} <span className="data">{group.entries.length}</span>개
               </h4>
               <ol>
                 {group.entries.map(
@@ -137,7 +137,7 @@ function CommitLink({ issueNumber, commit, order, isBig, isOpen, listRef }: Comm
         <span className={styles.subject}>{getCommitSubject(commit)}</span>
         {taskNumberText !== null ? (
           <span className={styles.task}>
-            할 일 <span className={baseStyles.data}>{taskNumberText}</span>
+            할 일 <span className="data">{taskNumberText}</span>
           </span>
         ) : (
           <></>

@@ -3,10 +3,9 @@ import { Link } from "react-router";
 
 import { getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-steps.module.css";
-import type { Stage } from "@/features/dashboard/types/stage";
+import type { Stage } from "@/features/dashboard/types";
 import type { StageCount } from "@/features/dashboard/utils/flow-stage";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface StageStepsProps {
   stageCounts: StageCount[];
@@ -24,7 +23,7 @@ export function StageSteps({ stageCounts, currentStage }: StageStepsProps): JSX.
                 <span className={styles.name}>{STAGE_TEXT[stage]} </span>
                 <span className={styles.count}>
                   {count}
-                  <span className={baseStyles.srOnly}>개</span>
+                  <span className="sr-only">개</span>
                 </span>
               </Link>
             </li>

@@ -1,4 +1,4 @@
-import type { Thread } from "@/types/thread";
+import type { Thread } from "@/types/shared";
 import { expect, test, vi } from "vitest";
 
 import { getLiveFolderEntries, getTextFile } from "@/lib/github/contents";

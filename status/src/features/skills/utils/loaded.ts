@@ -1,4 +1,4 @@
-import type { Loaded } from "@/features/skills/types/loaded";
+import type { Loaded } from "@/features/skills/types";
 
 interface QueryResult<T> {
   isPending: boolean;

@@ -1,8 +1,6 @@
 import { useId, type ChangeEvent, type JSX } from "react";
 
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import type { SettingOption } from "@/features/settings/types/setting-option";
+import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import { getPlaceholder, type SettingRow } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
 

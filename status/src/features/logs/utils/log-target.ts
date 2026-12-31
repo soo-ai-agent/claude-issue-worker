@@ -1,7 +1,7 @@
 import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
 import { DRAFTS_PATH, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { parseTarget } from "@/features/logs/utils/logs";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogRowTarget } from "@/features/logs/types";
 import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
 
 // 예: 「claude-workspace demo」, 「claude-workspace demo/mxx23uho」

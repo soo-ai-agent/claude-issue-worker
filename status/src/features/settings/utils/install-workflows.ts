@@ -1,5 +1,5 @@
 import { EngineWorkflow } from "@/config/engine";
-import type { Workflow } from "@/types/github/workflow";
+import type { Workflow } from "@/types/github";
 
 export interface WorkflowInfo {
   file: EngineWorkflow;

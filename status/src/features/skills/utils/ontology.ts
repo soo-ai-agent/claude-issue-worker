@@ -1,16 +1,7 @@
 import { findAliasProblems, findAppliesToProblems, findGroupProblems, findParentProblems, findUnreadProblems } from "@/features/skills/utils/ontology-problems";
 import { parseVocabulary, readAppliesTo, type ParsedVocabulary } from "@/features/skills/utils/vocabulary";
-import { MatchReason } from "@/features/skills/types/match-reason";
-import type { DetectRule } from "@/features/skills/types/detect-rule";
-import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { TermMatch } from "@/features/skills/types/term-match";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import { MatchReason } from "@/features/skills/types";
+import type { DetectRule, OntologyInputs, ProjectSignals, Recommendation, RecommendedSkill, SharedSkill, SkillNode, Term, TermMatch, Vocabulary } from "@/features/skills/types";
 
 export interface Ontology {
   vocabulary: Vocabulary | null;

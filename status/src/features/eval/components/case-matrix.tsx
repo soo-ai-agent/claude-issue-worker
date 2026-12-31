@@ -5,12 +5,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { getColumnLabel, makeCellText, makeCellTitle } from "@/features/eval/utils/cell";
 import { filterCases } from "@/features/eval/utils/compare";
 import styles from "./case-matrix.module.css";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CaseFilter } from "@/features/eval/types/case-filter";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
+import { type CaseDiff, CaseFilter, CellChange, ColumnKind, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
 
 const FILTERS: { filter: CaseFilter; label: string }[] = [
   { filter: CaseFilter.ALL, label: "전체" },

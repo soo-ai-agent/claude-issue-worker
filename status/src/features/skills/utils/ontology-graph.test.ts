@@ -1,13 +1,11 @@
 import type { OntologyGraphData, OntologyGraphEdge, OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
 import type { OntologyLayout } from "@/features/skills/utils/ontology-layout";
-import type { Point } from "@/types/point";
+import type { Point } from "@/types/shared";
 import { expect, test } from "vitest";
 
 import { buildOntologyGraph, EdgeKind } from "./ontology-graph";
 import { makeOntologyLayout, SKILL_RADIUS } from "./ontology-layout";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 
 function term(id: string, parentIds: string[] = []): Term {
   return { id, label: id, description: "", parentIds, aliases: [], isAlways: false, detect: null };

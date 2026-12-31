@@ -6,17 +6,12 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import { Progress, type TimelineEvent, type TimelineLane, type IssueCard, type StageState } from "@/features/dashboard/types";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { type TimeAxis, getAxisPercent, getLaneName, groupNearEvents } from "@/features/dashboard/utils/timeline-chart";
 import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface TimelineLaneRowProps {
   lane: TimelineLane;
@@ -109,7 +104,7 @@ function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps): JS
       <div id={popoverId} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
         <div className={styles.popoverHead}>
           <strong>
-            <span className={baseStyles.data}>{laneName}</span> 기록 <span className={baseStyles.data}>{events.length}</span>개
+            <span className="data">{laneName}</span> 기록 <span className="data">{events.length}</span>개
           </strong>
           <Button popoverTarget={popoverId} popoverTargetAction="hide">
             닫기

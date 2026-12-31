@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/board";
-import type { Stage } from "@/features/dashboard/types/stage";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { Board } from "@/types/shared";
+import type { Stage } from "@/features/dashboard/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useParams, type Params } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -15,12 +15,11 @@ import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { countIssuesByStage, findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { ROLE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetBoard } from "@/hooks/use-get-board";
+import { boardOptions } from "@/lib/github/board";
 
 export function FlowStageRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const stage: Stage | null = findFlowStage(params.stage);
   if (stage === null) {
     throw new Error("흐름에 없는 단계 주소로 이 화면이 열렸다");
@@ -51,7 +50,7 @@ export function FlowStageRoute(): JSX.Element {
           title="이 단계의 이슈"
           description={
             <>
-              <span className={baseStyles.data}>{stageCards.length}</span>개
+              <span className="data">{stageCards.length}</span>개
             </>
           }
           card={false}

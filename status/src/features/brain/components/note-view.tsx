@@ -10,8 +10,7 @@ import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
 import { getFileView } from "@/lib/github/workspace";
 import styles from "./note-view.module.css";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import type { PropertyValue } from "@/features/brain/types/property-value";
+import type { BrainNote, PropertyValue } from "@/features/brain/types";
 
 interface NoteViewProps {
   branch: string;

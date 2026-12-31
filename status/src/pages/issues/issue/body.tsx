@@ -6,8 +6,8 @@ import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/dashboard/components/issue/issue-body.module.css";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import type { Comment } from "@/types/github/comment";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { isPersonComment } from "@/utils/comment-kind";
 
 export function IssueBodyRoute(): JSX.Element {

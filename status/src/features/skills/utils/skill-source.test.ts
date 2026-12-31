@@ -1,10 +1,7 @@
 import { expect, test } from "vitest";
 
 import { filterCandidates, isSameConnection, sortCandidates, readRepoName, cleanSearchTerm, shouldSearchMore, makeVersionChoices, getVersionKind, isPinnedToCommit, shortenRef } from "./skill-source";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
-import type { VersionChoice } from "@/features/skills/types/version-choice";
-import { VersionKind } from "@/features/skills/types/version-kind";
+import { type RepoCandidate, VersionKind, type RankedCandidate, type VersionChoice } from "@/features/skills/types";
 
 const SHA: string = "f21d7ef0123456789abcdef0123456789abcdef0";
 

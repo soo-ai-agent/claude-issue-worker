@@ -169,8 +169,13 @@
   }
 }
 
+.data,
 dd {
   color: var(--data);
+}
+
+.data-muted {
+  color: var(--data-2);
 }
 
 body {
@@ -257,7 +262,8 @@ textarea {
   font: inherit;
 }
 
-button {
+button,
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -278,17 +284,20 @@ button {
     border-color 120ms;
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+.button:hover {
   background: var(--canvas);
 }
 
-button[data-variant="primary"] {
+button[data-variant="primary"],
+.button[data-variant="primary"] {
   border-color: transparent;
   background: var(--brand);
   color: var(--on-brand);
 }
 
-button[data-variant="primary"]:hover:not(:disabled) {
+button[data-variant="primary"]:hover:not(:disabled),
+.button[data-variant="primary"]:hover {
   background: var(--brand-hover);
 }
 
@@ -365,6 +374,7 @@ textarea:disabled {
 
 @media (max-width: 600px) {
   button,
+  .button,
   input:not([type="checkbox"], [type="radio"]),
   select {
     min-height: var(--control-lg);
@@ -372,7 +382,22 @@ textarea:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button {
+  button,
+  .button {
     transition: none;
   }
+}
+
+/* 입력 칸 규칙이 이기지 않게 input 에는 같은 무게로 한 번 더 건다 */
+.sr-only,
+input.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,5 +1,5 @@
-import type { Repository } from "@/types/github/repository";
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import type { Repository } from "@/types/github";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,15 +9,10 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { hasSameNames } from "@/features/skills/utils/shared-skills";
+import { repositoryOptions } from "@/lib/github/repository";
 import styles from "./ontology-view.module.css";
-import { MatchReason } from "@/features/skills/types/match-reason";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { Term } from "@/features/skills/types/term";
-import type { TermMatch } from "@/features/skills/types/term-match";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import { StatusTone } from "@/types/status-tone";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetRepository } from "@/hooks/use-get-repository";
+import { MatchReason, type Recommendation, type Term, type TermMatch, type Vocabulary } from "@/features/skills/types";
+import { StatusTone } from "@/types/shared";
 
 interface OntologyRecommendationProps {
   vocabulary: Vocabulary;
@@ -26,7 +21,7 @@ interface OntologyRecommendationProps {
 }
 
 export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps): JSX.Element {
-  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const { projectTerms, groups }: Recommendation = recommendation;
@@ -76,7 +71,7 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
       <p className={styles.status} role="status">
         {isSame ? <StatusBadge tone={StatusTone.OK} label="추천과 같아요" /> : <StatusBadge tone={StatusTone.WAITING} label="추천과 달라요" />}
         <span>
-          추천 스킬 <span className={baseStyles.data}>{recommendation.skills.length}개</span> · 미분류 스킬 <span className={baseStyles.data}>{recommendation.unclassified.length}개</span>
+          추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬 <span className="data">{recommendation.unclassified.length}개</span>
         </span>
         {save.isSuccess ? <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span> : <></>}
       </p>
@@ -84,8 +79,8 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
       {isConfirming ? (
         <ConfirmDialog title="추천 그룹으로 바꿀까요?" confirmLabel="추천 그룹으로 바꾸기" isPending={save.isPending} onConfirm={applyGroups} onClose={closeConfirm}>
           <p>
-            엔진이 싣는 스킬 그룹을 <span className={baseStyles.data}>{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서{" "}
-            <span className={baseStyles.data}>{groups.join(", ")}</span> 로 바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
+            엔진이 싣는 스킬 그룹을 <span className="data">{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서 <span className="data">{groups.join(", ")}</span> 로
+            바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
           </p>
         </ConfirmDialog>
       ) : (
@@ -120,13 +115,13 @@ function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }):
   if (match.reason === MatchReason.DETECTED) {
     return (
       <>
-        근거: <span className={baseStyles.data}>{match.evidence.join(", ")}</span>
+        근거: <span className="data">{match.evidence.join(", ")}</span>
       </>
     );
   }
   return (
     <>
-      <span className={baseStyles.data}>{getLabel(terms, match.viaTermId)}</span> 의 상위 용어
+      <span className="data">{getLabel(terms, match.viaTermId)}</span> 의 상위 용어
     </>
   );
 }
@@ -145,7 +140,7 @@ function GroupChips({ groups, empty }: { groups: string[]; empty: string }): JSX
       {groups.map(
         (group: string): JSX.Element => (
           <li key={group} className={styles.chip}>
-            <code className={baseStyles.data}>{group}</code>
+            <code className="data">{group}</code>
           </li>
         ),
       )}

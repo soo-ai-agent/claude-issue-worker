@@ -1,4 +1,4 @@
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogRowTarget } from "@/features/logs/types";
 import type { TargetHref } from "@/features/logs/utils/log-target";
 import { expect, test } from "vitest";
 

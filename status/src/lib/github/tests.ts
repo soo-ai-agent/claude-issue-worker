@@ -10,14 +10,8 @@ import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
 import { readBase64Text } from "@/utils/base64";
-import type { CodeTree } from "@/types/code-tree";
-import type { RepoSurvey } from "@/types/repo-survey";
-import type { TestResult } from "@/types/test-result";
-import type { TreeEntry } from "@/types/tree-entry";
-import type { Comment } from "@/types/github/comment";
-import type { ContentEntry } from "@/types/github/content-entry";
-import type { FileContent } from "@/types/github/file-content";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { CodeTree, RepoSurvey, TestResult, TreeEntry } from "@/types/shared";
+import type { Comment, FileContent, ContentEntry, WorkflowRun } from "@/types/github";
 
 const RESULT_BRANCH: string = "claude-tests";
 const RESULT_FOLDER: string = "tests";

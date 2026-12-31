@@ -1,6 +1,6 @@
 import { type RoleSummary, findLastMatch, getLastLine } from "@/features/logs/utils/role-summary/shared";
-import type { LogFact } from "@/features/logs/types/log-fact";
-import { StatusTone } from "@/types/status-tone";
+import type { LogFact } from "@/features/logs/types";
+import { StatusTone } from "@/types/shared";
 
 // 예: 「PR #8: CI success — 검사 성공 3 · 대기 0」, 옛 로그는 「PR #8 CI success」
 const CI_RESULT_PATTERN: RegExp = /^PR #(\d+):? CI (\w+)/;

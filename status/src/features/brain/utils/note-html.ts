@@ -2,9 +2,7 @@ import { getBrainNotePath } from "@/config/paths";
 import styles from "@/features/brain/components/note-view.module.css";
 import { findNotePath } from "@/features/brain/utils/graph";
 import { splitWikilinks } from "@/features/brain/utils/note";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import { CalloutTone } from "@/features/brain/types/callout-tone";
-import { LinkPartKind } from "@/features/brain/types/link-part-kind";
+import { type BrainNote, CalloutTone, LinkPartKind } from "@/features/brain/types";
 
 export function makeNoteHtml(html: string, noteName: string, hasProperties: boolean, notes: readonly BrainNote[]): string {
   // body 를 먼저 열지 않으면 HTML 맨 앞의 style 이나 meta 가 head 로 옮겨져 사라진다

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { makeBranchOptions, type BranchOption } from "@/features/editor/utils/branch-options";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 const ISSUES: Issue[] = [
   { number: 3, title: "열린 일", state: "open" },

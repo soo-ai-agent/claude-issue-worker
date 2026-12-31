@@ -1,4 +1,4 @@
-import type { Board } from "@/types/board";
+import type { Board } from "@/types/shared";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, expect, test, vi, type Mock } from "vitest";
 

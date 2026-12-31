@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 
@@ -11,27 +11,23 @@ import { REQUIRED_SKILLS } from "@/config/claude";
 import { getSkillSettingsPath, NEW_SKILL_PATH, SKILLS_REPO_PATH } from "@/config/paths";
 import { PartSkillsForm } from "@/features/skills/components/part-skills-form";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { AgentPart } from "@/features/skills/types/agent-part";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillRow } from "@/features/skills/types/skill-row";
+import { AgentPart, type SharedSkill, type SkillRow } from "@/features/skills/types";
 import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS, getChosenNames, type AgentPartInfo } from "@/features/skills/utils/skill-settings";
-import { type SettingsFile } from "@/lib/github/settings";
-import { type Skill } from "@/lib/github/setup";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import { localSkillsOptions, type Skill } from "@/lib/github/setup";
 import styles from "@/features/skills/components/skills-card.module.css";
-import { useGetLocalSkills } from "@/hooks/use-get-local-skills";
-import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
 
 const AGENT_PART_LIST: AgentPart[] = Object.values(AgentPart);
 
 export function SettingsSkillsRoute(): JSX.Element {
   const [searchParams] = useSearchParams();
   const part: AgentPart | undefined = AGENT_PART_LIST.find((name: AgentPart): boolean => name === searchParams.get("part"));
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const values: Record<string, string> = settingsQuery.data?.values ?? {};
   // undefined 를 넘기면 로컬 스킬을 아직 묻지 않는다
   const addDirs: string | undefined = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
-  const localQuery: UseQueryResult<Skill[], Error> = useGetLocalSkills(addDirs);
+  const localQuery: UseQueryResult<Skill[], Error> = useQuery(localSkillsOptions(addDirs));
   const { repo, groups, repository, shared }: SkillsConnection = useReadSkillsConnection(values);
   const [isSharedReady, setIsSharedReady] = useState<boolean>(false);
 

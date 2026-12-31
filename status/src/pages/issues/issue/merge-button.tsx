@@ -1,18 +1,15 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { mergePullRequest, type Merge } from "@/features/dashboard/api/pull-request";
+import { checksOptions, mergePullRequest, type Merge } from "@/features/dashboard/api/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { issueQueryKeys } from "@/lib/github/issue";
-import { type SettingsFile } from "@/lib/github/settings";
-import type { CheckRun } from "@/types/github/check-run";
-import type { PullRequest } from "@/types/github/pull-request";
-import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
-import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import type { PullRequest, CheckRun } from "@/types/github";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;
@@ -24,8 +21,8 @@ interface MergeButtonProps {
 export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMerged }: MergeButtonProps): JSX.Element {
   const { head, base }: PullRequest = pullRequest;
   const queryClient: QueryClient = useQueryClient();
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
-  const checksQuery: UseQueryResult<CheckRun[], Error> = useGetChecks(head.sha);
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const checksQuery: UseQueryResult<CheckRun[], Error> = useQuery(checksOptions(head.sha));
   const merging: UseMutationResult<void, Error, Merge> = useMutation({
     mutationFn: mergePullRequest,
     // 병합되면 이 버튼이 화면에서 빠져, mutate 에 넘긴 onSuccess 는 불리지 않는다

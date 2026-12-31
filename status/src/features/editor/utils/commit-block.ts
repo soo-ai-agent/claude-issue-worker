@@ -1,6 +1,6 @@
-import type { Label } from "@/types/github/label";
+import type { Label } from "@/types/github";
 import { EngineLabel } from "@/config/engine";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 
 export interface CommitBlock {
   reason: string;

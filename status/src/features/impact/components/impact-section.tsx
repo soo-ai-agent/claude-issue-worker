@@ -8,16 +8,11 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { HopTable } from "@/features/impact/components/hop-table";
-import type { Impact } from "@/features/impact/types/impact";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactFile } from "@/features/impact/types/impact-file";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
-import type { ImpactUnresolved } from "@/features/impact/types/impact-unresolved";
+import { type Impact, ImpactCoverage, type ImpactGroup, type ImpactFile, type ImpactUnresolved } from "@/features/impact/types";
 import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
 import { getTestFile, testQueryKeys } from "@/lib/github/tests";
 import styles from "./impact-section.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 const OPEN_FILE_LIMIT: number = 30;
 
@@ -65,11 +60,10 @@ function ImpactView({ impact, headSha, isOpen }: ImpactViewProps): JSX.Element {
     <div className={styles.stack}>
       <p className={styles.summary}>
         <span>
-          고친 파일 <span className={baseStyles.data}>{impact.changed}</span>개 중 <span className={baseStyles.data}>{impact.tracked}</span>개 추적 → 영향{" "}
-          <span className={baseStyles.data}>{impact.total}</span>개
+          고친 파일 <span className="data">{impact.changed}</span>개 중 <span className="data">{impact.tracked}</span>개 추적 → 영향 <span className="data">{impact.total}</span>개
           {impact.total > 0 ? (
             <>
-              {" · "}그중 테스트 <span className={baseStyles.data}>{impact.tests}</span>개 · <span className={baseStyles.data}>{impact.hops.length}</span>
+              {" · "}그중 테스트 <span className="data">{impact.tests}</span>개 · <span className="data">{impact.hops.length}</span>
               단계
             </>
           ) : (
@@ -80,7 +74,7 @@ function ImpactView({ impact, headSha, isOpen }: ImpactViewProps): JSX.Element {
       </p>
       {impact.sha !== headSha ? (
         <p className={styles.notice}>
-          이전 커밋 <code className={baseStyles.data}>{impact.sha.slice(0, 7)}</code> 기준이에요.
+          이전 커밋 <code className="data">{impact.sha.slice(0, 7)}</code> 기준이에요.
           {isOpen && " 테스터가 다시 돌면 새로 계산돼요."}
         </p>
       ) : (
@@ -100,7 +94,7 @@ function MissingReasons({ impact }: { impact: Impact }): JSX.Element {
         <ul className={styles.reasons}>
           {impact.reasons.map(
             (reason: string, index: number): JSX.Element => (
-              <li key={index} className={baseStyles.data}>
+              <li key={index} className="data">
                 {reason}
               </li>
             ),
@@ -132,7 +126,7 @@ function UnresolvedImports({ impact }: { impact: Impact }): JSX.Element {
       </ul>
       {hiddenCount > 0 ? (
         <p className={styles.rest}>
-          나머지 <span className={baseStyles.data}>{hiddenCount}</span>
+          나머지 <span className="data">{hiddenCount}</span>
           건은 싣지 않았어요.
         </p>
       ) : (
@@ -148,7 +142,7 @@ function ImpactFiles({ impact }: { impact: Impact }): JSX.Element {
     <>
       {isListCut ? (
         <p className={styles.notice}>
-          영향 받는 파일 <span className={baseStyles.data}>{impact.total}</span>개 중 일부만 보여요. 숫자는 전체 기준이에요.
+          영향 받는 파일 <span className="data">{impact.total}</span>개 중 일부만 보여요. 숫자는 전체 기준이에요.
         </p>
       ) : (
         <></>
@@ -170,12 +164,12 @@ function HopFiles({ group, isOpen }: { group: ImpactGroup; isOpen: boolean }): J
   return (
     <details className={styles.fold} open={isOpen}>
       <summary>
-        <span className={baseStyles.data}>{hop.hop}</span>
-        단계 · 파일 <span className={baseStyles.data}>{hop.files}</span>개
+        <span className="data">{hop.hop}</span>
+        단계 · 파일 <span className="data">{hop.files}</span>개
         {files.length < hop.files ? (
           <>
             {" "}
-            중 <span className={baseStyles.data}>{files.length}</span>개 표시
+            중 <span className="data">{files.length}</span>개 표시
           </>
         ) : (
           <></>

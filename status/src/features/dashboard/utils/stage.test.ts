@@ -2,15 +2,8 @@ import { expect, test } from "vitest";
 
 import { makeIssueCards, getPersonTodoCandidates, getPullRequestsWithoutCard, getIssueStage, makeStageSentence } from "./stage";
 import { findUnfinishedRun, isRunOfIssue } from "./issue-runs";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { type IssueCard, PersonCause, Stage, Progress, type StageState } from "@/features/dashboard/types";
+import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
   return {

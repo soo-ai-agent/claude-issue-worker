@@ -1,24 +1,24 @@
 import type { JSX } from "react";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { SkillsUnavailableView } from "@/features/skills/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SKILLS_LIST_PATH } from "@/config/paths";
+import { skillPullsOptions } from "@/features/skills/api/shared-skills";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import type { PullRequest } from "@/types/github/pull-request";
-import { StatusTone } from "@/types/status-tone";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetSkillPulls } from "@/features/skills/hooks/use-get-skill-pulls";
+import type { PullRequest } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export function SkillPullsRoute(): JSX.Element {
   const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
   const repo: string = connected.status === "success" ? connected.repo : "";
-  const pullsQuery: UseQueryResult<PullRequest[], Error> = useGetSkillPulls(repo);
+  const pullsQuery: UseQueryResult<PullRequest[], Error> = useQuery(skillPullsOptions(repo));
 
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
@@ -31,7 +31,17 @@ export function SkillPullsRoute(): JSX.Element {
   }
   const pulls: PullRequest[] = pullsQuery.data;
   if (pulls.length === 0) {
-    return <EmptyState title="검토 중인 스킬 PR 이 없어요." description="스킬을 만들거나 고치면 여기에 모여요." action={<ButtonLink to={SKILLS_LIST_PATH}>스킬 목록 보기</ButtonLink>} />;
+    return (
+      <EmptyState
+        title="검토 중인 스킬 PR 이 없어요."
+        description="스킬을 만들거나 고치면 여기에 모여요."
+        action={
+          <Link className="button" to={SKILLS_LIST_PATH}>
+            스킬 목록 보기
+          </Link>
+        }
+      />
+    );
   }
   return (
     <div className={styles.groupBox}>

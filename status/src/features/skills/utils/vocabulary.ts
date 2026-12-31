@@ -1,9 +1,7 @@
 // 모양 규칙은 스킬 저장소의 README 「용어집」과 같아야 한다
 import { parse } from "yaml";
 
-import type { DetectRule } from "@/features/skills/types/detect-rule";
-import type { Term } from "@/features/skills/types/term";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import type { DetectRule, Term, Vocabulary } from "@/features/skills/types";
 import { FRONTMATTER } from "@/utils/frontmatter";
 
 export interface ParsedVocabulary {

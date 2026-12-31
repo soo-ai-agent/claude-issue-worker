@@ -11,10 +11,7 @@ import { makeTrendPoints } from "@/features/eval/utils/history";
 import { getResultPath } from "@/features/eval/utils/source";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./eval-board.module.css";
-import type { Criterion } from "@/features/eval/types/criterion";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { Criterion, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
 
 interface CompareTrendTabProps {
   skill: string;

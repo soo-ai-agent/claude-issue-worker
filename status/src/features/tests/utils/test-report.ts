@@ -1,4 +1,4 @@
-import type { FailedTest } from "@/features/tests/types/failed-test";
+import type { FailedTest } from "@/features/tests/types";
 
 export interface TestStep {
   name: string;

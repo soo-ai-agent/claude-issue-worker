@@ -1,4 +1,4 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -11,17 +11,14 @@ import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hook
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { filterSkills, groupSkills } from "@/features/skills/utils/shared-skills";
 import { shortenRef } from "@/features/skills/utils/skill-source";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import { type Skill } from "@/lib/github/setup";
-import { StatusTone } from "@/types/status-tone";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetLocalSkills } from "@/hooks/use-get-local-skills";
+import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
+import { localSkillsOptions, type Skill } from "@/lib/github/setup";
+import { StatusTone } from "@/types/shared";
 
 export function SkillListRoute(): JSX.Element {
   const { values }: SkillsConnection = useSkillsConnection();
   const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
-  const localQuery: UseQueryResult<Skill[], Error> = useGetLocalSkills(values.CLAUDE_ADD_DIRS ?? "");
+  const localQuery: UseQueryResult<Skill[], Error> = useQuery(localSkillsOptions(values.CLAUDE_ADD_DIRS ?? ""));
   const [filter, setFilter] = useState<string>("");
 
   if (connected.status !== "success") {
@@ -37,11 +34,11 @@ export function SkillListRoute(): JSX.Element {
     <>
       <div className={styles.toolbar}>
         <span className={styles.meta}>
-          <code className={baseStyles.data}>{repo}</code> 의 커밋{" "}
-          <code className={baseStyles.data} title={readRef}>
+          <code className="data">{repo}</code> 의 커밋{" "}
+          <code className="data" title={readRef}>
             {shortenRef(readRef)}
           </code>{" "}
-          기준 · 스킬 <span className={baseStyles.data}>{skills.length}개</span>
+          기준 · 스킬 <span className="data">{skills.length}개</span>
         </span>
         {!canWrite ? <span className={styles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span> : <></>}
       </div>
@@ -82,7 +79,7 @@ function SkillGroup({ group, skills, localNames, isOpen }: SkillGroupProps): JSX
   return (
     <details className={styles.groupBox} open={isOpen}>
       <summary className={styles.groupTitle}>
-        <span className={baseStyles.data}>{group}</span>
+        <span className="data">{group}</span>
         <span className={styles.count}>{skills.length}개</span>
       </summary>
       <ul className={styles.rows}>

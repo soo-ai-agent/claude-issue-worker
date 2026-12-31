@@ -1,6 +1,5 @@
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import { type UseQueryResult } from "@tanstack/react-query";
+import type { Thread, Turn } from "@/types/shared";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
 import { Link } from "react-router";
 
@@ -11,18 +10,17 @@ import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
+import type { DraftTurnRow } from "@/features/dashboard/types";
 import { DRAFT_STATE_TEXT, DraftFilter, filterDrafts, makeDraftSummaries, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import type { PromptOptions } from "@/features/prompt/types/prompt-options";
-import { AgentPart } from "@/features/skills/types/agent-part";
+import type { PromptOptions } from "@/features/prompt/types";
+import { AgentPart } from "@/features/skills/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { workspaceRunsOptions } from "@/lib/github/workspace";
+import type { WorkflowRun } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetWorkspaceRuns } from "@/hooks/use-get-workspace-runs";
 
 const NEAR_BOTTOM_PX: number = 80;
 const RECENT_DRAFT_COUNT: number = 5;
@@ -152,7 +150,7 @@ interface PastDraftsProps {
 
 function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Element {
   const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
-  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useGetWorkspaceRuns();
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
   if (threadsQuery.isLoadingError) {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
@@ -177,8 +175,8 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Ele
               <Button className={styles.pastOpen} onClick={(): void => onOpenThread(draft.id)}>
                 <strong>{draft.label}</strong>
                 <span>
-                  {DRAFT_STATE_TEXT[draft.state]} · <span className={baseStyles.dataMuted}>{draft.turnCount}</span>번 주고받음 ·{" "}
-                  <time className={baseStyles.dataMuted} dateTime={draft.lastAt} title={getFullTimeText(draft.lastAt)}>
+                  {DRAFT_STATE_TEXT[draft.state]} · <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
+                  <time className="data-muted" dateTime={draft.lastAt} title={getFullTimeText(draft.lastAt)}>
                     {getShortTimeText(draft.lastAt)}
                   </time>
                 </span>

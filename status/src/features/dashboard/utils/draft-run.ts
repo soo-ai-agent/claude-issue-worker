@@ -1,9 +1,7 @@
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { STUCK_TURN_MS, WAIT_AFTER_FINISH_MS } from "@/config/refresh-interval";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github";
+import { type Thread, type Turn, TurnState } from "@/types/shared";
 
 export function findUnfinishedDraftRun(runs: readonly WorkflowRun[], threadId: string): WorkflowRun | null {
   const draftRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => isRunOfDraft(run, threadId));

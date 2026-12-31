@@ -1,6 +1,5 @@
 import { EngineLabel } from "@/config/engine";
-import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
+import type { Issue, Label } from "@/types/github";
 
 export function hasLabel(issue: Issue, name: EngineLabel): boolean {
   return issue.labels.some((label: Label): boolean => label.name === name);

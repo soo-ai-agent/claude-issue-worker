@@ -4,12 +4,9 @@ import { expect, test } from "vitest";
 
 import { findGuideWithReason } from "./person";
 import { findPersonReason, findStopReason } from "./person-why";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import type { Comment } from "@/types/github/comment";
-import type { PersonComments } from "@/types/person-comments";
+import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
+import type { Comment } from "@/types/github";
+import type { PersonComments } from "@/types/shared";
 
 function onIssue(comments: Comment[]): PersonComments {
   return { comments, pullRequestComments: [] };

@@ -1,9 +1,7 @@
 import { ApiError, getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import type { Commit } from "@/types/github/commit";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
+import type { Commit, PullRequest } from "@/types/github";
+import type { ChangedFile, CodeTree } from "@/types/shared";
 
 interface Comparison {
   commits: Commit[];

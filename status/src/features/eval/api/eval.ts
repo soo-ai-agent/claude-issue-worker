@@ -1,5 +1,4 @@
-import type { ContentEntry } from "@/types/github/content-entry";
-import type { Repository } from "@/types/github/repository";
+import type { ContentEntry, Repository } from "@/types/github";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { removeRepeatedCommits } from "@/features/eval/utils/history";
@@ -8,10 +7,7 @@ import { api } from "@/lib/api-client";
 import { getOrNull } from "@/lib/api-error";
 import { getFolderEntries, getRawText } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import type { EvalCase } from "@/features/eval/types/eval-case";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { EvalCase, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
 
 export const EVAL_BRANCH: string = "claude-eval";
 const DEFAULT_MARGIN: number = 0.1;

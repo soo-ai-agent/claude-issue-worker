@@ -10,7 +10,6 @@ import styles from "@/features/settings/components/settings.module.css";
 import { checkBundle } from "@/features/settings/utils/bundle-check";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { type Bundle, getBundle, saveBundle, installCheckOptions, mcpServersOptions } from "@/lib/github/setup";
-import baseStyles from "@/components/ui/base.module.css";
 
 export function BundleCard(): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
@@ -72,9 +71,9 @@ export function BundleCard(): JSX.Element {
         <Button disabled={exporting.isPending} onClick={(): void => exporting.mutate(undefined, { onSuccess: download })}>
           설정 내려받기
         </Button>
-        <label className={baseStyles.button} data-button="">
+        <label className="button">
           파일에서 가져오기
-          <input className={baseStyles.srOnly} type="file" accept="application/json" onChange={pickFile} />
+          <input className="sr-only" type="file" accept="application/json" onChange={pickFile} />
         </label>
         <span role="status" className={styles.done}>
           {importing.isSuccess && getImportedText(importing.data)}
@@ -99,7 +98,7 @@ export function BundleCard(): JSX.Element {
           onClose={closeConfirm}
         >
           <p>
-            <span className={baseStyles.data}>{pickedBundle.repository}</span> 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.
+            <span className="data">{pickedBundle.repository}</span> 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.
           </p>
         </ConfirmDialog>
       ) : (

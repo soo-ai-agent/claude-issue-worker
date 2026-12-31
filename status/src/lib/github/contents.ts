@@ -2,8 +2,7 @@ import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
 import { readBase64Text, makeBase64Text } from "@/utils/base64";
-import type { ContentEntry } from "@/types/github/content-entry";
-import type { FileContent } from "@/types/github/file-content";
+import type { ContentEntry, FileContent } from "@/types/github";
 
 export interface TextFile {
   text: string;

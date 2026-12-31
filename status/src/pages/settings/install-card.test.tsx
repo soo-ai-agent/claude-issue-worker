@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { type InstallCheck, installCheckOptions } from "@/lib/github/setup";
 import { InstallCard } from "@/pages/settings/install-card";
-import type { Workflow } from "@/types/github/workflow";
+import type { Workflow } from "@/types/github";
 
 function makeWorkflow(file: string, state: string): Workflow {
   return { id: 1, name: file, path: `.github/workflows/${file}`, state } as Workflow;

@@ -6,12 +6,7 @@ import { ChangedCells, FailedGraders } from "@/features/eval/components/case-rea
 import { getColumnLabel, makeCellDetailText, makeCellTitle } from "@/features/eval/utils/cell";
 import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import baseStyles from "@/components/ui/base.module.css";
+import { type CaseDiff, CellChange, ColumnKind, MetricUnit, type MatrixCell } from "@/features/eval/types";
 
 interface CaseDrawerProps {
   diff: CaseDiff;
@@ -153,7 +148,7 @@ function CellList({ title, diff, kind }: CellListProps): JSX.Element {
               <span className={styles.cellValues}>
                 {cell.baseline === null ? "-" : makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns)}
                 <span aria-hidden="true"> → </span>
-                <span className={baseStyles.srOnly}>에서 </span>
+                <span className="sr-only">에서 </span>
                 <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
               </span>
             </li>

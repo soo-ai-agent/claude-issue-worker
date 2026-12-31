@@ -2,13 +2,9 @@ import type { NowLine } from "@/features/dashboard/utils/now";
 import { expect, test } from "vitest";
 
 import { makeAgoText, makeNowLine } from "./now";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
+import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import type { Issue } from "@/types/github/issue";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Issue, WorkflowRun } from "@/types/github";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

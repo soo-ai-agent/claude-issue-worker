@@ -1,12 +1,11 @@
-import type { Repository } from "@/types/github/repository";
+import type { Repository } from "@/types/github";
 import { queryOptions } from "@tanstack/react-query";
 
 import { getTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
 import { getSkillFile, getTreeFiles, type TreeFile } from "@/features/skills/api/shared-skills";
 import { getFileName } from "@/features/skills/utils/ontology";
-import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
+import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
 
 const BUILD_FILES: string[] = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml"];
 // ponytail: 파일마다 요청이 하나씩 가서 몇 개만 읽으므로, 큰 모노레포의 깊은 모듈은 놓칠 수 있다

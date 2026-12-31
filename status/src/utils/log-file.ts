@@ -1,6 +1,5 @@
 import { RoleKey } from "@/config/engine";
-import type { LogFile } from "@/types/log-file";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { LogFile, TreeEntry } from "@/types/shared";
 
 // 예: logs/work/100-1.log 는 일꾼의 100번 실행, 첫 번째 시도다
 const LOG_PATH: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;

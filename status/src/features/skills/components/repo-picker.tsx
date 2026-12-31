@@ -1,19 +1,16 @@
-import { type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState, type ChangeEvent, type JSX, type RefObject } from "react";
 import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { TOKEN_PATH } from "@/config/paths";
+import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
 import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import { cleanSearchTerm, filterCandidates, readRepoName, shouldSearchMore, sortCandidates } from "@/features/skills/utils/skill-source";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetRepoSearch } from "@/features/skills/hooks/use-get-repo-search";
-import { useGetRepoCandidates } from "@/features/skills/hooks/use-get-repo-candidates";
+import type { RankedCandidate, RepoCandidate } from "@/features/skills/types";
 
 const OWNER: string = REPOSITORY.split("/")[0];
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다
@@ -27,7 +24,7 @@ interface RepoPickerProps {
 
 export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX.Element {
   const [term, setTerm] = useState<string>("");
-  const listQuery: UseQueryResult<RepoCandidate[], Error> = useGetRepoCandidates(OWNER);
+  const listQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoCandidatesOptions(OWNER));
   const listed: RepoCandidate[] = listQuery.data ?? [];
 
   const listedCount: number = filterCandidates(listed, term).length;
@@ -39,7 +36,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     return (): void => window.clearTimeout(timer);
   }, [searchTerm]);
   const isTypingDone: boolean = delayedTerm !== "" && delayedTerm === searchTerm;
-  const searchQuery: UseQueryResult<RepoCandidate[], Error> = useGetRepoSearch(OWNER, delayedTerm, isTypingDone);
+  const searchQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
   const searched: RepoCandidate[] = searchTerm === "" ? [] : (searchQuery.data ?? []);
   const isSearchFailed: boolean = searchTerm !== "" && searchQuery.isLoadingError;
   const isSearching: boolean = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
@@ -150,7 +147,7 @@ function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps
   return (
     <Button ref={buttonRef} className={styles.repoRow} onClick={(): void => onPick(fullName)} onKeyDown={onKeyDown}>
       <span className={styles.repoName}>
-        <span className={baseStyles.data}>{fullName}</span>
+        <span className="data">{fullName}</span>
         {isConnected ? <span className={styles.tag}>지금 연결됨</span> : <></>}
         {isLikelySkillRepo && !isConnected ? <span className={styles.tag}>스킬 저장소로 보여요</span> : <></>}
       </span>
@@ -160,7 +157,7 @@ function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps
           <>
             {" "}
             · 마지막으로 고친 때{" "}
-            <time className={baseStyles.data} dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
+            <time className="data" dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
               {getShortTimeText(updatedAt)}
             </time>
           </>

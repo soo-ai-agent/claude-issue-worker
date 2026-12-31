@@ -1,4 +1,4 @@
-import type { Impact } from "@/features/impact/types/impact";
+import type { Impact } from "@/features/impact/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";

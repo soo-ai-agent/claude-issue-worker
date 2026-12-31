@@ -4,13 +4,7 @@ import { expect, test } from "vitest";
 
 import { buildOntology } from "./ontology";
 import { parseVocabulary, readAppliesTo } from "./vocabulary";
-import { MatchReason } from "@/features/skills/types/match-reason";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
-import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
-import type { SharedSkill as OntologySkill } from "@/features/skills/types/shared-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { TermMatch } from "@/features/skills/types/term-match";
+import { MatchReason, type ProjectSignals, type SharedSkill as OntologySkill, type TermMatch, type RecommendedSkill, type SkillNode, type Term } from "@/features/skills/types";
 
 const VOCABULARY: string = `
 version: 1

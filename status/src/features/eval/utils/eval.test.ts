@@ -1,8 +1,8 @@
-import type { NewIssue } from "@/types/new-issue";
+import type { NewIssue } from "@/types/shared";
 import { expect, test } from "vitest";
 
 import { getDeltaSign, makeChangeText, makeDeltaText, makeFixIssue, makePercentText, makeValueText } from "./eval";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
+import { MetricUnit } from "@/features/eval/types";
 
 test("점수와 변화를 %, %p 로 적는다", (): void => {
   expect(makePercentText(0.934)).toBe("93%");

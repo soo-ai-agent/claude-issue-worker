@@ -3,7 +3,6 @@ import { type Ref, useEffect, useRef, type JSX, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
 import styles from "./files.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface TabBarProps extends OpenTabsProps {
   isListFolded: boolean;
@@ -114,7 +113,7 @@ function OpenTab({ path, isSelected, hasDraft, canClose, itemRef, buttonRef, onS
   return (
     <li ref={itemRef} data-current={isSelected ? "" : undefined}>
       <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected ? "true" : undefined} onClick={onSelect}>
-        <span className={baseStyles.data}>{fileName}</span>
+        <span className="data">{fileName}</span>
         {hasDraft ? <span className={styles.editing}>고치는 중</span> : <></>}
       </Button>
       {canClose ? (

@@ -1,5 +1,5 @@
 import { getFilesPath } from "@/config/paths";
-import { CodeView } from "@/features/editor/types/code-view";
+import { CodeView } from "@/features/editor/types";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 
 export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {

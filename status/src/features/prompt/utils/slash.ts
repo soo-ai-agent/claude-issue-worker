@@ -1,5 +1,4 @@
-import { CommandName } from "@/features/prompt/types/command-name";
-import type { SlashItem } from "@/features/prompt/types/slash-item";
+import { CommandName, type SlashItem } from "@/features/prompt/types";
 
 const COMMANDS: SlashItem[] = [
   { name: CommandName.MODEL, description: "모델 고르기", command: CommandName.MODEL },

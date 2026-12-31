@@ -2,14 +2,11 @@ import type { JSX } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
-import type { Spread } from "@/features/impact/types/spread";
+import { ImpactCoverage, type ImportGraph, type Spread } from "@/features/impact/types";
 import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { makeSpread } from "@/features/impact/utils/spread";
 import styles from "./file-impact.module.css";
 import sectionStyles from "./impact-section.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface SpreadViewProps {
   graph: ImportGraph;
@@ -30,7 +27,7 @@ export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownP
       {paths.length > 1 ? (
         <details className={sectionStyles.fold}>
           <summary>
-            가운데에 둔 파일 <span className={baseStyles.data}>{paths.length}</span>개
+            가운데에 둔 파일 <span className="data">{paths.length}</span>개
           </summary>
           <ul className={sectionStyles.paths}>
             {paths.map(
@@ -95,11 +92,11 @@ function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps)
   return (
     <p className={sectionStyles.summary}>
       <span>
-        영향 받는 파일 <span className={baseStyles.data}>{spread.total}</span>개
+        영향 받는 파일 <span className="data">{spread.total}</span>개
         {spread.total > 0 ? (
           <>
             {" "}
-            · 그중 테스트 <span className={baseStyles.data}>{spread.tests}</span>개 · 가장 먼 것 <span className={baseStyles.data}>{spread.hops.length}</span>단계
+            · 그중 테스트 <span className="data">{spread.tests}</span>개 · 가장 먼 것 <span className="data">{spread.hops.length}</span>단계
           </>
         ) : (
           <></>
@@ -120,14 +117,14 @@ function OldTableNotice({ tableSha, codeRef, borrowedPr }: OldTableNoticeProps):
   if (borrowedPr !== null) {
     return (
       <p className={sectionStyles.notice}>
-        PR <span className={baseStyles.data}>#{borrowedPr}</span> 을 검사할 때 만든 표라 지금 코드와 다를 수 있어요.
+        PR <span className="data">#{borrowedPr}</span> 을 검사할 때 만든 표라 지금 코드와 다를 수 있어요.
       </p>
     );
   }
   if (tableSha !== codeRef) {
     return (
       <p className={sectionStyles.notice}>
-        커밋 <code className={baseStyles.data}>{tableSha.slice(0, 7)}</code> 때 만든 표라 지금 코드와 다를 수 있어요. 테스터가 다시 돌면 새로 만들어요.
+        커밋 <code className="data">{tableSha.slice(0, 7)}</code> 때 만든 표라 지금 코드와 다를 수 있어요. 테스터가 다시 돌면 새로 만들어요.
       </p>
     );
   }

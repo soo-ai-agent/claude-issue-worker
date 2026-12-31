@@ -1,5 +1,5 @@
 // 엔진이 코멘트 첫머리에 쓰는 글자와 같아야 한다
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 export enum CommentStart {
   PLAN = "📝",

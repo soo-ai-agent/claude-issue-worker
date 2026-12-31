@@ -1,8 +1,6 @@
 import { CLAUDE_MODELS } from "@/config/claude";
 import type { AutomationPart } from "@/config/paths";
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import type { SettingOption } from "@/features/settings/types/setting-option";
+import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
 export interface AutomationGroup {

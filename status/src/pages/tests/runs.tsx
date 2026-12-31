@@ -1,6 +1,6 @@
-import type { Board } from "@/types/board";
-import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import type { Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -18,8 +18,7 @@ import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestRow } from "@/features/tests/types/test-row";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
+import { type TestRow, TestVerdict } from "@/features/tests/types";
 import { getRunName, makeDurationText, makeVerdictNote, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
@@ -27,12 +26,10 @@ import { cancelRun, rerunRun } from "@/lib/github/run";
 import { testRunsOptions } from "@/lib/github/tests";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetBoard } from "@/hooks/use-get-board";
 
 export function TestRunsRoute(): JSX.Element {
   const tests = useTestRows();
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const queryClient: QueryClient = useQueryClient();
   const [rerunId, setRerunId] = useState<number>();
   const [cancelId, setCancelId] = useState<number>();
@@ -72,7 +69,7 @@ export function TestRunsRoute(): JSX.Element {
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       {rerun.isSuccess ? (
         <p role="status">
-          <span className={baseStyles.data}>{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표의 「실행」이 바뀌어요.
+          <span className="data">{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표의 「실행」이 바뀌어요.
         </p>
       ) : (
         <></>
@@ -89,7 +86,7 @@ export function TestRunsRoute(): JSX.Element {
               <th scope="col">시작</th>
               <th scope="col">걸린 시간</th>
               <th scope="col">
-                <span className={baseStyles.srOnly}>동작</span>
+                <span className="sr-only">동작</span>
               </th>
             </tr>
           </thead>
@@ -185,7 +182,7 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps): JSX
       <td>
         <div className={tableStyles.actions}>
           <a href={run.html_url} target="_blank" rel="noopener noreferrer">
-            GitHub 에서 보기<span className={baseStyles.srOnly}> (새 탭)</span>
+            GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
           {status.isFinished ? (
             <Button disabled={isChanging} onClick={(): void => onRerun(run.id)}>

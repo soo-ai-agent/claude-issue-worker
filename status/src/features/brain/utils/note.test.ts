@@ -2,8 +2,7 @@ import { expect, test } from "vitest";
 
 import { parseNote, splitWikilinks } from "./note";
 import { parseCallout } from "./note-html";
-import { CalloutTone } from "@/features/brain/types/callout-tone";
-import { LinkPartKind } from "@/features/brain/types/link-part-kind";
+import { CalloutTone, LinkPartKind } from "@/features/brain/types";
 
 const TEXT: string = [
   "---",

@@ -1,11 +1,11 @@
 import type { ParsedLog } from "@/features/logs/utils/logs";
-import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogLine } from "@/features/logs/types";
 import { expect, test } from "vitest";
 
 import { RoleKey } from "@/config/engine";
 
 import { filterLines, makeLatestLogMap, makeLogLines, parseLog, parseRunKey, parseTarget, readRunId, makeSizeText } from "./logs";
-import type { LogFile } from "@/types/log-file";
+import type { LogFile } from "@/types/shared";
 
 test("실행 id 마다 가장 나중 시도의 로그를 고른다", (): void => {
   const files: LogFile[] = [

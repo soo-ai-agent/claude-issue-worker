@@ -1,5 +1,5 @@
 import { EdgeKind, NodeKind, type OntologyGraphData, type OntologyGraphEdge, type OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
-import type { Point } from "@/types/point";
+import type { Point } from "@/types/shared";
 
 export const TERM_RADIUS: number = 9;
 export const SKILL_RADIUS: number = 4;

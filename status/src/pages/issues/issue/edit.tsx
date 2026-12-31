@@ -13,10 +13,9 @@ import noteStyles from "@/features/dashboard/components/issue/issue-edit.module.
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
-import type { Issue } from "@/types/github/issue";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Issue } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { hasLabel } from "@/utils/claude-label";
-import { ButtonLink } from "@/components/ui/button-link";
 
 export function IssueEditRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -120,9 +119,9 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
         </div>
         {update.isError ? <QueryErrorNotice error={update.error} /> : <></>}
         <div className={styles.actions}>
-          <ButtonLink to={getIssuePath(issue.number, "body")} onClick={removeEditDraft}>
+          <Link className="button" to={getIssuePath(issue.number, "body")} onClick={removeEditDraft}>
             취소
-          </ButtonLink>
+          </Link>
           <Button type="submit" data-variant="primary" disabled={update.isPending}>
             {update.isPending ? "저장 중…" : "저장"}
           </Button>

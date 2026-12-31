@@ -4,13 +4,9 @@ import { expect, test } from "vitest";
 
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonGuideWithReason, findGuideWithReason } from "@/features/dashboard/utils/person";
-import type { Comment } from "@/types/github/comment";
-import type { Issue } from "@/types/github/issue";
+import type { Comment, Issue } from "@/types/github";
 
 const HALTED: StageState = {
   progress: Progress.NEEDS_PERSON,

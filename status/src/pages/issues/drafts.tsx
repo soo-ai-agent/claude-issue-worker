@@ -1,6 +1,6 @@
-import type { Thread } from "@/types/thread";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import type { Thread } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -15,8 +15,7 @@ import styles from "@/features/dashboard/components/drafts/draft-list.module.css
 import { DraftTable } from "@/features/dashboard/components/drafts/draft-table";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { DraftFilter, type DraftSummary, canRemoveDraft, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
-import { deleteThread, threadsOptions } from "@/lib/github/workspace";
-import { useGetWorkspaceRuns } from "@/hooks/use-get-workspace-runs";
+import { deleteThread, threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
 const FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.OPEN]: "아직 안 맡김",
@@ -33,7 +32,7 @@ const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
 export function DraftsRoute(): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
   const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
-  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useGetWorkspaceRuns();
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);

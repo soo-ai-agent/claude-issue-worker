@@ -1,6 +1,6 @@
-import type { Board } from "@/types/board";
-import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import type { Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -19,15 +19,13 @@ import { getPullUrl } from "@/features/logs/utils/log-target";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestRow } from "@/features/tests/types/test-row";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
+import { type TestRow, TestVerdict } from "@/features/tests/types";
 import { countVerdicts, getRunName, makeDurationText, makeVerdictNote, VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
+import { boardOptions } from "@/lib/github/board";
+import { jobUrlOptions } from "@/lib/github/issue";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetBoard } from "@/hooks/use-get-board";
-import { useGetJobUrl } from "@/hooks/use-get-job-url";
 
 export function TestsOverviewRoute(): JSX.Element {
   const tests = useTestRows();
@@ -81,7 +79,7 @@ function Headline({ running, lastFinished }: HeadlineProps): JSX.Element {
   if (running !== undefined) {
     return (
       <p className={styles.headline}>
-        지금 <span className={baseStyles.data}>{getRunName(running)}</span> 을 테스트하는 중이에요.
+        지금 <span className="data">{getRunName(running)}</span> 을 테스트하는 중이에요.
       </p>
     );
   }
@@ -92,9 +90,9 @@ function Headline({ running, lastFinished }: HeadlineProps): JSX.Element {
   const hasReport: boolean = pr !== null && verdict !== TestVerdict.NONE;
   return (
     <p className={styles.headline}>
-      마지막 테스트 <span className={baseStyles.data}>{getRunName(lastFinished)}</span>
+      마지막 테스트 <span className="data">{getRunName(lastFinished)}</span>
       <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-      <time className={baseStyles.dataMuted} dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
+      <time className="data-muted" dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
         {getShortTimeText(run.run_started_at)}
       </time>
       <span>— {makeVerdictNote(lastFinished)}.</span>
@@ -119,7 +117,7 @@ function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }): JSX.Eleme
       title="판정 모음"
       description={
         <>
-          최근 끝난 실행 <span className={baseStyles.data}>{finishedRows.length}</span>번
+          최근 끝난 실행 <span className="data">{finishedRows.length}</span>번
         </>
       }
       card={false}
@@ -149,8 +147,8 @@ function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
   const { run, pr }: TestRow = row;
   const status: RunStatus = getRunStatus(run);
   const isStarted: boolean = run.status === "in_progress";
-  const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(isStarted ? run.id : null);
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isStarted ? run.id : null));
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const issue: number | null = pr === null ? null : findIssueOfPull(pr);
   const logUrl: string = isStarted ? (jobUrlQuery.data ?? getRunUrl(run.id)) : run.html_url;
@@ -159,7 +157,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
     <li className={styles.runningLine}>
       <StatusBadge tone={status.tone} label={status.label} />
       {pr === null ? (
-        <span className={baseStyles.data}>{run.display_title}</span>
+        <span className="data">{run.display_title}</span>
       ) : (
         <a href={getPullUrl(pr)} target="_blank" rel="noopener noreferrer">
           PR #{pr}
@@ -167,7 +165,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
       )}
       {issue !== null ? <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link> : <></>}
       <span className={styles.muted}>
-        <span className={baseStyles.dataMuted}>{makeDurationText(run, now)}</span>째
+        <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>
       <a href={logUrl} target="_blank" rel="noopener noreferrer">
         GitHub 에서 실시간 로그 보기(새 탭)

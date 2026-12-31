@@ -3,7 +3,7 @@ import { type PointerEvent, type ReactNode, useEffect, useRef, useState, type JS
 import { Button } from "@/components/ui/button";
 import { VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
-import type { Point } from "@/types/point";
+import type { Point } from "@/types/shared";
 
 const MIN_SCALE: number = 0.4;
 const MAX_SCALE: number = 6;

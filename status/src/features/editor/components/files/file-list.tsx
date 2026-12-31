@@ -4,9 +4,8 @@ import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { filterEntriesByPath } from "@/features/editor/utils/file-list";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
 import { buildTree, type TreeNode } from "@/features/editor/utils/file-tree";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { TreeEntry } from "@/types/shared";
 import styles from "./files.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface FileListProps {
   entries: TreeEntry[];
@@ -59,7 +58,7 @@ export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAl
       {changedPaths.size > 0 ? (
         <label className={styles.filter}>
           <input type="checkbox" checked={isOnlyChanged} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onAllFilesShownChange(!event.target.checked)} />
-          바뀐 파일만 보기 <span className={baseStyles.data}>({changedPaths.size}개)</span>
+          바뀐 파일만 보기 <span className="data">({changedPaths.size}개)</span>
         </label>
       ) : (
         <></>

@@ -4,8 +4,8 @@ import { useOutletContext } from "react-router";
 import { Section } from "@/components/ui/section";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import type { Comment } from "@/types/github/comment";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { isPlanComment, isSpecComment } from "@/utils/comment-kind";
 
 export function IssuePlanRoute(): JSX.Element {

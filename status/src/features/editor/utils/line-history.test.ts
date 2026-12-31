@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { readLineHistory } from "@/features/editor/api/line-history";
 import { makeChangeByLine, makeLineStamps, makeToneBySha, type LineStamp } from "@/features/editor/utils/line-history";
-import type { LineChange } from "@/features/editor/types/line-change";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 
 const change = (sha: string, committedAt: string): LineChange => ({
   sha,

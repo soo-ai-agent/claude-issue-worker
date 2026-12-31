@@ -1,9 +1,4 @@
-import type { Impact } from "@/features/impact/types/impact";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactFile } from "@/features/impact/types/impact-file";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import type { ImpactUnresolved } from "@/features/impact/types/impact-unresolved";
+import { type Impact, ImpactCoverage, type ImpactFile, type ImpactGroup, type ImpactHop, type ImpactUnresolved } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
 // 엔진(shared/impact/find.js)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다

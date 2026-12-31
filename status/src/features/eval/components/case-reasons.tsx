@@ -2,11 +2,7 @@ import type { JSX } from "react";
 import { MarkdownView } from "@/components/ui/markdown";
 import { getColumnLabel, makeCellDetailText, makeCellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
+import { type CaseDiff, CellChange, ColumnKind, type EvalGrader, type MatrixCell } from "@/features/eval/types";
 
 export function ChangedCells({ diff }: { diff: CaseDiff }): JSX.Element {
   const changedCells: MatrixCell[] = getChangedCells(diff);

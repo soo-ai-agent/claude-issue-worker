@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 
 import { LogTable } from "./log-table";
 import { RoleKey } from "@/config/engine";
-import type { LogRow } from "@/features/logs/types/log-row";
+import type { LogRow } from "@/features/logs/types";
 
 const ROW: LogRow = {
   key: "work/7-1",

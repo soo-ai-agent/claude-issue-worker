@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { REPOSITORY } from "@/config/dashboard";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryRange } from "@/features/editor/types";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
 

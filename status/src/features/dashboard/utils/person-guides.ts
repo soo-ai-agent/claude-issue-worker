@@ -1,9 +1,8 @@
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { type IssueCard, PersonCause } from "@/features/dashboard/types";
 import { type PersonGuideWithReason, findGuideWithReason, findPersonGuide, isCauseInComments, makeGuideOnly } from "@/features/dashboard/utils/person";
 import { getPersonTodoCandidates, makeStageSentence } from "@/features/dashboard/utils/stage";
-import type { PersonComments } from "@/types/person-comments";
+import type { PersonComments } from "@/types/shared";
 
 export function getCardsNeedingComments(cards: readonly IssueCard[]): IssueCard[] {
   return cards.filter((card: IssueCard): boolean => {

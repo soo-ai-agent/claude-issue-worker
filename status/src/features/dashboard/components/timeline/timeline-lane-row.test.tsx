@@ -4,10 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test } from "vitest";
 
 import { TimelineLaneRow } from "./timeline-lane-row";
-import { Actor } from "@/features/dashboard/types/actor";
-import { Progress } from "@/features/dashboard/types/progress";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import { Actor, Progress, Stage, type TimelineLane } from "@/features/dashboard/types";
 
 const TIME: string = "2026-12-29T12:30:00Z";
 const HOUR_MS: number = 60 * 60 * 1000;

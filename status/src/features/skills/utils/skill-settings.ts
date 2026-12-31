@@ -1,9 +1,6 @@
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import { AgentPart } from "@/features/skills/types/agent-part";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { SkillAction } from "@/features/skills/types/skill-action";
-import type { SkillChange } from "@/features/skills/types/skill-change";
+import { AgentPart, type SharedSkill, SkillAction, type SkillChange } from "@/features/skills/types";
 
 export interface AgentPartInfo {
   setting: string;

@@ -1,5 +1,5 @@
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import type { StageState } from "@/features/dashboard/types";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link, Outlet, useLocation, useParams } from "react-router";
 
@@ -22,29 +22,17 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { findGuideWithReason, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { isNotFound } from "@/lib/error-message";
+import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTodo, NowAndNext } from "@/pages/issues/issue/issue-now";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
-import type { IssueDetail } from "@/types/issue-detail";
-import { PageContainer } from "@/components/layouts/page-container";
-import baseStyles from "@/components/ui/base.module.css";
-import { ButtonLink } from "@/components/ui/button-link";
-import { useGetIssueDetail } from "@/hooks/use-get-issue-detail";
+import type { Issue, Label } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 
 export function IssueLayout(): JSX.Element {
-  return (
-    <PageContainer>
-      <IssueLayoutContent />
-    </PageContainer>
-  );
-}
-
-function IssueLayoutContent(): JSX.Element {
   const issueNumber: number = Number(useParams().issueNumber);
   const { pathname } = useLocation();
   const tab: string = pathname.split("/")[3];
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }
@@ -54,10 +42,14 @@ function IssueLayoutContent(): JSX.Element {
         title="이 이슈를 찾지 못했어요."
         description={
           <>
-            이슈 <span className={baseStyles.data}>#{issueNumber}</span> 가 이 저장소에 없어요.
+            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요.
           </>
         }
-        action={<ButtonLink to={ISSUES_PATH}>이슈 목록으로</ButtonLink>}
+        action={
+          <Link className="button" to={ISSUES_PATH}>
+            이슈 목록으로
+          </Link>
+        }
       />
     );
   }
@@ -101,7 +93,7 @@ function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>
-          <a href={issue.html_url}>#{issue.number}</a> <span className={baseStyles.data}>{issue.title}</span>
+          <a href={issue.html_url}>#{issue.number}</a> <span className="data">{issue.title}</span>
         </h2>
         <div className={`${tableStyles.actions} ${styles.titleActions}`}>
           <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
@@ -187,7 +179,7 @@ function LabelChip({ name }: { name: string }): JSX.Element {
   return (
     <span className={styles.label} title={info.meaning}>
       {name}
-      <span className={baseStyles.srOnly}> {info.meaning}</span>
+      <span className="sr-only"> {info.meaning}</span>
     </span>
   );
 }

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -13,13 +13,11 @@ import styles from "@/features/settings/components/settings.module.css";
 import { addMcpServer, checkMcpServerName, makeMcpServerRows, type McpServerRow, removeMcpServer } from "@/features/settings/utils/mcp-server";
 import { InputError } from "@/lib/api-error";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetMcpServers } from "@/hooks/use-get-mcp-servers";
 
 const SECRETS_URL: string = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
 
 export function SettingsMcpRoute(): JSX.Element {
-  const serversQuery: UseQueryResult<McpServers, Error> = useGetMcpServers();
+  const serversQuery: UseQueryResult<McpServers, Error> = useQuery(mcpServersOptions());
   if (serversQuery.isPending) {
     return <QueryLoading />;
   }
@@ -68,7 +66,7 @@ function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
           <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한
           줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.{" "}
           <a href={SECRETS_URL} target="_blank" rel="noopener noreferrer">
-            GitHub 에서 Secret 넣기<span className={baseStyles.srOnly}> (새 탭)</span>
+            GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
           </a>
         </p>
         {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄워서 따로 감싼다 */}
@@ -109,13 +107,13 @@ function ServerTable({ rows, isSaving, onRemove }: ServerTableProps): JSX.Elemen
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table}>
-        <caption className={baseStyles.srOnly}>.mcp.json 에 등록된 MCP 서버 {rows.length}개</caption>
+        <caption className="sr-only">.mcp.json 에 등록된 MCP 서버 {rows.length}개</caption>
         <thead>
           <tr>
             <th scope="col">이름</th>
             <th scope="col">실행 명령이나 주소</th>
             <th scope="col">
-              <span className={baseStyles.srOnly}>동작</span>
+              <span className="sr-only">동작</span>
             </th>
           </tr>
         </thead>

@@ -1,5 +1,5 @@
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { StatusTone } from "@/types/status-tone";
+import type { WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export interface RunStatus {
   tone: StatusTone;

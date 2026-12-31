@@ -1,22 +1,17 @@
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type SkillFileChange } from "@/features/skills/api/shared-skills";
-import { type SkillsVersions } from "@/features/skills/api/skill-sources";
+import { skillChangesOptions, type SkillFileChange } from "@/features/skills/api/shared-skills";
+import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
-import { VersionKind } from "@/features/skills/types/version-kind";
-import type { VersionTag } from "@/features/skills/types/version-tag";
-import { StatusTone } from "@/types/status-tone";
-import baseStyles from "@/components/ui/base.module.css";
-import { useGetSkillChanges } from "@/features/skills/hooks/use-get-skill-changes";
-import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
+import { type SkillsRepository, VersionKind, type VersionTag } from "@/features/skills/types";
+import { StatusTone } from "@/types/shared";
 
 const PIN_TEXTS = {
   button: "최신 커밋으로 고정하기",
@@ -37,7 +32,7 @@ interface SkillsVersionCardProps {
 
 export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps): JSX.Element {
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
-  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
+  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const { repository, headSha }: SkillsRepository = skillsRepository;
   const defaultBranch: string = repository.default_branch;
@@ -70,13 +65,13 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         <dt>지금 버전</dt>
         <dd title={pinnedRef}>{getVersionText(kind, pinnedRef, defaultBranch)}</dd>
         <dt>
-          <span className={baseStyles.data}>{defaultBranch}</span> 최신
+          <span className="data">{defaultBranch}</span> 최신
         </dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>
       {isFollowingBranch ? (
         <p className={styles.description}>
-          <span className={baseStyles.data}>{pinnedRef}</span> 브랜치가 바뀌면 다음 실행부터 따라가요.
+          <span className="data">{pinnedRef}</span> 브랜치가 바뀌면 다음 실행부터 따라가요.
         </p>
       ) : (
         <div className={styles.row}>
@@ -94,7 +89,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         <ConfirmDialog title={texts.confirmTitle} confirmLabel={texts.confirmLabel} isPending={save.isPending} onClose={closeConfirm} onConfirm={saveLatestVersion}>
           {isFollowingDefault ? <p>지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을 계속 써요.</p> : <ChangeList repo={repo} base={pinnedRef} head={headSha} />}
           <p>
-            CLAUDE_SKILLS_REF 를 <span className={baseStyles.data}>{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.
+            CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.
           </p>
         </ConfirmDialog>
       ) : (
@@ -131,7 +126,7 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
 }
 
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
-  const changesQuery: UseQueryResult<SkillFileChange[], Error> = useGetSkillChanges(repo, base, head);
+  const changesQuery: UseQueryResult<SkillFileChange[], Error> = useQuery(skillChangesOptions(repo, base, head));
   if (changesQuery.isPending) {
     return <p role="status">바뀐 파일을 읽는 중이에요.</p>;
   }

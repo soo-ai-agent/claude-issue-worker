@@ -6,8 +6,8 @@ import { expect, test } from "vitest";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueLayout } from "@/pages/issues/issue/issue-layout";
 import { IssueOverviewRoute } from "@/pages/issues/issue/overview";
-import type { Comment } from "@/types/github/comment";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 
 const NOW: string = new Date().toISOString();
 

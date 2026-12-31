@@ -6,17 +6,14 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause, type StageState } from "@/features/dashboard/types";
 import { findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findGuideWithReason, findPersonGuide, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment, WorkflowRun } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { CommentStart, isRestartOrVerdict, isStopComment } from "@/utils/comment-kind";
-import baseStyles from "@/components/ui/base.module.css";
 
 const CODE_SECTION_START: string = "\n## 바뀐 코드\n";
 
@@ -59,10 +56,10 @@ function NowSection({ detail, comments }: NowSectionProps): JSX.Element {
   }
   return (
     <>
-      <h3 className={baseStyles.srOnly}>지금 하는 일</h3>
+      <h3 className="sr-only">지금 하는 일</h3>
       {openStop !== undefined ? (
         <p className={styles.stop} role="note">
-          <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className={baseStyles.data}>{getFirstLineText(openStop)}</span>{" "}
+          <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className="data">{getFirstLineText(openStop)}</span>{" "}
           <Link to={getIssuePath(detail.issue.number, "activity")}>자세히 보기</Link>
         </p>
       ) : (

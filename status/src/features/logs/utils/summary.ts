@@ -9,8 +9,7 @@ import { makeTesterDoneText, makeTesterSummary } from "@/features/logs/utils/rol
 import { makeWatchDoneText, makeWatchSummary } from "@/features/logs/utils/role-summary/watch";
 import { makeWorkerDoneText, makeWorkerSummary } from "@/features/logs/utils/role-summary/worker";
 import { isPeriodicRole } from "@/features/logs/utils/rows";
-import type { LogHeader } from "@/features/logs/types/log-header";
-import type { LogSummary } from "@/features/logs/types/log-summary";
+import type { LogHeader, LogSummary } from "@/features/logs/types";
 
 export function readLogSummary(text: string, fileRole: RoleKey): LogSummary {
   const { header, lines }: ParsedLog = parseLog(text);

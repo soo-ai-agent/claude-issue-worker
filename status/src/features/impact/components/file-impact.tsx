@@ -1,4 +1,4 @@
-import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { ImportGraph } from "@/features/impact/types";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode, JSX } from "react";
 
@@ -10,7 +10,6 @@ import { SpreadView } from "@/features/impact/components/spread-view";
 import { parseImportGraph } from "@/features/impact/utils/import-graph";
 import { getLatestTestedPr, getTestGraph, testQueryKeys } from "@/lib/github/tests";
 import styles from "./file-impact.module.css";
-import baseStyles from "@/components/ui/base.module.css";
 
 interface FileImpactProps {
   pr: number | null;
@@ -74,7 +73,7 @@ export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, k
           title="저장소가 커서 영향 범위 표를 싣지 못했어요."
           description={
             <>
-              JS/TS 파일이 <span className={baseStyles.data}>{graph.scanned}</span>개예요.
+              JS/TS 파일이 <span className="data">{graph.scanned}</span>개예요.
               {!isBorrowed && " 이 PR 에서 바뀐 파일의 영향 범위는 「PR」 탭에서 볼 수 있어요."}
             </>
           }
@@ -114,7 +113,7 @@ function getNoGraphReason(pr: number | null, isBorrowed: boolean): ReactNode {
   if (isBorrowed) {
     return (
       <>
-        PR <span className={baseStyles.data}>#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고, JS/TS 코드가 없으면 생기지 않아요.
+        PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고, JS/TS 코드가 없으면 생기지 않아요.
       </>
     );
   }
