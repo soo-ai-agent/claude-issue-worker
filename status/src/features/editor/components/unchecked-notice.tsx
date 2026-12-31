@@ -6,6 +6,7 @@ import { RunChecks } from "@/features/editor/components/run-checks";
 import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./commit-panel.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface UncheckedNoticeProps {
   detail: IssueDetail;
@@ -25,15 +26,15 @@ export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow = false, 
         {isMine ? (
           <>
             <strong>
-              커밋 <code className="data">{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.
+              커밋 <code className={baseStyles.data}>{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.
             </strong>{" "}
             아직 테스트와 리뷰를 거치지 않았어요.
             {hasPassedLabel && " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."}
           </>
         ) : (
           <>
-            <strong>리뷰 뒤에 올라온 커밋이 있어요.</strong> 마지막 커밋 <code className="data">{sha.slice(0, 7)}</code> 는 테스트와 리뷰를 거치지 않았어요. 「통과」 표시는 그 커밋이 올라오기 전의
-            결과예요. 병합하기 전에 테스트와 리뷰를 다시 돌려 주세요.
+            <strong>리뷰 뒤에 올라온 커밋이 있어요.</strong> 마지막 커밋 <code className={baseStyles.data}>{sha.slice(0, 7)}</code> 는 테스트와 리뷰를 거치지 않았어요. 「통과」 표시는 그 커밋이
+            올라오기 전의 결과예요. 병합하기 전에 테스트와 리뷰를 다시 돌려 주세요.
           </>
         )}
       </p>

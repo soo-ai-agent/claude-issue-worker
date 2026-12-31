@@ -1,16 +1,18 @@
 import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
 import type { SkillsRepository } from "@/features/skills/types/skills-repository";
-import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createSkillsRepository } from "@/features/skills/api/create-skills-repository";
-import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { VersionPicker } from "@/features/skills/components/version-picker";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
+import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 
 const PRIVATE_NOTICE: string =
   "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 " + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
@@ -27,7 +29,7 @@ interface SkillsRepositoryCheckProps {
 
 export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
+  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useGetSkillsRepository(repo);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
   const creating: UseMutationResult<void, Error, string> = useMutation({
@@ -101,7 +103,7 @@ interface GroupPickerProps {
 }
 
 function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps): JSX.Element {
-  const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useQuery(skillEntriesOptions(repo, gitRef));
+  const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useGetSkillEntries(repo, gitRef);
   if (entriesQuery.isPending) {
     return <></>;
   }
@@ -130,7 +132,7 @@ function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps): JS
         (group: string): JSX.Element => (
           <label key={group}>
             <input type="checkbox" checked={selected.includes(group)} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => changeGroup(group, event.target.checked)} />
-            <span className="data">{group}</span>
+            <span className={baseStyles.data}>{group}</span>
             {!foundGroups.includes(group) ? <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span> : <></>}
           </label>
         ),

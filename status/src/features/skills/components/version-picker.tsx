@@ -1,14 +1,16 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { type KeyboardEvent, type ReactNode, useId, useState, type ChangeEvent, type JSX } from "react";
 
 import { Button } from "@/components/ui/button";
-import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
+import { type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { isRefName } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import styles from "./source-picker.module.css";
 import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 import type { VersionTag } from "@/features/skills/types/version-tag";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 
 const FOLLOW_HINT: string = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT: string = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
@@ -26,7 +28,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const radioName: string = useId();
   const [typed, setTyped] = useState<string>("");
   const [problem, setProblem] = useState<string | null>(null);
-  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
+  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
   const branches: string[] = versionsQuery.data?.branches ?? [];
   const tags: string[] = (versionsQuery.data?.tags ?? []).map((tag: VersionTag): string => tag.name);
   const unusableNames: string[] = [...branches, ...tags].filter((name: string): boolean => !isRefName(name));
@@ -90,7 +92,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
           {foldedChoices.length > 0 ? (
             <>
               {" "}
-              (<span className="data">{foldedChoices.length}개</span>)
+              (<span className={baseStyles.data}>{foldedChoices.length}개</span>)
             </>
           ) : (
             <></>
@@ -104,7 +106,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
         {tagChoices.length > 0 ? <VersionGroup title={`이름 붙인 시점(태그). ${PIN_HINT}`}>{tagChoices.map((choice: VersionChoice): JSX.Element => renderRadio(choice, null))}</VersionGroup> : <></>}
         {unusableNames.length > 0 ? (
           <p className={styles.status}>
-            이름에 한글이나 특수 글자가 든 <span className="data">{unusableNames.length}개</span>는 엔진이 받지 못해 뺐어요.
+            이름에 한글이나 특수 글자가 든 <span className={baseStyles.data}>{unusableNames.length}개</span>는 엔진이 받지 못해 뺐어요.
           </p>
         ) : (
           <></>
@@ -155,7 +157,7 @@ function VersionRadio({ choice, radioName, isChecked, isSaved, hint, onPick }: V
 }
 
 function VersionLabel({ choice, isSaved }: { choice: VersionChoice; isSaved: boolean }): JSX.Element {
-  const name: JSX.Element = <span className="data">{choice.name}</span>;
+  const name: JSX.Element = <span className={baseStyles.data}>{choice.name}</span>;
   const now: "" | "지금: " = isSaved ? "지금: " : "";
   switch (choice.kind) {
     case VersionKind.DEFAULT:

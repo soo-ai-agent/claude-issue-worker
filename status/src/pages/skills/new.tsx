@@ -1,6 +1,5 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,6 +15,7 @@ import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { SkillAction } from "@/features/skills/types/skill-action";
 import type { SkillChange } from "@/features/skills/types/skill-change";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
+import { ButtonLink } from "@/components/ui/button-link";
 
 const DEFAULT_GROUP: string = "common";
 
@@ -36,11 +36,7 @@ export function NewSkillRoute(): JSX.Element {
       <EmptyState
         title="지금 토큰으로는 새 스킬을 올릴 수 없어요."
         description="스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 올릴 수 있어요."
-        action={
-          <Link className="button" to={TOKEN_PATH}>
-            토큰 바꾸기
-          </Link>
-        }
+        action={<ButtonLink to={TOKEN_PATH}>토큰 바꾸기</ButtonLink>}
       />
     );
   }
@@ -106,9 +102,7 @@ export function NewSkillRoute(): JSX.Element {
       <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
       {nameProblem !== null ? <p role="alert">{nameProblem}</p> : <></>}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <Link className="button" to={SKILLS_LIST_PATH}>
-          {saving.isSuccess ? "목록으로 돌아가기" : "취소"}
-        </Link>
+        <ButtonLink to={SKILLS_LIST_PATH}>{saving.isSuccess ? "목록으로 돌아가기" : "취소"}</ButtonLink>
         <Button type="submit" data-variant="primary" disabled={saving.isPending || saving.isSuccess}>
           PR 올리기
         </Button>

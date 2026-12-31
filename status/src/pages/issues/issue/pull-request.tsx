@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,7 +10,6 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
 import { getAutomationSettingsPath, getIssuePath } from "@/config/paths";
-import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
@@ -26,6 +25,7 @@ import type { IssueDetail } from "@/types/issue-detail";
 import { StatusTone } from "@/types/status-tone";
 import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
+import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 
 type Phase = "open" | "merged" | "closed";
 
@@ -176,7 +176,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
 }
 
 function CheckTable({ sha }: { sha: string }): JSX.Element {
-  const checksQuery: UseQueryResult<CheckRun[], Error> = useQuery(checksOptions(sha));
+  const checksQuery: UseQueryResult<CheckRun[], Error> = useGetChecks(sha);
   if (checksQuery.isPending) {
     return <QueryLoading />;
   }

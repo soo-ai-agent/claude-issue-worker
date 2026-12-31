@@ -1,7 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { Comment } from "@/types/github/comment";
 import { type Dispatch, type KeyboardEvent, type ReactNode, type SetStateAction, useEffect, useRef, type JSX, type RefObject } from "react";
-import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -21,6 +20,8 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRepliesAfterStart } from "@/utils/comment-kind";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
 
 // dispatch/conversation.py 의 같은 이름과 값이 같아야 한다. 넘친 코멘트는 엔진이 읽지 않는다
 const MAX_NEW_HUMAN_COMMENTS_IN_PROMPT: number = 20;
@@ -96,12 +97,10 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           요청을 남겼어요. {getNextStepText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
-          <Link className="button" to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>
+          <ButtonLink to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>
             보낸 요청 보기
-          </Link>
-          <Link className="button" to={getIssuePath(issueNumber, "overview")}>
-            진행 상황 보기
-          </Link>
+          </ButtonLink>
+          <ButtonLink to={getIssuePath(issueNumber, "overview")}>진행 상황 보기</ButtonLink>
           <Button onClick={onClose}>닫기</Button>
         </div>
       </RequestBox>
@@ -114,13 +113,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           {blockReason}
         </p>
         <div className={styles.actions}>
-          {detail.issue.state !== "open" ? (
-            <Link className="button" to={NEW_ISSUE_PATH}>
-              새 이슈 맡기기
-            </Link>
-          ) : (
-            <></>
-          )}
+          {detail.issue.state !== "open" ? <ButtonLink to={NEW_ISSUE_PATH}>새 이슈 맡기기</ButtonLink> : <></>}
           <Button onClick={onClose}>닫기</Button>
         </div>
       </RequestBox>
@@ -131,7 +124,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
       <div className={styles.form}>
         <p className={styles.picked}>
           <span>
-            <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을 골랐어요.
+            <code className={baseStyles.data}>{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을 골랐어요.
           </span>
           <span className={styles.grow}>
             <Button ref={upRef} disabled={onGrowUp === null} onClick={onGrowUp ?? undefined}>

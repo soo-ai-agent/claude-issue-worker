@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { type UseQueryResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -20,11 +19,13 @@ import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow } from "@/features/tests/types/test-row";
 import type { TestVerdict } from "@/features/tests/types/test-verdict";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
-import { boardOptions } from "@/lib/github/board";
-import { testResultOptions } from "@/lib/github/tests";
 import type { Board } from "@/types/board";
 import type { TestResult } from "@/types/test-result";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
+import { useGetTestResult } from "@/hooks/use-get-test-result";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 export function TestCapturesRoute(): JSX.Element {
   const tests = useTestRows();
@@ -52,7 +53,7 @@ function getTestedPrs(rows: readonly TestRow[]): number[] {
 
 function Captures({ prs }: { prs: number[] }): JSX.Element {
   const { picked, missing, pick }: PickedPr = usePickedPr(prs);
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
 
@@ -63,11 +64,7 @@ function Captures({ prs }: { prs: number[] }): JSX.Element {
         <EmptyState
           title={`PR #${missing} 의 캡처가 아직 없어요.`}
           description="최근에 테스트한 PR 의 캡처만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
-          action={
-            <Link className="button" to={TESTS_PATH}>
-              PR 테스트하러 가기
-            </Link>
-          }
+          action={<ButtonLink to={TESTS_PATH}>PR 테스트하러 가기</ButtonLink>}
         />
       </div>
     );
@@ -88,7 +85,7 @@ function Captures({ prs }: { prs: number[] }): JSX.Element {
 }
 
 function PrCaptures({ pr }: { pr: number }): JSX.Element {
-  const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
+  const resultQuery: UseQueryResult<TestResult | null, Error> = useGetTestResult(pr);
   const result: TestResult | null = resultQuery.data ?? null;
   const hasNoCapture: boolean = result === null || result.captures.length === 0;
 
@@ -115,13 +112,13 @@ function ResultHead({ result }: { result: TestResult }): JSX.Element {
       <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
       <span className={styles.muted}>
         마지막 테스트{" "}
-        <time className="data-muted" dateTime={result.at} title={getFullTimeText(result.at)}>
+        <time className={baseStyles.dataMuted} dateTime={result.at} title={getFullTimeText(result.at)}>
           {getShortTimeText(result.at)}
         </time>
       </span>
       {result.captures.length > 0 ? (
         <span className={styles.muted}>
-          캡처 <span className="data-muted">{result.captures.length}장</span> · 누르면 크게 봐요
+          캡처 <span className={baseStyles.dataMuted}>{result.captures.length}장</span> · 누르면 크게 봐요
         </span>
       ) : (
         <></>
@@ -138,15 +135,5 @@ function ResultHead({ result }: { result: TestResult }): JSX.Element {
 }
 
 function NoCaptures({ title }: { title: string }): JSX.Element {
-  return (
-    <EmptyState
-      title={title}
-      description="화면 테스트가 캡처 폴더에 남긴 그림이 여기에 나와요."
-      action={
-        <Link className="button" to={`${TESTS_PATH}/settings`}>
-          캡처 폴더 정하기
-        </Link>
-      }
-    />
-  );
+  return <EmptyState title={title} description="화면 테스트가 캡처 폴더에 남긴 그림이 여기에 나와요." action={<ButtonLink to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</ButtonLink>} />;
 }

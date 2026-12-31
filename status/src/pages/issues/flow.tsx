@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { Board } from "@/types/board";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -14,13 +14,14 @@ import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issu
 import { Stage } from "@/features/dashboard/types/stage";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
-import { boardOptions } from "@/lib/github/board";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 const COLUMN_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.PERSON, Stage.CLOSED];
 const RECENT_CLOSED_COUNT: number = 3;
 
 export function FlowRoute(): JSX.Element {
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -65,7 +66,7 @@ function FlowColumn({ stage, cards, personGuides }: FlowColumnProps): JSX.Elemen
       )}
       {shownCards.length < cards.length ? (
         <Link className={styles.more} to={getFlowStagePath(stage)}>
-          모두 보기 (<span className="data">{cards.length}</span>)
+          모두 보기 (<span className={baseStyles.data}>{cards.length}</span>)
         </Link>
       ) : (
         <></>

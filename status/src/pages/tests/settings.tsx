@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
@@ -12,10 +12,12 @@ import meaningStyles from "@/features/tests/components/tester-settings-meaning.m
 import styles from "@/features/tests/components/tests.module.css";
 import { readCommandSteps, readPathMeanings, type CommandStep, type PathMeaning } from "@/features/tests/utils/setting-meaning";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
-import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
-import { repoSurveyOptions } from "@/lib/github/tests";
+import { type SettingsFile } from "@/lib/github/settings";
 import type { RepoSurvey } from "@/types/repo-survey";
 import { StatusTone } from "@/types/status-tone";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
+import { useGetRepoSurvey } from "@/hooks/use-get-repo-survey";
 
 export function TestSettingsRoute(): JSX.Element {
   return (
@@ -32,8 +34,8 @@ const TEST_WORKFLOW_FILE: string = ".github/workflows/claude-test.yml";
 const TEST_WORKFLOW_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/template/${TEST_WORKFLOW_FILE}`;
 
 function TesterStatus(): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
-  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useQuery(repoSurveyOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
+  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useGetRepoSurvey();
   if (settingsQuery.data === undefined) {
     return <></>;
   }
@@ -72,7 +74,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }): JSX.E
 }
 
 function SavedMeaning(): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
   if (settingsQuery.data === undefined) {
     return <></>;
   }
@@ -104,7 +106,7 @@ function SavedMeaning(): JSX.Element {
               <span className={meaningStyles.muted}>모으지 않아요. 화면 테스트를 쓸 때만 정해요.</span>
             ) : (
               <p>
-                테스트가 <code className="data">{captureFolder}</code> 폴더에 남긴 화면 사진을 모아 「캡처」 탭에서 보여 줘요.
+                테스트가 <code className={baseStyles.data}>{captureFolder}</code> 폴더에 남긴 화면 사진을 모아 「캡처」 탭에서 보여 줘요.
               </p>
             )}
           </dd>
@@ -126,7 +128,7 @@ function CommandMeaning({ command }: { command: string }): JSX.Element {
         {readCommandSteps(command).map(
           (step: CommandStep, index: number): JSX.Element => (
             <li key={`${index}-${step.part}`}>
-              {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
+              {step.meaning ?? "직접 적은 명령을 돌려요"} <code className={baseStyles.data}>{step.part}</code>
             </li>
           ),
         )}
@@ -141,7 +143,7 @@ function PathsMeaning({ paths }: { paths: string }): JSX.Element {
       {readPathMeanings(paths).map(
         ({ pattern, meaning }: PathMeaning): JSX.Element => (
           <li key={pattern}>
-            {meaning} <code className="data">{pattern}</code>
+            {meaning} <code className={baseStyles.data}>{pattern}</code>
           </li>
         ),
       )}

@@ -22,6 +22,7 @@ import type { Comment } from "@/types/github/comment";
 import type { Commit } from "@/types/github/commit";
 import type { IssueDetail } from "@/types/issue-detail";
 import { isPlanComment } from "@/utils/comment-kind";
+import baseStyles from "@/components/ui/base.module.css";
 
 const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.DONE]: "끝남",
@@ -67,12 +68,12 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
   return (
     <section className={styles.round}>
       <h4>
-        <span className="data">{round.round}</span>회차
+        <span className={baseStyles.data}>{round.round}</span>회차
         {round.tasks.length > 0 ? (
           <>
             {" "}
             · 할 일{" "}
-            <span className="data">
+            <span className={baseStyles.data}>
               {countDoneTasks(round)}/{round.tasks.length}
             </span>
           </>

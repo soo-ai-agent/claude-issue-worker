@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import type { LogFile } from "@/types/log-file";
 import type { LogList } from "@/types/log-list";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams, type Params } from "react-router";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
@@ -18,12 +18,23 @@ import styles from "@/features/logs/components/logs.module.css";
 import { parseRunKey, type RunKey } from "@/features/logs/utils/logs";
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 import { getRoleName } from "@/features/logs/utils/role-name";
-import { logFilesOptions } from "@/lib/github/logs";
+import { PageContainer } from "@/components/layouts/page-container";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
+import { useGetLogFiles } from "@/hooks/use-get-log-files";
 
 export function LogViewerRoute(): JSX.Element {
+  return (
+    <PageContainer>
+      <LogViewerContent />
+    </PageContainer>
+  );
+}
+
+function LogViewerContent(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
   const [searchParams] = useSearchParams();
-  const logsQuery: UseQueryResult<LogList, Error> = useQuery(logFilesOptions());
+  const logsQuery: UseQueryResult<LogList, Error> = useGetLogFiles();
 
   if (logsQuery.isPending) {
     return <QueryLoading />;
@@ -63,7 +74,7 @@ export function LogViewerRoute(): JSX.Element {
       <div className={styles.titleRow}>
         <BackLink to={`${LOGS_PATH}?${backParams.toString()}`} />
         <h2>{getRoleName(file.role)} 로그</h2>
-        <span className="data-muted">실행 {file.runId}</span>
+        <span className={baseStyles.dataMuted}>실행 {file.runId}</span>
       </div>
       <LogMetaLine file={file} />
       <LogSummaryCard file={file} />
@@ -91,9 +102,9 @@ function NoLog(): JSX.Element {
       <EmptyState
         title="이 실행의 로그가 없어요."
         action={
-          <Link className="button" data-variant="primary" to={LOGS_PATH}>
+          <ButtonLink data-variant="primary" to={LOGS_PATH}>
             로그 목록으로
-          </Link>
+          </ButtonLink>
         }
       />
     </section>

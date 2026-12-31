@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode, JSX } from "react";
 import { Link } from "react-router";
 
@@ -12,16 +12,19 @@ import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 import { countUnready, makeWorkflowChecks, type WorkflowCheck, WorkflowState, type WorkflowInfo } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
-import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
-import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
+import { type SettingsFile } from "@/lib/github/settings";
+import { type InstallCheck } from "@/lib/github/setup";
 import { InstallActions } from "@/pages/settings/install-actions";
 import { StatusTone } from "@/types/status-tone";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
+import { useGetInstallCheck } from "@/hooks/use-get-install-check";
 
 const REPOSITORY_URL: string = `https://github.com/${REPOSITORY}`;
 
 export function InstallCard(): JSX.Element {
-  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
 
   function checkAgain(): void {
     void installQuery.refetch();
@@ -241,7 +244,7 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }): 
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}
-      <span className="sr-only"> (새 탭)</span>
+      <span className={baseStyles.srOnly}> (새 탭)</span>
     </a>
   );
 }

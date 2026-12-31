@@ -20,8 +20,18 @@ import styles from "@/features/brain/components/brain-vault.module.css";
 import type { BrainFolder } from "@/features/brain/types/brain-folder";
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import type { GraphNode } from "@/features/brain/types/graph-node";
+import { PageContainer } from "@/components/layouts/page-container";
+import baseStyles from "@/components/ui/base.module.css";
 
 export function BrainRoute(): JSX.Element {
+  return (
+    <PageContainer>
+      <BrainContent />
+    </PageContainer>
+  );
+}
+
+function BrainContent(): JSX.Element {
   const folderQuery: UseQueryResult<BrainFolder, Error> = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });
   if (folderQuery.isPending) {
     return <QueryLoading />;
@@ -48,7 +58,7 @@ function NoNotes({ branch }: { branch: string }): JSX.Element {
         </>
       }
       action={
-        <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`} target="_blank" rel="noreferrer">
+        <a className={baseStyles.button} data-button="" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`} target="_blank" rel="noreferrer">
           복사할 폴더 보기(새 탭)
         </a>
       }
@@ -73,11 +83,11 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
   return (
     <>
       <p className={styles.summary}>
-        노트 <span className="data">{folder.notePaths.length}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
+        노트 <span className={baseStyles.data}>{folder.notePaths.length}</span>개 · 링크 <span className={baseStyles.data}>{graph.edges.length}</span>개
         {ghostCount > 0 ? (
           <>
             {" "}
-            · 아직 없는 노트 <span className="data">{ghostCount}</span>개
+            · 아직 없는 노트 <span className={baseStyles.data}>{ghostCount}</span>개
           </>
         ) : (
           <></>

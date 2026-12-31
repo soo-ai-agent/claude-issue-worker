@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
@@ -7,8 +7,10 @@ import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import { mergeSkills, pickSkillsInGroups, splitNames } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS } from "@/features/skills/utils/skill-settings";
-import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
-import { localSkillsOptions, type Skill } from "@/lib/github/setup";
+import { type SettingsFile } from "@/lib/github/settings";
+import { type Skill } from "@/lib/github/setup";
+import { useGetLocalSkills } from "@/hooks/use-get-local-skills";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
 
 export interface PromptSkills {
   defaultModel: string;
@@ -19,10 +21,10 @@ export interface PromptSkills {
 }
 
 export function usePromptSkills(part: AgentPart, isListNeeded: boolean): PromptSkills {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
   const values: Record<string, string> = settingsQuery.data?.values ?? {};
   const canReadList: boolean = isListNeeded && settingsQuery.data !== undefined;
-  const localQuery: UseQueryResult<Skill[], Error> = useQuery(localSkillsOptions(canReadList ? (values.CLAUDE_ADD_DIRS ?? "") : undefined));
+  const localQuery: UseQueryResult<Skill[], Error> = useGetLocalSkills(canReadList ? (values.CLAUDE_ADD_DIRS ?? "") : undefined);
   const { repo, groups, repository, shared }: SkillsConnection = useReadSkillsConnection(canReadList ? values : {});
 
   const sharedSkills: SharedSkill[] = shared.status === "success" ? shared.data : [];

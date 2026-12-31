@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import type { Board } from "@/types/board";
 import type { TestResult } from "@/types/test-result";
 import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -19,10 +19,13 @@ import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
 import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import { boardOptions } from "@/lib/github/board";
-import { testFileOptions, testResultOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github/comment";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
+import { useGetTestFile } from "@/hooks/use-get-test-file";
+import { useGetTestResult } from "@/hooks/use-get-test-result";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 export function TestReportsRoute(): JSX.Element {
   const tests = useTestRows();
@@ -41,14 +44,10 @@ export function TestReportsRoute(): JSX.Element {
 function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JSX.Element {
   const prs: number[] = getReportedPrs(commentsByPr);
   const { picked, missing, pick }: PickedPr = usePickedPr(prs);
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
-  const testLink: JSX.Element = (
-    <Link className="button" to={TESTS_PATH}>
-      PR 테스트하러 가기
-    </Link>
-  );
+  const testLink: JSX.Element = <ButtonLink to={TESTS_PATH}>PR 테스트하러 가기</ButtonLink>;
 
   if (missing !== null) {
     return (
@@ -93,7 +92,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JS
       {earlier.length > 0 ? (
         <details className={styles.earlier}>
           <summary>
-            앞선 보고 <span className="data">{earlier.length}</span>개
+            앞선 보고 <span className={baseStyles.data}>{earlier.length}</span>개
           </summary>
           <ul className={styles.list}>
             {earlier.map(
@@ -123,9 +122,9 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
 }
 
 function CommandLog({ pr }: { pr: number }): JSX.Element {
-  const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
+  const resultQuery: UseQueryResult<TestResult | null, Error> = useGetTestResult(pr);
   const result: TestResult | null = resultQuery.data ?? null;
-  const logQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
+  const logQuery: UseQueryResult<string | null, Error> = useGetTestFile(result === null ? null : pr, result?.at ?? "", "command.log");
   if (!logQuery.data) {
     return <></>;
   }

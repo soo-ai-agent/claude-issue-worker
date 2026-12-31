@@ -35,7 +35,7 @@ describe("AppLayout", (): void => {
   it("할 일이 있을 때만 「홈」 칸에 수를 그리고 화면 낭독기가 읽을 글을 붙인다", (): void => {
     const withTodos: string = renderHtml("/logs", 2);
     expect(withTodos).toContain('aria-hidden="true">2</span>');
-    expect(withTodos).toContain('<span class="sr-only"> 할 일 2개</span>');
+    expect(withTodos).toMatch(/<span class="[^"]*srOnly[^"]*"> 할 일 2개<\/span>/);
     expect(renderHtml("/logs", 0)).not.toContain("할 일");
   });
 });

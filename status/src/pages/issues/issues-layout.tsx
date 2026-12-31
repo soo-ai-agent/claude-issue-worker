@@ -3,8 +3,8 @@ import type { Board } from "@/types/board";
 import type { Thread } from "@/types/thread";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Outlet } from "react-router";
+import { type UseQueryResult } from "@tanstack/react-query";
+import { Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
@@ -16,13 +16,23 @@ import { Stage } from "@/features/dashboard/types/stage";
 import { DraftFilter, filterDrafts, makeDraftSummaries, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
-import { boardOptions } from "@/lib/github/board";
-import { workspaceRunsOptions } from "@/lib/github/workspace";
+import { PageContainer } from "@/components/layouts/page-container";
+import { ButtonLink } from "@/components/ui/button-link";
+import { useGetWorkspaceRuns } from "@/hooks/use-get-workspace-runs";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 export function IssuesLayout(): JSX.Element {
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  return (
+    <PageContainer>
+      <IssuesLayoutContent />
+    </PageContainer>
+  );
+}
+
+function IssuesLayoutContent(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
-  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useGetWorkspaceRuns();
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
 
   let summary: string = "Claude 에게 맡긴 이슈예요.";
@@ -39,9 +49,9 @@ export function IssuesLayout(): JSX.Element {
   return (
     <>
       <PageHeader title="이슈" description={summary}>
-        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
+        <ButtonLink data-variant="primary" to={NEW_ISSUE_PATH}>
           새 이슈
-        </Link>
+        </ButtonLink>
       </PageHeader>
       <SubMenu
         items={[

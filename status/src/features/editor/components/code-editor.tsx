@@ -7,6 +7,7 @@ import type { LineHistoryView } from "@/features/editor/types/line-history-view"
 import { getErrorMessage } from "@/lib/error-message";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-editor.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 
 export interface CodeEditorProps extends CodeEditorInput {
@@ -36,7 +37,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
           글을 찾으려면 편집 칸에서 <kbd>Ctrl</kbd>+<kbd>F</kbd>(맥은 <kbd>⌘</kbd>+<kbd>F</kbd>)를 눌러요.
         </p>
       </details>
-      <p className="sr-only" role="status">
+      <p className={baseStyles.srOnly} role="status">
         {editor.isLeaving ? "이제 Tab 을 누르면 편집 칸에서 나가요." : ""}
       </p>
       {input.lineHistory !== null ? <LineHistoryToggle history={input.lineHistory} /> : <></>}
@@ -47,7 +48,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
           </Button>
           <span>
             맡길 줄을 끌어서 고른 뒤 눌러요.
-            <span className="sr-only"> 키보드로는 편집 칸에서 Shift 와 화살표 키로 고른 뒤 Shift+Tab 을 눌러 이 버튼으로 와요.</span>
+            <span className={baseStyles.srOnly}> 키보드로는 편집 칸에서 Shift 와 화살표 키로 고른 뒤 Shift+Tab 을 눌러 이 버튼으로 와요.</span>
           </span>
         </p>
       ) : (
@@ -56,7 +57,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
       <div ref={editor.frameRef} className={styles.frame} onKeyDown={editor.checkLeaveKey} onBlur={editor.stopLeaving} />
       <p className={styles.status}>
         <span>
-          줄 <span className="data">{editor.cursor.line}</span>, 칸 <span className="data">{editor.cursor.column}</span>
+          줄 <span className={baseStyles.data}>{editor.cursor.line}</span>, 칸 <span className={baseStyles.data}>{editor.cursor.column}</span>
         </span>
         <span>{editor.languageLabel}</span>
         {input.readOnly ? <span>읽기 전용</span> : <></>}

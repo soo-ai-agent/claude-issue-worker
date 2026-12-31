@@ -20,6 +20,7 @@ import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { LogRow } from "@/features/logs/types/log-row";
 import type { RunChange } from "@/features/logs/types/run-change";
 import type { LogFile } from "@/types/log-file";
+import baseStyles from "@/components/ui/base.module.css";
 
 const COLUMN_COUNT: number = 6;
 
@@ -51,7 +52,7 @@ export function LogTable({ days, isCut, unreadCount, emptyText, isChanging, onCh
             <th scope="col">실행</th>
             <th scope="col">한 일</th>
             <th scope="col">
-              <span className="sr-only">동작</span>
+              <span className={baseStyles.srOnly}>동작</span>
             </th>
           </tr>
         </thead>
@@ -63,7 +64,7 @@ export function LogTable({ days, isCut, unreadCount, emptyText, isChanging, onCh
       </table>
       {unreadCount > 0 ? (
         <p className={`${styles.note} ${listStyles.more}`}>
-          오래된 로그 <span className="data">{unreadCount}</span>개는 한 일을 아직 읽지 않았어요. <Button onClick={onReadMore}>더 읽기</Button>
+          오래된 로그 <span className={baseStyles.data}>{unreadCount}</span>개는 한 일을 아직 읽지 않았어요. <Button onClick={onReadMore}>더 읽기</Button>
         </p>
       ) : (
         <></>
@@ -152,7 +153,7 @@ function RoleText({ row }: { row: LogRow }): JSX.Element {
   return (
     <>
       <span className={listStyles.ink}>{getRoleName(row.role)}</span>
-      {attempt > 1 ? <span className="data-muted"> · {attempt}번째 시도</span> : <></>}
+      {attempt > 1 ? <span className={baseStyles.dataMuted}> · {attempt}번째 시도</span> : <></>}
     </>
   );
 }
@@ -215,13 +216,13 @@ function UnreadRows({ rows }: { rows: LogRow[] }): JSX.Element {
       <td colSpan={COLUMN_COUNT}>
         <details className={listStyles.unread}>
           <summary>
-            정보를 읽지 못한 로그 <span className="data">{rows.length}</span>개
+            정보를 읽지 못한 로그 <span className={baseStyles.data}>{rows.length}</span>개
           </summary>
           <span className={listStyles.views}>
             {files.map(
               (file: LogFile): JSX.Element => (
                 <Link key={`${file.role}/${getRunKey(file)}`} to={getLogLink(file, search)}>
-                  {getRoleName(file.role)} <span className="data">{file.runId}</span>
+                  {getRoleName(file.role)} <span className={baseStyles.data}>{file.runId}</span>
                 </Link>
               ),
             )}

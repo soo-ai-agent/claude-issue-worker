@@ -3,6 +3,7 @@ import { type KeyboardEvent, type SyntheticEvent, useId, useLayoutEffect, useRef
 import { Button } from "@/components/ui/button";
 import styles from "@/features/tests/components/capture-viewer.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
+import baseStyles from "@/components/ui/base.module.css";
 
 export interface ViewerImage {
   name: string;
@@ -108,7 +109,7 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
             ← 이전
           </Button>
           <span className={styles.count} aria-live="polite">
-            <span className="data-muted">{index + 1}</span> / <span className="data-muted">{images.length}</span>
+            <span className={baseStyles.dataMuted}>{index + 1}</span> / <span className={baseStyles.dataMuted}>{images.length}</span>
           </span>
           <Button disabled={index === images.length - 1} onClick={(): void => move(1)} aria-label="다음 그림">
             다음 →

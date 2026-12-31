@@ -11,6 +11,7 @@ import { CellChange } from "@/features/eval/types/cell-change";
 import { ColumnKind } from "@/features/eval/types/column-kind";
 import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface CaseDrawerProps {
   diff: CaseDiff;
@@ -152,7 +153,7 @@ function CellList({ title, diff, kind }: CellListProps): JSX.Element {
               <span className={styles.cellValues}>
                 {cell.baseline === null ? "-" : makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns)}
                 <span aria-hidden="true"> → </span>
-                <span className="sr-only">에서 </span>
+                <span className={baseStyles.srOnly}>에서 </span>
                 <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
               </span>
             </li>

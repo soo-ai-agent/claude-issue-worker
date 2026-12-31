@@ -1,5 +1,5 @@
 import type { RepoSurvey } from "@/types/repo-survey";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type JSX, type RefObject } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,8 +8,9 @@ import { QuickSetupValues } from "@/features/tests/components/quick-setup-values
 import type { SetupOption } from "@/features/tests/utils/setup-options";
 import { isSameSetting, isTesterWorking, TESTER_SETTINGS } from "@/features/tests/utils/tester-settings";
 import { makeSetupAdvice, type SetupAdvice } from "@/features/tests/utils/tester-setup";
-import { repoSurveyOptions } from "@/lib/github/tests";
 import styles from "./quick-setup.module.css";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetRepoSurvey } from "@/hooks/use-get-repo-survey";
 
 interface QuickSetupForm {
   savedValues: Record<string, string>;
@@ -22,7 +23,7 @@ interface QuickSetupForm {
 
 export function QuickSetup({ form }: { form: QuickSetupForm }): JSX.Element {
   const titleId: string = useId();
-  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useQuery(repoSurveyOptions());
+  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useGetRepoSurvey();
   if (surveyQuery.isPending) {
     return (
       <section className={`${styles.quick} ${styles.loading}`} aria-labelledby={titleId}>
@@ -144,7 +145,7 @@ function ProjectNote({ advice, isReadFailed }: { advice: SetupAdvice; isReadFail
         이 저장소는 <strong>{advice.project} 프로젝트</strong>로 보여요.{" "}
         {advice.evidence.length > 0 ? (
           <span className={styles.evidence}>
-            찾은 파일: <span className="data">{advice.evidence.join(", ")}</span>
+            찾은 파일: <span className={baseStyles.data}>{advice.evidence.join(", ")}</span>
           </span>
         ) : (
           <></>

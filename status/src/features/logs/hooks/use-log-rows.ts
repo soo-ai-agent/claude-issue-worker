@@ -1,11 +1,10 @@
-import { useQueries, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { useQueries, useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import type { Role } from "@/config/engine";
 import { makeIssueFinder, makePullIssueMap } from "@/features/logs/utils/base-issue";
 import { parseHeader, parseLog } from "@/features/logs/utils/logs";
 import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByTime, pickRowsToRead, type LogDay } from "@/features/logs/utils/rows";
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
-import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import type { LogHeader } from "@/features/logs/types/log-header";
@@ -16,6 +15,7 @@ import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Board } from "@/types/board";
 import type { LogFile } from "@/types/log-file";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 const READ_COUNT: number = 30;
 const PERIODIC_READ_COUNT: number = 40;
@@ -32,7 +32,7 @@ interface LogRowsInput {
 export function useLogRows(input: LogRowsInput) {
   const { files, targetKey, extraReadCount }: LogRowsInput = input;
   const queryClient: QueryClient = useQueryClient();
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
 
   function getLoadedText(file: LogFile): string {
     const options = logTextOptions(getLogFilePath(file, "log"));

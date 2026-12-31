@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import type { SetupOption } from "@/features/tests/utils/setup-options";
 import { isSameSetting, TESTER_SETTINGS, type TesterValues, type TesterSetting } from "@/features/tests/utils/tester-settings";
 import styles from "./quick-setup.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 const SHOWN_FILE_COUNT: number = 3;
 
@@ -49,7 +50,7 @@ function MatchedFiles({ files }: { files: string[] }): JSX.Element {
   return (
     <span className={styles.hint}>
       {files.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${files.length}개: `}
-      <span className="data">{files.slice(0, SHOWN_FILE_COUNT).join(", ")}</span>
+      <span className={baseStyles.data}>{files.slice(0, SHOWN_FILE_COUNT).join(", ")}</span>
       {files.length > SHOWN_FILE_COUNT && " …"}
     </span>
   );
@@ -70,7 +71,7 @@ function SavedValue({ name, next, saved }: SavedValueProps): JSX.Element {
   }
   return (
     <span className={styles.change}>
-      지금 값 <code className="data">{saved}</code> 에서 바뀌어요
+      지금 값 <code className={baseStyles.data}>{saved}</code> 에서 바뀌어요
     </span>
   );
 }

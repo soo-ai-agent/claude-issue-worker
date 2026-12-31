@@ -16,6 +16,7 @@ import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
 import type { Issue } from "@/types/github/issue";
 import type { IssueDetail } from "@/types/issue-detail";
 import { hasLabel } from "@/utils/claude-label";
+import { ButtonLink } from "@/components/ui/button-link";
 
 export function IssueEditRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -119,9 +120,9 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
         </div>
         {update.isError ? <QueryErrorNotice error={update.error} /> : <></>}
         <div className={styles.actions}>
-          <Link className="button" to={getIssuePath(issue.number, "body")} onClick={removeEditDraft}>
+          <ButtonLink to={getIssuePath(issue.number, "body")} onClick={removeEditDraft}>
             취소
-          </Link>
+          </ButtonLink>
           <Button type="submit" data-variant="primary" disabled={update.isPending}>
             {update.isPending ? "저장 중…" : "저장"}
           </Button>

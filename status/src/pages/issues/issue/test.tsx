@@ -14,6 +14,7 @@ import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { FailedTests } from "@/features/tests/components/failed-tests";
 import type { IssueDetail } from "@/types/issue-detail";
 import { isTestComment } from "@/utils/comment-kind";
+import baseStyles from "@/components/ui/base.module.css";
 
 export function IssueTestRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -44,7 +45,7 @@ export function IssueTestRoute(): JSX.Element {
           {earlierComments.length > 0 ? (
             <details className={styles.earlier}>
               <summary>
-                앞선 테스트 결과 <span className="data">{earlierComments.length}</span>개
+                앞선 테스트 결과 <span className={baseStyles.data}>{earlierComments.length}</span>개
               </summary>
               {earlierComments.map(
                 (comment: Comment): JSX.Element => (
@@ -59,7 +60,7 @@ export function IssueTestRoute(): JSX.Element {
       </Section>
       {testerCommits.length > 0 ? (
         <p className={styles.more}>
-          테스터가 올린 커밋 <span className="data">{testerCommits.length}</span>개는 <Link to={getIssuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>커밋 탭에서 보기</Link>
+          테스터가 올린 커밋 <span className={baseStyles.data}>{testerCommits.length}</span>개는 <Link to={getIssuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>커밋 탭에서 보기</Link>
         </p>
       ) : (
         <></>

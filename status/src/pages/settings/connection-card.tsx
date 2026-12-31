@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,11 +8,13 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
-import { type GitHubTest, githubTestOptions } from "@/lib/github/setup";
+import { type GitHubTest } from "@/lib/github/setup";
 import { StatusTone } from "@/types/status-tone";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetGithubTest } from "@/hooks/use-get-github-test";
 
 export function ConnectionCard(): JSX.Element {
-  const testQuery: UseQueryResult<GitHubTest, Error> = useQuery(githubTestOptions());
+  const testQuery: UseQueryResult<GitHubTest, Error> = useGetGithubTest();
   // 오프라인이면 요청이 멈춰 isFetching 이 false 라서 fetchStatus 로 본다
   const isChecking: boolean = testQuery.isPending || testQuery.fetchStatus !== "idle";
   const isFailed: boolean = !isChecking && testQuery.isError;
@@ -37,8 +39,8 @@ export function ConnectionCard(): JSX.Element {
         <span role="status" className={styles.done}>
           {isConnected && testQuery.isSuccess ? (
             <>
-              <span className="data">{testQuery.data.repository.full_name}</span> 에 닿았어요. 이번 시간에 남은 요청{" "}
-              <span className="data">
+              <span className={baseStyles.data}>{testQuery.data.repository.full_name}</span> 에 닿았어요. 이번 시간에 남은 요청{" "}
+              <span className={baseStyles.data}>
                 {testQuery.data.remaining.toLocaleString()}/{testQuery.data.limit.toLocaleString()}
               </span>
               회

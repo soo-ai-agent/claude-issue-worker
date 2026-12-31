@@ -1,6 +1,6 @@
 import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
 import { Link } from "react-router";
 
@@ -19,9 +19,10 @@ import type { PromptOptions } from "@/features/prompt/types/prompt-options";
 import { AgentPart } from "@/features/skills/types/agent-part";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
-import { workspaceRunsOptions } from "@/lib/github/workspace";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetWorkspaceRuns } from "@/hooks/use-get-workspace-runs";
 
 const NEAR_BOTTOM_PX: number = 80;
 const RECENT_DRAFT_COUNT: number = 5;
@@ -151,7 +152,7 @@ interface PastDraftsProps {
 
 function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Element {
   const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
-  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useGetWorkspaceRuns();
   if (threadsQuery.isLoadingError) {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
@@ -176,8 +177,8 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Ele
               <Button className={styles.pastOpen} onClick={(): void => onOpenThread(draft.id)}>
                 <strong>{draft.label}</strong>
                 <span>
-                  {DRAFT_STATE_TEXT[draft.state]} · <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
-                  <time className="data-muted" dateTime={draft.lastAt} title={getFullTimeText(draft.lastAt)}>
+                  {DRAFT_STATE_TEXT[draft.state]} · <span className={baseStyles.dataMuted}>{draft.turnCount}</span>번 주고받음 ·{" "}
+                  <time className={baseStyles.dataMuted} dateTime={draft.lastAt} title={getFullTimeText(draft.lastAt)}>
                     {getShortTimeText(draft.lastAt)}
                   </time>
                 </span>

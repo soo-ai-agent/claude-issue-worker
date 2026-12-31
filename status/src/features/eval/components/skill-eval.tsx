@@ -1,11 +1,10 @@
 import type { ChangeEvent, JSX } from "react";
-import { useQuery, type QueryObserverLoadingErrorResult, type UseQueryResult } from "@tanstack/react-query";
+import { type QueryObserverLoadingErrorResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { evalHistoryOptions, evalPullsOptions, evalResultOptions } from "@/features/eval/api/eval";
 import { EvalCompare } from "@/features/eval/components/eval-compare";
 import { findPreviousPoint } from "@/features/eval/utils/history";
 import { getSourceParam, readSource } from "@/features/eval/utils/source";
@@ -15,20 +14,23 @@ import type { EvalPoint } from "@/features/eval/types/eval-point";
 import type { EvalSource } from "@/features/eval/types/eval-source";
 import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
+import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
+import { useGetEvalHistory } from "@/features/eval/hooks/use-get-eval-history";
 
 const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 const NO_BASELINE: string = "none";
 
 export function SkillEval({ skill }: { skill: string }): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
-  const historyQuery: UseQueryResult<EvalPoint[], Error> = useQuery(evalHistoryOptions(skill));
-  const pullsQuery: UseQueryResult<number[], Error> = useQuery(evalPullsOptions(skill));
+  const historyQuery: UseQueryResult<EvalPoint[], Error> = useGetEvalHistory(skill);
+  const pullsQuery: UseQueryResult<number[], Error> = useGetEvalPulls(skill);
 
   const history: EvalPoint[] = historyQuery.data ?? [];
   const candidateSource: EvalSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
   const baselineSource: EvalSource | null = pickBaseline(searchParams.get("baseline"), candidateSource, history);
-  const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useQuery(evalResultOptions(skill, candidateSource));
-  const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useQuery(evalResultOptions(skill, baselineSource));
+  const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, candidateSource);
+  const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, baselineSource);
 
   function changeCandidate(param: string): void {
     const nextParams: URLSearchParams = new URLSearchParams(searchParams);

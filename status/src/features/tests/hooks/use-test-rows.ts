@@ -2,9 +2,10 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import type { TestRow } from "@/features/tests/types/test-row";
 import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
-import { testCommentsOptions, testRunsOptions } from "@/lib/github/tests";
+import { testCommentsOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
+import { useGetTestRuns } from "@/hooks/use-get-test-runs";
 
 type TestRows =
   | { status: "pending" }
@@ -18,7 +19,7 @@ type TestRows =
     };
 
 export function useTestRows(): TestRows {
-  const runsQuery: UseQueryResult<WorkflowRun[] | null, Error> = useQuery(testRunsOptions());
+  const runsQuery: UseQueryResult<WorkflowRun[] | null, Error> = useGetTestRuns();
   const runs: WorkflowRun[] = runsQuery.data ?? [];
   const prs: number[] = getRunPrs(runs);
   const hasPrs: boolean = prs.length > 0;

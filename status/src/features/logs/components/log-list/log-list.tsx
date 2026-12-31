@@ -13,7 +13,7 @@ import { useLogRows } from "@/features/logs/hooks/use-log-rows";
 import { getTargetKey, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
-import { logFilesOptions, logRunsOptions } from "@/lib/github/logs";
+import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import listStyles from "./log-list.module.css";
@@ -25,6 +25,8 @@ import type { RunChange } from "@/features/logs/types/run-change";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 import { StatusTone } from "@/types/status-tone";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetLogFiles } from "@/hooks/use-get-log-files";
 
 const MORE_READ_COUNT: number = 30;
 
@@ -38,7 +40,7 @@ interface LogListProps {
 
 export function LogList({ role, isPeriodicShown, target }: LogListProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const logsQuery = useQuery(logFilesOptions());
+  const logsQuery = useGetLogFiles();
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
   const rerun: UseMutationResult<void, Error, number> = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
   const cancel: UseMutationResult<void, Error, number> = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
@@ -79,7 +81,7 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps): JSX.El
     <>
       {!isPending && checkingCount > 0 ? (
         <p className={styles.hint}>
-          로그 <span className="data">{checkingCount}</span>개를 더 확인하는 중이에요.
+          로그 <span className={baseStyles.data}>{checkingCount}</span>개를 더 확인하는 중이에요.
         </p>
       ) : (
         <></>
@@ -128,7 +130,8 @@ function RunCounts({ rows }: { rows: LogRow[] }): JSX.Element {
   const failedCount: number = statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length;
   return (
     <p className={listStyles.ink} aria-live="polite">
-      실행 <span className="data">{rows.length}</span>번 · 도는 중 <span className="data">{runningCount}</span> · 실패한 실행 <span className="data">{failedCount}</span>
+      실행 <span className={baseStyles.data}>{rows.length}</span>번 · 도는 중 <span className={baseStyles.data}>{runningCount}</span> · 실패한 실행{" "}
+      <span className={baseStyles.data}>{failedCount}</span>
     </p>
   );
 }
@@ -163,7 +166,7 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
     return (
       <ConfirmDialog title={`${change.roleName} 실행을 다시 돌릴까요?`} confirmLabel="다시 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
         <p>
-          <span className="data">{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시 돌려요.
+          <span className={baseStyles.data}>{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시 돌려요.
         </p>
       </ConfirmDialog>
     );
@@ -171,7 +174,7 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
   return (
     <ConfirmDialog title={`${change.roleName} 실행을 취소할까요?`} confirmLabel="실행 취소" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p>
-        <span className="data">{targetName}</span> 에서 하던 일이 멈춰요.
+        <span className={baseStyles.data}>{targetName}</span> 에서 하던 일이 멈춰요.
       </p>
       <ul>
         <li>아직 올리지 않은 변경은 사라져요.</li>

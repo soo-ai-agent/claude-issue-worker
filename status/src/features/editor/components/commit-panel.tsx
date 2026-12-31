@@ -13,6 +13,7 @@ import { type Draft, type DraftSet, getConflictPaths, getDraftPaths, moveDraftsT
 import { findFileEntry } from "@/features/editor/utils/file-list";
 import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./commit-panel.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface CommitPanelProps {
   branch: string;
@@ -59,7 +60,7 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
     <section ref={panelRef} className={styles.panel} tabIndex={-1} aria-labelledby={titleId}>
       <h3 id={titleId}>
         <span>
-          내가 고친 파일 <span className="data">{draftPaths.length}</span>개
+          내가 고친 파일 <span className={baseStyles.data}>{draftPaths.length}</span>개
         </span>
         <span className={styles.unsaved}>아직 올리지 않음</span>
       </h3>
@@ -76,7 +77,7 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
                 바뀐 곳 보기
               </Link>
               <Button className={styles.action} onClick={(): void => setRevertPath(path)}>
-                되돌리기<span className="sr-only"> — {path}</span>
+                되돌리기<span className={baseStyles.srOnly}> — {path}</span>
               </Button>
             </li>
           ),
@@ -105,7 +106,7 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
           onConfirm={(): void => changeDrafts((set: DraftSet): DraftSet => removeDrafts(set, [revertPath]))}
         >
           <p>
-            <code className="data">{revertPath}</code> 를 올라가 있는 코드로 되돌려요. 버린 내용은 되살릴 수 없어요.
+            <code className={baseStyles.data}>{revertPath}</code> 를 올라가 있는 코드로 되돌려요. 버린 내용은 되살릴 수 없어요.
           </p>
         </ConfirmDialog>
       ) : (
@@ -160,8 +161,8 @@ function NewCommitNotice({ changedPaths, deletedPaths, base, codeRef, onAccept }
     return (
       <div className={styles.info} role="status">
         <p>
-          고치기 시작한 뒤에 새 커밋이 올라왔어요(<code className="data">{base.slice(0, 7)}</code> → <code className="data">{codeRef.slice(0, 7)}</code>). 내가 고친 파일은 그 커밋이 건드리지 않아서
-          그대로 올릴 수 있어요.
+          고치기 시작한 뒤에 새 커밋이 올라왔어요(<code className={baseStyles.data}>{base.slice(0, 7)}</code> → <code className={baseStyles.data}>{codeRef.slice(0, 7)}</code>). 내가 고친 파일은 그
+          커밋이 건드리지 않아서 그대로 올릴 수 있어요.
         </p>
         <Button onClick={onAccept}>알겠어요</Button>
       </div>
@@ -176,7 +177,7 @@ function PathList({ paths }: { paths: string[] }): JSX.Element {
       {paths.map(
         (path: string): JSX.Element => (
           <li key={path}>
-            <code className="data">{path}</code>
+            <code className={baseStyles.data}>{path}</code>
           </li>
         ),
       )}

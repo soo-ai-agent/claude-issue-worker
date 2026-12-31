@@ -10,6 +10,7 @@ import type { SpreadFile } from "@/features/impact/types/spread-file";
 import { makeRingLayout } from "@/features/impact/utils/ring-layout";
 import styles from "./file-impact.module.css";
 import sectionStyles from "./impact-section.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 const MAX_DOTS: number = 200;
 const OPEN_FILE_LIMIT: number = 30;
@@ -38,8 +39,8 @@ export function SpreadDetail({ spread, pathCount, isOldTable, knownPaths, getHre
       <Legend hasTestDot={layout.dots.some((dot: RingDot): boolean => dot.test)} />
       {firstOmittedHop !== null ? (
         <p className={sectionStyles.notice}>
-          점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className="data">{layout.omittedCount}</span>개는 그림에 없어요 (
-          <span className="data">{firstOmittedHop.hop}</span>단계
+          점이 많아 가까운 것부터 <span className={baseStyles.data}>{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className={baseStyles.data}>{layout.omittedCount}</span>개는 그림에 없어요 (
+          <span className={baseStyles.data}>{firstOmittedHop.hop}</span>단계
           {firstOmittedHop.isPartial ? "의 일부" : ""}부터 빠져 있어요). 숫자와 아래 표, 목록은 전체 기준이에요.
         </p>
       ) : (
@@ -101,11 +102,11 @@ function HopFiles({ hop, files, knownPaths, getHref }: HopFilesProps): JSX.Eleme
   return (
     <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= OPEN_FILE_LIMIT}>
       <summary>
-        <span className="data">{hop.hop}</span>단계 · 파일 <span className="data">{hop.files}</span>개
+        <span className={baseStyles.data}>{hop.hop}</span>단계 · 파일 <span className={baseStyles.data}>{hop.files}</span>개
         {hop.tests > 0 ? (
           <>
             {" "}
-            · 그중 테스트 <span className="data">{hop.tests}</span>개
+            · 그중 테스트 <span className={baseStyles.data}>{hop.tests}</span>개
           </>
         ) : (
           <></>
@@ -123,7 +124,7 @@ function HopFiles({ hop, files, knownPaths, getHref }: HopFilesProps): JSX.Eleme
       </ul>
       {hiddenCount > 0 ? (
         <p className={sectionStyles.rest}>
-          파일이 많아 처음 <span className="data">{listedFiles.length}</span>개만 실었어요. 나머지 <span className="data">{hiddenCount}</span>개는 싣지 않았어요.
+          파일이 많아 처음 <span className={baseStyles.data}>{listedFiles.length}</span>개만 실었어요. 나머지 <span className={baseStyles.data}>{hiddenCount}</span>개는 싣지 않았어요.
         </p>
       ) : (
         <></>

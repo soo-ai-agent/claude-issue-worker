@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -12,6 +12,7 @@ import { getChangedSettings, makeSettingRows, type SettingRow } from "@/features
 import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import styles from "./settings-form.module.css";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
 
 export interface SettingGroup {
   title: string;
@@ -36,7 +37,7 @@ interface SettingsGroupsFormProps {
 
 // 묶음마다 폼을 따로 두면 한 묶음만 저장되고 나머지는 남는다
 export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGroupsFormProps): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
   if (settingsQuery.isPending) {
     return <QueryLoading />;
   }

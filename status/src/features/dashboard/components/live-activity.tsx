@@ -1,14 +1,15 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { type UIEvent, useEffect, useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
 
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/dashboard/components/live-activity.module.css";
 import { removeActivityMarkdown } from "@/features/dashboard/utils/activity-line";
 import { findActivityMark, getActivityLines } from "@/features/dashboard/utils/work-rounds";
-import { commentOptions, jobUrlOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import { useGetJobUrl } from "@/hooks/use-get-job-url";
+import { useGetComment } from "@/hooks/use-get-comment";
 
 const NEAR_BOTTOM_PX: number = 24;
 const KIND_BY_FIRST_MARK = { "⚠": "warn", "✅": "done", "❌": "fail", "💬": "say" };
@@ -21,8 +22,8 @@ interface LiveActivityProps {
 
 export function LiveActivity({ comment, run, label = "활동" }: LiveActivityProps): JSX.Element {
   const isRunning: boolean = run !== null;
-  const commentQuery: UseQueryResult<Comment, Error> = useQuery(commentOptions(comment?.id, isRunning));
-  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(run?.id ?? null));
+  const commentQuery: UseQueryResult<Comment, Error> = useGetComment(comment?.id, isRunning);
+  const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(run?.id ?? null);
   const latestComment: Comment | null = pickNewerComment(comment, commentQuery.data);
   if (latestComment === null && !isRunning) {
     return <></>;

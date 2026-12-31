@@ -13,6 +13,7 @@ import type { RecommendedSkill } from "@/features/skills/types/recommended-skill
 import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { TermMatch } from "@/features/skills/types/term-match";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import baseStyles from "@/components/ui/base.module.css";
 
 const MAX_NODES: number = 300;
 
@@ -45,7 +46,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
     <div className={styles.wrap}>
       {nodeCount > MAX_NODES ? (
         <p className={styles.tooLarge}>
-          점이 <span className="data">{nodeCount}개</span>로 많아 그래프를 그리지 않아요.
+          점이 <span className={baseStyles.data}>{nodeCount}개</span>로 많아 그래프를 그리지 않아요.
           {isTermsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
         </p>
       ) : (

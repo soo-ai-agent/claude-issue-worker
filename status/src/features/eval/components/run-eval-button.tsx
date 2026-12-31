@@ -1,4 +1,4 @@
-import { useMutation, useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -7,13 +7,14 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
 import { SETTINGS_SYSTEM_PATH, TOKEN_PATH } from "@/config/paths";
 import { runEval } from "@/features/eval/api/eval";
-import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import { type SettingsFile } from "@/lib/github/settings";
 import styles from "./eval-board.module.css";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
 
 const DEFAULT_WORKFLOW: string = "claude-eval.yml";
 
 export function RunEvalButton(): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
   const run: UseMutationResult<void, Error, string> = useMutation({ mutationFn: runEval });
   const [isOpen, setIsOpen] = useState<boolean>(false);
 

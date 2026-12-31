@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode, JSX } from "react";
 
 import { MarkdownView } from "@/components/ui/markdown";
@@ -7,11 +7,11 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import { findDraftInReply, removeAttachments, removeDraftFromReply } from "@/features/dashboard/utils/issue-draft";
 import { makeOptionsText, readPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { jobUrlOptions } from "@/lib/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import { useGetJobUrl } from "@/hooks/use-get-job-url";
 
 interface DraftMessagesProps {
   turnRows: DraftTurnRow[];
@@ -64,7 +64,7 @@ function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }): 
 
 function ClaudeAnswer({ turn }: { turn: Turn }): JSX.Element {
   const isRunning: boolean = turn.state === TurnState.RUNNING;
-  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isRunning ? turn.run : null));
+  const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(isRunning ? turn.run : null);
 
   if (isRunning) {
     const lastActivity: string | undefined = turn.activity.trim().split("\n").at(-1);

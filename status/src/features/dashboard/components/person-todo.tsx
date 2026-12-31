@@ -11,6 +11,8 @@ import { makeIssuePersonLinks, makePersonLinks, type PersonLink } from "@/featur
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import type { Comment } from "@/types/github/comment";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
 
 interface PersonTodoProps {
   guide: PersonGuide;
@@ -62,9 +64,9 @@ export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, is
         <div className={styles.actions}>
           {links.map(
             (link: PersonLink, index: number): JSX.Element => (
-              <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state}>
+              <ButtonLink key={link.label} data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state}>
                 {link.label}
-              </Link>
+              </ButtonLink>
             ),
           )}
           {canRerunChecks && openPullRequestNumber !== null ? <RunChecks pr={openPullRequestNumber} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} /> : <></>}
@@ -100,7 +102,7 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps): JSX.Element
         <p className={styles.whyMore}>
           {hasMore ? (
             <>
-              그 밖에 <span className="data">{reason.moreCount}</span>개
+              그 밖에 <span className={baseStyles.data}>{reason.moreCount}</span>개
             </>
           ) : (
             <></>

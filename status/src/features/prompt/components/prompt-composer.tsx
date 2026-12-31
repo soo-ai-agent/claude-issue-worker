@@ -16,6 +16,7 @@ import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use
 import type { AgentPart } from "@/features/skills/types/agent-part";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./prompt.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface PromptComposerProps {
   part: AgentPart;
@@ -198,7 +199,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
 
   return (
     <form className={styles.composer} onSubmit={submit} onBlur={closeWhenLeft} onKeyDown={closeByEscape}>
-      <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
+      <label className={props.isLabelHidden ? baseStyles.srOnly : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
       <div className={styles.box} data-inline={props.isInsideClippingBox ? "" : undefined}>

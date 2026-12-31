@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,7 +12,6 @@ import { findCardRun, makeRelayRounds, makeRelaySource, type RelayRound, type Re
 import { RELAY_STATUS_TEXT, type RelayCard, RelayStatus, type RelayLine } from "@/features/dashboard/utils/relay-card";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
-import { logFilesOptions } from "@/lib/github/logs";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { IssueDetail } from "@/types/issue-detail";
@@ -20,6 +19,8 @@ import type { LogFile } from "@/types/log-file";
 import type { LogList } from "@/types/log-list";
 import { StatusTone } from "@/types/status-tone";
 import { getRunKey } from "@/utils/log-file";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetLogFiles } from "@/hooks/use-get-log-files";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.PASSED]: StatusTone.OK,
@@ -34,7 +35,7 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
 
 export function IssueRelayRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
-  const { data: logs }: UseQueryResult<LogList, Error> = useQuery(logFilesOptions());
+  const { data: logs }: UseQueryResult<LogList, Error> = useGetLogFiles();
   const isClosed: boolean = detail.issue.state === "closed";
   const source: RelaySource = makeRelaySource(detail);
   const rounds: RelayRound[] = makeRelayRounds(source);
@@ -92,7 +93,7 @@ function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
       <p className={styles.caption}>무엇을 처리했나</p>
       {card.doneLines.map(
         (line: RelayLine): JSX.Element => (
-          <p key={line.text} className={line.isFromRecord ? `data ${styles.line}` : styles.line}>
+          <p key={line.text} className={line.isFromRecord ? `${baseStyles.data} ${styles.line}` : styles.line}>
             {line.text}
           </p>
         ),
@@ -101,7 +102,7 @@ function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
       <p className={styles.line}>{card.nextStepText}</p>
       {hasFooter ? (
         <p className={styles.foot}>
-          {card.time !== null ? <TimeText className="data-muted" time={card.time} /> : <></>}
+          {card.time !== null ? <TimeText className={baseStyles.dataMuted} time={card.time} /> : <></>}
           <span className={styles.links}>
             {log !== undefined ? (
               <Link to={getLogPath(log.role, getRunKey(log))} aria-label={`${round}회차 ${roleName} 로그`}>

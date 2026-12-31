@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 
 import { CLAUDE_MODELS } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,10 +8,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { type SettingGroup, SettingsGroupsForm } from "@/features/settings/components/settings-form";
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
-import { agentsOptions } from "@/lib/github/setup";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetAgents } from "@/hooks/use-get-agents";
 
 export function SettingsAgentRoute(): JSX.Element {
-  const agentsQuery: UseQueryResult<string[], Error> = useQuery(agentsOptions());
+  const agentsQuery: UseQueryResult<string[], Error> = useGetAgents();
   // 실패한 조회를 다시 받는 동안 isPending 이 되어, 그때 폼을 떼면 고치던 값이 사라진다
   if (!agentsQuery.isFetched) {
     return <QueryLoading />;
@@ -93,7 +94,7 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
           {hasAgents ? (
             <>
               {" "}
-              쓸 수 있는 역할 파일: <span className="data">{agents.join(", ")}</span>
+              쓸 수 있는 역할 파일: <span className={baseStyles.data}>{agents.join(", ")}</span>
             </>
           ) : (
             <></>

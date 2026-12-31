@@ -10,6 +10,7 @@ import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import type { GraphNode } from "@/features/brain/types/graph-node";
 import type { GraphEdge } from "@/types/graph-edge";
 import type { Point } from "@/types/point";
+import baseStyles from "@/components/ui/base.module.css";
 
 // brain-graph.module.css 에 적은 data-color 규칙의 수와 같아야 한다
 const COLOR_COUNT: number = 8;
@@ -126,7 +127,7 @@ function Legend({ folders, hasGhosts }: { folders: string[]; hasGhosts: boolean 
         (folder: string): JSX.Element => (
           <li key={folder}>
             <span className={styles.swatch} data-color={getFolderColor(folders, folder)} />
-            {folder === "" ? <span>{BRAIN_FOLDER}/ 바로 아래</span> : <span className="data">{folder}/</span>}
+            {folder === "" ? <span>{BRAIN_FOLDER}/ 바로 아래</span> : <span className={baseStyles.data}>{folder}/</span>}
           </li>
         ),
       )}

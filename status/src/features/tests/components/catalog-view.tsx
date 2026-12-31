@@ -3,6 +3,7 @@ import { FileGroups, Steps } from "@/features/tests/components/catalog-files";
 import catalogStyles from "@/features/tests/components/test-catalog.module.css";
 import styles from "@/features/tests/components/tests.module.css";
 import { type Catalog, type ReportStep, splitSteps, type CatalogFile, type CatalogTest } from "@/features/tests/utils/test-catalog";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface CatalogViewProps {
   catalog: Catalog;
@@ -25,17 +26,17 @@ export function CatalogView({ catalog, fileCount, triedCount, missingPaths, isSt
         <span>
           {readCount < fileCount ? (
             <>
-              테스트 경로의 파일 <strong className="data">{fileCount}</strong>개 가운데 <strong className="data">{readCount}</strong>개만 읽었어요. 그 안에{" "}
+              테스트 경로의 파일 <strong className={baseStyles.data}>{fileCount}</strong>개 가운데 <strong className={baseStyles.data}>{readCount}</strong>개만 읽었어요. 그 안에{" "}
             </>
           ) : (
             <></>
           )}
-          테스트 파일 <strong className="data">{testFiles.length}</strong>개, 테스트 <strong className="data">{tests.length}</strong>개
+          테스트 파일 <strong className={baseStyles.data}>{testFiles.length}</strong>개, 테스트 <strong className={baseStyles.data}>{tests.length}</strong>개
         </span>
       </p>
       {fileCount > triedCount ? (
         <p className={styles.muted}>
-          파일이 많아 <span className="data-muted">{triedCount}</span>개까지만 읽었어요. 나머지 <span className="data-muted">{fileCount - triedCount}</span>
+          파일이 많아 <span className={baseStyles.dataMuted}>{triedCount}</span>개까지만 읽었어요. 나머지 <span className={baseStyles.dataMuted}>{fileCount - triedCount}</span>
           개는 여기에 나오지 않아요.
         </p>
       ) : (
@@ -43,7 +44,7 @@ export function CatalogView({ catalog, fileCount, triedCount, missingPaths, isSt
       )}
       {missingPaths.length > 0 ? (
         <p className={styles.warn}>
-          읽지 못한 파일이 있어요: <span className="data">{missingPaths.join(", ")}</span>. 잠시 뒤 다시 열어 주세요.
+          읽지 못한 파일이 있어요: <span className={baseStyles.data}>{missingPaths.join(", ")}</span>. 잠시 뒤 다시 열어 주세요.
         </p>
       ) : (
         <></>
@@ -55,7 +56,7 @@ export function CatalogView({ catalog, fileCount, triedCount, missingPaths, isSt
       {otherFiles.length > 0 ? (
         <details className={catalogStyles.others}>
           <summary>
-            테스트 이름을 읽지 못한 파일 <span className="data-muted">{otherFiles.length}</span>개
+            테스트 이름을 읽지 못한 파일 <span className={baseStyles.dataMuted}>{otherFiles.length}</span>개
           </summary>
           <p className={styles.muted}>위의 수에는 넣지 않았어요.</p>
           <ul>
@@ -98,7 +99,7 @@ function UnmatchedSteps({ steps }: { steps: ReportStep[] }): JSX.Element {
   return (
     <details className={catalogStyles.others}>
       <summary>
-        테스트 이름과 맞지 않은 설명 <span className="data-muted">{steps.length}</span>개
+        테스트 이름과 맞지 않은 설명 <span className={baseStyles.dataMuted}>{steps.length}</span>개
       </summary>
       <p className={styles.muted}>테스터가 보고에 적었지만 위 테스트와 이름이 맞지 않아 붙이지 못한 설명이에요.</p>
       <ul className={`${catalogStyles.file} ${catalogStyles.tests}`}>

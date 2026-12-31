@@ -10,6 +10,7 @@ import type { EvalSource } from "@/features/eval/types/eval-source";
 import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import { StatusTone } from "@/types/status-tone";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface CompareSummaryProps {
   skill: string;
@@ -103,7 +104,7 @@ function Verdict({ diffs, baselineLabel, casesTabTo }: VerdictProps): JSX.Elemen
   const caseNames: string = regressedDiffs.map((diff: CaseDiff): string => diff.evalCase.name).join(", ");
   return (
     <p className={styles.verdictLine}>
-      기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{countRegressions(diffs)}</span>칸 떨어졌어요: <span className="data">{caseNames}</span>.
+      기준 <code>{baselineLabel}</code> 결과보다 <span className={baseStyles.data}>{countRegressions(diffs)}</span>칸 떨어졌어요: <span className={baseStyles.data}>{caseNames}</span>.
       {casesTabTo !== null ? (
         <>
           {" "}

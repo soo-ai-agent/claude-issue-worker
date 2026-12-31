@@ -16,6 +16,7 @@ import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { type TimeAxis, getAxisPercent, getLaneName, groupNearEvents } from "@/features/dashboard/utils/timeline-chart";
 import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface TimelineLaneRowProps {
   lane: TimelineLane;
@@ -108,7 +109,7 @@ function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps): JS
       <div id={popoverId} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
         <div className={styles.popoverHead}>
           <strong>
-            <span className="data">{laneName}</span> 기록 <span className="data">{events.length}</span>개
+            <span className={baseStyles.data}>{laneName}</span> 기록 <span className={baseStyles.data}>{events.length}</span>개
           </strong>
           <Button popoverTarget={popoverId} popoverTargetAction="hide">
             닫기

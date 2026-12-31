@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Outlet } from "react-router";
+import { type UseQueryResult } from "@tanstack/react-query";
+import { Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
@@ -8,7 +8,10 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { NEW_SKILL_PATH, SETTINGS_SKILLS_PATH, SKILLS_PATH } from "@/config/paths";
 import { SkillsConnectionContext, useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import { type SettingsFile } from "@/lib/github/settings";
+import { PageContainer } from "@/components/layouts/page-container";
+import { ButtonLink } from "@/components/ui/button-link";
+import { useGetSettingsFile } from "@/hooks/use-get-settings-file";
 
 const TABS: SubMenuItem[] = [
   { to: `${SKILLS_PATH}/list`, label: "목록", isActive: isListTab },
@@ -18,7 +21,15 @@ const TABS: SubMenuItem[] = [
 ];
 
 export function SkillsLayout(): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  return (
+    <PageContainer>
+      <SkillsLayoutContent />
+    </PageContainer>
+  );
+}
+
+function SkillsLayoutContent(): JSX.Element {
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettingsFile();
   const connection: SkillsConnection = useReadSkillsConnection(settingsQuery.data?.values ?? {});
   const { repository }: SkillsConnection = connection;
   const canWrite: boolean = repository.status === "success" && repository.data?.repository.permissions?.push === true;
@@ -27,13 +38,11 @@ export function SkillsLayout(): JSX.Element {
     <SkillsConnectionContext.Provider value={connection}>
       <section>
         <PageHeader title="스킬" description="여러 저장소가 함께 쓰는 공유 스킬이에요.">
-          <Link className="button" to={SETTINGS_SKILLS_PATH}>
-            늘 읽을 스킬 고르기
-          </Link>
+          <ButtonLink to={SETTINGS_SKILLS_PATH}>늘 읽을 스킬 고르기</ButtonLink>
           {canWrite ? (
-            <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>
+            <ButtonLink data-variant="primary" to={NEW_SKILL_PATH}>
               새 스킬
-            </Link>
+            </ButtonLink>
           ) : (
             <></>
           )}

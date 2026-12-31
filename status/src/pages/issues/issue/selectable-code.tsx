@@ -6,6 +6,7 @@ import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components
 import { type CodeRow, getCodeInRange, getPickedRange } from "@/features/dashboard/utils/code-rows";
 import type { IssueDetail } from "@/types/issue-detail";
 import { getRangeLabel, getRangeParam, type LineRange } from "@/utils/line-range";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface SelectableCodeProps {
   detail: IssueDetail;
@@ -76,7 +77,7 @@ export function SelectableCode({ detail, path, codeVersion, rows, label, range, 
 
   return (
     <div className={styles.code} role="group" aria-label={label}>
-      <p className="sr-only" role="status">
+      <p className={baseStyles.srOnly} role="status">
         {foundRange !== null && `${getRangeLabel(foundRange)}을 골랐어요. 바로 아래 칸에 어떻게 고칠지 적어 주세요.`}
       </p>
       {range !== null && !isRangeFound ? (

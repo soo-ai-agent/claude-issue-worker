@@ -3,6 +3,7 @@ import { NoValue } from "@/components/ui/no-value";
 import { countDaysUntil, getDaysLeftText, getDueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
 import type { Milestone } from "@/types/github/milestone";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface DueDateProps {
   milestone: Milestone | null | undefined;
@@ -15,7 +16,7 @@ export function DueDate({ milestone, isOpen }: DueDateProps): JSX.Element {
   }
   return (
     <span className={styles.due}>
-      <a className="data" href={milestone.html_url}>
+      <a className={baseStyles.data} href={milestone.html_url}>
         {milestone.title}
       </a>
       {milestone.due_on !== null ? <DueDay dueOn={milestone.due_on} isOpen={isOpen} /> : <></>}
@@ -27,8 +28,8 @@ function DueDay({ dueOn, isOpen }: { dueOn: string; isOpen: boolean }): JSX.Elem
   const daysLeft: number = countDaysUntil(dueOn);
   return (
     <>
-      <span className="data-muted">{getDueDayText(dueOn)}</span>
-      {isOpen ? <span className={daysLeft < 0 ? styles.overdue : "data"}>{getDaysLeftText(daysLeft)}</span> : <></>}
+      <span className={baseStyles.dataMuted}>{getDueDayText(dueOn)}</span>
+      {isOpen ? <span className={daysLeft < 0 ? styles.overdue : baseStyles.data}>{getDaysLeftText(daysLeft)}</span> : <></>}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Board } from "@/types/board";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -26,12 +26,13 @@ import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { STAGE_TEXT, getPullRequestsWithoutCard, makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
-import { boardOptions } from "@/lib/github/board";
 import type { Issue } from "@/types/github/issue";
 import type { PullRequest } from "@/types/github/pull-request";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetBoard } from "@/hooks/use-get-board";
 
 export function IssueListRoute(): JSX.Element {
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
   const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
   const [askedIssue, setAskedIssue] = useState<Issue | null>(null);
@@ -65,7 +66,7 @@ export function IssueListRoute(): JSX.Element {
               <th scope="col">마감</th>
               <th scope="col">마지막 변경</th>
               <th scope="col">
-                <span className="sr-only">동작</span>
+                <span className={baseStyles.srOnly}>동작</span>
               </th>
             </tr>
           </thead>

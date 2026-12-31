@@ -10,8 +10,7 @@ import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue
 import { getTargetHref, getTargetLabel, parseRunTarget, type TargetHref } from "@/features/logs/utils/log-target";
 import { makeSizeText, makeSpentTimeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { makeRunMap } from "@/features/logs/utils/rows";
-import { boardOptions } from "@/lib/github/board";
-import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
+import { getLogFilePath, logRunsOptions } from "@/lib/github/logs";
 import { getClockText, getFullTimeText } from "@/utils/time";
 import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import type { LogHeader } from "@/features/logs/types/log-header";
@@ -21,11 +20,14 @@ import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Board } from "@/types/board";
 import type { LogFile } from "@/types/log-file";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetBoard } from "@/hooks/use-get-board";
+import { useGetLogText } from "@/hooks/use-get-log-text";
 
 export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
-  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));
+  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
-  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
 
   const header: LogHeader | null = textQuery.data === undefined ? null : parseHeader(textQuery.data);
   const target: LogRowTarget | null = findTarget(header, runsQuery.data?.get(file.runId));
@@ -62,12 +64,12 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
       key: "attempt",
       node: (
         <span>
-          <span className="data">{file.attempt}</span>번째 시도
+          <span className={baseStyles.data}>{file.attempt}</span>번째 시도
         </span>
       ),
     });
   }
-  parts.push({ key: "size", node: <span className="data">{makeSizeText(file.logBytes)}</span> });
+  parts.push({ key: "size", node: <span className={baseStyles.data}>{makeSizeText(file.logBytes)}</span> });
 
   return (
     <p className={styles.meta}>
@@ -110,7 +112,7 @@ function RunTime({ header }: { header: LogHeader }): JSX.Element {
     finishedText = ` → ${getClockText(finished)} (${makeSpentTimeText(Date.parse(started), Date.parse(finished))})`;
   }
   return (
-    <span className="data" title={getFullTimeText(started)}>
+    <span className={baseStyles.data} title={getFullTimeText(started)}>
       {getClockText(started)}
       {finishedText}
     </span>

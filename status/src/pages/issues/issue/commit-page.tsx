@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type UseQueryResult } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState, type JSX } from "react";
 import { Link } from "react-router";
 
@@ -8,12 +8,13 @@ import { TimeText } from "@/components/ui/time-text";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
-import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
 import type { Commit } from "@/types/github/commit";
 import type { ChangedFile } from "@/types/changed-file";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { LineRange } from "@/utils/line-range";
+import baseStyles from "@/components/ui/base.module.css";
+import { useGetCommitFiles } from "@/hooks/use-get-commit-files";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다
 const GITHUB_FILES_MAX: number = 300;
@@ -26,7 +27,7 @@ interface PickedLines {
 
 export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Commit }): JSX.Element {
   const { sha }: Commit = commit;
-  const filesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(commitFilesOptions(sha));
+  const filesQuery: UseQueryResult<ChangedFile[], Error> = useGetCommitFiles(sha);
   const files: ChangedFile[] | undefined = filesQuery.data;
   const [pickedLines, setPickedLines] = useState<PickedLines>();
   const articleRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
@@ -100,10 +101,10 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps): JS
       <p className={styles.kicker}>
         <span className={styles.type}>{getCommitTypeLabel(subject)}</span>
         <span>
-          <span className="data">{order}</span>번째 커밋
+          <span className={baseStyles.data}>{order}</span>번째 커밋
         </span>
       </p>
-      <h3 ref={titleRef} id="commit-page-title" className="data" tabIndex={-1}>
+      <h3 ref={titleRef} id="commit-page-title" className={baseStyles.data} tabIndex={-1}>
         {subject}
       </h3>
       <p className={styles.meta}>
@@ -112,7 +113,7 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps): JS
         </a>
         {taskNumberText !== null ? (
           <span>
-            할 일 <span className="data">{taskNumberText}</span>
+            할 일 <span className={baseStyles.data}>{taskNumberText}</span>
           </span>
         ) : (
           <></>
@@ -120,14 +121,14 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps): JS
         {files !== undefined ? (
           <>
             <span>
-              파일 <span className="data">{files.length}</span>개
+              파일 <span className={baseStyles.data}>{files.length}</span>개
             </span>
             <CommitCounts additions={sumNumbers(files.map((file: ChangedFile): number => file.additions))} deletions={sumNumbers(files.map((file: ChangedFile): number => file.deletions))} />
           </>
         ) : (
           <></>
         )}
-        <TimeText className="data" time={commit.commit.committer.date} />
+        <TimeText className={baseStyles.data} time={commit.commit.committer.date} />
       </p>
       {files !== undefined && isBigCommit(files) ? (
         <p className={styles.big} role="note">
@@ -162,7 +163,7 @@ function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }): JSX.Element {
   return (
     <p className={styles.howTo}>
       고칠 줄의 <strong>번호</strong>를 누르면 Claude 에게 고쳐 달라고 요청할 수 있어요.
-      <span className="sr-only"> 키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.</span> 지운 줄은 고를 수 없어요.
+      <span className={baseStyles.srOnly}> 키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.</span> 지운 줄은 고를 수 없어요.
     </p>
   );
 }
@@ -180,7 +181,7 @@ function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps): JSX.El
   return (
     <Link to={getIssuePath(issueNumber, `commits/${commit.sha}`)}>
       <span className={styles.neighborLabel}>{label}</span>
-      <span className="data">{getCommitSubject(commit)}</span>
+      <span className={baseStyles.data}>{getCommitSubject(commit)}</span>
     </Link>
   );
 }

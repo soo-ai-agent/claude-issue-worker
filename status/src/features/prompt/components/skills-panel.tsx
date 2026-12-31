@@ -8,6 +8,7 @@ import type { AgentPart } from "@/features/skills/types/agent-part";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import { AGENT_PARTS, isHelpfulSkill } from "@/features/skills/utils/skill-settings";
 import styles from "./prompt.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface SkillsPanelProps {
   part: AgentPart;
@@ -30,7 +31,7 @@ export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending,
     <div className={styles.skills} role="region" aria-label="스킬" tabIndex={-1}>
       {/* 같은 탭에서 열면 쓰던 글이 사라지는 칸이 있다 */}
       <Link className={styles.settings} to={getSkillSettingsPath(part)} target="_blank">
-        늘 읽을 스킬 바꾸기 ↗<span className="sr-only"> (새 탭)</span>
+        늘 읽을 스킬 바꾸기 ↗<span className={baseStyles.srOnly}> (새 탭)</span>
       </Link>
       <SkillGroup title={`${partName} · 늘 읽어요`}>
         {alwaysNames.map(

@@ -8,6 +8,7 @@ import type { LogFileResult } from "@/features/logs/types/log-file-result";
 import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { LogSummary } from "@/features/logs/types/log-summary";
 import type { SummaryState } from "@/features/logs/types/summary-state";
+import baseStyles from "@/components/ui/base.module.css";
 
 export function LogResultCell({ item }: { item: LogListItem }): JSX.Element {
   const { row, results }: LogListItem = item;
@@ -59,7 +60,7 @@ function SummaryText({ summary, isHandoffShown }: { summary: LogSummary; isHando
   if (handoff === "") {
     return <NoValue />;
   }
-  const className: string = isLastLogLine ? `data ${styles.resultCell}` : styles.resultCell;
+  const className: string = isLastLogLine ? `${baseStyles.data} ${styles.resultCell}` : styles.resultCell;
   return (
     <span className={className} title={handoff}>
       {handoff}

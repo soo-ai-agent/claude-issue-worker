@@ -9,6 +9,7 @@ import { makeNextSearch } from "@/features/logs/utils/next-search";
 import listStyles from "./log-list.module.css";
 import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import baseStyles from "@/components/ui/base.module.css";
 
 const MAX_PERIODIC_ISSUES: number = 4;
 
@@ -40,7 +41,7 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
       <OpenTargetLink target={issue} />
       {row.target.kind === "pr" ? (
         <a className={listStyles.pull} href={getPullUrl(row.target.number)} aria-label={`${getTargetLabel(row.target)} GitHub 에서 열기`}>
-          PR <span className="data-muted">#{row.target.number}</span>
+          PR <span className={baseStyles.dataMuted}>#{row.target.number}</span>
         </a>
       ) : (
         <></>
@@ -58,7 +59,7 @@ function NoTargetText({ item }: { item: LogListItem }): JSX.Element {
   }
   const title: string = item.row.run.display_title;
   return (
-    <span className={`data-muted ${styles.resultCell}`} title={title}>
+    <span className={`${baseStyles.dataMuted} ${styles.resultCell}`} title={title}>
       {title}
     </span>
   );
@@ -72,11 +73,11 @@ function PeriodicIssues({ numbers }: { numbers: number[] }): JSX.Element {
   const restCount: number = numbers.length - shownNumbers.length;
   return (
     <span className={listStyles.ink}>
-      이슈 <span className="data">{shownNumbers.map((number: number): string => `#${number}`).join(", ")}</span>
+      이슈 <span className={baseStyles.data}>{shownNumbers.map((number: number): string => `#${number}`).join(", ")}</span>
       {restCount > 0 ? (
         <>
           {" "}
-          외 <span className="data">{restCount}</span>개
+          외 <span className={baseStyles.data}>{restCount}</span>개
         </>
       ) : (
         <></>

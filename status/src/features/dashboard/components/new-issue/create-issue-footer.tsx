@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { Link, useNavigate, type NavigateFunction } from "react-router";
+import { useNavigate, type NavigateFunction } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import type { Issue } from "@/types/github/issue";
 import type { NewIssue } from "@/types/new-issue";
 import type { Thread } from "@/types/thread";
 import { hasClaudeLabel } from "@/utils/claude-label";
+import baseStyles from "@/components/ui/base.module.css";
+import { ButtonLink } from "@/components/ui/button-link";
 
 interface CreateIssueFooterProps {
   threadId: string;
@@ -96,9 +98,9 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
             {getCreateHint(title, body, checklistCount, isBusy)}
             {canCreate && choiceText !== "" && ` (${choiceText})`}
           </span>
-          <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
+          <ButtonLink to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
             취소
-          </Link>
+          </ButtonLink>
           <Button data-variant="primary" disabled={!canCreate} onClick={create}>
             이슈로 맡기기
           </Button>
@@ -112,11 +114,11 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
       <>
         <footer className={styles.panelFoot}>
           <span ref={focusNotice} className={styles.hint} tabIndex={-1} role="status">
-            #<span className="data">{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
+            #<span className={baseStyles.data}>{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
           </span>
-          <Link className="button" data-variant="primary" to={TOKEN_PATH}>
+          <ButtonLink data-variant="primary" to={TOKEN_PATH}>
             토큰 바꾸기
-          </Link>
+          </ButtonLink>
         </footer>
         <p role="alert">
           토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub 에서 claude 라벨을 붙여 주세요.{" "}
@@ -130,11 +132,11 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
   return (
     <footer className={styles.panelFoot}>
       <span className={styles.hint} role="status">
-        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
+        #<span className={baseStyles.data}>{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
       </span>
-      <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
+      <ButtonLink data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
         진행 상황 보기
-      </Link>
+      </ButtonLink>
     </footer>
   );
 }

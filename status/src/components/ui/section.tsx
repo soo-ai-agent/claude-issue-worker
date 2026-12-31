@@ -1,6 +1,7 @@
 import { type ReactNode, useId, type JSX } from "react";
 
 import styles from "./section.module.css";
+import baseStyles from "@/components/ui/base.module.css";
 
 interface SectionProps {
   title: string;
@@ -21,7 +22,7 @@ export function Section({ title, description, actions, card = true, divided = fa
     <section id={id} className={styles.section} aria-labelledby={titleId} data-card={card ? "" : undefined} data-divided={!card && divided ? "" : undefined} data-level={headingLevel}>
       <header className={styles.header}>
         <div className={styles.heading}>
-          <Heading id={titleId} className={hideTitle ? "sr-only" : styles.title}>
+          <Heading id={titleId} className={hideTitle ? baseStyles.srOnly : styles.title}>
             {title}
           </Heading>
           {description !== undefined ? <p className={styles.description}>{description}</p> : <></>}

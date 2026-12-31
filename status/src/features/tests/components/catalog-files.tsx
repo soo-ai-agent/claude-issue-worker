@@ -6,6 +6,7 @@ import { TESTS_PATH } from "@/config/paths";
 import styles from "@/features/tests/components/test-catalog.module.css";
 import { TestKind } from "@/features/tests/utils/read-file-tests";
 import type { CatalogFile, CatalogTest } from "@/features/tests/utils/test-catalog";
+import baseStyles from "@/components/ui/base.module.css";
 
 export function FileGroups({ files }: { files: CatalogFile[] }): JSX.Element {
   const screenFiles: CatalogFile[] = files.filter((file: CatalogFile): boolean => file.kind === TestKind.SCREEN);
@@ -60,7 +61,7 @@ function FileCard({ file }: { file: CatalogFile }): JSX.Element {
           <span className={styles.label}>파일</span> <span className={styles.path}>{file.path}</span>
         </h4>
         <span className={styles.count}>
-          테스트 <span className="data-muted">{file.tests.length}</span>개
+          테스트 <span className={baseStyles.dataMuted}>{file.tests.length}</span>개
         </span>
       </summary>
       <ul className={styles.tests}>
@@ -72,7 +73,7 @@ function FileCard({ file }: { file: CatalogFile }): JSX.Element {
       </ul>
       <details className={styles.code}>
         <summary>
-          코드 보기<span className="sr-only"> — {file.path}</span>
+          코드 보기<span className={baseStyles.srOnly}> — {file.path}</span>
         </summary>
         <pre tabIndex={0}>{file.text}</pre>
       </details>
@@ -112,7 +113,7 @@ export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JS
       </ol>
       {pr !== null ? (
         <span className={styles.source}>
-          PR <span className="data-muted">#{pr}</span> 보고에서
+          PR <span className={baseStyles.dataMuted}>#{pr}</span> 보고에서
         </span>
       ) : (
         <></>
