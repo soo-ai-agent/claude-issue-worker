@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Section } from "@/components/ui/section";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
 import { RateBars } from "@/features/eval/components/rate-bars";
@@ -6,16 +7,10 @@ import { CRITERIA, getCriterionScore, makeGraderRateRows } from "@/features/eval
 import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import { makeKpis } from "@/features/eval/utils/kpi";
 import styles from "./eval-board.module.css";
-import {
-  type EvalPoint,
-  type EvalSummary,
-  type MatrixColumn,
-  MetricUnit,
-  type RateRow,
-} from "@/features/eval/types";
+import { type EvalPoint, type EvalSummary, type MatrixColumn, MetricUnit, type RateRow, type Criterion } from "@/features/eval/types";
 
-const criterionTexts = CRITERIA.map((criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`);
-const CRITERIA_TEXT = criterionTexts.join(", ");
+const criterionTexts: string[] = CRITERIA.map((criterion: Criterion): string => `${criterion} = ${CRITERION_LABELS[criterion]}`);
+const CRITERIA_TEXT: string = criterionTexts.join(", ");
 
 interface CompareSummaryTabProps {
   candidate: EvalSummary;
@@ -24,34 +19,19 @@ interface CompareSummaryTabProps {
   history: EvalPoint[];
 }
 
-export function CompareSummaryTab({
-  candidate,
-  baseline,
-  columns,
-  history,
-}: CompareSummaryTabProps) {
+export function CompareSummaryTab({ candidate, baseline, columns, history }: CompareSummaryTabProps): JSX.Element {
   return (
     <>
       <KpiCards kpis={makeKpis(candidate, baseline, history)} margin={candidate.margin} />
       <div className={styles.pair}>
         <div>
           <Section title="항목별 점수" description="100점 만점이에요.">
-            <CriterionRadar
-              rows={makeCriterionRows(candidate, baseline)}
-              hasBaseline={baseline !== null}
-            />
+            <CriterionRadar rows={makeCriterionRows(candidate, baseline)} hasBaseline={baseline !== null} />
           </Section>
         </div>
         <div>
-          <Section
-            title="채점기별 통과율"
-            description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}
-          >
-            <RateBars
-              rows={makeGraderRateRows(candidate, baseline, columns)}
-              unit={MetricUnit.PERCENT}
-              isCodeName
-            />
+          <Section title="채점기별 통과율" description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}>
+            <RateBars rows={makeGraderRateRows(candidate, baseline, columns)} unit={MetricUnit.PERCENT} isCodeName />
           </Section>
         </div>
       </div>
@@ -60,10 +40,10 @@ export function CompareSummaryTab({
 }
 
 function makeCriterionRows(candidate: EvalSummary, baseline: EvalSummary | null): RateRow[] {
-  const rows = CRITERIA.map((criterion) => ({
+  const rows = CRITERIA.map((criterion: Criterion) => ({
     name: criterion,
     candidate: getCriterionScore(candidate.criteria, criterion),
     baseline: baseline === null ? null : getCriterionScore(baseline.criteria, criterion),
   }));
-  return rows.filter((row) => row.candidate !== null || row.baseline !== null);
+  return rows.filter((row): boolean => row.candidate !== null || row.baseline !== null);
 }

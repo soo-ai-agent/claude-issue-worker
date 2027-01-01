@@ -1,13 +1,13 @@
-export const REPOSITORY = import.meta.env.VITE_GITHUB_REPOSITORY;
+export const REPOSITORY: string = import.meta.env.VITE_GITHUB_REPOSITORY;
 
-export const ENGINE_REPOSITORY_URL = "https://github.com/soo-ai-agent/claude-issue-worker";
+export const ENGINE_REPOSITORY_URL: string = "https://github.com/soo-ai-agent/claude-issue-worker";
 
 // 대화 기록의 폴더 이름이라 바꾸면 지난 대화를 찾지 못한다
-export const ISSUE_DRAFT_WORKSPACE = "_issue-draft";
+export const ISSUE_DRAFT_WORKSPACE: string = "_issue-draft";
 
 // 엔진이 만드는 브랜치 이름과 같아야 한다. 예: claude/issue-31
-const ISSUE_BRANCH_START = "claude/issue-";
-const ISSUE_NUMBER = /^[1-9]\d{0,8}$/;
+const ISSUE_BRANCH_START: string = "claude/issue-";
+const ISSUE_NUMBER: RegExp = /^[1-9]\d{0,8}$/;
 
 export function getIssueBranch(issueNumber: number): string {
   return `${ISSUE_BRANCH_START}${issueNumber}`;

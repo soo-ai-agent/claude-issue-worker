@@ -1,4 +1,5 @@
-import { Link, useLocation } from "react-router-dom";
+import type { JSX } from "react";
+import { Link, useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -18,7 +19,7 @@ import { LogTargetCell } from "./log-target-cell";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
-const COLUMN_COUNT = 6;
+const COLUMN_COUNT: number = 6;
 
 interface LogListDay {
   label: string;
@@ -35,18 +36,10 @@ interface LogTableProps {
   onReadMore: () => void;
 }
 
-export function LogTable({
-  days,
-  isCut,
-  unreadCount,
-  emptyText,
-  isChanging,
-  onChangeRun,
-  onReadMore,
-}: LogTableProps) {
+export function LogTable({ days, isCut, unreadCount, emptyText, isChanging, onChangeRun, onReadMore }: LogTableProps): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
-      {isCut && <p className={styles.truncated}>로그가 너무 많아 오래된 것은 빠졌을 수 있어요.</p>}
+      {isCut ? <p className={styles.truncated}>로그가 너무 많아 오래된 것은 빠졌을 수 있어요.</p> : <></>}
       <table className={tableStyles.table} aria-label="실행과 로그">
         <thead>
           <tr>
@@ -60,20 +53,25 @@ export function LogTable({
             </th>
           </tr>
         </thead>
-        {days.map((day) => (
-          <DayRows key={day.label} day={day} isChanging={isChanging} onChangeRun={onChangeRun} />
-        ))}
+        {days.map(
+          (day: LogListDay): JSX.Element => (
+            <DayRows key={day.label} day={day} isChanging={isChanging} onChangeRun={onChangeRun} />
+          ),
+        )}
       </table>
-      {unreadCount > 0 && (
+      {unreadCount > 0 ? (
         <p className={`${styles.note} ${listStyles.more}`}>
-          오래된 로그 <span className="data">{unreadCount}</span>개는 한 일을 아직 읽지 않았어요.{" "}
-          <Button onClick={onReadMore}>더 읽기</Button>
+          오래된 로그 <span className="data">{unreadCount}</span>개는 한 일을 아직 읽지 않았어요. <Button onClick={onReadMore}>더 읽기</Button>
         </p>
+      ) : (
+        <></>
       )}
-      {days.length === 0 && (
+      {days.length === 0 ? (
         <div className={tableStyles.empty}>
           <p>{emptyText}</p>
         </div>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -85,9 +83,9 @@ interface DayRowsProps {
   onChangeRun: (change: RunChange) => void;
 }
 
-function DayRows({ day, isChanging, onChangeRun }: DayRowsProps) {
-  const unreadRows = day.items.map((item) => item.row).filter(isUnreadRow);
-  const shownItems = day.items.filter((item) => !isUnreadRow(item.row));
+function DayRows({ day, isChanging, onChangeRun }: DayRowsProps): JSX.Element {
+  const unreadRows: LogRow[] = day.items.map((item: LogListItem): LogRow => item.row).filter(isUnreadRow);
+  const shownItems: LogListItem[] = day.items.filter((item: LogListItem): boolean => !isUnreadRow(item.row));
   return (
     <tbody>
       <tr className={listStyles.day}>
@@ -95,10 +93,12 @@ function DayRows({ day, isChanging, onChangeRun }: DayRowsProps) {
           {day.label}
         </th>
       </tr>
-      {shownItems.map((item) => (
-        <RunRow key={item.row.key} item={item} isChanging={isChanging} onChangeRun={onChangeRun} />
-      ))}
-      {unreadRows.length > 0 && <UnreadRows rows={unreadRows} />}
+      {shownItems.map(
+        (item: LogListItem): JSX.Element => (
+          <RunRow key={item.row.key} item={item} isChanging={isChanging} onChangeRun={onChangeRun} />
+        ),
+      )}
+      {unreadRows.length > 0 ? <UnreadRows rows={unreadRows} /> : <></>}
     </tbody>
   );
 }
@@ -109,8 +109,8 @@ interface RunRowProps {
   onChangeRun: (change: RunChange) => void;
 }
 
-function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
-  const { row } = item;
+function RunRow({ item, isChanging, onChangeRun }: RunRowProps): JSX.Element {
+  const { row }: LogListItem = item;
   return (
     <tr>
       <td className={tableStyles.meta}>
@@ -142,47 +142,40 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
   );
 }
 
-function RoleText({ row }: { row: LogRow }) {
+function RoleText({ row }: { row: LogRow }): JSX.Element {
   if (row.isPeriodic) {
     return <span className={listStyles.ink}>주기 점검</span>;
   }
-  const attempt = row.files.length === 0 ? 1 : row.files[0].attempt;
+  const attempt: number = row.files.length === 0 ? 1 : row.files[0].attempt;
   return (
     <>
       <span className={listStyles.ink}>{getRoleName(row.role)}</span>
-      {attempt > 1 && <span className="data-muted"> · {attempt}번째 시도</span>}
+      {attempt > 1 ? <span className="data-muted"> · {attempt}번째 시도</span> : <></>}
     </>
   );
 }
 
-function LogLinks({ row }: { row: LogRow }) {
+function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
   const { search } = useLocation();
   if (row.files.length === 0) {
     return (
-      <a
-        href={getRunUrl(row.runId)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${getRoleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}
-      >
+      <a href={getRunUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${getRoleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>
         GitHub
       </a>
     );
   }
-  return row.files.map((file) => (
-    <Link
-      key={file.role}
-      to={getLogLink(file, search)}
-      aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}
-    >
-      {row.isPeriodic ? getRoleName(file.role) : "로그"}
-    </Link>
-  ));
+  return row.files.map(
+    (file: LogFile): JSX.Element => (
+      <Link key={file.role} to={getLogLink(file, search)} aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}>
+        {row.isPeriodic ? getRoleName(file.role) : "로그"}
+      </Link>
+    ),
+  );
 }
 
 // 새 탭으로 열어도 거른 목록으로 돌아가게 거른 조건을 주소에 싣는다
 function getLogLink(file: LogFile, listSearch: string): string {
-  const back = new URLSearchParams({ back: listSearch });
+  const back: URLSearchParams = new URLSearchParams({ back: listSearch });
   return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;
 }
 
@@ -192,33 +185,29 @@ interface ChangeRunButtonProps {
   onChangeRun: (change: RunChange) => void;
 }
 
-function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps) {
-  const { run } = row;
+function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps): JSX.Element {
+  const { run }: LogRow = row;
   if (run === null || !row.isLatestAttempt || !isChangeableRun(run)) {
-    return null;
+    return <></>;
   }
-  const roleName = getRoleName(row.role);
+  const roleName: string = getRoleName(row.role);
   if (getRunStatus(run).isFinished) {
     return (
-      <Button disabled={isChanging} onClick={() => onChangeRun({ run, roleName, kind: "rerun" })}>
+      <Button disabled={isChanging} onClick={(): void => onChangeRun({ run, roleName, kind: "rerun" })}>
         다시 돌리기
       </Button>
     );
   }
   return (
-    <Button
-      data-variant="danger"
-      disabled={isChanging}
-      onClick={() => onChangeRun({ run, roleName, kind: "cancel" })}
-    >
+    <Button data-variant="danger" disabled={isChanging} onClick={(): void => onChangeRun({ run, roleName, kind: "cancel" })}>
       취소
     </Button>
   );
 }
 
-function UnreadRows({ rows }: { rows: LogRow[] }) {
+function UnreadRows({ rows }: { rows: LogRow[] }): JSX.Element {
   const { search } = useLocation();
-  const files = rows.flatMap((row) => row.files);
+  const files: LogFile[] = rows.flatMap((row: LogRow): LogFile[] => row.files);
   return (
     <tr>
       <td colSpan={COLUMN_COUNT}>
@@ -227,11 +216,13 @@ function UnreadRows({ rows }: { rows: LogRow[] }) {
             정보를 읽지 못한 로그 <span className="data">{rows.length}</span>개
           </summary>
           <span className={listStyles.views}>
-            {files.map((file) => (
-              <Link key={`${file.role}/${getRunKey(file)}`} to={getLogLink(file, search)}>
-                {getRoleName(file.role)} <span className="data">{file.runId}</span>
-              </Link>
-            ))}
+            {files.map(
+              (file: LogFile): JSX.Element => (
+                <Link key={`${file.role}/${getRunKey(file)}`} to={getLogLink(file, search)}>
+                  {getRoleName(file.role)} <span className="data">{file.runId}</span>
+                </Link>
+              ),
+            )}
           </span>
         </details>
       </td>

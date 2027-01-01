@@ -1,32 +1,32 @@
 // 주소를 바꾸면 app/router.tsx 도 함께 고친다
 import { getIssueBranch, parseIssueNumber } from "@/config/dashboard";
 
-export const HOME_PATH = "/";
-export const ISSUES_PATH = "/issues";
-export const NEW_ISSUE_PATH = "/issues/new";
-export const ASK_PARAM = "ask";
-export const ASK_RECOMMEND = "recommend";
-export const RECOMMEND_ISSUE_PATH = `${NEW_ISSUE_PATH}?${ASK_PARAM}=${ASK_RECOMMEND}`;
-export const DRAFTS_PATH = "/issues/drafts";
-export const ISSUES_FLOW_PATH = "/issues/flow";
-export const ISSUES_PERSON_PATH = "/issues/person";
-export const TOKEN_PATH = "/token";
-export const FILES_PATH = "/files";
-export const SETTINGS_PATH = "/settings";
-export const EVAL_PATH = "/eval";
-export const TESTS_PATH = "/tests";
-export const BRAIN_PATH = "/brain";
-export const SKILLS_PATH = "/skills";
-export const NEW_SKILL_PATH = "/skills/new";
-export const SKILLS_REPO_PATH = "/skills/repo";
-export const SKILLS_LIST_PATH = "/skills/list";
-export const LOGS_PATH = "/logs";
-export const TIMELINE_PATH = "/timeline";
-export const AUTOMATION_PATH = "/automation";
-export const HOW_PATH = "/how";
-export const SETTINGS_SYSTEM_PATH = "/settings/system";
-export const SETTINGS_AUTOMATION_PATH = "/settings/automation";
-export const SETTINGS_SKILLS_PATH = "/settings/skills";
+export const HOME_PATH: string = "/";
+export const ISSUES_PATH: string = "/issues";
+export const NEW_ISSUE_PATH: string = "/issues/new";
+export const ASK_PARAM: string = "ask";
+export const ASK_RECOMMEND: string = "recommend";
+export const RECOMMEND_ISSUE_PATH: string = `${NEW_ISSUE_PATH}?${ASK_PARAM}=${ASK_RECOMMEND}`;
+export const DRAFTS_PATH: string = "/issues/drafts";
+export const ISSUES_FLOW_PATH: string = "/issues/flow";
+export const ISSUES_PERSON_PATH: string = "/issues/person";
+export const TOKEN_PATH: string = "/token";
+export const FILES_PATH: string = "/files";
+export const SETTINGS_PATH: string = "/settings";
+export const EVAL_PATH: string = "/eval";
+export const TESTS_PATH: string = "/tests";
+export const BRAIN_PATH: string = "/brain";
+export const SKILLS_PATH: string = "/skills";
+export const NEW_SKILL_PATH: string = "/skills/new";
+export const SKILLS_REPO_PATH: string = "/skills/repo";
+export const SKILLS_LIST_PATH: string = "/skills/list";
+export const LOGS_PATH: string = "/logs";
+export const TIMELINE_PATH: string = "/timeline";
+export const AUTOMATION_PATH: string = "/automation";
+export const HOW_PATH: string = "/how";
+export const SETTINGS_SYSTEM_PATH: string = "/settings/system";
+export const SETTINGS_AUTOMATION_PATH: string = "/settings/automation";
+export const SETTINGS_SKILLS_PATH: string = "/settings/skills";
 
 export function getSkillSettingsPath(part: string): string {
   return `${SETTINGS_SKILLS_PATH}?part=${part}`;
@@ -38,26 +38,23 @@ export function getAutomationSettingsPath(part: AutomationPart): string {
   return `${SETTINGS_AUTOMATION_PATH}?part=${part}`;
 }
 
-export function getFilesPath(
-  branch: string | null,
-  params: string | Record<string, string> = "",
-): string {
-  const query = new URLSearchParams();
+export function getFilesPath(branch: string | null, params: string | Record<string, string> = ""): string {
+  const query: URLSearchParams = new URLSearchParams();
   if (branch !== null) {
     query.append("branch", branch);
   }
-  new URLSearchParams(params).forEach((value, name) => {
+  new URLSearchParams(params).forEach((value: string, name: string): void => {
     if (name !== "branch") {
       query.append(name, value);
     }
   });
-  const text = query.toString();
+  const text: string = query.toString();
   return text === "" ? FILES_PATH : `${FILES_PATH}?${text}`;
 }
 
 export function getIssueCodePath(issueNumberText: string | undefined, search: string): string {
-  const issueNumber = parseIssueNumber(issueNumberText);
-  const branch = issueNumber === null ? null : getIssueBranch(issueNumber);
+  const issueNumber: number | null = parseIssueNumber(issueNumberText);
+  const branch: string | null = issueNumber === null ? null : getIssueBranch(issueNumber);
   return getFilesPath(branch, search);
 }
 
@@ -74,7 +71,7 @@ export function getBrainNotePath(path: string): string {
 }
 
 export function getSkillPath(group: string, name: string, tab: string = ""): string {
-  const path = `${SKILLS_PATH}/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
+  const path: string = `${SKILLS_PATH}/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
   return tab === "" ? path : `${path}/${tab}`;
 }
 
@@ -84,6 +81,6 @@ export function getLogPath(role: string, runKey: string): string {
 
 // 예: /logs?target=issue%2331. target 은 features/logs/utils/log-target.ts 의 getTargetKey 와 같아야 한다
 export function getIssueLogsPath(issueNumber: number): string {
-  const target = encodeURIComponent(`issue#${issueNumber}`);
+  const target: string = encodeURIComponent(`issue#${issueNumber}`);
   return `${LOGS_PATH}?target=${target}`;
 }

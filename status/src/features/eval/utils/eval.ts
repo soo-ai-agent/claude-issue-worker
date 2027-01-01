@@ -26,32 +26,24 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
-export function getDeltaSign(
-  candidate: number | null,
-  baseline: number | null,
-  unit: MetricUnit,
-): number {
+export function getDeltaSign(candidate: number | null, baseline: number | null, unit: MetricUnit): number {
   if (candidate === null || baseline === null) {
     return 0;
   }
-  const { amount } = makeAmount(Math.abs(candidate - baseline), unit);
+  const { amount }: Amount = makeAmount(Math.abs(candidate - baseline), unit);
   return amount === 0 ? 0 : Math.sign(candidate - baseline);
 }
 
-export function makeDeltaText(
-  candidate: number | null,
-  baseline: number | null,
-  unit: MetricUnit,
-): string {
+export function makeDeltaText(candidate: number | null, baseline: number | null, unit: MetricUnit): string {
   if (candidate === null || baseline === null) {
     return "";
   }
-  const sign = getDeltaSign(candidate, baseline, unit);
+  const sign: number = getDeltaSign(candidate, baseline, unit);
   if (sign === 0) {
     return "±0";
   }
-  const { text } = makeAmount(Math.abs(candidate - baseline), unit);
-  const arrow = sign > 0 ? "▲" : "▼";
+  const { text }: Amount = makeAmount(Math.abs(candidate - baseline), unit);
+  const arrow: "▲" | "▼" = sign > 0 ? "▲" : "▼";
   return `${arrow}${text}${DELTA_SUFFIX[unit]}`;
 }
 
@@ -63,19 +55,19 @@ interface Amount {
 function makeAmount(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
-      const amount = Math.round(value * 1000) / 10;
+      const amount: number = Math.round(value * 1000) / 10;
       return { amount, text: `${amount}%` };
     }
     case MetricUnit.SCORE: {
-      const amount = Math.round(value * 100);
+      const amount: number = Math.round(value * 100);
       return { amount, text: `${amount}` };
     }
     case MetricUnit.SECONDS: {
-      const amount = Math.round(value);
+      const amount: number = Math.round(value);
       return { amount, text: `${amount}초` };
     }
     case MetricUnit.USD: {
-      const amount = Math.round(value * 100) / 100;
+      const amount: number = Math.round(value * 100) / 100;
       return { amount, text: `$${amount.toFixed(2)}` };
     }
   }
@@ -89,7 +81,7 @@ export function makeChangeText(now: number | null, before: number | null | undef
   if (now === null || before === null || before === undefined) {
     return "";
   }
-  const points = Math.round((now - before) * 100);
+  const points: number = Math.round((now - before) * 100);
   if (points === 0) {
     return "±0";
   }
@@ -97,10 +89,10 @@ export function makeChangeText(now: number | null, before: number | null | undef
 }
 
 // GitHub 이슈 본문은 65536자까지 받는다
-const ISSUE_BODY_MAX_LENGTH = 60000;
+const ISSUE_BODY_MAX_LENGTH: number = 60000;
 
 export function makeFixIssue(skill: string, failureLog: string): NewIssue {
-  const body = [
+  const body: string = [
     `\`.claude/evals/${skill}\` 의 Eval 에서 떨어진 사례를 아래 실패 로그로 보고 \`.claude/skills/${skill}/SKILL.md\` 를 고쳐 주세요.`,
     "이 저장소에 그 파일이 없으면 Eval 은 공유 스킬 저장소의 스킬로 채점했어요. 그때는 공유 스킬 저장소의 같은 경로를 고치고, 이 저장소에 복사본을 만들지 않아요.",
     "",

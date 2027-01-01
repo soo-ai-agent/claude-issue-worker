@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
-import { ImpactCoverage } from "@/features/impact/types";
+import { ImpactCoverage, type Impact, type ImpactFile, type ImpactGroup } from "@/features/impact/types";
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -28,10 +28,10 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-const readImpact = (value: unknown) => parseImpact(JSON.stringify(value));
+const readImpact = (value: unknown): Impact | null => parseImpact(JSON.stringify(value));
 
-describe("impact", () => {
-  it("약속한 형식이면 읽는다", () => {
+describe("impact", (): void => {
+  it("약속한 형식이면 읽는다", (): void => {
     expect(readImpact(json())?.total).toBe(3);
     expect(
       readImpact(
@@ -46,12 +46,12 @@ describe("impact", () => {
     expect(parseImpact(JSON.stringify(json()))?.sha).toBe("a".repeat(40));
   });
 
-  it("모르는 version 은 읽지 않는다", () => {
+  it("모르는 version 은 읽지 않는다", (): void => {
     expect(readImpact(json({ version: 2 }))).toBeNull();
     expect(readImpact(json({ version: "1" }))).toBeNull();
   });
 
-  it("깨진 값은 읽지 않는다", () => {
+  it("깨진 값은 읽지 않는다", (): void => {
     expect(parseImpact("{")).toBeNull();
     expect(parseImpact("null")).toBeNull();
     expect(readImpact([])).toBeNull();
@@ -70,21 +70,18 @@ describe("impact", () => {
     expect(readImpact(json({ total: 1e21 }))).toBeNull();
   });
 
-  it("칸 사이가 맞지 않으면 읽지 않는다", () => {
+  it("칸 사이가 맞지 않으면 읽지 않는다", (): void => {
     const hop = (n: number): Record<string, number> => ({ hop: n, files: 1, tests: 0, total: n });
     expect(readImpact(json({ files: [{ path: "src/a.ts", hop: 9, test: false }] }))).toBeNull();
     expect(readImpact(json({ hops: [hop(1), hop(1), hop(2)] }))).toBeNull();
     expect(readImpact(json({ total: 0 }))).toBeNull();
     expect(readImpact(json({ reasons: ["숨은 이유"] }))).toBeNull();
-    expect(
-      readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] })),
-    ).toBeNull();
+    expect(readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] }))).toBeNull();
     expect(readImpact(json({ coverage: "partial" }))).not.toBeNull();
   });
 
-  it("엔진의 제한을 넘는 길이는 읽지 않는다", () => {
-    const many = <T>(count: number, item: (index: number) => T): T[] =>
-      Array.from({ length: count }, (_, index) => item(index));
+  it("엔진의 제한을 넘는 길이는 읽지 않는다", (): void => {
+    const many = <T>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_: unknown, index: number): T => item(index));
     const file = (index: number): Record<string, unknown> => ({
       path: `src/${index}.ts`,
       hop: 1,
@@ -92,24 +89,20 @@ describe("impact", () => {
     });
     expect(readImpact(json({ total: 500, files: many(400, file) }))).not.toBeNull();
     expect(readImpact(json({ total: 500, files: many(401, file) }))).toBeNull();
-    expect(
-      readImpact(
-        json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }),
-      ),
-    ).toBeNull();
-    expect(readImpact(json({ coverage: "partial", reasons: many(21, () => "이유") }))).toBeNull();
+    expect(readImpact(json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }))).toBeNull();
+    expect(readImpact(json({ coverage: "partial", reasons: many(21, (): string => "이유") }))).toBeNull();
     expect(
       readImpact(
         json({
           files: [],
-          hops: many(101, (index) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })),
+          hops: many(101, (index: number) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })),
         }),
       ),
     ).toBeNull();
   });
 
-  it("파일을 단계별로 묶고 파일이 없는 단계도 남긴다", () => {
-    const groups = groupByHop(
+  it("파일을 단계별로 묶고 파일이 없는 단계도 남긴다", (): void => {
+    const groups: ImpactGroup[] = groupByHop(
       readImpact(
         json({
           hops: [
@@ -120,10 +113,6 @@ describe("impact", () => {
         }),
       )!,
     );
-    expect(groups.map((group) => group.files.map((file) => file.path))).toEqual([
-      ["src/a.ts", "src/b.ts"],
-      ["src/a.test.ts"],
-      [],
-    ]);
+    expect(groups.map((group: ImpactGroup): string[] => group.files.map((file: ImpactFile): string => file.path))).toEqual([["src/a.ts", "src/b.ts"], ["src/a.test.ts"], []]);
   });
 });

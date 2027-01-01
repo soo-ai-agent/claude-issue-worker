@@ -1,7 +1,7 @@
 import { ApiError, InputError, NO_RESPONSE_STATUS } from "@/lib/api-error";
 import { getTimeTextWithClock } from "@/utils/time";
 
-const REFUSAL_STATUSES = [405, 409, 422];
+const REFUSAL_STATUSES: number[] = [405, 409, 422];
 
 function isRateLimit(error: Error): boolean {
   if (!(error instanceof ApiError)) {
@@ -33,7 +33,7 @@ export function isRefusal(error: Error): boolean {
 }
 
 export function canTokenHelp(error: Error): boolean {
-  const isTokenRefused = error instanceof ApiError && error.status === 401;
+  const isTokenRefused: boolean = error instanceof ApiError && error.status === 401;
   return isTokenRefused || isNoAccess(error);
 }
 

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent, type JSX, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
@@ -17,7 +17,7 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
 };
 
 // 엔진과 readChecklist 가 「## 완료 기준」 제목을 찾는다
-const BODY_TEMPLATE = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
+const BODY_TEMPLATE: string = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
 
 interface DraftEditorProps {
   threadId: string;
@@ -47,13 +47,13 @@ export function DraftEditor({
   isLoading,
   isBusy,
   onRemoveSavedDraft,
-}: DraftEditorProps) {
-  const bodyFieldRef = useRef<HTMLDivElement>(null);
-  const checklistCount = readChecklist(body).length;
-  const isReady = title.trim() !== "" && checklistCount > 0;
-  const isEmpty = title === "" && body === "";
-  const hasBody = body.trim() !== "";
-  let shownMode = bodyMode;
+}: DraftEditorProps): JSX.Element {
+  const bodyFieldRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
+  const checklistCount: number = readChecklist(body).length;
+  const isReady: boolean = title.trim() !== "" && checklistCount > 0;
+  const isEmpty: boolean = title === "" && body === "";
+  const hasBody: boolean = body.trim() !== "";
+  let shownMode: BodyMode = bodyMode;
   if (isBusy) {
     // Claude 가 답하는 동안 고친 글은 새 초안이 덮는다
     shownMode = BodyMode.PREVIEW;
@@ -61,12 +61,12 @@ export function DraftEditor({
     shownMode = BodyMode.EDIT;
   }
 
-  function changeBody(newBody: string) {
+  function changeBody(newBody: string): void {
     onChangeBody(newBody);
     onChangeBodyMode(BodyMode.EDIT);
   }
 
-  function insertTemplate() {
+  function insertTemplate(): void {
     changeBody(BODY_TEMPLATE);
     bodyFieldRef.current?.querySelector("textarea")?.focus();
   }
@@ -75,10 +75,7 @@ export function DraftEditor({
     <section className={styles.panel} aria-label="이슈 초안">
       <header className={styles.panelHead}>
         <h3>이슈 초안</h3>
-        <StatusBadge
-          tone={isReady ? StatusTone.OK : StatusTone.IDLE}
-          label={getStatusText(isEmpty, checklistCount, receivedAt)}
-        />
+        <StatusBadge tone={isReady ? StatusTone.OK : StatusTone.IDLE} label={getStatusText(isEmpty, checklistCount, receivedAt)} />
       </header>
       <div className={styles.draft}>
         <label className={formStyles.field}>
@@ -87,41 +84,30 @@ export function DraftEditor({
             value={title}
             placeholder="Claude 가 초안을 쓰면 채워져요"
             disabled={isBusy}
-            onChange={(event) => onChangeTitle(event.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChangeTitle(event.target.value)}
           />
         </label>
         <div ref={bodyFieldRef} className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
-            {!hasBody && !isBusy && (
+            {!hasBody && !isBusy ? (
               <Button className={styles.template} onClick={insertTemplate}>
                 양식 넣기
               </Button>
+            ) : (
+              <></>
             )}
             <div className={styles.modes} role="group" aria-label="본문 보기 방식">
-              {Object.values(BodyMode).map((mode) => (
-                <Button
-                  key={mode}
-                  aria-pressed={shownMode === mode}
-                  disabled={isBusy || (mode === BodyMode.PREVIEW && !hasBody)}
-                  onClick={() => onChangeBodyMode(mode)}
-                >
-                  {BODY_MODE_TEXT[mode]}
-                </Button>
-              ))}
+              {Object.values(BodyMode).map(
+                (mode: BodyMode): JSX.Element => (
+                  <Button key={mode} aria-pressed={shownMode === mode} disabled={isBusy || (mode === BodyMode.PREVIEW && !hasBody)} onClick={(): void => onChangeBodyMode(mode)}>
+                    {BODY_MODE_TEXT[mode]}
+                  </Button>
+                ),
+              )}
             </div>
           </div>
-          {shownMode === BodyMode.PREVIEW ? (
-            <DraftPreview body={body} />
-          ) : (
-            <MarkdownEditor
-              label="이슈 본문"
-              value={body}
-              onChange={changeBody}
-              height="100%"
-              placeholder="직접 써도 돼요."
-            />
-          )}
+          {shownMode === BodyMode.PREVIEW ? <DraftPreview body={body} /> : <MarkdownEditor label="이슈 본문" value={body} onChange={changeBody} height="100%" placeholder="직접 써도 돼요." />}
         </div>
       </div>
       <CreateIssueFooter
@@ -139,23 +125,15 @@ export function DraftEditor({
   );
 }
 
-function DraftPreview({ body }: { body: string }) {
+function DraftPreview({ body }: { body: string }): JSX.Element {
   return (
     <div className={styles.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
-      {body.trim() === "" ? (
-        <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
-      ) : (
-        <MarkdownView text={body} />
-      )}
+      {body.trim() === "" ? <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p> : <MarkdownView text={body} />}
     </div>
   );
 }
 
-function getStatusText(
-  isEmpty: boolean,
-  checklistCount: number,
-  receivedAt: string | null,
-): string {
+function getStatusText(isEmpty: boolean, checklistCount: number, receivedAt: string | null): string {
   if (receivedAt !== null) {
     return `완료 기준 ${checklistCount}개 · ${getShortTimeText(receivedAt)} 받음`;
   }

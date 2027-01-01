@@ -10,7 +10,7 @@ const ENTRIES = [
   { path: "src/a/x.ts", type: "blob" },
 ];
 
-test("폴더를 먼저, 이름 순서로 나무를 만든다", () => {
+test("폴더를 먼저, 이름 순서로 나무를 만든다", (): void => {
   expect(buildTree(ENTRIES, "")).toEqual([
     {
       name: "src",
@@ -24,6 +24,6 @@ test("폴더를 먼저, 이름 순서로 나무를 만든다", () => {
   ]);
 });
 
-test("고른 폴더 아래만 남긴다", () => {
+test("고른 폴더 아래만 남긴다", (): void => {
   expect(buildTree(ENTRIES, "src/a/")).toEqual([{ name: "x.ts", path: "src/a/x.ts" }]);
 });

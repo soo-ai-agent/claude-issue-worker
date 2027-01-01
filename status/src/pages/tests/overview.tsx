@@ -1,6 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
-import { Link } from "react-router-dom";
+import type { Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -18,22 +20,14 @@ import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types";
-import {
-  countVerdicts,
-  getRunName,
-  makeDurationText,
-  makeVerdictNote,
-  VERDICT_HINT,
-  VERDICT_TEXT,
-  VERDICT_TONE,
-} from "@/features/tests/utils/tests";
+import { countVerdicts, getRunName, makeDurationText, makeVerdictNote, VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { jobUrlOptions } from "@/lib/github/issue";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
-import { getRunStatus } from "@/utils/run-status";
+import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function TestsOverviewRoute() {
+export function TestsOverviewRoute(): JSX.Element {
   const tests = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
@@ -44,12 +38,10 @@ export function TestsOverviewRoute() {
   if (tests.status === "absent") {
     return <NoTester />;
   }
-  const runningRows = tests.rows.filter((row) => row.run.status !== "completed");
-  const finishedRows = tests.rows.filter((row) => row.run.status === "completed");
-  const newestFirst = finishedRows.toSorted((left, right) =>
-    right.run.run_started_at.localeCompare(left.run.run_started_at),
-  );
-  const now = Date.now();
+  const runningRows: TestRow[] = tests.rows.filter((row: TestRow): boolean => row.run.status !== "completed");
+  const finishedRows: TestRow[] = tests.rows.filter((row: TestRow): boolean => row.run.status === "completed");
+  const newestFirst: TestRow[] = finishedRows.toSorted((left: TestRow, right: TestRow): number => right.run.run_started_at.localeCompare(left.run.run_started_at));
+  const now: number = Date.now();
 
   return (
     <div className={styles.page}>
@@ -62,18 +54,16 @@ export function TestsOverviewRoute() {
           <EmptyState compact title="지금 도는 테스트가 없어요." />
         ) : (
           <ul className={styles.list}>
-            {runningRows.map((row) => (
-              <RunningTest key={row.run.id} row={row} now={now} />
-            ))}
+            {runningRows.map(
+              (row: TestRow): JSX.Element => (
+                <RunningTest key={row.run.id} row={row} now={now} />
+              ),
+            )}
           </ul>
         )}
       </Section>
 
-      <Section
-        title="PR 테스트하기"
-        description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
-        actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}
-      >
+      <Section title="PR 테스트하기" description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요." actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}>
         <StartTestForm />
       </Section>
     </div>
@@ -85,7 +75,7 @@ interface HeadlineProps {
   lastFinished: TestRow | undefined;
 }
 
-function Headline({ running, lastFinished }: HeadlineProps) {
+function Headline({ running, lastFinished }: HeadlineProps): JSX.Element {
   if (running !== undefined) {
     return (
       <p className={styles.headline}>
@@ -94,23 +84,15 @@ function Headline({ running, lastFinished }: HeadlineProps) {
     );
   }
   if (lastFinished === undefined) {
-    return (
-      <p className={styles.headline}>
-        아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.
-      </p>
-    );
+    return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.</p>;
   }
-  const { run, pr, verdict } = lastFinished;
-  const hasReport = pr !== null && verdict !== TestVerdict.NONE;
+  const { run, pr, verdict }: TestRow = lastFinished;
+  const hasReport: boolean = pr !== null && verdict !== TestVerdict.NONE;
   return (
     <p className={styles.headline}>
       마지막 테스트 <span className="data">{getRunName(lastFinished)}</span>
       <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-      <time
-        className="data-muted"
-        dateTime={run.run_started_at}
-        title={getFullTimeText(run.run_started_at)}
-      >
+      <time className="data-muted" dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
         {getShortTimeText(run.run_started_at)}
       </time>
       <span>— {makeVerdictNote(lastFinished)}.</span>
@@ -125,10 +107,10 @@ function Headline({ running, lastFinished }: HeadlineProps) {
   );
 }
 
-function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }) {
-  const counts = countVerdicts(finishedRows);
-  const judgedCount = finishedRows.length - counts[TestVerdict.NONE];
-  const passPercent = Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100);
+function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }): JSX.Element {
+  const counts: Record<TestVerdict, number> = countVerdicts(finishedRows);
+  const judgedCount: number = finishedRows.length - counts[TestVerdict.NONE];
+  const passPercent: number = Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100);
 
   return (
     <Section
@@ -142,13 +124,15 @@ function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }) {
       actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
     >
       <div className={styles.stats}>
-        {Object.values(TestVerdict).map((verdict) => (
-          <div key={verdict} className={styles.stat} data-tone={VERDICT_TONE[verdict]}>
-            <span>{VERDICT_TEXT[verdict]}</span>
-            <strong>{counts[verdict]}</strong>
-            <small>{VERDICT_HINT[verdict]}</small>
-          </div>
-        ))}
+        {Object.values(TestVerdict).map(
+          (verdict: TestVerdict): JSX.Element => (
+            <div key={verdict} className={styles.stat} data-tone={VERDICT_TONE[verdict]}>
+              <span>{VERDICT_TEXT[verdict]}</span>
+              <strong>{counts[verdict]}</strong>
+              <small>{VERDICT_HINT[verdict]}</small>
+            </div>
+          ),
+        )}
         <div className={styles.stat}>
           <span>통과율</span>
           <strong>{judgedCount === 0 ? <NoValue /> : `${passPercent}%`}</strong>
@@ -159,15 +143,15 @@ function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }) {
   );
 }
 
-function RunningTest({ row, now }: { row: TestRow; now: number }) {
-  const { run, pr } = row;
-  const status = getRunStatus(run);
-  const isStarted = run.status === "in_progress";
-  const jobUrlQuery = useQuery(jobUrlOptions(isStarted ? run.id : null));
-  const boardQuery = useQuery(boardOptions());
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const issue = pr === null ? null : findIssueOfPull(pr);
-  const logUrl = isStarted ? (jobUrlQuery.data ?? getRunUrl(run.id)) : run.html_url;
+function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
+  const { run, pr }: TestRow = row;
+  const status: RunStatus = getRunStatus(run);
+  const isStarted: boolean = run.status === "in_progress";
+  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isStarted ? run.id : null));
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const issue: number | null = pr === null ? null : findIssueOfPull(pr);
+  const logUrl: string = isStarted ? (jobUrlQuery.data ?? getRunUrl(run.id)) : run.html_url;
 
   return (
     <li className={styles.runningLine}>
@@ -179,7 +163,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
           PR #{pr}
         </a>
       )}
-      {issue !== null && <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>}
+      {issue !== null ? <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link> : <></>}
       <span className={styles.muted}>
         <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>
@@ -190,15 +174,15 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
   );
 }
 
-function StartTestForm() {
-  const queryClient = useQueryClient();
-  const [pr, setPr] = useState("");
-  const start = useMutation({
+function StartTestForm(): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
+  const [pr, setPr] = useState<string>("");
+  const start: UseMutationResult<void, Error, number> = useMutation({
     mutationFn: startTest,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey }),
+    onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey }),
   });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     start.mutate(Number(pr));
   }
@@ -214,14 +198,14 @@ function StartTestForm() {
           placeholder="예: 12"
           inputMode="numeric"
           value={pr}
-          onChange={(event) => setPr(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setPr(event.target.value)}
         />
       </label>
       <Button type="submit" data-variant="primary" disabled={start.isPending}>
         {start.isPending ? "띄우는 중" : "테스트 돌리기"}
       </Button>
-      {start.isSuccess && <p role="status">띄웠어요. 몇 초 뒤 실행 기록에 나와요.</p>}
-      {start.isError && <QueryErrorNotice error={start.error} />}
+      {start.isSuccess ? <p role="status">띄웠어요. 몇 초 뒤 실행 기록에 나와요.</p> : <></>}
+      {start.isError ? <QueryErrorNotice error={start.error} /> : <></>}
     </form>
   );
 }

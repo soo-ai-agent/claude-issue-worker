@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import type { SkillsUnavailableView } from "@/features/skills/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -9,14 +11,14 @@ import { SKILLS_LIST_PATH } from "@/config/paths";
 import { skillPullsOptions } from "@/features/skills/api/shared-skills";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
-import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
+import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import type { PullRequest } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
-export function SkillPullsRoute() {
-  const connected = useConnectedSkills();
-  const repo = connected.status === "success" ? connected.repo : "";
-  const pullsQuery = useQuery(skillPullsOptions(repo));
+export function SkillPullsRoute(): JSX.Element {
+  const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
+  const repo: string = connected.status === "success" ? connected.repo : "";
+  const pullsQuery: UseQueryResult<PullRequest[], Error> = useQuery(skillPullsOptions(repo));
 
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
@@ -27,7 +29,7 @@ export function SkillPullsRoute() {
   if (pullsQuery.isLoadingError) {
     return <QueryErrorNotice error={pullsQuery.error} />;
   }
-  const pulls = pullsQuery.data;
+  const pulls: PullRequest[] = pullsQuery.data;
   if (pulls.length === 0) {
     return (
       <EmptyState
@@ -48,17 +50,19 @@ export function SkillPullsRoute() {
         <span className={styles.count}>{pulls.length}개</span>
       </div>
       <ul className={styles.rows}>
-        {pulls.map((pull) => (
-          <li key={pull.number}>
-            <PullLink pull={pull} />
-          </li>
-        ))}
+        {pulls.map(
+          (pull: PullRequest): JSX.Element => (
+            <li key={pull.number}>
+              <PullLink pull={pull} />
+            </li>
+          ),
+        )}
       </ul>
     </div>
   );
 }
 
-function PullLink({ pull }: { pull: PullRequest }) {
+function PullLink({ pull }: { pull: PullRequest }): JSX.Element {
   return (
     <a className={styles.pullLinkRow} href={pull.html_url} target="_blank" rel="noreferrer">
       <StatusBadge tone={StatusTone.WAITING} label="검토 중" />

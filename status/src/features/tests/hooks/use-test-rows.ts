@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import type { TestRow } from "@/features/tests/types";
 import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
@@ -17,11 +17,11 @@ type TestRows =
     };
 
 export function useTestRows(): TestRows {
-  const runsQuery = useQuery(testRunsOptions());
-  const runs = runsQuery.data ?? [];
-  const prs = getRunPrs(runs);
-  const hasPrs = prs.length > 0;
-  const commentsQuery = useQuery({
+  const runsQuery: UseQueryResult<WorkflowRun[] | null, Error> = useQuery(testRunsOptions());
+  const runs: WorkflowRun[] = runsQuery.data ?? [];
+  const prs: number[] = getRunPrs(runs);
+  const hasPrs: boolean = prs.length > 0;
+  const commentsQuery: UseQueryResult<Map<number, Comment[]>, Error> = useQuery({
     ...testCommentsOptions(prs),
     enabled: runsQuery.isSuccess && hasPrs,
   });
@@ -39,7 +39,7 @@ export function useTestRows(): TestRows {
   if (runsQuery.data === null) {
     return { status: "absent" };
   }
-  const commentsByPr = commentsQuery.data ?? new Map<number, Comment[]>();
+  const commentsByPr: Map<number, Comment[]> = commentsQuery.data ?? new Map<number, Comment[]>();
   return {
     status: "success",
     rows: makeTestRows(runs, commentsByPr),
@@ -48,13 +48,13 @@ export function useTestRows(): TestRows {
   };
 }
 
-function getRunPrs(runs: WorkflowRun[]): number[] {
-  const prs = new Set<number>();
+function getRunPrs(runs: readonly WorkflowRun[]): number[] {
+  const prs: Set<number> = new Set<number>();
   for (const run of runs) {
-    const pr = findRunPr(run);
+    const pr: number | null = findRunPr(run);
     if (pr !== null) {
       prs.add(pr);
     }
   }
-  return [...prs].sort((left, right) => left - right);
+  return [...prs].sort((left: number, right: number): number => left - right);
 }

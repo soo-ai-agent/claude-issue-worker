@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, JSX } from "react";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
@@ -12,20 +12,17 @@ interface CommentListProps {
   compactEmpty?: boolean;
 }
 
-export function CommentList({
-  comments,
-  emptyTitle,
-  emptyDescription,
-  compactEmpty,
-}: CommentListProps) {
+export function CommentList({ comments, emptyTitle, emptyDescription, compactEmpty }: CommentListProps): JSX.Element {
   if (comments.length === 0) {
     return <EmptyState compact={compactEmpty} title={emptyTitle} description={emptyDescription} />;
   }
   return (
     <div className={styles.list}>
-      {comments.map((comment) => (
-        <CommentCard key={comment.html_url} comment={comment} />
-      ))}
+      {comments.map(
+        (comment: Comment): JSX.Element => (
+          <CommentCard key={comment.html_url} comment={comment} />
+        ),
+      )}
     </div>
   );
 }

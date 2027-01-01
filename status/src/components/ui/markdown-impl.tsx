@@ -1,5 +1,5 @@
 import MDEditor from "@uiw/react-md-editor/nohighlight";
-import type { ComponentProps, MouseEvent } from "react";
+import type { ComponentProps, MouseEvent, JSX } from "react";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 
@@ -26,7 +26,7 @@ export interface MarkdownViewProps {
 }
 
 // urlTransform 은 source 의 srcset 을 보지 않아, 두면 아무 서버의 그림이나 받는다
-const safeTagNames = (defaultSchema.tagNames ?? []).filter((name) => name !== "source");
+const safeTagNames: string[] = (defaultSchema.tagNames ?? []).filter((name: string): boolean => name !== "source");
 
 const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,
@@ -40,13 +40,10 @@ const ALLOWED_HTML: SanitizeSchema = {
   },
 };
 
-type PreviewOptions = Pick<
-  ComponentProps<typeof MDEditor.Markdown>,
-  "pluginsFilter" | "urlTransform"
->;
+type PreviewOptions = Pick<ComponentProps<typeof MDEditor.Markdown>, "pluginsFilter" | "urlTransform">;
 
 const SAFE_PREVIEW: PreviewOptions = {
-  pluginsFilter: (type, plugins) => {
+  pluginsFilter: (type: "rehype" | "remark", plugins) => {
     if (type !== "rehype") {
       return plugins;
     }
@@ -66,22 +63,17 @@ function getSafeUrl(url: string, attribute: string): string | undefined {
   return findLinkUrl(url) ?? undefined;
 }
 
-export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
+export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): JSX.Element {
   return (
-    <div
-      className={styles.view}
-      data-compact={compact ? "" : undefined}
-      data-inline={inline ? "" : undefined}
-      onClick={openLink}
-    >
+    <div className={styles.view} data-compact={compact ? "" : undefined} data-inline={inline ? "" : undefined} onClick={openLink}>
       <MDEditor.Markdown source={text} {...SAFE_PREVIEW} />
     </div>
   );
 }
 
-export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
-  function openPreviewLink(event: MouseEvent<HTMLElement>) {
-    const isInPreview = (event.target as Element).closest(".w-md-editor-preview") !== null;
+export default function MarkdownEditorImpl(props: MarkdownEditorProps): JSX.Element {
+  function openPreviewLink(event: MouseEvent<HTMLElement>): void {
+    const isInPreview: boolean = (event.target as Element).closest(".w-md-editor-preview") !== null;
     if (isInPreview) {
       openLink(event);
     }
@@ -91,7 +83,7 @@ export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
     <div className={styles.editor} onClickCapture={openPreviewLink}>
       <MDEditor
         value={props.value}
-        onChange={(value) => props.onChange(value ?? "")}
+        onChange={(value: string): void => props.onChange(value ?? "")}
         preview={props.preview ?? "edit"}
         height={props.height ?? 320}
         visibleDragbar={false}
@@ -108,13 +100,13 @@ export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
   );
 }
 
-function openLink(event: MouseEvent<HTMLElement>) {
-  const href = (event.target as Element).closest("a")?.getAttribute("href");
+function openLink(event: MouseEvent<HTMLElement>): void {
+  const href: string | null | undefined = (event.target as Element).closest("a")?.getAttribute("href");
   if (href === null || href === undefined) {
     return;
   }
   event.preventDefault();
-  const url = findLinkUrl(href);
+  const url: string | null = findLinkUrl(href);
   if (url !== null) {
     window.open(url, "_blank", "noopener,noreferrer");
   }

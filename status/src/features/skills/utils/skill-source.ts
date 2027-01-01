@@ -1,32 +1,25 @@
 import { hasSameNames, isRefName } from "@/features/skills/utils/shared-skills";
-import {
-  type RankedCandidate,
-  type RepoCandidate,
-  type SkillConnection,
-  type VersionChoice,
-  VersionKind,
-  type VersionTag,
-} from "@/features/skills/types";
+import { type RankedCandidate, type RepoCandidate, type SkillConnection, type VersionChoice, VersionKind, type VersionTag } from "@/features/skills/types";
 
-export const CANDIDATE_PAGE_SIZE = 100;
-const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+export const CANDIDATE_PAGE_SIZE: number = 100;
+const COMMIT_PATTERN: RegExp = /^[0-9a-f]{40}$/;
 // 예: https://github.com/soo-ai-agent/agent-skills
-const GITHUB_URL_PATTERN = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
+const GITHUB_URL_PATTERN: RegExp = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
 // 예: 빈칸, :
-const NOT_REPO_NAME_LETTERS = /[^A-Za-z0-9_.-]/g;
+const NOT_REPO_NAME_LETTERS: RegExp = /[^A-Za-z0-9_.-]/g;
 
-export function sortCandidates(candidates: RepoCandidate[], connected: string): RankedCandidate[] {
+export function sortCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
   const connectedRows: RankedCandidate[] = [];
   const likelyRows: RankedCandidate[] = [];
   const otherRows: RankedCandidate[] = [];
-  const seenNames = new Set<string>();
+  const seenNames: Set<string> = new Set<string>();
   for (const candidate of candidates) {
-    const fullName = candidate.fullName.toLowerCase();
+    const fullName: string = candidate.fullName.toLowerCase();
     if (seenNames.has(fullName)) {
       continue;
     }
     seenNames.add(fullName);
-    const repoName = fullName.slice(fullName.indexOf("/") + 1);
+    const repoName: string = fullName.slice(fullName.indexOf("/") + 1);
     if (fullName === connected.toLowerCase()) {
       connectedRows.push({ ...candidate, isConnected: true, isLikelySkillRepo: true });
     } else if (repoName.includes("skill")) {
@@ -38,9 +31,9 @@ export function sortCandidates(candidates: RepoCandidate[], connected: string): 
   return [...connectedRows, ...likelyRows, ...otherRows];
 }
 
-export function filterCandidates<T extends RepoCandidate>(candidates: T[], term: string): T[] {
-  const word = term.trim().toLowerCase();
-  return candidates.filter((candidate) => candidate.fullName.toLowerCase().includes(word));
+export function filterCandidates<T extends RepoCandidate>(candidates: readonly T[], term: string): T[] {
+  const word: string = term.trim().toLowerCase();
+  return candidates.filter((candidate: T): boolean => candidate.fullName.toLowerCase().includes(word));
 }
 
 export function shouldSearchMore(receivedCount: number, matchedCount: number): boolean {
@@ -49,14 +42,14 @@ export function shouldSearchMore(receivedCount: number, matchedCount: number): b
 
 // user: 같은 검색 조건을 끼워 넣지 못하게 저장소 이름에 쓰는 글자만 남긴다
 export function cleanSearchTerm(term: string): string {
-  const cleaned = term.replace(NOT_REPO_NAME_LETTERS, "");
+  const cleaned: string = term.replace(NOT_REPO_NAME_LETTERS, "");
   return cleaned.length < 2 ? "" : cleaned;
 }
 
 export function readRepoName(input: string): string {
-  const text = input.trim();
-  const url = GITHUB_URL_PATTERN.exec(text);
-  const name = url === null ? text.replace(/\/+$/, "") : url[1];
+  const text: string = input.trim();
+  const url: RegExpExecArray | null = GITHUB_URL_PATTERN.exec(text);
+  const name: string = url === null ? text.replace(/\/+$/, "") : url[1];
   return name.replace(/\.git$/i, "");
 }
 
@@ -70,12 +63,7 @@ export function isSameConnection(saved: SkillConnection, picked: SkillConnection
   return saved.ref === picked.ref && hasSameNames(saved.groups, picked.groups);
 }
 
-export function getVersionKind(
-  value: string,
-  defaultBranch: string,
-  branches: string[],
-  tags: string[],
-): VersionKind {
+export function getVersionKind(value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[]): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }
@@ -88,8 +76,8 @@ export function getVersionKind(
   return COMMIT_PATTERN.test(value) ? VersionKind.COMMIT : VersionKind.CUSTOM;
 }
 
-export function isPinnedToCommit(ref: string, sha: string, tags: VersionTag[]): boolean {
-  const pinnedTag = tags.find((tag) => tag.name === ref);
+export function isPinnedToCommit(ref: string, sha: string, tags: readonly VersionTag[]): boolean {
+  const pinnedTag: VersionTag | undefined = tags.find((tag: VersionTag): boolean => tag.name === ref);
   return ref === sha || pinnedTag?.sha === sha;
 }
 
@@ -101,19 +89,19 @@ interface VersionInputs {
 }
 
 export function makeVersionChoices(inputs: VersionInputs): VersionChoice[] {
-  const { defaultBranch, keep } = inputs;
+  const { defaultBranch, keep }: VersionInputs = inputs;
 
-  function isOtherVersion(name: string) {
+  function isOtherVersion(name: string): boolean {
     return name !== defaultBranch && isRefName(name);
   }
 
-  const branches = [...new Set(inputs.branches)].filter(isOtherVersion);
-  const otherTags = [...new Set(inputs.tags)].filter(isOtherVersion);
-  const tags = otherTags.filter((name) => !branches.includes(name));
+  const branches: string[] = [...new Set(inputs.branches)].filter(isOtherVersion);
+  const otherTags: string[] = [...new Set(inputs.tags)].filter(isOtherVersion);
+  const tags: string[] = otherTags.filter((name: string): boolean => !branches.includes(name));
 
   const choices: VersionChoice[] = [{ kind: VersionKind.DEFAULT, value: "", name: defaultBranch }];
   for (const value of new Set(keep)) {
-    const kind = getVersionKind(value, defaultBranch, branches, tags);
+    const kind: VersionKind = getVersionKind(value, defaultBranch, branches, tags);
     if (kind === VersionKind.COMMIT || kind === VersionKind.CUSTOM) {
       choices.push({ kind, value, name: shortenRef(value) });
     }

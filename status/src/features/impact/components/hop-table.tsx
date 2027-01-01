@@ -1,8 +1,9 @@
+import type { JSX } from "react";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./impact-section.module.css";
 import type { ImpactHop } from "@/features/impact/types";
 
-export function HopTable({ hops }: { hops: ImpactHop[] }) {
+export function HopTable({ hops }: { hops: ImpactHop[] }): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table} aria-label="단계별 영향 받는 파일 수">
@@ -15,16 +16,18 @@ export function HopTable({ hops }: { hops: ImpactHop[] }) {
           </tr>
         </thead>
         <tbody>
-          {hops.map((hop) => (
-            <tr key={hop.hop}>
-              <th scope="row" className={styles.hop}>
-                <span className="data">{hop.hop}</span>단계
-              </th>
-              <td>{hop.files}</td>
-              <td>{hop.tests}</td>
-              <td>{hop.total}</td>
-            </tr>
-          ))}
+          {hops.map(
+            (hop: ImpactHop): JSX.Element => (
+              <tr key={hop.hop}>
+                <th scope="row" className={styles.hop}>
+                  <span className="data">{hop.hop}</span>단계
+                </th>
+                <td>{hop.files}</td>
+                <td>{hop.tests}</td>
+                <td>{hop.total}</td>
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>

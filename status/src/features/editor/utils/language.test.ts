@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { CodeLanguage, findLanguage } from "./language";
 
-describe("findLanguage", () => {
-  it("확장자로 언어를 고른다", () => {
+describe("findLanguage", (): void => {
+  it("확장자로 언어를 고른다", (): void => {
     expect(findLanguage("src/cart.js")).toBe(CodeLanguage.JAVASCRIPT);
     expect(findLanguage("ui/src/App.jsx")).toBe(CodeLanguage.JAVASCRIPT);
     expect(findLanguage("src/app/routes/files.tsx")).toBe(CodeLanguage.TSX);
@@ -14,11 +14,11 @@ describe("findLanguage", () => {
     expect(findLanguage("scripts/run.sh")).toBe(CodeLanguage.SHELL);
   });
 
-  it("확장자의 대소문자를 가리지 않는다", () => {
+  it("확장자의 대소문자를 가리지 않는다", (): void => {
     expect(findLanguage("README.MD")).toBe(CodeLanguage.MARKDOWN);
   });
 
-  it("모르는 확장자와 확장자 없는 파일은 null 이다", () => {
+  it("모르는 확장자와 확장자 없는 파일은 null 이다", (): void => {
     expect(findLanguage("LICENSE")).toBeNull();
     expect(findLanguage("data.csv")).toBeNull();
     expect(findLanguage(".gitignore")).toBeNull();

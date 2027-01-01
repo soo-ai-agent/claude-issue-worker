@@ -6,19 +6,19 @@ export interface TreeNode {
   children?: TreeNode[];
 }
 
-export function buildTree(entries: TreeEntry[], folder: string): TreeNode[] {
+export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNode[] {
   // 예: "src/a", "src/a/" -> "src/a/"
-  const folderStart = folder === "" ? "" : `${folder.replace(/\/+$/, "")}/`;
+  const folderStart: string = folder === "" ? "" : `${folder.replace(/\/+$/, "")}/`;
   const topNodes: TreeNode[] = [];
-  const childrenByFolder = new Map([["", topNodes]]);
+  const childrenByFolder: Map<string, TreeNode[]> = new Map([["", topNodes]]);
   for (const entry of entries) {
     if (!entry.path.startsWith(folderStart)) {
       continue;
     }
-    const pathInFolder = entry.path.slice(folderStart.length);
-    const names = pathInFolder.split("/");
-    const name = names[names.length - 1];
-    const siblings = childrenByFolder.get(names.slice(0, -1).join("/"));
+    const pathInFolder: string = entry.path.slice(folderStart.length);
+    const names: string[] = pathInFolder.split("/");
+    const name: string = names[names.length - 1];
+    const siblings: TreeNode[] | undefined = childrenByFolder.get(names.slice(0, -1).join("/"));
     if (siblings === undefined) {
       continue;
     }
@@ -33,8 +33,8 @@ export function buildTree(entries: TreeEntry[], folder: string): TreeNode[] {
   return sortNodes(topNodes);
 }
 
-function sortNodes(nodes: TreeNode[]): TreeNode[] {
-  return nodes.toSorted(compareNodes).map((node) => {
+function sortNodes(nodes: readonly TreeNode[]): TreeNode[] {
+  return nodes.toSorted(compareNodes).map((node: TreeNode): TreeNode => {
     if (node.children === undefined) {
       return node;
     }
@@ -43,8 +43,8 @@ function sortNodes(nodes: TreeNode[]): TreeNode[] {
 }
 
 function compareNodes(left: TreeNode, right: TreeNode): number {
-  const isLeftFolder = left.children !== undefined;
-  const isRightFolder = right.children !== undefined;
+  const isLeftFolder: boolean = left.children !== undefined;
+  const isRightFolder: boolean = right.children !== undefined;
   if (isLeftFolder !== isRightFolder) {
     return isLeftFolder ? -1 : 1;
   }

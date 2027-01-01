@@ -3,14 +3,14 @@ export function getFileName(path: string): string {
 }
 
 export function getFolderPath(path: string): string {
-  const lastSlash = path.lastIndexOf("/");
+  const lastSlash: number = path.lastIndexOf("/");
   return lastSlash === -1 ? "" : path.slice(0, lastSlash);
 }
 
 // 맞는 글의 보기: test_cart.py
-const PYTHON_TEST_NAME = /^test_.*\.py$/;
+const PYTHON_TEST_NAME: RegExp = /^test_.*\.py$/;
 // 맞는 글의 보기: cart.test.ts, cart.spec.js, cart_test.go
-const TEST_NAME = /(\.(test|spec)|_test)\.[^./]+$/;
+const TEST_NAME: RegExp = /(\.(test|spec)|_test)\.[^./]+$/;
 
 export function isPythonTest(path: string): boolean {
   return PYTHON_TEST_NAME.test(getFileName(path)) || path.endsWith("_test.py");
@@ -21,19 +21,19 @@ function isTestFile(path: string): boolean {
 }
 
 function splitPatterns(patterns: string): string[] {
-  return patterns.split(/\s+/).filter((pattern) => pattern !== "");
+  return patterns.split(/\s+/).filter((pattern: string): boolean => pattern !== "");
 }
 
-const REGEXP_SYMBOLS = /[.+?^${}()|[\]\\]/g;
+const REGEXP_SYMBOLS: RegExp = /[.+?^${}()|[\]\\]/g;
 
 // 엔진(shared/changed-files.sh 의 is_test_file)은 bash 의 case 로 맞춰서 * 가 / 도 삼킨다
 function makePatternMatcher(pattern: string): RegExp {
-  const plainParts = pattern.split("*").map((part) => part.replace(REGEXP_SYMBOLS, "\\$&"));
+  const plainParts: string[] = pattern.split("*").map((part: string): string => part.replace(REGEXP_SYMBOLS, "\\$&"));
   return new RegExp(`^${plainParts.join(".*")}$`);
 }
 
 export function isInTestPaths(path: string, patterns: string): boolean {
-  return splitPatterns(patterns).some((pattern) => makePatternMatcher(pattern).test(path));
+  return splitPatterns(patterns).some((pattern: string): boolean => makePatternMatcher(pattern).test(path));
 }
 
 interface PatternRule {
@@ -57,18 +57,16 @@ const FILE_RULES: PatternRule[] = [
   { pattern: "*/test_*.py", match: /\/test_[^/]*\.py$/ },
 ];
 
-function pickPatterns(rules: PatternRule[], paths: string[]): string[] {
-  const usedRules = rules.filter((rule) => paths.some((path) => rule.match.test(path)));
-  return usedRules.map((rule) => rule.pattern);
+function pickPatterns(rules: readonly PatternRule[], paths: readonly string[]): string[] {
+  const usedRules: PatternRule[] = rules.filter((rule: PatternRule): boolean => paths.some((path: string): boolean => rule.match.test(path)));
+  return usedRules.map((rule: PatternRule): string => rule.pattern);
 }
 
-export function makeTestPaths(paths: string[]): string {
-  const tests = paths.filter(isTestFile);
-  const folderPatterns = pickPatterns(FOLDER_RULES, tests);
-  const testsOutsideFolders = tests.filter(
-    (path) => !isInTestPaths(path, folderPatterns.join(" ")),
-  );
-  const filePatterns = pickPatterns(FILE_RULES, testsOutsideFolders);
+export function makeTestPaths(paths: readonly string[]): string {
+  const tests: string[] = paths.filter(isTestFile);
+  const folderPatterns: string[] = pickPatterns(FOLDER_RULES, tests);
+  const testsOutsideFolders: string[] = tests.filter((path: string): boolean => !isInTestPaths(path, folderPatterns.join(" ")));
+  const filePatterns: string[] = pickPatterns(FILE_RULES, testsOutsideFolders);
   return [...folderPatterns, ...filePatterns].join(" ");
 }
 
@@ -77,6 +75,6 @@ export function isSameTestPaths(left: string, right: string): boolean {
 }
 
 function sortPatterns(patterns: string): string {
-  const withSingleStars = patterns.replace(/\*+/g, "*");
+  const withSingleStars: string = patterns.replace(/\*+/g, "*");
   return splitPatterns(withSingleStars).sort().join(" ");
 }

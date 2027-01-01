@@ -1,7 +1,7 @@
 import { EngineWorkflow } from "@/config/engine";
 import type { Workflow } from "@/types/github";
 
-interface WorkflowInfo {
+export interface WorkflowInfo {
   file: EngineWorkflow;
   role: string;
   detail: string;
@@ -58,24 +58,22 @@ const WORKFLOW_INFOS: WorkflowInfo[] = [
   },
 ];
 
-export function makeWorkflowChecks(workflows: Workflow[]): WorkflowCheck[] {
-  return WORKFLOW_INFOS.map((workflow) => ({
+export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowCheck[] {
+  return WORKFLOW_INFOS.map((workflow: WorkflowInfo) => ({
     workflow,
     state: getWorkflowState(workflows, workflow.file),
   }));
 }
 
-function getWorkflowState(workflows: Workflow[], file: EngineWorkflow): WorkflowState {
-  const found = workflows.find((workflow) => workflow.path.endsWith(`/${file}`));
+function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {
+  const found: Workflow | undefined = workflows.find((workflow: Workflow): boolean => workflow.path.endsWith(`/${file}`));
   if (found === undefined) {
     return WorkflowState.MISSING;
   }
   return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
 }
 
-export function countUnready(checks: WorkflowCheck[]): number {
-  const unready = checks.filter(
-    (check) => check.workflow.isRequired && check.state !== WorkflowState.ON,
-  );
+export function countUnready(checks: readonly WorkflowCheck[]): number {
+  const unready: WorkflowCheck[] = checks.filter((check: WorkflowCheck): boolean => check.workflow.isRequired && check.state !== WorkflowState.ON);
   return unready.length;
 }

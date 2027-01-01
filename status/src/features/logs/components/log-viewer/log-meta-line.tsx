@@ -1,41 +1,36 @@
-import { useQuery } from "@tanstack/react-query";
-import { Fragment, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Fragment, type ReactNode, type JSX } from "react";
+import { Link } from "react-router";
 
 import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
-import { getTargetHref, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
-import {
-  makeSizeText,
-  makeSpentTimeText,
-  parseHeader,
-  parseTarget,
-} from "@/features/logs/utils/logs";
+import { getTargetHref, getTargetLabel, parseRunTarget, type TargetHref } from "@/features/logs/utils/log-target";
+import { makeSizeText, makeSpentTimeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
 import { getClockText, getFullTimeText } from "@/utils/time";
-import type { LogHeader, LogRowTarget } from "@/features/logs/types";
-import type { WorkflowRun } from "@/types/github";
-import type { LogFile } from "@/types/shared";
+import type { LogHeader, LogRowTarget, IssueOfPull, LogTarget } from "@/features/logs/types";
+import type { WorkflowRun, Issue } from "@/types/github";
+import type { LogFile, Board } from "@/types/shared";
 
-export function LogMetaLine({ file }: { file: LogFile }) {
-  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "log")));
-  const runsQuery = useQuery({ ...logRunsOptions(), select: makeRunMap });
-  const boardQuery = useQuery(boardOptions());
+export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
+  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));
+  const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
 
-  const header = textQuery.data === undefined ? null : parseHeader(textQuery.data);
-  const target = findTarget(header, runsQuery.data?.get(file.runId));
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const issueNumber = findBaseIssue(header, target, findIssueOfPull);
+  const header: LogHeader | null = textQuery.data === undefined ? null : parseHeader(textQuery.data);
+  const target: LogRowTarget | null = findTarget(header, runsQuery.data?.get(file.runId));
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const issueNumber: number | null = findBaseIssue(header, target, findIssueOfPull);
 
   const parts: { key: string; node: ReactNode }[] = [];
   if (issueNumber !== null) {
-    const issue = boardQuery.data?.issues.find((found) => found.number === issueNumber);
-    const path = getIssuePath(issueNumber, "overview");
+    const issue: Issue | undefined = boardQuery.data?.issues.find((found: Issue): boolean => found.number === issueNumber);
+    const path: string = getIssuePath(issueNumber, "overview");
     parts.push({
       key: "issue",
       node: <IssueLink number={issueNumber} title={issue?.title} to={path} />,
@@ -71,37 +66,41 @@ export function LogMetaLine({ file }: { file: LogFile }) {
 
   return (
     <p className={styles.meta}>
-      {parts.map((part, index) => (
-        <Fragment key={part.key}>
-          {index > 0 && (
-            <span className={styles.dot} aria-hidden="true">
-              ·
-            </span>
-          )}
-          {part.node}
-        </Fragment>
-      ))}
+      {parts.map(
+        (part, index: number): JSX.Element => (
+          <Fragment key={part.key}>
+            {index > 0 ? (
+              <span className={styles.dot} aria-hidden="true">
+                ·
+              </span>
+            ) : (
+              <></>
+            )}
+            {part.node}
+          </Fragment>
+        ),
+      )}
     </p>
   );
 }
 
 function findTarget(header: LogHeader | null, run: WorkflowRun | undefined): LogRowTarget | null {
-  const headerTarget = header === null ? null : parseTarget(header.target);
+  const headerTarget: LogTarget | null = header === null ? null : parseTarget(header.target);
   if (headerTarget !== null) {
     return headerTarget;
   }
   return run === undefined ? null : parseRunTarget(run.display_title);
 }
 
-function TargetLink({ target }: { target: LogRowTarget }) {
-  const href = getTargetHref(target);
-  const label = getTargetLabel(target);
+function TargetLink({ target }: { target: LogRowTarget }): JSX.Element {
+  const href: TargetHref = getTargetHref(target);
+  const label: string = getTargetLabel(target);
   return href.isInApp ? <Link to={href.to}>{label}</Link> : <a href={href.to}>{label}</a>;
 }
 
-function RunTime({ header }: { header: LogHeader }) {
-  const { started, finished } = header;
-  let finishedText = "";
+function RunTime({ header }: { header: LogHeader }): JSX.Element {
+  const { started, finished }: LogHeader = header;
+  let finishedText: string = "";
   if (finished !== "") {
     finishedText = ` → ${getClockText(finished)} (${makeSpentTimeText(Date.parse(started), Date.parse(finished))})`;
   }

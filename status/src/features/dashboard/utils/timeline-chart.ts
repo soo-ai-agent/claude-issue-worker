@@ -1,15 +1,9 @@
 import { getClockText } from "@/utils/time";
-import {
-  type IssueCard,
-  type TimelineEvent,
-  type TimelineLane,
-  TimeUnit,
-  Actor,
-} from "@/features/dashboard/types";
+import { type IssueCard, type TimelineEvent, type TimelineLane, TimeUnit, Actor } from "@/features/dashboard/types";
 
-const HOUR_MS = 3600000;
-const DAY_MS = 24 * HOUR_MS;
-const HOUR_UNIT_MAX_SPAN_MS = 2 * DAY_MS;
+const HOUR_MS: number = 3600000;
+const DAY_MS: number = 24 * HOUR_MS;
+const HOUR_UNIT_MAX_SPAN_MS: number = 2 * DAY_MS;
 
 export interface TimeAxis {
   startTime: number;
@@ -18,10 +12,10 @@ export interface TimeAxis {
 }
 
 export function makeTimeAxis(firstTime: number, now: number, unit: TimeUnit): TimeAxis {
-  const startTime = getColumnStart(firstTime, unit);
-  const unitLength = unit === TimeUnit.DAY ? DAY_MS : HOUR_MS;
+  const startTime: number = getColumnStart(firstTime, unit);
+  const unitLength: number = unit === TimeUnit.DAY ? DAY_MS : HOUR_MS;
   // TODO: 칸 수에 상한이 없다. 기록이 길어 표가 너무 넓어지면 읽는 기간을 자른다
-  const columnCount = Math.floor((now - startTime) / unitLength) + 1;
+  const columnCount: number = Math.floor((now - startTime) / unitLength) + 1;
   return { startTime, unitLength, columnCount };
 }
 
@@ -41,7 +35,7 @@ export function getDefaultUnit(oldestTime: number, now: number): TimeUnit {
 }
 
 export function getColumnStart(time: number, unit: TimeUnit): number {
-  const date = new Date(time);
+  const date: Date = new Date(time);
   if (unit === TimeUnit.DAY) {
     date.setHours(0, 0, 0, 0);
   } else {
@@ -51,17 +45,17 @@ export function getColumnStart(time: number, unit: TimeUnit): number {
 }
 
 export function makeColumnText(time: number, unit: TimeUnit): string {
-  const date = new Date(time);
+  const date: Date = new Date(time);
   if (unit === TimeUnit.DAY || date.getHours() === 0) {
     return `${date.getMonth() + 1}/${date.getDate()}`;
   }
   return getClockText(date.toISOString());
 }
 
-function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | null {
+function findCardByNumber(cards: readonly IssueCard[], numberText: string): IssueCard | null {
   for (const card of cards) {
-    const isIssue = `#${card.issue.number}` === numberText;
-    const isPullRequest = card.pullRequest !== null && `#${card.pullRequest.number}` === numberText;
+    const isIssue: boolean = `#${card.issue.number}` === numberText;
+    const isPullRequest: boolean = card.pullRequest !== null && `#${card.pullRequest.number}` === numberText;
     if (isIssue || isPullRequest) {
       return card;
     }
@@ -69,14 +63,14 @@ function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | n
   return null;
 }
 
-export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): TimelineLane[] {
-  const oldestFirst = events.toSorted((left, right) => left.time.localeCompare(right.time));
-  const lanes = new Map<string, TimelineLane>();
+export function makeTimelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
+  const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number => left.time.localeCompare(right.time));
+  const lanes: Map<string, TimelineLane> = new Map<string, TimelineLane>();
   for (const event of oldestFirst) {
-    const numberText = event.numberText === "" ? Actor.ENGINE : event.numberText;
-    const card = findCardByNumber(cards, numberText);
-    const key = card === null ? numberText : `#${card.issue.number}`;
-    const lane = lanes.get(key);
+    const numberText: string = event.numberText === "" ? Actor.ENGINE : event.numberText;
+    const card: IssueCard | null = findCardByNumber(cards, numberText);
+    const key: string = card === null ? numberText : `#${card.issue.number}`;
+    const lane: TimelineLane | undefined = lanes.get(key);
     if (lane === undefined) {
       lanes.set(key, { key, card, events: [event] });
     } else {
@@ -88,15 +82,15 @@ export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): 
 
 // 카드가 없는 번호는 병합됐거나 닫힌 PR 일 수 있다
 export function getLaneName(lane: TimelineLane): string {
-  const isPullRequest = lane.card === null && lane.events.some((event) => event.isPullRequest);
+  const isPullRequest: boolean = lane.card === null && lane.events.some((event: TimelineEvent): boolean => event.isPullRequest);
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 
-export function groupNearEvents(events: TimelineEvent[], minGapMs: number): TimelineEvent[][] {
+export function groupNearEvents(events: readonly TimelineEvent[], minGapMs: number): TimelineEvent[][] {
   const groups: TimelineEvent[][] = [];
-  let groupStart = Number.NEGATIVE_INFINITY;
+  let groupStart: number = Number.NEGATIVE_INFINITY;
   for (const event of events) {
-    const time = new Date(event.time).getTime();
+    const time: number = new Date(event.time).getTime();
     if (time - groupStart < minGapMs) {
       groups[groups.length - 1].push(event);
     } else {

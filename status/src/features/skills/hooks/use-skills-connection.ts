@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { createContext, useContext, type Context } from "react";
 
 import { sharedSkillsOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
 import type { Loaded, SharedSkill, SkillsRepository } from "@/features/skills/types";
 
-interface SkillsConnection {
+export interface SkillsConnection {
   values: Record<string, string>;
   repo: string;
   pinnedRef: string;
@@ -16,10 +16,10 @@ interface SkillsConnection {
   shared: Loaded<SharedSkill[]>;
 }
 
-export const SkillsConnectionContext = createContext<SkillsConnection | null>(null);
+export const SkillsConnectionContext: Context<SkillsConnection | null> = createContext<SkillsConnection | null>(null);
 
 export function useSkillsConnection(): SkillsConnection {
-  const connection = useContext(SkillsConnectionContext);
+  const connection: SkillsConnection | null = useContext(SkillsConnectionContext);
   if (connection === null) {
     throw new Error("useSkillsConnection 은 SkillsLayout 안에서만 부른다");
   }
@@ -27,14 +27,14 @@ export function useSkillsConnection(): SkillsConnection {
 }
 
 export function useReadSkillsConnection(values: Record<string, string>): SkillsConnection {
-  const repo = values.CLAUDE_SKILLS_REPO ?? "";
-  const pinnedRef = values.CLAUDE_SKILLS_REF ?? "";
-  const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
-  const found = repositoryQuery.data;
-  const defaultBranch = found?.repository.default_branch ?? "";
-  const readRef = pinnedRef === "" ? defaultBranch : pinnedRef;
-  const readableRepo = found ? repo : "";
-  const sharedQuery = useQuery(sharedSkillsOptions(readableRepo, readRef));
+  const repo: string = values.CLAUDE_SKILLS_REPO ?? "";
+  const pinnedRef: string = values.CLAUDE_SKILLS_REF ?? "";
+  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
+  const found: SkillsRepository | null | undefined = repositoryQuery.data;
+  const defaultBranch: string = found?.repository.default_branch ?? "";
+  const readRef: string = pinnedRef === "" ? defaultBranch : pinnedRef;
+  const readableRepo: string = found ? repo : "";
+  const sharedQuery: UseQueryResult<SharedSkill[], Error> = useQuery(sharedSkillsOptions(readableRepo, readRef));
 
   return {
     values,

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState, type JSX } from "react";
+import { useSearchParams } from "react-router";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { EMPTY_VALUE } from "@/components/ui/no-value";
@@ -12,7 +12,7 @@ import { compareCases, makeColumns } from "@/features/eval/utils/compare";
 import { isSameCondition } from "@/features/eval/utils/history";
 import { getSourceLabel } from "@/features/eval/utils/source";
 import styles from "./eval-board.module.css";
-import type { EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
+import type { EvalPoint, EvalSource, EvalSummary, CaseDiff, MatrixColumn } from "@/features/eval/types";
 
 type CompareTab = "summary" | "cases" | "trend";
 
@@ -31,32 +31,24 @@ interface EvalCompareProps {
   history: EvalPoint[];
 }
 
-export function EvalCompare({
-  skill,
-  candidate,
-  candidateSource,
-  baseline,
-  baselineSource,
-  history,
-}: EvalCompareProps) {
+export function EvalCompare({ skill, candidate, candidateSource, baseline, baselineSource, history }: EvalCompareProps): JSX.Element {
   const [searchParams] = useSearchParams();
   const [openedCaseName, setOpenedCaseName] = useState<string | null>(null);
 
-  const askedTab = searchParams.get("view");
-  const tab = TABS.find((found) => found.name === askedTab)?.name ?? "summary";
+  const askedTab: string | null = searchParams.get("view");
+  const tab: CompareTab = TABS.find((found): boolean => found.name === askedTab)?.name ?? "summary";
 
-  const canCompare = baseline !== null && isComparable(candidate, baseline);
-  const comparedBaseline = canCompare ? baseline : null;
-  const columns = makeColumns(candidate, comparedBaseline);
-  const diffs = compareCases(candidate, comparedBaseline, columns);
-  const openedCase = diffs.find((diff) => diff.evalCase.name === openedCaseName);
+  const canCompare: boolean = baseline !== null && isComparable(candidate, baseline);
+  const comparedBaseline: EvalSummary | null = canCompare ? baseline : null;
+  const columns: MatrixColumn[] = makeColumns(candidate, comparedBaseline);
+  const diffs: CaseDiff[] = compareCases(candidate, comparedBaseline, columns);
+  const openedCase: CaseDiff | undefined = diffs.find((diff: CaseDiff): boolean => diff.evalCase.name === openedCaseName);
 
-  const candidateLabel = getSourceLabel(candidateSource, candidate.sha);
-  const hasBaseline = baseline !== null && baselineSource !== null;
-  const baselineLabel = hasBaseline ? getSourceLabel(baselineSource, baseline.sha) : EMPTY_VALUE;
+  const candidateLabel: string = getSourceLabel(candidateSource, candidate.sha);
+  const baselineLabel: string = baseline !== null && baselineSource !== null ? getSourceLabel(baselineSource, baseline.sha) : EMPTY_VALUE;
 
   function getTabLink(name: CompareTab): string {
-    const nextParams = new URLSearchParams(searchParams);
+    const nextParams: URLSearchParams = new URLSearchParams(searchParams);
     nextParams.set("view", name);
     return `?${nextParams.toString()}`;
   }
@@ -80,47 +72,17 @@ export function EvalCompare({
         items={TABS.map(({ name, label }) => ({
           to: getTabLink(name),
           label,
-          isActive: () => tab === name,
+          isActive: (): boolean => tab === name,
         }))}
         label="Eval 하위 탭"
         level={2}
       />
 
-      {tab === "summary" && (
-        <CompareSummaryTab
-          candidate={candidate}
-          baseline={comparedBaseline}
-          columns={columns}
-          history={history}
-        />
-      )}
-      {tab === "cases" && (
-        <CompareCasesTab
-          candidate={candidate}
-          baseline={comparedBaseline}
-          columns={columns}
-          diffs={diffs}
-          onOpen={setOpenedCaseName}
-        />
-      )}
-      {tab === "trend" && (
-        <CompareTrendTab
-          skill={skill}
-          candidate={candidate}
-          candidateSource={candidateSource}
-          baselineSource={baselineSource}
-          history={history}
-        />
-      )}
+      {tab === "summary" ? <CompareSummaryTab candidate={candidate} baseline={comparedBaseline} columns={columns} history={history} /> : <></>}
+      {tab === "cases" ? <CompareCasesTab candidate={candidate} baseline={comparedBaseline} columns={columns} diffs={diffs} onOpen={setOpenedCaseName} /> : <></>}
+      {tab === "trend" ? <CompareTrendTab skill={skill} candidate={candidate} candidateSource={candidateSource} baselineSource={baselineSource} history={history} /> : <></>}
 
-      {openedCase !== undefined && (
-        <CaseDrawer
-          diff={openedCase}
-          baselineLabel={baselineLabel}
-          candidateLabel={candidateLabel}
-          onClose={() => setOpenedCaseName(null)}
-        />
-      )}
+      {openedCase !== undefined ? <CaseDrawer diff={openedCase} baselineLabel={baselineLabel} candidateLabel={candidateLabel} onClose={(): void => setOpenedCaseName(null)} /> : <></>}
     </div>
   );
 }

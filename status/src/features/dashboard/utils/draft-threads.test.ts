@@ -1,19 +1,14 @@
+import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { expect, test } from "vitest";
 
 import { DraftState, makeDraftSummaries } from "./draft-threads";
 import { type Thread, type Turn, TurnState } from "@/types/shared";
 import type { WorkflowRun } from "@/types/github";
 
-const NOW = Date.parse("2026-01-01T00:10:00Z");
-const DRAFT =
-  "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
+const NOW: number = Date.parse("2026-01-01T00:10:00Z");
+const DRAFT: string = "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
 
-function turn(
-  run: number,
-  state: TurnState,
-  reply: string = "",
-  at: string = "2026-01-01T00:00:00Z",
-): Turn {
+function turn(run: number, state: TurnState, reply: string = "", at: string = "2026-01-01T00:00:00Z"): Turn {
   return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "" };
 }
 
@@ -21,7 +16,7 @@ function thread(id: string, turns: Turn[], issue?: number): Thread {
   return { id, title: "배송비 넣어 주세요", turns, ...(issue === undefined ? {} : { issue }) };
 }
 
-test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순으로 둔다", () => {
+test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순으로 둔다", (): void => {
   const runs: WorkflowRun[] = [
     {
       id: 9,
@@ -35,7 +30,7 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
       html_url: "",
     },
   ];
-  const summaries = makeDraftSummaries(
+  const summaries: DraftSummary[] = makeDraftSummaries(
     [
       thread("asking", [turn(1, TurnState.DONE, "무엇을 할까요?")]),
       thread("ready", [turn(2, TurnState.DONE, DRAFT, "2026-01-01T00:05:00Z")]),
@@ -47,7 +42,7 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
     runs,
     NOW,
   );
-  expect(summaries.map((s) => [s.id, s.state])).toEqual([
+  expect(summaries.map((s: DraftSummary): string[] => [s.id, s.state])).toEqual([
     ["ready", DraftState.READY],
     ["asking", DraftState.ASKING],
     ["filed", DraftState.HAS_ISSUE],

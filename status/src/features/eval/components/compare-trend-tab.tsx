@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
@@ -20,18 +21,11 @@ interface CompareTrendTabProps {
   history: EvalPoint[];
 }
 
-export function CompareTrendTab({
-  skill,
-  candidate,
-  candidateSource,
-  baselineSource,
-  history,
-}: CompareTrendTabProps) {
-  const sharedCondition = findSharedCondition(history);
-  const hasOtherCondition =
-    sharedCondition !== null && sharedCondition !== makeConditionText(candidate);
+export function CompareTrendTab({ skill, candidate, candidateSource, baselineSource, history }: CompareTrendTabProps): JSX.Element {
+  const sharedCondition: string | null = findSharedCondition(history);
+  const hasOtherCondition: boolean = sharedCondition !== null && sharedCondition !== makeConditionText(candidate);
 
-  const resultPaths = [getResultPath(skill, candidateSource)];
+  const resultPaths: string[] = [getResultPath(skill, candidateSource)];
   if (baselineSource !== null) {
     resultPaths.push(getResultPath(skill, baselineSource));
   }
@@ -39,16 +33,10 @@ export function CompareTrendTab({
 
   return (
     <>
-      <Section
-        title="회차별 추이"
-        description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요."
-      >
+      <Section title="회차별 추이" description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요.">
         <TrendChart points={makeTrendPoints(history, candidate)} />
       </Section>
-      <Section
-        title="회차별 점수 표"
-        description={hasOtherCondition ? `조건: ${sharedCondition}` : undefined}
-      >
+      <Section title="회차별 점수 표" description={hasOtherCondition ? `조건: ${sharedCondition}` : undefined}>
         <HistoryTable history={history} hasConditionColumn={sharedCondition === null} />
       </Section>
       <details className={styles.sourceFold}>
@@ -57,11 +45,13 @@ export function CompareTrendTab({
           <li>
             <code>{EVAL_BRANCH}</code> 브랜치
           </li>
-          {resultPaths.map((path) => (
-            <li key={path}>
-              <code>{path}</code>
-            </li>
-          ))}
+          {resultPaths.map(
+            (path: string): JSX.Element => (
+              <li key={path}>
+                <code>{path}</code>
+              </li>
+            ),
+          )}
         </ul>
       </details>
     </>
@@ -72,8 +62,8 @@ function makeConditionText(point: EvalPoint): string {
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
 }
 
-function findSharedCondition(history: EvalPoint[]): string | null {
-  const conditions = new Set(history.map(makeConditionText));
+function findSharedCondition(history: readonly EvalPoint[]): string | null {
+  const conditions: Set<string> = new Set(history.map(makeConditionText));
   return conditions.size === 1 ? [...conditions][0] : null;
 }
 
@@ -82,8 +72,8 @@ interface HistoryTableProps {
   hasConditionColumn: boolean;
 }
 
-function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
-  const newestFirst = history.toReversed();
+function HistoryTable({ history, hasConditionColumn }: HistoryTableProps): JSX.Element {
+  const newestFirst: EvalPoint[] = history.toReversed();
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table} aria-label="회차별 점수">
@@ -91,29 +81,28 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
           <tr>
             <th scope="col">커밋</th>
             <th scope="col">때</th>
-            {CRITERIA.map((criterion) => (
-              <th key={criterion} scope="col" className={styles.num}>
-                {CRITERION_LABELS[criterion]}
-              </th>
-            ))}
+            {CRITERIA.map(
+              (criterion: Criterion): JSX.Element => (
+                <th key={criterion} scope="col" className={styles.num}>
+                  {CRITERION_LABELS[criterion]}
+                </th>
+              ),
+            )}
             <th scope="col" className={styles.num}>
               종합 점수
             </th>
-            {hasConditionColumn && <th scope="col">조건</th>}
+            {hasConditionColumn ? <th scope="col">조건</th> : <></>}
             <th scope="col" className={styles.num}>
               비용
             </th>
           </tr>
         </thead>
         <tbody>
-          {newestFirst.map((point, index) => (
-            <HistoryRow
-              key={point.sha}
-              point={point}
-              before={newestFirst[index + 1]}
-              hasConditionColumn={hasConditionColumn}
-            />
-          ))}
+          {newestFirst.map(
+            (point: EvalPoint, index: number): JSX.Element => (
+              <HistoryRow key={point.sha} point={point} before={newestFirst[index + 1]} hasConditionColumn={hasConditionColumn} />
+            ),
+          )}
         </tbody>
       </table>
     </div>
@@ -126,7 +115,7 @@ interface HistoryRowProps {
   hasConditionColumn: boolean;
 }
 
-function HistoryRow({ point, before, hasConditionColumn }: HistoryRowProps) {
+function HistoryRow({ point, before, hasConditionColumn }: HistoryRowProps): JSX.Element {
   return (
     <tr>
       <td>
@@ -139,13 +128,15 @@ function HistoryRow({ point, before, hasConditionColumn }: HistoryRowProps) {
           {getShortTimeText(point.at)}
         </time>
       </td>
-      {CRITERIA.map((criterion) => (
-        <ScoreCell key={criterion} criterion={criterion} point={point} before={before} />
-      ))}
+      {CRITERIA.map(
+        (criterion: Criterion): JSX.Element => (
+          <ScoreCell key={criterion} criterion={criterion} point={point} before={before} />
+        ),
+      )}
       <td className={styles.num}>
         <strong>{makePercentText(point.overall)}</strong>
       </td>
-      {hasConditionColumn && <td>{makeConditionText(point)}</td>}
+      {hasConditionColumn ? <td>{makeConditionText(point)}</td> : <></>}
       <td className={styles.num}>${point.costUsd.toFixed(2)}</td>
     </tr>
   );
@@ -157,9 +148,9 @@ interface ScoreCellProps {
   before: EvalPoint | undefined;
 }
 
-function ScoreCell({ criterion, point, before }: ScoreCellProps) {
-  const now = getCriterionScore(point.criteria, criterion);
-  const previous = before === undefined ? null : getCriterionScore(before.criteria, criterion);
+function ScoreCell({ criterion, point, before }: ScoreCellProps): JSX.Element {
+  const now: number | null = getCriterionScore(point.criteria, criterion);
+  const previous: number | null = before === undefined ? null : getCriterionScore(before.criteria, criterion);
   return (
     <td className={styles.num}>
       {now === null ? <NoValue /> : makePercentText(now)}
@@ -174,6 +165,6 @@ function getChangeSign(now: number | null, before: number | null): number {
   if (now === null || before === null) {
     return 0;
   }
-  const points = Math.round((now - before) * 100);
+  const points: number = Math.round((now - before) * 100);
   return Math.sign(points);
 }

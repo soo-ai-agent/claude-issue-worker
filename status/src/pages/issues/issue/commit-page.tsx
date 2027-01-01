@@ -1,20 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import { type RefObject, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type RefObject, useEffect, useRef, useState, type JSX } from "react";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { TimeText } from "@/components/ui/time-text";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
-import {
-  findTaskNumberText,
-  getBodyWithoutTask,
-  getCommitsAround,
-  getCommitSubject,
-  getCommitTypeLabel,
-  isBigCommit,
-} from "@/features/dashboard/utils/commits";
+import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
 import type { Commit } from "@/types/github";
@@ -22,7 +15,7 @@ import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다
-const GITHUB_FILES_MAX = 300;
+const GITHUB_FILES_MAX: number = 300;
 
 interface PickedLines {
   sha: string;
@@ -30,16 +23,16 @@ interface PickedLines {
   range: LineRange;
 }
 
-export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Commit }) {
-  const { sha } = commit;
-  const filesQuery = useQuery(commitFilesOptions(sha));
-  const files = filesQuery.data;
+export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Commit }): JSX.Element {
+  const { sha }: Commit = commit;
+  const filesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(commitFilesOptions(sha));
+  const files: ChangedFile[] | undefined = filesQuery.data;
   const [pickedLines, setPickedLines] = useState<PickedLines>();
-  const articleRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const shownShaRef = useRef(sha);
+  const articleRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const titleRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
+  const shownShaRef: RefObject<string> = useRef(sha);
 
-  useEffect(() => {
+  useEffect((): void => {
     if (shownShaRef.current === sha) {
       return;
     }
@@ -48,43 +41,40 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
     titleRef.current?.focus({ preventScroll: true });
   }, [sha]);
 
-  function pickLines(filename: string, range: LineRange | null) {
+  function pickLines(filename: string, range: LineRange | null): void {
     setPickedLines(range === null ? undefined : { sha, filename, range });
   }
 
   function getPickedLines(filename: string): LineRange | null {
-    const isPicked = pickedLines?.sha === sha && pickedLines.filename === filename;
-    return isPicked ? pickedLines.range : null;
+    if (pickedLines?.sha !== sha || pickedLines.filename !== filename) {
+      return null;
+    }
+    return pickedLines.range;
   }
 
-  const issueNumber = detail.issue.number;
-  const body = getBodyWithoutTask(commit.commit.message);
+  const issueNumber: number = detail.issue.number;
+  const body: string = getBodyWithoutTask(commit.commit.message);
   const neighbors = getCommitsAround(detail.commits, sha);
   return (
     <article ref={articleRef} className={styles.commit} aria-labelledby="commit-page-title">
-      <CommitHeader
-        commit={commit}
-        order={detail.commits.indexOf(commit) + 1}
-        files={files}
-        titleRef={titleRef}
-      />
-      {body !== "" && <p className={styles.body}>{body}</p>}
-      {filesQuery.isPending && <QueryLoading />}
-      {filesQuery.isError && <QueryErrorNotice error={filesQuery.error} />}
-      {files?.length === 0 && <p className={styles.noPatch}>바뀐 파일이 없어요.</p>}
-      {files !== undefined && files.length > 0 && (
-        <RequestGuide isIssueOpen={detail.issue.state === "open"} />
+      <CommitHeader commit={commit} order={detail.commits.indexOf(commit) + 1} files={files} titleRef={titleRef} />
+      {body !== "" ? <p className={styles.body}>{body}</p> : <></>}
+      {filesQuery.isPending ? <QueryLoading /> : <></>}
+      {filesQuery.isError ? <QueryErrorNotice error={filesQuery.error} /> : <></>}
+      {files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : <></>}
+      {files !== undefined && files.length > 0 ? <RequestGuide isIssueOpen={detail.issue.state === "open"} /> : <></>}
+      {files?.map(
+        (file: ChangedFile): JSX.Element => (
+          <CommitFileCard
+            key={file.filename}
+            detail={detail}
+            commit={commit}
+            file={file}
+            range={getPickedLines(file.filename)}
+            onRangeChange={(range: LineRange | null): void => pickLines(file.filename, range)}
+          />
+        ),
       )}
-      {files?.map((file) => (
-        <CommitFileCard
-          key={file.filename}
-          detail={detail}
-          commit={commit}
-          file={file}
-          range={getPickedLines(file.filename)}
-          onRangeChange={(range) => pickLines(file.filename, range)}
-        />
-      ))}
       <nav className={styles.neighbors} aria-label="이전 커밋과 다음 커밋">
         <NeighborLink issueNumber={issueNumber} commit={neighbors.previous} label="← 이전 커밋" />
         <NeighborLink issueNumber={issueNumber} commit={neighbors.next} label="다음 커밋 →" />
@@ -100,10 +90,10 @@ interface CommitHeaderProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
-  const subject = getCommitSubject(commit);
-  const taskNumberText = findTaskNumberText(commit.commit.message);
-  const shortSha = commit.sha.slice(0, 7);
+function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps): JSX.Element {
+  const subject: string = getCommitSubject(commit);
+  const taskNumberText: string | null = findTaskNumberText(commit.commit.message);
+  const shortSha: string = commit.sha.slice(0, 7);
   return (
     <header className={styles.head}>
       <p className={styles.kicker}>
@@ -116,50 +106,51 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
         {subject}
       </h3>
       <p className={styles.meta}>
-        <a
-          className={styles.sha}
-          href={commit.html_url}
-          aria-label={`GitHub 에서 커밋 ${shortSha} 보기`}
-        >
+        <a className={styles.sha} href={commit.html_url} aria-label={`GitHub 에서 커밋 ${shortSha} 보기`}>
           <code>{shortSha}</code>
         </a>
-        {taskNumberText !== null && (
+        {taskNumberText !== null ? (
           <span>
             할 일 <span className="data">{taskNumberText}</span>
           </span>
+        ) : (
+          <></>
         )}
-        {files !== undefined && (
+        {files !== undefined ? (
           <>
             <span>
               파일 <span className="data">{files.length}</span>개
             </span>
-            <CommitCounts
-              additions={sumNumbers(files.map((file) => file.additions))}
-              deletions={sumNumbers(files.map((file) => file.deletions))}
-            />
+            <CommitCounts additions={sumNumbers(files.map((file: ChangedFile): number => file.additions))} deletions={sumNumbers(files.map((file: ChangedFile): number => file.deletions))} />
           </>
+        ) : (
+          <></>
         )}
         <TimeText className="data" time={commit.commit.committer.date} />
       </p>
-      {files !== undefined && isBigCommit(files) && (
+      {files !== undefined && isBigCommit(files) ? (
         <p className={styles.big} role="note">
           변경이 커요. 할 일을 더 잘게 나눠야 해요.
         </p>
+      ) : (
+        <></>
       )}
-      {files?.length === GITHUB_FILES_MAX && (
+      {files?.length === GITHUB_FILES_MAX ? (
         <p className={styles.partial} role="note">
           파일이 많아 처음 {GITHUB_FILES_MAX}개만 보여요. 파일 수와 줄 수도 그만큼만 센 값이에요.
         </p>
+      ) : (
+        <></>
       )}
     </header>
   );
 }
 
-function sumNumbers(numbers: number[]): number {
-  return numbers.reduce((total, number) => total + number, 0);
+function sumNumbers(numbers: readonly number[]): number {
+  return numbers.reduce((total: number, number: number): number => total + number, 0);
 }
 
-function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }) {
+function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }): JSX.Element {
   if (!isIssueOpen) {
     return (
       <p className={styles.howTo}>
@@ -170,11 +161,7 @@ function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }) {
   return (
     <p className={styles.howTo}>
       고칠 줄의 <strong>번호</strong>를 누르면 Claude 에게 고쳐 달라고 요청할 수 있어요.
-      <span className="sr-only">
-        {" "}
-        키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.
-      </span>{" "}
-      지운 줄은 고를 수 없어요.
+      <span className="sr-only"> 키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.</span> 지운 줄은 고를 수 없어요.
     </p>
   );
 }
@@ -185,7 +172,7 @@ interface NeighborLinkProps {
   label: string;
 }
 
-function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps) {
+function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps): JSX.Element {
   if (commit === undefined) {
     return <span />;
   }

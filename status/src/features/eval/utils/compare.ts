@@ -1,28 +1,11 @@
-import {
-  CaseFilter,
-  CellChange,
-  ColumnKind,
-  Criterion,
-  Grade,
-  type CaseDiff,
-  type CriterionScores,
-  type EvalCase,
-  type EvalGrader,
-  type EvalSummary,
-  type MatrixCell,
-  type MatrixColumn,
-  type RateRow,
-} from "@/features/eval/types";
+import { CaseFilter, CellChange, ColumnKind, Criterion, Grade } from "@/features/eval/types";
+import type { CaseDiff, CriterionScores, EvalCase, EvalGrader, EvalSummary, MatrixCell, MatrixColumn, RateRow } from "@/features/eval/types";
 
-export const CRITERIA: Criterion[] = [
-  Criterion.DETECT,
-  Criterion.FALSE_POSITIVE,
-  Criterion.EVIDENCE,
-];
+export const CRITERIA: Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
 
-export const ROUNDING_ERROR = 1e-9;
-const STRONG_FROM = 0.8;
-const ADEQUATE_FROM = 0.5;
+export const ROUNDING_ERROR: number = 1e-9;
+const STRONG_FROM: number = 0.8;
+const ADEQUATE_FROM: number = 0.5;
 const GRADE_RANK: Record<Grade, number> = {
   [Grade.WEAK]: 0,
   [Grade.ADEQUATE]: 1,
@@ -40,25 +23,19 @@ export function getGrade(score: number): Grade {
   return score >= ADEQUATE_FROM ? Grade.ADEQUATE : Grade.WEAK;
 }
 
-export function getAverage(values: (number | null)[]): number | null {
-  const numbers = values.filter((value) => value !== null);
+export function getAverage(values: readonly (number | null)[]): number | null {
+  const numbers: number[] = values.filter((value: number | null): value is number => value !== null);
   return numbers.length === 0 ? null : sumNumbers(numbers) / numbers.length;
 }
 
-function sumNumbers(values: number[]): number {
-  return values.reduce((sum, value) => sum + value, 0);
+function sumNumbers(values: readonly number[]): number {
+  return values.reduce((sum: number, value: number): number => sum + value, 0);
 }
 
 export function makeColumns(candidate: EvalSummary, baseline: EvalSummary | null): MatrixColumn[] {
-  const graderColumns = makeGraderColumns([
-    ...getAllGraders(candidate),
-    ...getAllGraders(baseline),
-  ]);
-  const scoredCriteria = CRITERIA.filter(
-    (criterion) =>
-      hasCriterionScore(candidate, criterion) || hasCriterionScore(baseline, criterion),
-  );
-  const criterionColumns = scoredCriteria.map((criterion) => ({
+  const graderColumns: MatrixColumn[] = makeGraderColumns([...getAllGraders(candidate), ...getAllGraders(baseline)]);
+  const scoredCriteria: Criterion[] = CRITERIA.filter((criterion: Criterion): boolean => hasCriterionScore(candidate, criterion) || hasCriterionScore(baseline, criterion));
+  const criterionColumns = scoredCriteria.map((criterion: Criterion) => ({
     kind: ColumnKind.CRITERION,
     name: criterion,
     criterion,
@@ -70,11 +47,11 @@ function getAllGraders(summary: EvalSummary | null): EvalGrader[] {
   if (summary === null) {
     return [];
   }
-  return summary.cases.flatMap((evalCase) => evalCase.graders);
+  return summary.cases.flatMap((evalCase: EvalCase): EvalGrader[] => evalCase.graders);
 }
 
-function makeGraderColumns(graders: EvalGrader[]): MatrixColumn[] {
-  const criterionByName = new Map<string, string>();
+function makeGraderColumns(graders: readonly EvalGrader[]): MatrixColumn[] {
+  const criterionByName: Map<string, string> = new Map<string, string>();
   for (const grader of graders) {
     criterionByName.set(grader.name, grader.criterion);
   }
@@ -82,14 +59,14 @@ function makeGraderColumns(graders: EvalGrader[]): MatrixColumn[] {
   for (const [name, criterion] of criterionByName) {
     columns.push({ kind: ColumnKind.GRADER, name, criterion });
   }
-  return columns.sort((left, right) => {
-    const orderGap = getCriterionOrder(left.criterion) - getCriterionOrder(right.criterion);
+  return columns.sort((left: MatrixColumn, right: MatrixColumn): number => {
+    const orderGap: number = getCriterionOrder(left.criterion) - getCriterionOrder(right.criterion);
     return orderGap === 0 ? left.name.localeCompare(right.name) : orderGap;
   });
 }
 
 function getCriterionOrder(criterion: string): number {
-  const index = CRITERIA.indexOf(criterion as Criterion);
+  const index: number = CRITERIA.indexOf(criterion as Criterion);
   return index === -1 ? CRITERIA.length : index;
 }
 
@@ -97,38 +74,28 @@ function hasCriterionScore(summary: EvalSummary | null, criterion: Criterion): b
   return summary !== null && getCriterionScore(summary.criteria, criterion) !== null;
 }
 
-export function compareCases(
-  candidate: EvalSummary,
-  baseline: EvalSummary | null,
-  columns: MatrixColumn[],
-): CaseDiff[] {
-  return candidate.cases.map((evalCase) => {
-    const baselineCase = baseline?.cases.find((found) => found.name === evalCase.name) ?? null;
-    const cells = columns.map((column) => compareCell(column, evalCase, baselineCase));
-    const graderCells = cells.filter(
-      (cell) => cell.column.kind === ColumnKind.GRADER && cell.candidate !== null,
-    );
-    const criterionCells = cells.filter((cell) => cell.column.kind === ColumnKind.CRITERION);
+export function compareCases(candidate: EvalSummary, baseline: EvalSummary | null, columns: readonly MatrixColumn[]): CaseDiff[] {
+  return candidate.cases.map((evalCase: EvalCase) => {
+    const baselineCase: EvalCase | null = baseline?.cases.find((found: EvalCase): boolean => found.name === evalCase.name) ?? null;
+    const cells: MatrixCell[] = columns.map((column: MatrixColumn): MatrixCell => compareCell(column, evalCase, baselineCase));
+    const graderCells: MatrixCell[] = cells.filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.GRADER && cell.candidate !== null);
+    const criterionCells: MatrixCell[] = cells.filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.CRITERION);
     return {
       evalCase,
       baselineCase,
       cells,
-      regressedCount: cells.filter((cell) => cell.change === CellChange.REGRESSED).length,
-      improvedCount: cells.filter((cell) => cell.change === CellChange.IMPROVED).length,
-      passedGraderCount: graderCells.filter((cell) => cell.candidate === 1).length,
+      regressedCount: cells.filter((cell: MatrixCell): boolean => cell.change === CellChange.REGRESSED).length,
+      improvedCount: cells.filter((cell: MatrixCell): boolean => cell.change === CellChange.IMPROVED).length,
+      passedGraderCount: graderCells.filter((cell: MatrixCell): boolean => cell.candidate === 1).length,
       graderCount: graderCells.length,
-      criterionAverage: getAverage(criterionCells.map((cell) => cell.candidate)),
+      criterionAverage: getAverage(criterionCells.map((cell: MatrixCell): number | null => cell.candidate)),
     };
   });
 }
 
-function compareCell(
-  column: MatrixColumn,
-  candidate: EvalCase,
-  baseline: EvalCase | null,
-): MatrixCell {
-  const current = readCell(column, candidate);
-  const previous = readCell(column, baseline);
+function compareCell(column: MatrixColumn, candidate: EvalCase, baseline: EvalCase | null): MatrixCell {
+  const current: CellValue = readCell(column, candidate);
+  const previous: CellValue = readCell(column, baseline);
   return {
     column,
     candidate: current.value,
@@ -151,18 +118,14 @@ function readCell(column: MatrixColumn, evalCase: EvalCase | null): CellValue {
   if (column.kind === ColumnKind.CRITERION) {
     return { value: getCriterionScore(evalCase.criteria, column.name), runs: 0 };
   }
-  const grader = evalCase.graders.find((found) => found.name === column.name);
+  const grader: EvalGrader | undefined = evalCase.graders.find((found: EvalGrader): boolean => found.name === column.name);
   if (grader === undefined) {
     return { value: null, runs: 0 };
   }
   return { value: grader.passRate, runs: grader.runs };
 }
 
-function getCellChange(
-  kind: ColumnKind,
-  candidate: number | null,
-  baseline: number | null,
-): CellChange {
+function getCellChange(kind: ColumnKind, candidate: number | null, baseline: number | null): CellChange {
   if (candidate === null) {
     return CellChange.SAME;
   }
@@ -170,10 +133,7 @@ function getCellChange(
     return CellChange.NEW;
   }
   // 평가 항목의 점수는 조금씩 흔들려서 등급이 바뀔 때만 달라졌다고 본다
-  const difference =
-    kind === ColumnKind.CRITERION
-      ? GRADE_RANK[getGrade(candidate)] - GRADE_RANK[getGrade(baseline)]
-      : candidate - baseline;
+  const difference: number = kind === ColumnKind.CRITERION ? GRADE_RANK[getGrade(candidate)] - GRADE_RANK[getGrade(baseline)] : candidate - baseline;
   if (Math.abs(difference) < ROUNDING_ERROR) {
     return CellChange.SAME;
   }
@@ -185,39 +145,35 @@ export function filterCases(diffs: CaseDiff[], filter: CaseFilter): CaseDiff[] {
     case CaseFilter.ALL:
       return diffs;
     case CaseFilter.REGRESSED:
-      return diffs.filter((diff) => diff.regressedCount > 0);
+      return diffs.filter((diff: CaseDiff): boolean => diff.regressedCount > 0);
     case CaseFilter.IMPROVED:
-      return diffs.filter((diff) => diff.improvedCount > 0);
+      return diffs.filter((diff: CaseDiff): boolean => diff.improvedCount > 0);
     case CaseFilter.FAILED:
-      return diffs.filter((diff) => !diff.evalCase.allPassed);
+      return diffs.filter((diff: CaseDiff): boolean => !diff.evalCase.allPassed);
   }
 }
 
-interface Hotspot {
+export interface Hotspot {
   column: MatrixColumn;
   count: number;
 }
 
-export function getRegressionHotspots(diffs: CaseDiff[]): Hotspot[] {
-  const hotspotByColumn = new Map<string, Hotspot>();
-  for (const cell of diffs.flatMap((diff) => diff.cells)) {
+export function getRegressionHotspots(diffs: readonly CaseDiff[]): Hotspot[] {
+  const hotspotByColumn: Map<string, Hotspot> = new Map<string, Hotspot>();
+  for (const cell of diffs.flatMap((diff: CaseDiff): MatrixCell[] => diff.cells)) {
     if (cell.change !== CellChange.REGRESSED) {
       continue;
     }
-    const key = `${cell.column.kind}:${cell.column.name}`;
-    const countSoFar = hotspotByColumn.get(key)?.count ?? 0;
+    const key: string = `${cell.column.kind}:${cell.column.name}`;
+    const countSoFar: number = hotspotByColumn.get(key)?.count ?? 0;
     hotspotByColumn.set(key, { column: cell.column, count: countSoFar + 1 });
   }
-  return [...hotspotByColumn.values()].sort((left, right) => right.count - left.count);
+  return [...hotspotByColumn.values()].sort((left: Hotspot, right: Hotspot): number => right.count - left.count);
 }
 
-export function makeGraderRateRows(
-  candidate: EvalSummary,
-  baseline: EvalSummary | null,
-  columns: MatrixColumn[],
-): RateRow[] {
-  const graderColumns = columns.filter((column) => column.kind === ColumnKind.GRADER);
-  return graderColumns.map((column) => ({
+export function makeGraderRateRows(candidate: EvalSummary, baseline: EvalSummary | null, columns: readonly MatrixColumn[]): RateRow[] {
+  const graderColumns: MatrixColumn[] = columns.filter((column: MatrixColumn): boolean => column.kind === ColumnKind.GRADER);
+  return graderColumns.map((column: MatrixColumn) => ({
     name: column.name,
     candidate: getGraderRate(candidate, column.name),
     baseline: getGraderRate(baseline, column.name),
@@ -225,22 +181,22 @@ export function makeGraderRateRows(
 }
 
 function getGraderRate(summary: EvalSummary | null, name: string): number | null {
-  const graders = getAllGraders(summary).filter((grader) => grader.name === name);
-  return getAverage(graders.map((grader) => grader.passRate));
+  const graders: EvalGrader[] = getAllGraders(summary).filter((grader: EvalGrader): boolean => grader.name === name);
+  return getAverage(graders.map((grader: EvalGrader): number => grader.passRate));
 }
 
 export function makeJudgeRateRows(candidate: EvalSummary, baseline: EvalSummary | null): RateRow[] {
-  const rows = CRITERIA.map((criterion) => ({
+  const rows = CRITERIA.map((criterion: Criterion) => ({
     name: criterion,
     candidate: getJudgeRate(candidate, criterion),
     baseline: getJudgeRate(baseline, criterion),
   }));
-  return rows.filter((row) => row.candidate !== null || row.baseline !== null);
+  return rows.filter((row): boolean => row.candidate !== null || row.baseline !== null);
 }
 
 function getJudgeRate(summary: EvalSummary | null, criterion: string): number | null {
-  const graders = getAllGraders(summary).filter((grader) => grader.criterion === criterion);
-  const judged = sumNumbers(graders.map((grader) => grader.judged));
-  const unanimous = sumNumbers(graders.map((grader) => grader.unanimous));
+  const graders: EvalGrader[] = getAllGraders(summary).filter((grader: EvalGrader): boolean => grader.criterion === criterion);
+  const judged: number = sumNumbers(graders.map((grader: EvalGrader): number => grader.judged));
+  const unanimous: number = sumNumbers(graders.map((grader: EvalGrader): number => grader.unanimous));
   return judged === 0 ? null : unanimous / judged;
 }

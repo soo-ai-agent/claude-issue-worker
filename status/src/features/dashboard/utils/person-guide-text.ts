@@ -54,14 +54,14 @@ const STOP_PATTERNS: [RegExp, PersonCause][] = [
 ];
 
 export function findStopGuide(body: string): PersonGuide | null {
-  const title = getStopTitle(body);
+  const title: string = getStopTitle(body);
   for (const [pattern, cause] of STOP_PATTERNS) {
-    const match = pattern.exec(title);
+    const match: RegExpExecArray | null = pattern.exec(title);
     if (match === null) {
       continue;
     }
-    const guide = getGuideByCause(cause);
-    const count = match[1];
+    const guide: PersonGuide = getGuideByCause(cause);
+    const count: string = match[1];
     if (count === undefined) {
       return guide;
     }
@@ -70,8 +70,8 @@ export function findStopGuide(body: string): PersonGuide | null {
   return null;
 }
 
-const COMMENT_RESTARTS = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
-const MANY_TIMES = "여러 번";
+const COMMENT_RESTARTS: string = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
+const MANY_TIMES: string = "여러 번";
 
 const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   [PersonCause.HALTED]: {
@@ -81,18 +81,12 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.WORKING_TOO_LONG]: {
     whatHappened: "작업이 2시간 넘게 끝나지 않았어요.",
-    steps: [
-      "로그에서 일꾼이 어디서 멈췄는지 봐요.",
-      "이슈에 코멘트를 남겨요. 그러면 일꾼이 다시 시작해요.",
-    ],
+    steps: ["로그에서 일꾼이 어디서 멈췄는지 봐요.", "이슈에 코멘트를 남겨요. 그러면 일꾼이 다시 시작해요."],
     actions: [PersonAction.LOGS, PersonAction.COMMENT],
   },
   [PersonCause.NOT_STARTED]: {
     whatHappened: "일꾼이 일을 이어 가지 못하고 있어요.",
-    steps: [
-      "이유를 읽어요.",
-      "이슈에 코멘트로 답하거나 어떻게 할지 알려 줘요. 그러면 다시 시작해요.",
-    ],
+    steps: ["이유를 읽어요.", "이슈에 코멘트로 답하거나 어떻게 할지 알려 줘요. 그러면 다시 시작해요."],
     actions: [PersonAction.REASON, PersonAction.COMMENT],
   },
   [PersonCause.MERGE]: {
@@ -117,11 +111,7 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.NO_CHANGE]: {
     whatHappened: "일꾼이 바꾼 것 없이 끝냈어요.",
-    steps: [
-      "일꾼의 마지막 보고를 읽어요.",
-      "더 시킬 일이 있으면 코멘트를 남겨요.",
-      "없으면 이슈 화면 위쪽의 「이슈 닫기」로 닫아요.",
-    ],
+    steps: ["일꾼의 마지막 보고를 읽어요.", "더 시킬 일이 있으면 코멘트를 남겨요.", "없으면 이슈 화면 위쪽의 「이슈 닫기」로 닫아요."],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.TEST_ROUNDS]: {
@@ -131,20 +121,12 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.TEST_UNKNOWN]: {
     whatHappened: "테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요.",
-    steps: [
-      "테스트 결과에서 확인하지 못한 것을 봐요.",
-      "직접 확인해서 괜찮으면 PR 을 병합해요.",
-      "아니면 테스트를 다시 돌리거나 이슈에 코멘트를 남겨요.",
-    ],
+    steps: ["테스트 결과에서 확인하지 못한 것을 봐요.", "직접 확인해서 괜찮으면 PR 을 병합해요.", "아니면 테스트를 다시 돌리거나 이슈에 코멘트를 남겨요."],
     actions: [PersonAction.TEST, PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN],
   },
   [PersonCause.TEST_BY_PERSON]: {
     whatHappened: "직접 올린 변경이 테스트를 통과하지 못했어요.",
-    steps: [
-      "테스트 결과에서 통과하지 못한 것을 봐요.",
-      "고쳐서 다시 올려요.",
-      "테스트와 리뷰를 다시 돌려요.",
-    ],
+    steps: ["테스트 결과에서 통과하지 못한 것을 봐요.", "고쳐서 다시 올려요.", "테스트와 리뷰를 다시 돌려요."],
     actions: [PersonAction.TEST, PersonAction.RERUN],
   },
   [PersonCause.REVIEW_ROUNDS]: {
@@ -154,11 +136,7 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.REVIEW_UNKNOWN]: {
     whatHappened: "리뷰어가 통과인지 판단하지 못했어요.",
-    steps: [
-      "리뷰에서 판단하지 못한 까닭을 봐요.",
-      "직접 확인해서 괜찮으면 PR 을 병합해요.",
-      "아니면 리뷰를 다시 돌리거나 이슈에 코멘트를 남겨요.",
-    ],
+    steps: ["리뷰에서 판단하지 못한 까닭을 봐요.", "직접 확인해서 괜찮으면 PR 을 병합해요.", "아니면 리뷰를 다시 돌리거나 이슈에 코멘트를 남겨요."],
     actions: [PersonAction.REVIEW, PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN],
   },
   [PersonCause.CI_ROUNDS]: {
@@ -178,19 +156,12 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.SETTINGS_MISSING]: {
     whatHappened: "테스트 설정이 비어 있어 테스트하지 못했어요.",
-    steps: [
-      "테스트 설정에서 테스트 명령과 테스트 파일 위치를 적어요.",
-      "테스트와 리뷰를 다시 돌려요.",
-    ],
+    steps: ["테스트 설정에서 테스트 명령과 테스트 파일 위치를 적어요.", "테스트와 리뷰를 다시 돌려요."],
     actions: [PersonAction.SETTINGS, PersonAction.RERUN],
   },
   [PersonCause.FORBIDDEN_FILES]: {
     whatHappened: "손대면 안 되는 파일을 고치려 해서 멈췄어요.",
-    steps: [
-      "어떤 파일인지 읽어요.",
-      "그 파일을 바꿔야 하면 직접 고쳐요.",
-      "아니면 이슈에 코멘트로 다른 방법을 알려 줘요.",
-    ],
+    steps: ["어떤 파일인지 읽어요.", "그 파일을 바꿔야 하면 직접 고쳐요.", "아니면 이슈에 코멘트로 다른 방법을 알려 줘요."],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.WORK_FAILED]: {

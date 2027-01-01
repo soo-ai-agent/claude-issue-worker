@@ -2,9 +2,9 @@ import { ApiError, NO_RESPONSE_STATUS } from "@/lib/api-error";
 import { REPOSITORY } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
-export const GITHUB_API = "https://api.github.com";
+export const GITHUB_API: string = "https://api.github.com";
 
-const REPOSITORY_URL = `${GITHUB_API}/repos/${REPOSITORY}`;
+const REPOSITORY_URL: string = `${GITHUB_API}/repos/${REPOSITORY}`;
 
 // 토큰을 실어 보내므로 GitHub API 밖의 주소는 받지 않는다
 function getApiUrl(path: string): string {
@@ -33,20 +33,20 @@ async function readReason(response: Response): Promise<string> {
   return body.message ?? "";
 }
 
-const SECOND_MS = 1000;
+const SECOND_MS: number = 1000;
 
 function makeTime(ms: number): string | null {
-  const time = new Date(ms);
+  const time: Date = new Date(ms);
   return Number.isNaN(time.getTime()) ? null : time.toISOString();
 }
 
 function readResetTime(headers: Headers): string | null {
   // 한도를 다 쓴 응답에서만 x-ratelimit-reset 이 풀리는 시각이다. 초로 온다. 예: 1798606800
-  const resetSeconds = headers.get("x-ratelimit-reset");
+  const resetSeconds: string | null = headers.get("x-ratelimit-reset");
   if (headers.get("x-ratelimit-remaining") === "0" && resetSeconds !== null) {
     return makeTime(Number(resetSeconds) * SECOND_MS);
   }
-  const waitSeconds = headers.get("retry-after");
+  const waitSeconds: string | null = headers.get("retry-after");
   if (waitSeconds !== null) {
     return makeTime(Date.now() + Number(waitSeconds) * SECOND_MS);
   }
@@ -73,8 +73,8 @@ async function send(method: string, path: string, options: SendOptions): Promise
     throw new ApiError(NO_RESPONSE_STATUS, method, path);
   }
   if (!response.ok) {
-    const reason = await readReason(response);
-    const resetAt = readResetTime(response.headers);
+    const reason: string = await readReason(response);
+    const resetAt: string | null = readResetTime(response.headers);
     throw new ApiError(response.status, method, path, reason, resetAt);
   }
   return response;
@@ -82,48 +82,48 @@ async function send(method: string, path: string, options: SendOptions): Promise
 
 export const api = {
   async get<T>(path: string): Promise<T> {
-    const response = await send("GET", path, BASIC_OPTIONS);
+    const response: Response = await send("GET", path, BASIC_OPTIONS);
     return response.json();
   },
 
   // no-cache 는 ETag 로 되묻고, GitHub 은 바뀌지 않은 응답(304)을 요청 한도에 세지 않는다
   async getLive<T>(path: string): Promise<T> {
-    const response = await send("GET", path, { ...BASIC_OPTIONS, cache: "no-cache" });
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, cache: "no-cache" });
     return response.json();
   },
 
   async getText(path: string, accept: string): Promise<string> {
-    const response = await send("GET", path, { ...BASIC_OPTIONS, accept });
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, accept });
     return response.text();
   },
 
   async getBlob(path: string, accept: string): Promise<Blob> {
-    const response = await send("GET", path, { ...BASIC_OPTIONS, accept });
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, accept });
     return response.blob();
   },
 
   async post<T>(path: string, data: unknown): Promise<T> {
-    const response = await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
+    const response: Response = await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
   async patch<T>(path: string, data: unknown): Promise<T> {
-    const response = await send("PATCH", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
+    const response: Response = await send("PATCH", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
-  async postOnly(path: string, data: unknown) {
+  async postOnly(path: string, data: unknown): Promise<void> {
     await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 
-  async put(path: string, data?: unknown) {
+  async put(path: string, data?: unknown): Promise<void> {
     await send("PUT", path, {
       ...BASIC_OPTIONS,
       body: data === undefined ? null : JSON.stringify(data),
     });
   },
 
-  async delete(path: string, data: unknown) {
+  async delete(path: string, data: unknown): Promise<void> {
     await send("DELETE", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 };

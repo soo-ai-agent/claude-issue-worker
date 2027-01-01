@@ -18,15 +18,15 @@ export function getRangeParam(range: LineRange): string {
 }
 
 // 예: "7", "3-9"
-const RANGE_PARAM = /^(\d+)(?:-(\d+))?$/;
+const RANGE_PARAM: RegExp = /^(\d+)(?:-(\d+))?$/;
 
 export function parseRangeParam(value: string | null): LineRange | null {
-  const match = RANGE_PARAM.exec(value ?? "");
+  const match: RegExpExecArray | null = RANGE_PARAM.exec(value ?? "");
   if (match === null) {
     return null;
   }
-  const start = Number(match[1]);
-  const end = Number(match[2] ?? match[1]);
+  const start: number = Number(match[1]);
+  const end: number = Number(match[2] ?? match[1]);
   if (start < 1 || start > end) {
     return null;
   }

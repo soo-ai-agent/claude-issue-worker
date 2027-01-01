@@ -1,13 +1,10 @@
+import type { JSX } from "react";
 import type { UseMutationResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import type { SkillChange } from "@/features/skills/types";
 
-export function SkillPullLink({
-  saving,
-}: {
-  saving: UseMutationResult<string, Error, SkillChange>;
-}) {
+export function SkillPullLink({ saving }: { saving: UseMutationResult<string, Error, SkillChange> }): JSX.Element {
   if (saving.isError) {
     return <QueryErrorNotice error={saving.error} />;
   }
@@ -21,5 +18,5 @@ export function SkillPullLink({
       </p>
     );
   }
-  return null;
+  return <></>;
 }

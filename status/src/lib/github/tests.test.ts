@@ -13,19 +13,17 @@ vi.mock("@/lib/github/contents", () => ({
   getTextFile: vi.fn(),
 }));
 
-test("결과 폴더 이름에서 가장 큰 PR 번호를 고른다", () => {
-  expect(findLatestPr(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(
-    28,
-  );
+test("결과 폴더 이름에서 가장 큰 PR 번호를 고른다", (): void => {
+  expect(findLatestPr(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(28);
   expect(findLatestPr([])).toBeNull();
   expect(findLatestPr(["notes"])).toBeNull();
 });
 
-beforeEach(() => {
+beforeEach((): void => {
   vi.mocked(getTextFile).mockReset();
 });
 
-test("파일 목록에서 파일만 고르고 package.json 하나를 더 읽는다", async () => {
+test("파일 목록에서 파일만 고르고 package.json 하나를 더 읽는다", async (): Promise<void> => {
   vi.mocked(api.get).mockResolvedValue({
     truncated: false,
     tree: [
@@ -38,7 +36,7 @@ test("파일 목록에서 파일만 고르고 package.json 하나를 더 읽는�
   expect(getTextFile).toHaveBeenCalledTimes(1);
 });
 
-test("목록이 잘린 큰 저장소와 커밋이 없는 저장소(404, 409)는 null 이고 더 읽지 않는다", async () => {
+test("목록이 잘린 큰 저장소와 커밋이 없는 저장소(404, 409)는 null 이고 더 읽지 않는다", async (): Promise<void> => {
   vi.mocked(api.get).mockResolvedValue({
     truncated: true,
     tree: [{ path: "package.json", type: "blob" }],
@@ -51,7 +49,7 @@ test("목록이 잘린 큰 저장소와 커밋이 없는 저장소(404, 409)는 
   expect(getTextFile).not.toHaveBeenCalled();
 });
 
-test("다른 오류는 그대로 던져 화면이 읽기 실패로 알린다", async () => {
+test("다른 오류는 그대로 던져 화면이 읽기 실패로 알린다", async (): Promise<void> => {
   vi.mocked(api.get).mockRejectedValue(new ApiError(500, "GET", "/git/trees/HEAD"));
   await expect(getRepoSurvey()).rejects.toThrow();
 });

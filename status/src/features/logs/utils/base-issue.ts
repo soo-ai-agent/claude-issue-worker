@@ -6,13 +6,9 @@ import type { PullRequest } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
 // 예: 「PR #18 생성됨 (claude/issue-17 → main)」
-export const CREATED_PULL_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
+export const CREATED_PULL_PATTERN: RegExp = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
-export function findBaseIssue(
-  header: LogHeader | null,
-  target: LogRowTarget | null,
-  findIssueOfPull: IssueOfPull,
-): number | null {
+export function findBaseIssue(header: LogHeader | null, target: LogRowTarget | null, findIssueOfPull: IssueOfPull): number | null {
   if (target === null || target.kind === "workspace") {
     return null;
   }
@@ -22,32 +18,26 @@ export function findBaseIssue(
   return findIssueOfPull(target.number) ?? header?.issue ?? null;
 }
 
-export function makeIssueFinder(
-  pullRequests: PullRequest[],
-  repository: string = REPOSITORY,
-): IssueOfPull {
-  return (pullNumber) => {
-    const found = pullRequests.find((pullRequest) => pullRequest.number === pullNumber);
+export function makeIssueFinder(pullRequests: readonly PullRequest[], repository: string = REPOSITORY): IssueOfPull {
+  return (pullNumber: number): number | null => {
+    const found: PullRequest | undefined = pullRequests.find((pullRequest: PullRequest): boolean => pullRequest.number === pullNumber);
     if (found === undefined) {
       return null;
     }
     // 포크의 브랜치 이름은 남이 마음대로 지을 수 있어 이 저장소의 브랜치만 믿는다
-    const isOwnBranch = found.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
+    const isOwnBranch: boolean = found.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
     return isOwnBranch ? findIssueNumber(found.head.ref) : null;
   };
 }
 
-export function makePullIssueMap(
-  files: LogFile[],
-  getText: (file: LogFile) => string,
-): Map<number, number> {
-  const issueByPull = new Map<number, number>();
+export function makePullIssueMap(files: readonly LogFile[], getText: (file: LogFile) => string): Map<number, number> {
+  const issueByPull: Map<number, number> = new Map<number, number>();
   for (const file of files) {
     if (file.role !== RoleKey.WORK) {
       continue;
     }
-    const text = getText(file);
-    const created = findCreatedPull(text);
+    const text: string = getText(file);
+    const created: CreatedPull | null = findCreatedPull(text);
     // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
     if (created !== null && parseHeader(text)?.target === `issue#${created.issue}`) {
       issueByPull.set(created.pull, created.issue);
@@ -62,10 +52,10 @@ interface CreatedPull {
 }
 
 export function findCreatedPull(text: string): CreatedPull | null {
-  const match = CREATED_PULL_PATTERN.exec(text);
+  const match: RegExpExecArray | null = CREATED_PULL_PATTERN.exec(text);
   if (match === null) {
     return null;
   }
-  const issue = findIssueNumber(match[2]);
+  const issue: number | null = findIssueNumber(match[2]);
   return issue === null ? null : { pull: Number(match[1]), issue };
 }

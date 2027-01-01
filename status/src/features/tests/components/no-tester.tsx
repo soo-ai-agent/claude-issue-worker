@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { TESTS_PATH } from "@/config/paths";
 
-export function NoTester() {
+export function NoTester(): JSX.Element {
   return (
     <EmptyState
       title="이 저장소는 테스터를 쓰지 않아요."

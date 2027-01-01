@@ -13,7 +13,7 @@ export interface SettingRow {
 export function getChangedSettings(edited: SettingValues, saved: SettingValues): SettingValues {
   const changes: SettingValues = {};
   for (const [name, value] of Object.entries(edited)) {
-    const savedValue = saved[name] ?? "";
+    const savedValue: string = saved[name] ?? "";
     if (value !== savedValue) {
       changes[name] = value;
     }
@@ -21,16 +21,11 @@ export function getChangedSettings(edited: SettingValues, saved: SettingValues):
   return changes;
 }
 
-export function makeSettingRows(
-  fields: SettingField[],
-  edited: SettingValues,
-  saved: SettingValues,
-  changes: SettingValues,
-): SettingRow[] {
-  return fields.map((field) => {
-    const savedValue = saved[field.name] ?? "";
-    const isEdited = field.name in edited;
-    const isChanged = field.name in changes;
+export function makeSettingRows(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
+  return fields.map((field: SettingField) => {
+    const savedValue: string = saved[field.name] ?? "";
+    const isEdited: boolean = field.name in edited;
+    const isChanged: boolean = field.name in changes;
     return {
       field,
       value: isEdited ? edited[field.name] : savedValue,

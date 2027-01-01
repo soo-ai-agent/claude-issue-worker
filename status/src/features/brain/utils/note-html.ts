@@ -4,14 +4,9 @@ import { findNotePath } from "@/features/brain/utils/graph";
 import { splitWikilinks } from "@/features/brain/utils/note";
 import { type BrainNote, CalloutTone, LinkPartKind } from "@/features/brain/types";
 
-export function makeNoteHtml(
-  html: string,
-  noteName: string,
-  hasProperties: boolean,
-  notes: BrainNote[],
-): string {
+export function makeNoteHtml(html: string, noteName: string, hasProperties: boolean, notes: readonly BrainNote[]): string {
   // body 를 먼저 열지 않으면 HTML 맨 앞의 style 이나 meta 가 head 로 옮겨져 사라진다
-  const page = new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html");
+  const page: Document = new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html");
   removeProperties(page, hasProperties);
   removeTitle(page, noteName);
   page.body.querySelectorAll("blockquote").forEach(changeQuoteToCallout);
@@ -23,29 +18,27 @@ function getContent(page: Document): Element {
   return page.body.querySelector("article") ?? page.body;
 }
 
-function removeProperties(page: Document, hasProperties: boolean) {
-  page.body
-    .querySelectorAll("table[data-table-type='yaml-metadata']")
-    .forEach((table) => table.remove());
+function removeProperties(page: Document, hasProperties: boolean): void {
+  page.body.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table: Element): void => table.remove());
   // GitHub 은 앞머리를 머리줄(thead) 없는 표로 맨 앞에 그린다
-  const first = getContent(page).firstElementChild;
-  const isTable = first?.matches("markdown-accessiblity-table, table");
+  const first: Element | null = getContent(page).firstElementChild;
+  const isTable: boolean | undefined = first?.matches("markdown-accessiblity-table, table");
   if (hasProperties && isTable && first?.querySelector("thead") === null) {
     first.remove();
   }
 }
 
-function removeTitle(page: Document, noteName: string) {
-  const first = getContent(page).firstElementChild;
+function removeTitle(page: Document, noteName: string): void {
+  const first: Element | null = getContent(page).firstElementChild;
   if (first?.matches(".markdown-heading, h1") && first.textContent?.trim() === noteName) {
     first.remove();
   }
 }
 
 // 노트에 쓴 태그가 실행되지 않게, HTML 로 끼워 넣지 않고 글자 노드만 나눠 바꾼다
-function changeWikilinksToLinks(page: Document, notes: BrainNote[]) {
+function changeWikilinksToLinks(page: Document, notes: readonly BrainNote[]): void {
   for (const text of findWikilinkTexts(page)) {
-    const parts = splitWikilinks(text.data).map((part) => {
+    const parts: (string | HTMLElement)[] = splitWikilinks(text.data).map((part): string | HTMLElement => {
       if (part.kind === LinkPartKind.TEXT) {
         return part.text;
       }
@@ -56,11 +49,11 @@ function changeWikilinksToLinks(page: Document, notes: BrainNote[]) {
 }
 
 function findWikilinkTexts(page: Document): Text[] {
-  const walker = page.createTreeWalker(page.body, NodeFilter.SHOW_TEXT);
+  const walker: TreeWalker = page.createTreeWalker(page.body, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
   while (walker.nextNode()) {
-    const text = walker.currentNode as Text;
-    const isInLinkOrCode = text.parentElement?.closest("a, code, pre") !== null;
+    const text: Text = walker.currentNode as Text;
+    const isInLinkOrCode: boolean = text.parentElement?.closest("a, code, pre") !== null;
     if (text.data.includes("[[") && !isInLinkOrCode) {
       texts.push(text);
     }
@@ -70,13 +63,13 @@ function findWikilinkTexts(page: Document): Text[] {
 
 function makeWikilink(label: string, path: string | undefined): HTMLElement {
   if (path === undefined) {
-    const ghost = document.createElement("span");
+    const ghost: HTMLSpanElement = document.createElement("span");
     ghost.textContent = label;
     ghost.className = styles.ghost;
     ghost.title = "아직 없는 노트예요";
     return ghost;
   }
-  const link = document.createElement("a");
+  const link: HTMLAnchorElement = document.createElement("a");
   link.textContent = label;
   link.className = styles.wikilink;
   link.setAttribute("href", `#${getBrainNotePath(path)}`);
@@ -84,9 +77,9 @@ function makeWikilink(label: string, path: string | undefined): HTMLElement {
   return link;
 }
 
-function changeQuoteToCallout(quote: Element) {
-  const paragraph = quote.firstElementChild;
-  const text = paragraph?.firstChild;
+function changeQuoteToCallout(quote: Element): void {
+  const paragraph: Element | null = quote.firstElementChild;
+  const text: ChildNode | null | undefined = paragraph?.firstChild;
   if (paragraph?.tagName !== "P" || !(text instanceof Text)) {
     return;
   }
@@ -106,9 +99,9 @@ function changeQuoteToCallout(quote: Element) {
 }
 
 function makeCalloutTitle(callout: Callout): HTMLElement {
-  const title = document.createElement("p");
+  const title: HTMLParagraphElement = document.createElement("p");
   title.className = styles.calloutTitle;
-  const label = document.createElement("strong");
+  const label: HTMLElement = document.createElement("strong");
   label.textContent = callout.label;
   title.append(label);
   if (callout.title !== "") {
@@ -151,14 +144,14 @@ const CALLOUT_KINDS: Record<string, { label: string; tone: CalloutTone }> = {
 };
 
 // "[!note] 제목\n나머지 글" -> 종류 note, 제목, 나머지 글
-const CALLOUT = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
+const CALLOUT: RegExp = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
 
 export function parseCallout(text: string): { callout: Callout; rest: string } | null {
-  const match = text.match(CALLOUT);
+  const match: RegExpMatchArray | null = text.match(CALLOUT);
   if (match === null) {
     return null;
   }
-  const type = match[1].toLowerCase();
+  const type: string = match[1].toLowerCase();
   const kind = Object.hasOwn(CALLOUT_KINDS, type) ? CALLOUT_KINDS[type] : CALLOUT_KINDS.note;
   return {
     callout: { label: kind.label, tone: kind.tone, title: match[2].trim() },

@@ -14,10 +14,8 @@ function readItems(text: string): FileItem[] {
   // 엔진(yaml.BaseLoader)처럼 on, 3 도 글자로 읽고 같은 이름이 두 번 있어도 받아들인다
   const { contents, errors } = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
   if (errors.length > 0) {
-    const line = errors[0].linePos?.[0].line ?? 1;
-    throw new InputError(
-      `설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`,
-    );
+    const line: number = errors[0].linePos?.[0].line ?? 1;
+    throw new InputError(`설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`);
   }
   if (!isMap(contents)) {
     return [];
@@ -26,7 +24,7 @@ function readItems(text: string): FileItem[] {
   for (const { key, value } of contents.items) {
     if (isScalar(key) && isScalar(value)) {
       const [valueStart, valueEnd, itemEnd] = value.range;
-      const isBlank = valueStart === valueEnd;
+      const isBlank: boolean = valueStart === valueEnd;
       items.push({
         name: String(key.value),
         value: String(value.value),
@@ -41,12 +39,12 @@ function readItems(text: string): FileItem[] {
 }
 
 export function parseSettings(text: string): Record<string, string> {
-  const pairs = readItems(text).map((item) => [item.name, item.value]);
+  const pairs: string[][] = readItems(text).map((item: FileItem): string[] => [item.name, item.value]);
   return Object.fromEntries(pairs);
 }
 
 export function writeSettings(text: string, changes: Record<string, string>): string {
-  let newText = text;
+  let newText: string = text;
   for (const [name, value] of Object.entries(changes)) {
     newText = writeSetting(newText, name, value);
   }
@@ -54,23 +52,23 @@ export function writeSettings(text: string, changes: Record<string, string>): st
 }
 
 function writeSetting(text: string, name: string, value: string): string {
-  const items = readItems(text).filter((item) => item.name === name);
-  const lastItem = items.at(-1);
+  const items: FileItem[] = readItems(text).filter((item: FileItem): boolean => item.name === name);
+  const lastItem: FileItem | undefined = items.at(-1);
   if (lastItem === undefined) {
     return value === "" ? text : `${closeLastLine(text)}${name}: ${JSON.stringify(value)}\n`;
   }
-  const before = text.slice(0, lastItem.start);
+  const before: string = text.slice(0, lastItem.start);
   // 같은 이름이 또 있으면 엔진은 마지막 줄을 쓰므로 한 줄만 남긴다
   if (value === "" || items.length > 1) {
     return writeSetting(before + text.slice(lastItem.end), name, value);
   }
-  const gap = getGapAfterValue(text, lastItem.valueEnd);
-  const after = text.slice(lastItem.valueEnd);
+  const gap: string = getGapAfterValue(text, lastItem.valueEnd);
+  const after: string = text.slice(lastItem.valueEnd);
   return `${before}${name}: ${JSON.stringify(value)}${gap}${after}`;
 }
 
 function getLineEnd(text: string, from: number): number {
-  const lineBreak = text.indexOf("\n", from);
+  const lineBreak: number = text.indexOf("\n", from);
   return lineBreak === -1 ? text.length : lineBreak + 1;
 }
 

@@ -1,14 +1,8 @@
 import type { Repository } from "@/types/github";
 
-export type Loaded<T> =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | { status: "success"; data: T };
+export type Loaded<T> = { status: "pending" } | { status: "error"; error: Error } | { status: "success"; data: T };
 
-export type SkillsUnavailableView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | { status: "disconnected"; message: string };
+export type SkillsUnavailableView = { status: "pending" } | { status: "error"; error: Error } | { status: "disconnected"; message: string };
 
 export interface SkillsRepository {
   repository: Repository;

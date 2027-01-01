@@ -1,48 +1,37 @@
+import type { Repository } from "@/types/github";
 import { queryOptions } from "@tanstack/react-query";
 
-import { getTextFile } from "@/lib/github/contents";
+import { getTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import { getSkillFile, getTreeFiles } from "@/features/skills/api/shared-skills";
+import { getSkillFile, getTreeFiles, type TreeFile } from "@/features/skills/api/shared-skills";
 import { getFileName } from "@/features/skills/utils/ontology";
 import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
 
-const BUILD_FILES = [
-  "build.gradle",
-  "build.gradle.kts",
-  "settings.gradle",
-  "settings.gradle.kts",
-  "pom.xml",
-];
+const BUILD_FILES: string[] = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml"];
 // ponytail: 파일마다 요청이 하나씩 가서 몇 개만 읽으므로, 큰 모노레포의 깊은 모듈은 놓칠 수 있다
-const FILE_LIMIT = 10;
+const FILE_LIMIT: number = 10;
 
 export function ontologyInputsOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "ontology", ref],
-    queryFn: () => getOntologyInputs(repo, ref),
+    queryFn: (): Promise<OntologyInputs> => getOntologyInputs(repo, ref),
     enabled: repo !== "" && ref !== "",
   });
 }
 
 async function getOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
-  const [vocabularyFile, signals] = await Promise.all([
-    getSkillFile(repo, ref, "vocabulary.yml"),
-    getProjectSignals(),
-  ]);
+  const [vocabularyFile, signals] = await Promise.all([getSkillFile(repo, ref, "vocabulary.yml"), getProjectSignals()]);
   return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
 }
 
 async function getProjectSignals(): Promise<ProjectSignals> {
-  const repository = await getRepository();
-  const branch = repository.default_branch;
+  const repository: Repository = await getRepository();
+  const branch: string = repository.default_branch;
   // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
-  const files = await getTreeFiles("", branch);
-  const paths = files.map((file) => file.path);
-  const [manifestTexts, buildTexts] = await Promise.all([
-    getFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
-    getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
-  ]);
-  const dependencies = manifestTexts.flatMap(readDependencyNames);
+  const files: TreeFile[] = await getTreeFiles("", branch);
+  const paths: string[] = files.map((file: TreeFile): string => file.path);
+  const [manifestTexts, buildTexts] = await Promise.all([getFileTexts(pickShallowFiles(paths, ["package.json"]), branch), getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch)]);
+  const dependencies: string[] = manifestTexts.flatMap(readDependencyNames);
   return {
     paths,
     dependencies: [...new Set(dependencies)],
@@ -50,27 +39,27 @@ async function getProjectSignals(): Promise<ProjectSignals> {
   };
 }
 
-function pickShallowFiles(paths: string[], names: string[]): string[] {
-  const found = paths.filter((path) => {
-    const isInstalled = path.split("/").includes("node_modules");
+function pickShallowFiles(paths: readonly string[], names: readonly string[]): string[] {
+  const found: string[] = paths.filter((path: string): boolean => {
+    const isInstalled: boolean = path.split("/").includes("node_modules");
     return names.includes(getFileName(path)) && !isInstalled;
   });
   return found.sort(compareDepth).slice(0, FILE_LIMIT);
 }
 
 function compareDepth(left: string, right: string): number {
-  const leftDepth = left.split("/").length;
-  const rightDepth = right.split("/").length;
+  const leftDepth: number = left.split("/").length;
+  const rightDepth: number = right.split("/").length;
   if (leftDepth !== rightDepth) {
     return leftDepth - rightDepth;
   }
   return left.localeCompare(right);
 }
 
-function getFileTexts(paths: string[], branch: string): Promise<string[]> {
+function getFileTexts(paths: readonly string[], branch: string): Promise<string[]> {
   return Promise.all(
-    paths.map(async (path) => {
-      const file = await getTextFile(path, branch);
+    paths.map(async (path: string): Promise<string> => {
+      const file: TextFile | null = await getTextFile(path, branch);
       return file === null ? "" : file.text;
     }),
   );

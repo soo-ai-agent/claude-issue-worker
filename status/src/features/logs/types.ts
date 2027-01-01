@@ -38,18 +38,14 @@ export interface LogFact {
   tone: StatusTone;
 }
 
-export type SummaryState =
-  | { status: "unread" }
-  | { status: "pending" }
-  | { status: "error" }
-  | { status: "success"; summary: LogSummary };
+export type SummaryState = { status: "unread" } | { status: "pending" } | { status: "error" } | { status: "success"; summary: LogSummary };
 
 export interface LogTarget {
   kind: "issue" | "pr";
   number: number;
 }
 
-interface WorkspaceTarget {
+export interface WorkspaceTarget {
   kind: "workspace";
   name: string;
   thread: string | null;
@@ -85,7 +81,7 @@ export interface LogListItem {
   results: LogFileResult[];
 }
 
-interface LogFileResult {
+export interface LogFileResult {
   file: LogFile;
   summaryState: SummaryState;
 }

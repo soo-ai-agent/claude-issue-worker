@@ -33,23 +33,23 @@ export interface OntologyGraphData {
 
 export function buildOntologyGraph(
   vocabulary: Vocabulary,
-  skills: SkillNode[],
+  skills: readonly SkillNode[],
   projectTermIds: Set<string>,
-  recommended: RecommendedSkill[],
+  recommended: readonly RecommendedSkill[],
   isTermsOnly: boolean,
 ): OntologyGraphData {
   const nodes: OntologyGraphNode[] = [];
   const edges: OntologyGraphEdge[] = [];
-  const termIds = vocabulary.terms.map((term) => term.id);
-  const recommendedNames = recommended.map((item) => getFullName(item.skill));
+  const termIds: string[] = vocabulary.terms.map((term: Term): string => term.id);
+  const recommendedNames: string[] = recommended.map((item: RecommendedSkill): string => getFullName(item.skill));
 
-  function pickKnownTermIds(ids: string[]) {
-    const uniqueIds = [...new Set(ids)];
-    return uniqueIds.filter((id) => termIds.includes(id));
+  function pickKnownTermIds(ids: readonly string[]): string[] {
+    const uniqueIds: string[] = [...new Set(ids)];
+    return uniqueIds.filter((id: string): boolean => termIds.includes(id));
   }
 
   for (const term of vocabulary.terms) {
-    const isMatched = projectTermIds.has(term.id);
+    const isMatched: boolean = projectTermIds.has(term.id);
     nodes.push(makeTermGraphNode(term, isMatched));
     for (const parentId of pickKnownTermIds(term.parentIds)) {
       edges.push({
@@ -65,7 +65,7 @@ export function buildOntologyGraph(
   }
 
   for (const skill of skills) {
-    const isMatched = recommendedNames.includes(getFullName(skill));
+    const isMatched: boolean = recommendedNames.includes(getFullName(skill));
     nodes.push(makeSkillGraphNode(skill, isMatched));
     for (const termId of pickKnownTermIds(skill.appliesTo)) {
       edges.push({
@@ -80,7 +80,7 @@ export function buildOntologyGraph(
 }
 
 function makeTermGraphNode(term: Term, isMatched: boolean): OntologyGraphNode {
-  const titleLines = [`${term.label} (${term.id})`];
+  const titleLines: string[] = [`${term.label} (${term.id})`];
   if (term.description !== "") {
     titleLines.push(term.description);
   }
@@ -98,7 +98,7 @@ function makeTermGraphNode(term: Term, isMatched: boolean): OntologyGraphNode {
 }
 
 function makeSkillGraphNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
-  const fullName = getFullName(skill);
+  const fullName: string = getFullName(skill);
   return {
     id: `skill:${fullName}`,
     kind: NodeKind.SKILL,

@@ -1,12 +1,13 @@
+import type { JSX } from "react";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test } from "vitest";
 
 import { TimelineLaneRow } from "./timeline-lane-row";
 import { Actor, Progress, Stage, type TimelineLane } from "@/features/dashboard/types";
 
-const TIME = "2026-12-29T12:30:00Z";
-const HOUR_MS = 60 * 60 * 1000;
+const TIME: string = "2026-12-29T12:30:00Z";
+const HOUR_MS: number = 60 * 60 * 1000;
 
 const LANE: TimelineLane = {
   key: "#5",
@@ -37,15 +38,8 @@ const LANE: TimelineLane = {
 };
 
 function renderLane(path: string): string {
-  const start = Date.parse(TIME);
-  const row = (
-    <TimelineLaneRow
-      lane={LANE}
-      axis={{ startTime: start, unitLength: HOUR_MS, columnCount: 2 }}
-      now={start}
-      minMarkerGapMs={0}
-    />
-  );
+  const start: number = Date.parse(TIME);
+  const row: JSX.Element = <TimelineLaneRow lane={LANE} axis={{ startTime: start, unitLength: HOUR_MS, columnCount: 2 }} now={start} minMarkerGapMs={0} />;
   return renderToString(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -56,11 +50,11 @@ function renderLane(path: string): string {
   );
 }
 
-test("이슈 이름은 그 이슈 화면으로 가는 링크이고, 이미 그 이슈 화면이면 글자만 그린다", () => {
+test("이슈 이름은 그 이슈 화면으로 가는 링크이고, 이미 그 이슈 화면이면 글자만 그린다", (): void => {
   expect(renderLane("/timeline")).toContain('href="/issues/5/overview"');
   expect(renderLane("/issues/6/timeline")).toContain('href="/issues/5/overview"');
 
-  const openIssue = renderLane("/issues/5/timeline");
+  const openIssue: string = renderLane("/issues/5/timeline");
   expect(openIssue).not.toContain('href="/issues/5/overview"');
   expect(openIssue).toContain("배송비 넣기");
   expect(openIssue).not.toContain("시작 전");

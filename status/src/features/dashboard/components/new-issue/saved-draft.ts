@@ -1,6 +1,6 @@
 import { loadStoredText, saveStoredText } from "@/lib/storage";
 
-interface SavedDraft {
+export interface SavedDraft {
   message: string;
   title: string;
   body: string;
@@ -23,13 +23,13 @@ function isSavedDraft(value: unknown): value is SavedDraft {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-  const hasMessage = "message" in value && typeof value.message === "string";
-  const hasTitle = "title" in value && typeof value.title === "string";
-  const hasBody = "body" in value && typeof value.body === "string";
-  const hasRunId = "runId" in value && typeof value.runId === "number";
+  const hasMessage: boolean = "message" in value && typeof value.message === "string";
+  const hasTitle: boolean = "title" in value && typeof value.title === "string";
+  const hasBody: boolean = "body" in value && typeof value.body === "string";
+  const hasRunId: boolean = "runId" in value && typeof value.runId === "number";
   return hasMessage && hasTitle && hasBody && hasRunId;
 }
 
-export function saveDraft(key: string, draft: SavedDraft | null) {
+export function saveDraft(key: string, draft: SavedDraft | null): void {
   saveStoredText(key, draft === null ? "" : JSON.stringify(draft));
 }

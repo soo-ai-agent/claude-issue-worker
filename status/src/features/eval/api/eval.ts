@@ -1,3 +1,4 @@
+import type { ContentEntry, Repository } from "@/types/github";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { removeRepeatedCommits } from "@/features/eval/utils/history";
@@ -8,13 +9,13 @@ import { getFolderEntries, getRawText } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
 import type { EvalCase, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
 
-export const EVAL_BRANCH = "claude-eval";
-const DEFAULT_MARGIN = 0.1;
+export const EVAL_BRANCH: string = "claude-eval";
+const DEFAULT_MARGIN: number = 0.1;
 // 예: 「12.json」
-const PULL_FILE = /^(\d+)\.json$/;
+const PULL_FILE: RegExp = /^(\d+)\.json$/;
 
-export async function runEval(workflow: string) {
-  const repository = await getRepository();
+export async function runEval(workflow: string): Promise<void> {
+  const repository: Repository = await getRepository();
   await api.postOnly(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
     ref: repository.default_branch,
   });
@@ -25,20 +26,20 @@ export function evalSkillsOptions() {
 }
 
 async function getEvalSkills(): Promise<string[]> {
-  const entries = await getFolderEntries("results", EVAL_BRANCH);
-  const folders = entries.filter((entry) => entry.type === "dir");
-  return folders.map((folder) => folder.name);
+  const entries: ContentEntry[] = await getFolderEntries("results", EVAL_BRANCH);
+  const folders: ContentEntry[] = entries.filter((entry: ContentEntry): boolean => entry.type === "dir");
+  return folders.map((folder: ContentEntry): string => folder.name);
 }
 
 export function evalHistoryOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-history", skill],
-    queryFn: () => getEvalHistory(skill),
+    queryFn: (): Promise<EvalPoint[]> => getEvalHistory(skill),
   });
 }
 
 async function getEvalHistory(skill: string): Promise<EvalPoint[]> {
-  const text = await getEvalFile(`results/${skill}/history.json`);
+  const text: string | null = await getEvalFile(`results/${skill}/history.json`);
   if (text === null) {
     return [];
   }
@@ -49,36 +50,36 @@ async function getEvalHistory(skill: string): Promise<EvalPoint[]> {
 export function evalPullsOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-pulls", skill],
-    queryFn: () => getEvalPulls(skill),
+    queryFn: (): Promise<number[]> => getEvalPulls(skill),
   });
 }
 
 async function getEvalPulls(skill: string): Promise<number[]> {
-  const entries = await getFolderEntries(`results/${skill}/pr`, EVAL_BRANCH);
+  const entries: ContentEntry[] = await getFolderEntries(`results/${skill}/pr`, EVAL_BRANCH);
   const pullNumbers: number[] = [];
   for (const entry of entries) {
-    const match = PULL_FILE.exec(entry.name);
+    const match: RegExpExecArray | null = PULL_FILE.exec(entry.name);
     if (match !== null) {
       pullNumbers.push(Number(match[1]));
     }
   }
-  return pullNumbers.sort((left, right) => right - left);
+  return pullNumbers.sort((left: number, right: number): number => right - left);
 }
 
 export function evalResultOptions(skill: string, source: EvalSource | null) {
   return queryOptions({
     queryKey: source === null ? ["eval-none"] : ["eval-result", skill, getSourceParam(source)],
-    queryFn: source === null ? skipToken : () => getEvalResult(skill, source),
+    queryFn: source === null ? skipToken : (): Promise<EvalSummary | null> => getEvalResult(skill, source),
   });
 }
 
 async function getEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const text = await getEvalFile(getResultPath(skill, source));
+  const text: string | null = await getEvalFile(getResultPath(skill, source));
   return text === null ? null : makeEvalSummary(JSON.parse(text));
 }
 
 export async function getEvalFailures(skill: string): Promise<string> {
-  const text = await getEvalFile(`results/${skill}/failures.md`);
+  const text: string | null = await getEvalFile(`results/${skill}/failures.md`);
   return text ?? "";
 }
 
@@ -87,11 +88,7 @@ function getEvalFile(path: string): Promise<string | null> {
 }
 
 // 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다
-type RawPoint = Partial<EvalPoint> &
-  Pick<
-    EvalPoint,
-    "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria"
-  >;
+type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "criteria" | "failures">;
 type RawSummary = RawPoint & Partial<EvalSummary> & { cases: RawCase[] };
 

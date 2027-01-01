@@ -2,20 +2,20 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
-import { getFolderEntries, getTextFile, saveTextFile } from "@/lib/github/contents";
+import { getFolderEntries, getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
-import { splitFrontmatter } from "@/utils/frontmatter";
+import { splitFrontmatter, type MarkdownParts } from "@/utils/frontmatter";
 import type { ContentEntry, Repository, Workflow } from "@/types/github";
 
-const MCP_PATH = ".mcp.json";
-export const BUNDLE_PATHS = [SETTINGS_FILE_PATH, MCP_PATH];
+const MCP_PATH: string = ".mcp.json";
+export const BUNDLE_PATHS: string[] = [SETTINGS_FILE_PATH, MCP_PATH];
 
 const setupQueryKeys = {
   install: ["install-check"] as const,
   agents: ["agents"] as const,
-  skills: (addDirs: string) => ["skills", addDirs] as const,
+  skills: (addDirs: string): readonly ["skills", string] => ["skills", addDirs] as const,
   mcp: ["mcp"] as const,
   githubTest: ["github-test"] as const,
 };
@@ -33,7 +33,7 @@ interface SecretList {
 }
 
 function hasClaudeToken(secrets: SecretList): boolean {
-  return secrets.secrets.some((secret) => secret.name === "CLAUDE_CODE_OAUTH_TOKEN");
+  return secrets.secrets.some((secret): boolean => secret.name === "CLAUDE_CODE_OAUTH_TOKEN");
 }
 
 async function getInstallCheck(): Promise<InstallCheck> {
@@ -58,17 +58,15 @@ export interface GitHubTest {
 }
 
 async function getGitHubTest(): Promise<GitHubTest> {
-  const repository = await getRepository();
-  const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(
-    `${GITHUB_API}/rate_limit`,
-  );
+  const repository: Repository = await getRepository();
+  const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(`${GITHUB_API}/rate_limit`);
   return { repository, remaining: rate.remaining, limit: rate.limit };
 }
 
 async function getAgents(): Promise<string[]> {
-  const entries = await getFolderEntries(".claude/agents", null);
-  const files = entries.filter((entry) => entry.type === "file" && entry.name.endsWith(".md"));
-  return files.map((file) => file.name.replace(/\.md$/, ""));
+  const entries: ContentEntry[] = await getFolderEntries(".claude/agents", null);
+  const files: ContentEntry[] = entries.filter((entry: ContentEntry): boolean => entry.type === "file" && entry.name.endsWith(".md"));
+  return files.map((file: ContentEntry): string => file.name.replace(/\.md$/, ""));
 }
 
 export interface Skill {
@@ -77,17 +75,17 @@ export interface Skill {
 }
 
 export function getSkillDescription(text: string): string {
-  const { properties } = splitFrontmatter(text);
-  const description = properties.find(([name]) => name === "description");
+  const { properties }: MarkdownParts = splitFrontmatter(text);
+  const description: [string, string] | undefined = properties.find(([name]: [string, string]): boolean => name === "description");
   return description === undefined ? "" : description[1];
 }
 
 function getSkillRoots(addDirs: string): string[] {
-  const roots = [".claude/skills"];
+  const roots: string[] = [".claude/skills"];
   for (const dir of addDirs.split(/\s+/)) {
     if (dir !== "") {
       // 예: ./apps/web/ -> apps/web
-      const cleanDir = dir.replace(/^\.\/|\/+$/g, "");
+      const cleanDir: string = dir.replace(/^\.\/|\/+$/g, "");
       roots.push(`${cleanDir}/.claude/skills`);
     }
   }
@@ -95,12 +93,10 @@ function getSkillRoots(addDirs: string): string[] {
 }
 
 async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
-  const lists = await Promise.all(
-    getSkillRoots(addDirs).map((root) => getFolderEntries(root, null)),
-  );
+  const lists: ContentEntry[][] = await Promise.all(getSkillRoots(addDirs).map((root: string): Promise<ContentEntry[]> => getFolderEntries(root, null)));
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
-    const isFound = folders.some((folder) => folder.name === entry.name);
+    const isFound: boolean = folders.some((folder: ContentEntry): boolean => folder.name === entry.name);
     if (entry.type === "dir" && !isFound) {
       folders.push(entry);
     }
@@ -109,12 +105,12 @@ async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
 }
 
 async function getSkill(folder: ContentEntry): Promise<Skill> {
-  const file = await getTextFile(`${folder.path}/SKILL.md`, null);
+  const file: TextFile | null = await getTextFile(`${folder.path}/SKILL.md`, null);
   return { name: folder.name, description: file === null ? "" : getSkillDescription(file.text) };
 }
 
 async function getSkills(addDirs: string): Promise<Skill[]> {
-  const folders = await getSkillFolders(addDirs);
+  const folders: ContentEntry[] = await getSkillFolders(addDirs);
   return Promise.all(folders.map(getSkill));
 }
 
@@ -128,7 +124,7 @@ export interface McpServer {
 export type McpServers = Record<string, McpServer>;
 
 async function getMcpServers(): Promise<McpServers> {
-  const file = await getTextFile(MCP_PATH, null);
+  const file: TextFile | null = await getTextFile(MCP_PATH, null);
   if (file === null) {
     return {};
   }
@@ -136,10 +132,10 @@ async function getMcpServers(): Promise<McpServers> {
 }
 
 // 저장 바로 앞에 다시 읽어야 그 사이 남이 더한 서버가 지워지지 않는다
-export async function saveMcpServers(change: (servers: McpServers) => McpServers) {
-  const file = await getTextFile(MCP_PATH, null);
+export async function saveMcpServers(change: (servers: McpServers) => McpServers): Promise<void> {
+  const file: TextFile | null = await getTextFile(MCP_PATH, null);
   const saved = file === null ? {} : JSON.parse(file.text);
-  const servers = change(saved.mcpServers ?? {});
+  const servers: McpServers = change(saved.mcpServers ?? {});
   await saveTextFile({
     path: MCP_PATH,
     text: `${JSON.stringify({ ...saved, mcpServers: servers }, null, 2)}\n`,
@@ -155,9 +151,9 @@ export interface Bundle {
 }
 
 export async function getBundle(): Promise<Bundle> {
-  const savedFiles = await Promise.all(BUNDLE_PATHS.map((path) => getTextFile(path, null)));
+  const savedFiles: (TextFile | null)[] = await Promise.all(BUNDLE_PATHS.map((path: string): Promise<TextFile | null> => getTextFile(path, null)));
   const files: Bundle["files"] = {};
-  BUNDLE_PATHS.forEach((path, index) => {
+  BUNDLE_PATHS.forEach((path: string, index: number): void => {
     files[path] = savedFiles[index]?.text ?? null;
   });
   return { repository: REPOSITORY, files };
@@ -166,11 +162,11 @@ export async function getBundle(): Promise<Bundle> {
 export async function saveBundle(bundle: Bundle): Promise<string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
-    const text = bundle.files[path];
+    const text: string | null = bundle.files[path];
     if (text === null || text === undefined) {
       continue;
     }
-    const file = await getTextFile(path, null);
+    const file: TextFile | null = await getTextFile(path, null);
     if (file?.text === text) {
       continue;
     }
@@ -197,7 +193,7 @@ export function agentsOptions() {
 export function localSkillsOptions(addDirs: string | undefined) {
   return queryOptions({
     queryKey: setupQueryKeys.skills(addDirs ?? ""),
-    queryFn: () => getSkills(addDirs ?? ""),
+    queryFn: (): Promise<Skill[]> => getSkills(addDirs ?? ""),
     enabled: addDirs !== undefined,
   });
 }

@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import type { Board } from "@/types/shared";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -13,40 +15,28 @@ import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
-const COLUMN_STAGES = [
-  Stage.QUEUE,
-  Stage.WORK,
-  Stage.TEST,
-  Stage.REVIEW,
-  Stage.CI,
-  Stage.MERGE,
-  Stage.PERSON,
-  Stage.CLOSED,
-];
-const RECENT_CLOSED_COUNT = 3;
+const COLUMN_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.PERSON, Stage.CLOSED];
+const RECENT_CLOSED_COUNT: number = 3;
 
-export function FlowRoute() {
-  const boardQuery = useQuery(boardOptions());
-  const personGuides = usePersonGuides();
+export function FlowRoute(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return <QueryLoading />;
   }
   if (boardQuery.isLoadingError) {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
-  const cards = makeIssueCards(boardQuery.data);
+  const cards: IssueCardData[] = makeIssueCards(boardQuery.data);
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <div className={styles.columns}>
-        {COLUMN_STAGES.map((stage) => (
-          <FlowColumn
-            key={stage}
-            stage={stage}
-            cards={cards.filter((card) => card.state.stage === stage)}
-            personGuides={personGuides}
-          />
-        ))}
+        {COLUMN_STAGES.map(
+          (stage: Stage): JSX.Element => (
+            <FlowColumn key={stage} stage={stage} cards={cards.filter((card: IssueCardData): boolean => card.state.stage === stage)} personGuides={personGuides} />
+          ),
+        )}
       </div>
     </>
   );
@@ -58,27 +48,26 @@ interface FlowColumnProps {
   personGuides: Map<number, PersonGuideWithReason>;
 }
 
-function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
-  const shownCards = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
-  const listPath = stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage);
+function FlowColumn({ stage, cards, personGuides }: FlowColumnProps): JSX.Element {
+  const shownCards: IssueCardData[] = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
+  const listPath: string = stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage);
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
       <h3>
-        <Link to={listPath}>{STAGE_TEXT[stage]}</Link>{" "}
-        <span className={styles.count}>{cards.length}</span>
+        <Link to={listPath}>{STAGE_TEXT[stage]}</Link> <span className={styles.count}>{cards.length}</span>
       </h3>
-      {cards.length === 0 && <p className={styles.none}>없음</p>}
-      {shownCards.map((card) => (
-        <IssueCard
-          key={card.issue.number}
-          card={card}
-          guide={personGuides.get(card.issue.number)?.guide}
-        />
-      ))}
-      {shownCards.length < cards.length && (
+      {cards.length === 0 ? <p className={styles.none}>없음</p> : <></>}
+      {shownCards.map(
+        (card: IssueCardData): JSX.Element => (
+          <IssueCard key={card.issue.number} card={card} guide={personGuides.get(card.issue.number)?.guide} />
+        ),
+      )}
+      {shownCards.length < cards.length ? (
         <Link className={styles.more} to={getFlowStagePath(stage)}>
           모두 보기 (<span className="data">{cards.length}</span>)
         </Link>
+      ) : (
+        <></>
       )}
     </section>
   );

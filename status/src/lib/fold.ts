@@ -1,6 +1,6 @@
 import { readStored, removeStored, writeStored } from "@/lib/storage";
 
-const FOLDED = "1";
+const FOLDED: string = "1";
 
 export function loadFolded(key: string): boolean {
   try {
@@ -10,7 +10,7 @@ export function loadFolded(key: string): boolean {
   }
 }
 
-export function saveFolded(key: string, isFolded: boolean) {
+export function saveFolded(key: string, isFolded: boolean): void {
   try {
     if (isFolded) {
       writeStored(key, FOLDED);

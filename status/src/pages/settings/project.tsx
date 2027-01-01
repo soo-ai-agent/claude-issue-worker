@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import type { Repository } from "@/types/github";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -6,8 +8,8 @@ import { SettingsGroupsForm } from "@/features/settings/components/settings-form
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { repositoryOptions } from "@/lib/github/repository";
 
-export function SettingsProjectRoute() {
-  const repositoryQuery = useQuery(repositoryOptions());
+export function SettingsProjectRoute(): JSX.Element {
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;
   }

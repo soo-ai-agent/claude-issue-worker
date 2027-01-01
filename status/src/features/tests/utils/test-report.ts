@@ -10,28 +10,28 @@ interface TestTableRow extends TestStep {
   result: string;
 }
 
-const TESTS_HEADING = /^## 쓴 테스트[ \t]*$/m;
-const CRITERIA_HEADING = /^## 완료 기준별 결과[ \t]*$/m;
-const NEXT_HEADING = /^## /m;
+const TESTS_HEADING: RegExp = /^## 쓴 테스트[ \t]*$/m;
+const CRITERIA_HEADING: RegExp = /^## 완료 기준별 결과[ \t]*$/m;
+const NEXT_HEADING: RegExp = /^## /m;
 // 맞는 글의 보기: ---, :--:
-const TABLE_LINE = /^:?-+:?$/;
-const OUTER_BACKTICKS = /^`|`$/g;
+const TABLE_LINE: RegExp = /^:?-+:?$/;
+const OUTER_BACKTICKS: RegExp = /^`|`$/g;
 // 맞는 글의 보기: 「| a \| b | 연다 |」 의 첫째, 셋째, 넷째 |
-const CELL_BORDER = /(?<!\\)\|/;
+const CELL_BORDER: RegExp = /(?<!\\)\|/;
 
 function readTableRows(report: string, heading: RegExp): string[][] {
-  const afterHeading = report.split(heading)[1];
+  const afterHeading: string = report.split(heading)[1];
   if (afterHeading === undefined) {
     return [];
   }
-  const section = afterHeading.split(NEXT_HEADING)[0];
-  const tableLines = section.split("\n").filter((line) => line.startsWith("|"));
+  const section: string = afterHeading.split(NEXT_HEADING)[0];
+  const tableLines: string[] = section.split("\n").filter((line: string): boolean => line.startsWith("|"));
   return tableLines.map(splitTableRow);
 }
 
 function splitTableRow(line: string): string[] {
-  const cells = line.trim().split(CELL_BORDER).slice(1, -1);
-  return cells.map((cell) => cell.replaceAll("\\|", "|").trim());
+  const cells: string[] = line.trim().split(CELL_BORDER).slice(1, -1);
+  return cells.map((cell: string): string => cell.replaceAll("\\|", "|").trim());
 }
 
 function readTestTable(report: string): TestTableRow[] {
@@ -41,8 +41,8 @@ function readTestTable(report: string): TestTableRow[] {
       continue;
     }
     const [nameCell, steps, result = ""] = cells;
-    const name = nameCell.replace(OUTER_BACKTICKS, "");
-    const isTableHead = name === "테스트 이름" || TABLE_LINE.test(name);
+    const name: string = nameCell.replace(OUTER_BACKTICKS, "");
+    const isTableHead: boolean = name === "테스트 이름" || TABLE_LINE.test(name);
     if (!isTableHead) {
       rows.push({ name, steps, result });
     }
@@ -51,21 +51,21 @@ function readTestTable(report: string): TestTableRow[] {
 }
 
 export function readTestSteps(report: string): TestStep[] {
-  return readTestTable(report).map(({ name, steps }) => ({ name, steps }));
+  return readTestTable(report).map(({ name, steps }: TestTableRow) => ({ name, steps }));
 }
 
-const FAILED_MARK = "❌";
+const FAILED_MARK: string = "❌";
 // 맞는 글의 보기: 「 실패 — 」, 「 실패** — 」, 「 실패: 」
-const FAILED_HEAD = /^[\s*]*(?:실패)?[\s*]*[—:-]?\s*/;
+const FAILED_HEAD: RegExp = /^[\s*]*(?:실패)?[\s*]*[—:-]?\s*/;
 
 export function readFailedTests(report: string): FailedTest[] {
   const failedTests: FailedTest[] = [];
   for (const { name, result } of readTestTable(report)) {
-    const markStart = result.indexOf(FAILED_MARK);
+    const markStart: number = result.indexOf(FAILED_MARK);
     if (markStart === -1) {
       continue;
     }
-    const afterMark = result.slice(markStart + FAILED_MARK.length);
+    const afterMark: string = result.slice(markStart + FAILED_MARK.length);
     failedTests.push({ name, why: afterMark.replace(FAILED_HEAD, "") });
   }
   return failedTests;

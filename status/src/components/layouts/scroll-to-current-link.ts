@@ -1,10 +1,10 @@
-export function scrollToCurrentLink(menu: HTMLElement | null) {
-  const link = menu?.querySelector('[aria-current="page"]');
+export function scrollToCurrentLink(menu: HTMLElement | null): void {
+  const link: Element | null | undefined = menu?.querySelector('[aria-current="page"]');
   if (!menu || !link) {
     return;
   }
-  const menuBox = menu.getBoundingClientRect();
-  const linkBox = link.getBoundingClientRect();
-  const emptyWidth = menuBox.width - linkBox.width;
+  const menuBox: DOMRect = menu.getBoundingClientRect();
+  const linkBox: DOMRect = link.getBoundingClientRect();
+  const emptyWidth: number = menuBox.width - linkBox.width;
   menu.scrollLeft += linkBox.left - menuBox.left - emptyWidth / 2;
 }

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useOutletContext } from "react-router-dom";
+import type { JSX } from "react";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { Link, useOutletContext } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -17,10 +18,10 @@ import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
-import type { PullRequest } from "@/types/github";
+import type { PullRequest, CheckRun, Comment, Issue } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
 import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
-import { getRunStatus } from "@/utils/run-status";
+import { getRunStatus, type RunStatus } from "@/utils/run-status";
 
 type Phase = "open" | "merged" | "closed";
 
@@ -54,37 +55,24 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
   },
 };
 
-export function IssuePullRequestRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const { pullRequest, pullRequestComments } = detail;
+export function IssuePullRequestRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const { pullRequest, pullRequestComments }: IssueDetail = detail;
   if (pullRequest === null) {
     return <NoPullRequest isClosed={detail.issue.state === "closed"} />;
   }
-  const phase = getPhase(pullRequest);
-  const text = TEXT_BY_PHASE[phase];
-  const headSha = pullRequest.head.sha;
-  const ciFixes = pullRequestComments.filter(isCiFailedComment);
-  const gates = pullRequestComments.filter(isGateComment);
-  const isLeftToPerson = phase === "open" && gates.length > 0;
-  const mergeSettingsLink = (
-    <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>
-  );
+  const phase: Phase = getPhase(pullRequest);
+  const text: PhaseText = TEXT_BY_PHASE[phase];
+  const headSha: string = pullRequest.head.sha;
+  const ciFixes: Comment[] = pullRequestComments.filter(isCiFailedComment);
+  const gates: Comment[] = pullRequestComments.filter(isGateComment);
+  const isLeftToPerson: boolean = phase === "open" && gates.length > 0;
+  const mergeSettingsLink: JSX.Element = <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
-      <Section
-        card={false}
-        divided
-        title="병합 관문"
-        description="병합해도 되는지 마지막으로 살핀 결과예요."
-        actions={isLeftToPerson ? mergeSettingsLink : undefined}
-      >
-        <CommentList
-          comments={gates}
-          compactEmpty
-          emptyTitle={text.noGate.title}
-          emptyDescription={text.noGate.description}
-        />
+      <Section card={false} divided title="병합 관문" description="병합해도 되는지 마지막으로 살핀 결과예요." actions={isLeftToPerson ? mergeSettingsLink : undefined}>
+        <CommentList comments={gates} compactEmpty emptyTitle={text.noGate.title} emptyDescription={text.noGate.description} />
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
       <Section card={false} divided title="자동 검사" description="PR 에서 돌린 검사(CI)예요.">
@@ -104,16 +92,12 @@ function getPhase(pullRequest: PullRequest): Phase {
   return pullRequest.state === "closed" ? "closed" : "open";
 }
 
-function NoPullRequest({ isClosed }: { isClosed: boolean }) {
+function NoPullRequest({ isClosed }: { isClosed: boolean }): JSX.Element {
   return (
     <Section card={false} divided title="연결된 PR">
       <EmptyState
         title={isClosed ? "PR 없이 닫힌 이슈예요." : "아직 PR 이 없어요."}
-        description={
-          isClosed
-            ? "일꾼이 커밋을 올리기 전에 닫혀 PR 이 열리지 않았어요."
-            : "일꾼이 첫 커밋을 올리면 PR 이 열려요."
-        }
+        description={isClosed ? "일꾼이 커밋을 올리기 전에 닫혀 PR 이 열리지 않았어요." : "일꾼이 첫 커밋을 올리면 PR 이 열려요."}
       />
     </Section>
   );
@@ -125,16 +109,16 @@ interface LinkedPullRequestProps {
   phase: Phase;
 }
 
-function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProps) {
-  const { badge } = TEXT_BY_PHASE[phase];
-  const mergedAt = pullRequest.merged_at;
-  const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
-  const closing = useChangeIssue().close;
+function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProps): JSX.Element {
+  const { badge }: PhaseText = TEXT_BY_PHASE[phase];
+  const mergedAt: string | null = pullRequest.merged_at;
+  const unreviewedSha: string | null = findUnreviewedSha(pullRequest, detail.pullRequestComments);
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
   // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
-  const isIssueClosedToo = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+  const isIssueClosedToo: boolean = detail.issue.state === "open" && !hasPersonReply(detail.comments);
 
   // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
-  function closeMergedIssue() {
+  function closeMergedIssue(): void {
     if (isIssueClosedToo) {
       closing.mutate(detail.issue.number);
     }
@@ -149,45 +133,46 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         <StatusBadge tone={badge.tone} label={badge.label} />
         <span className={styles.branch}>
           <code>{pullRequest.head.ref}</code> → <code>{pullRequest.base.ref}</code>
-          {mergedAt !== null && (
+          {mergedAt !== null ? (
             <span className={styles.merged}>
               {" · "}
               <TimeText time={mergedAt} />
               {" 병합"}
             </span>
+          ) : (
+            <></>
           )}
         </span>
-        {phase === "open" && (
+        {phase === "open" ? (
           <div className={styles.action}>
             <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
-            <MergeButton
-              pullRequest={pullRequest}
-              isUnreviewed={unreviewedSha !== null}
-              isIssueClosedToo={isIssueClosedToo}
-              onMerged={closeMergedIssue}
-            />
+            <MergeButton pullRequest={pullRequest} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
           </div>
+        ) : (
+          <></>
         )}
       </div>
-      {closing.isError && detail.issue.state === "open" && (
+      {closing.isError && detail.issue.state === "open" ? (
         <>
-          <p role="alert">
-            병합은 됐지만 이슈를 닫지 못했어요. 위의 「이슈 닫기」로 직접 닫을 수 있어요.
-          </p>
+          <p role="alert">병합은 됐지만 이슈를 닫지 못했어요. 위의 「이슈 닫기」로 직접 닫을 수 있어요.</p>
           <QueryErrorNotice error={closing.error} />
         </>
+      ) : (
+        <></>
       )}
-      {unreviewedSha !== null && (
+      {unreviewedSha !== null ? (
         <div className={styles.unchecked}>
           <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />
         </div>
+      ) : (
+        <></>
       )}
     </Section>
   );
 }
 
-function CheckTable({ sha }: { sha: string }) {
-  const checksQuery = useQuery(checksOptions(sha));
+function CheckTable({ sha }: { sha: string }): JSX.Element {
+  const checksQuery: UseQueryResult<CheckRun[], Error> = useQuery(checksOptions(sha));
   if (checksQuery.isPending) {
     return <QueryLoading />;
   }
@@ -207,8 +192,8 @@ function CheckTable({ sha }: { sha: string }) {
           </tr>
         </thead>
         <tbody>
-          {checksQuery.data.map((check) => {
-            const status = getRunStatus(check);
+          {checksQuery.data.map((check: CheckRun): JSX.Element => {
+            const status: RunStatus = getRunStatus(check);
             return (
               <tr key={`${check.id}-${check.name}`}>
                 <td>

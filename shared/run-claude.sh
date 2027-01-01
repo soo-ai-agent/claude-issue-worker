@@ -37,6 +37,7 @@ make_claude_options() {
 COMMIT_TOOLS="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*)"
 INSTALL_AND_BUILD_TOOLS="Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*)"
 INSTALL_AND_BUILD_TOOLS="$INSTALL_AND_BUILD_TOOLS,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npx tsc:*)"
+INSTALL_AND_BUILD_TOOLS="$INSTALL_AND_BUILD_TOOLS,Bash(npx playwright install:*)"
 READ_ONLY_BLOCKED_TOOLS="Agent,Bash,Edit,Write,MultiEdit,NotebookEdit"
 
 list_blocked_tools() {

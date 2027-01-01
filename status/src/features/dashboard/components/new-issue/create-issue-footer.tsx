@@ -1,5 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import type { PromptChoice } from "@/features/prompt/types";
+import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
+import { Link, useNavigate, type NavigateFunction } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,7 @@ import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Issue } from "@/types/github";
-import type { Thread } from "@/types/shared";
+import type { Thread, NewIssue } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {
@@ -27,36 +29,27 @@ interface CreateIssueFooterProps {
   onRemoveSavedDraft: () => void;
 }
 
-export function CreateIssueFooter({
-  threadId,
-  threadIssue,
-  title,
-  body,
-  checklistCount,
-  isReady,
-  isLoading,
-  isBusy,
-  onRemoveSavedDraft,
-}: CreateIssueFooterProps) {
-  const queryClient = useQueryClient();
-  const choice = usePromptChoice();
-  const creation = useMutation({
+export function CreateIssueFooter({ threadId, threadIssue, title, body, checklistCount, isReady, isLoading, isBusy, onRemoveSavedDraft }: CreateIssueFooterProps): JSX.Element {
+  const navigate: NavigateFunction = useNavigate();
+  const queryClient: QueryClient = useQueryClient();
+  const choice: PromptChoice = usePromptChoice();
+  const creation: UseMutationResult<Issue, Error, NewIssue> = useMutation({
     mutationFn: createIssue,
-    onSuccess: async (issue) => {
+    onSuccess: (issue: Issue): void => {
       onRemoveSavedDraft();
       saveIssueToThreadCache(issue.number);
-      await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
+      void queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
       void markThread(issue);
     },
   });
-  const createdIssue = creation.data;
-  const issueNumber = createdIssue?.number ?? threadIssue;
-  const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
+  const createdIssue: Issue | undefined = creation.data;
+  const issueNumber: number | null = createdIssue?.number ?? threadIssue;
+  const canCreate: boolean = isReady && !isLoading && !isBusy && !creation.isPending;
 
   // 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때 이슈를 또 만들 수 있다
-  function saveIssueToThreadCache(issueNumber: number) {
-    const threadKey = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
-    queryClient.setQueryData<Thread | null>(threadKey, (thread) => {
+  function saveIssueToThreadCache(issueNumber: number): void {
+    const threadKey: readonly ["workspace-thread", string, string] = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
+    queryClient.setQueryData<Thread | null>(threadKey, (thread: NoInfer<Thread | null> | undefined) => {
       if (thread === undefined || thread === null) {
         return thread;
       }
@@ -66,7 +59,7 @@ export function CreateIssueFooter({
 
   // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
   // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
-  async function markThread(issue: Issue) {
+  async function markThread(issue: Issue): Promise<void> {
     try {
       await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
     } catch {
@@ -80,10 +73,18 @@ export function CreateIssueFooter({
   }
 
   const options = { ...choice, skills: [] };
-  const choiceText = makeOptionsText(options);
+  const choiceText: string = makeOptionsText(options);
 
-  function create() {
-    creation.mutate({ title: title.trim(), body: addPromptOptions(body, options) });
+  function create(): void {
+    const newIssue = { title: title.trim(), body: addPromptOptions(body, options) };
+    creation.mutate(newIssue, { onSuccess: openIssue });
+  }
+
+  function openIssue(issue: Issue): void {
+    // 라벨이 빠진 이슈는 Claude 가 맡지 않으므로 이 화면에 남아 고치는 법을 보여 준다
+    if (hasClaudeLabel(issue)) {
+      navigate(getIssuePath(issue.number, "overview"));
+    }
   }
 
   if (issueNumber === null) {
@@ -101,7 +102,7 @@ export function CreateIssueFooter({
             이슈로 맡기기
           </Button>
         </footer>
-        {creation.error !== null && <QueryErrorNotice error={creation.error} />}
+        {creation.error !== null ? <QueryErrorNotice error={creation.error} /> : <></>}
       </>
     );
   }
@@ -117,8 +118,7 @@ export function CreateIssueFooter({
           </Link>
         </footer>
         <p role="alert">
-          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub
-          에서 claude 라벨을 붙여 주세요.{" "}
+          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub 에서 claude 라벨을 붙여 주세요.{" "}
           <a href={createdIssue.html_url} target="_blank" rel="noopener noreferrer">
             GitHub 에서 이슈 열기(새 탭)
           </a>
@@ -126,17 +126,10 @@ export function CreateIssueFooter({
       </>
     );
   }
-  const isJustCreated = createdIssue !== undefined;
   return (
     <footer className={styles.panelFoot}>
-      <span
-        ref={isJustCreated ? focusNotice : undefined}
-        className={styles.hint}
-        tabIndex={-1}
-        role="status"
-      >
-        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요.{" "}
-        {isJustCreated ? "차례가 오면 Claude 가 시작해요." : "다른 일은 새 대화로 시작해 주세요."}
+      <span className={styles.hint} role="status">
+        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
       </span>
       <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
         진행 상황 보기
@@ -145,16 +138,11 @@ export function CreateIssueFooter({
   );
 }
 
-function focusNotice(notice: HTMLElement | null) {
+function focusNotice(notice: HTMLElement | null): void {
   notice?.focus();
 }
 
-function getCreateHint(
-  title: string,
-  body: string,
-  checklistCount: number,
-  isBusy: boolean,
-): string {
+function getCreateHint(title: string, body: string, checklistCount: number, isBusy: boolean): string {
   if (isBusy) {
     return "Claude 가 답하는 중이에요. 답을 받은 뒤 고치거나 맡길 수 있어요.";
   }

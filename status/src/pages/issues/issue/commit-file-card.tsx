@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import { Link } from "react-router";
 
 import { getIssueBranch } from "@/config/dashboard";
 import { getFilesPath } from "@/config/paths";
@@ -24,52 +25,40 @@ interface CommitFileProps {
   onRangeChange: (range: LineRange | null) => void;
 }
 
-export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps) {
-  const statusText = FILE_STATUS_TEXT[file.status];
-  const wholeFilePath = getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename });
+export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
+  const statusText: string = FILE_STATUS_TEXT[file.status];
+  const wholeFilePath: string = getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename });
   return (
     <section className={styles.file} aria-label={file.filename}>
       <header>
         <h4>
-          {file.previous_filename !== undefined && (
+          {file.previous_filename !== undefined ? (
             <>
               <code>{file.previous_filename}</code> →{" "}
             </>
+          ) : (
+            <></>
           )}
           <code>{file.filename}</code>
         </h4>
-        {statusText !== undefined && <span className={styles.status}>{statusText}</span>}
-        {!hasNoChangedLines(file) && (
-          <CommitCounts additions={file.additions} deletions={file.deletions} />
-        )}
-        {file.status !== "removed" && (
-          <Link
-            className={styles.whole}
-            to={wholeFilePath}
-            aria-label={`${file.filename} 파일 전체 보기`}
-          >
+        {statusText !== undefined ? <span className={styles.status}>{statusText}</span> : <></>}
+        {!hasNoChangedLines(file) ? <CommitCounts additions={file.additions} deletions={file.deletions} /> : <></>}
+        {file.status !== "removed" ? (
+          <Link className={styles.whole} to={wholeFilePath} aria-label={`${file.filename} 파일 전체 보기`}>
             파일 전체 보기
           </Link>
+        ) : (
+          <></>
         )}
       </header>
-      <ChangedCode
-        detail={detail}
-        commit={commit}
-        file={file}
-        range={range}
-        onRangeChange={onRangeChange}
-      />
+      <ChangedCode detail={detail} commit={commit} file={file} range={range} onRangeChange={onRangeChange} />
     </section>
   );
 }
 
-function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps) {
+function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
   if (hasNoChangedLines(file)) {
-    return (
-      <p className={styles.noPatch}>
-        {file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}
-      </p>
-    );
+    return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
   }
   if (file.patch === undefined) {
     return (
@@ -94,7 +83,7 @@ function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileP
   );
 }
 
-export function CommitCounts({ additions, deletions }: { additions: number; deletions: number }) {
+export function CommitCounts({ additions, deletions }: { additions: number; deletions: number }): JSX.Element {
   return (
     <span className={styles.counts}>
       <span className={styles.added} aria-label={`${additions}줄 더함`}>

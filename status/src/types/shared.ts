@@ -1,12 +1,4 @@
-import type {
-  Issue,
-  PullRequest,
-  WorkflowRun,
-  Commit,
-  Comment,
-  IssueEvent,
-  RepositoryIssueEvent,
-} from "@/types/github";
+import type { Issue, PullRequest, WorkflowRun, Commit, Comment, IssueEvent, RepositoryIssueEvent } from "@/types/github";
 import type { RoleKey } from "@/config/engine";
 
 export interface Board {

@@ -4,7 +4,7 @@ import { FRONTMATTER } from "@/utils/frontmatter";
 
 type Properties = Record<string, PropertyValue>;
 
-export const MARKDOWN_EXTENSION = /\.md$/i;
+export const MARKDOWN_EXTENSION: RegExp = /\.md$/i;
 
 export function parseNote(file: { path: string; text: string }): BrainNote {
   const { properties, body } = splitProperties(file.text);
@@ -14,22 +14,22 @@ export function parseNote(file: { path: string; text: string }): BrainNote {
     folder: getTopFolder(file.path),
     properties,
     linkedNames: readLinkedNames(body),
-    wordCount: body.split(/\s+/).filter((word) => word !== "").length,
+    wordCount: body.split(/\s+/).filter((word: string): boolean => word !== "").length,
   };
 }
 
 export function getNoteName(path: string): string {
-  const fileName = path.slice(path.lastIndexOf("/") + 1);
+  const fileName: string = path.slice(path.lastIndexOf("/") + 1);
   return fileName.replace(MARKDOWN_EXTENSION, "");
 }
 
 function getTopFolder(path: string): string {
-  const names = path.split("/");
+  const names: string[] = path.split("/");
   return names.length > 2 ? names[1] : "";
 }
 
 function splitProperties(text: string): { properties: Properties; body: string } {
-  const match = text.match(FRONTMATTER);
+  const match: RegExpMatchArray | null = text.match(FRONTMATTER);
   if (match === null) {
     return { properties: {}, body: text };
   }
@@ -37,26 +37,26 @@ function splitProperties(text: string): { properties: Properties; body: string }
 }
 
 // 예: "repo: storefront-web"
-const PROPERTY = /^([^\s:#][^:]*):\s*(.*)$/;
+const PROPERTY: RegExp = /^([^\s:#][^:]*):\s*(.*)$/;
 // 예: "  - hub"
-const LIST_ITEM = /^\s*-\s+(.*)$/;
+const LIST_ITEM: RegExp = /^\s*-\s+(.*)$/;
 
 // ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
 function readProperties(text: string): Properties {
   const properties: Properties = {};
   let openList: string[] | undefined;
   for (const line of text.split(/\r?\n/)) {
-    const item = line.match(LIST_ITEM);
+    const item: RegExpMatchArray | null = line.match(LIST_ITEM);
     if (item !== null && openList !== undefined) {
       openList.push(removeQuotes(item[1]));
       continue;
     }
-    const property = line.match(PROPERTY);
+    const property: RegExpMatchArray | null = line.match(PROPERTY);
     if (property === null) {
       continue;
     }
-    const name = property[1].trim();
-    const value = property[2].trim();
+    const name: string = property[1].trim();
+    const value: string = property[2].trim();
     if (value === "") {
       openList = [];
       properties[name] = openList;
@@ -70,8 +70,8 @@ function readProperties(text: string): Properties {
 
 function readPropertyValue(value: string): PropertyValue {
   if (value.startsWith("[") && value.endsWith("]")) {
-    const items = value.slice(1, -1).split(",").map(removeQuotes);
-    return items.filter((item) => item !== "");
+    const items: string[] = value.slice(1, -1).split(",").map(removeQuotes);
+    return items.filter((item: string): boolean => item !== "");
   }
   return removeQuotes(value);
 }
@@ -81,12 +81,12 @@ function removeQuotes(value: string): string {
 }
 
 // ``` 로 감싼 여러 줄 코드와 ` 로 감싼 한 줄 코드
-const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
-const INLINE_CODE = /`[^`\n]*`/g;
+const CODE_BLOCK: RegExp = /```[\s\S]*?(```|$)/g;
+const INLINE_CODE: RegExp = /`[^`\n]*`/g;
 
 function readLinkedNames(body: string): string[] {
-  const bodyWithoutCode = body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
-  const names = new Set<string>();
+  const bodyWithoutCode: string = body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
+  const names: Set<string> = new Set<string>();
   for (const part of splitWikilinks(bodyWithoutCode)) {
     if (part.kind === LinkPartKind.LINK) {
       names.add(part.target);
@@ -95,16 +95,14 @@ function readLinkedNames(body: string): string[] {
   return [...names];
 }
 
-type LinkPart =
-  | { kind: LinkPartKind.TEXT; text: string }
-  | { kind: LinkPartKind.LINK; target: string; label: string };
+type LinkPart = { kind: LinkPartKind.TEXT; text: string } | { kind: LinkPartKind.LINK; target: string; label: string };
 
 // 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
-const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;
+const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
 
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
-  let textStart = 0;
+  let textStart: number = 0;
   for (const match of text.matchAll(WIKILINK)) {
     const { target, label } = parseWikilink(match[1]);
     if (target === "" || isAttachment(target)) {
@@ -130,9 +128,9 @@ function isAttachment(target: string): boolean {
 function parseWikilink(inner: string): { target: string; label: string } {
   const [linkText, ...labelParts] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
-  const link = linkText.replace(/\\$/, "").trim();
-  const label = labelParts.join("|").trim();
+  const link: string = linkText.replace(/\\$/, "").trim();
+  const label: string = labelParts.join("|").trim();
   const [pathWithoutHeading] = link.split(/[#^]/);
-  const target = pathWithoutHeading.trim().replace(MARKDOWN_EXTENSION, "");
+  const target: string = pathWithoutHeading.trim().replace(MARKDOWN_EXTENSION, "");
   return { target, label: label === "" ? link : label };
 }

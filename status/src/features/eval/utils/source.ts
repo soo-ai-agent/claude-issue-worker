@@ -1,9 +1,9 @@
 import { type EvalSource, EvalSourceKind } from "@/features/eval/types";
 
-const LATEST_PARAM = "latest";
-const PULL_PARAM = /^pr-(\d+)$/;
+const LATEST_PARAM: string = "latest";
+const PULL_PARAM: RegExp = /^pr-(\d+)$/;
 // 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다. 예: 50bbf2f
-const COMMIT_PARAM = /^[0-9a-f]{7,40}$/;
+const COMMIT_PARAM: RegExp = /^[0-9a-f]{7,40}$/;
 
 export function readSource(param: string | null): EvalSource | null {
   if (param === null) {
@@ -12,7 +12,7 @@ export function readSource(param: string | null): EvalSource | null {
   if (param === LATEST_PARAM) {
     return { kind: EvalSourceKind.LATEST };
   }
-  const pull = PULL_PARAM.exec(param);
+  const pull: RegExpExecArray | null = PULL_PARAM.exec(param);
   if (pull !== null) {
     return { kind: EvalSourceKind.PULL, number: Number(pull[1]) };
   }

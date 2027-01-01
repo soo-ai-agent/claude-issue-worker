@@ -1,3 +1,4 @@
+import type { Repository } from "@/types/github";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
@@ -7,17 +8,17 @@ import { MARKDOWN_EXTENSION, parseNote } from "@/features/brain/utils/note";
 import { readBase64Text } from "@/utils/base64";
 import type { BrainEntry, BrainFolder, BrainNote } from "@/features/brain/types";
 
-const MAX_NOTES = 300;
-const PARALLEL_READS = 10;
+const MAX_NOTES: number = 300;
+const PARALLEL_READS: number = 10;
 
 export async function getBrainFolder(): Promise<BrainFolder> {
-  const repository = await getRepository();
-  const entries = await getEntries(repository.default_branch);
-  const noteEntries = entries.filter((entry) => entry.type === "blob");
+  const repository: Repository = await getRepository();
+  const entries: BrainEntry[] = await getEntries(repository.default_branch);
+  const noteEntries: BrainEntry[] = entries.filter((entry: BrainEntry): boolean => entry.type === "blob");
   return {
     branch: repository.default_branch,
     entries,
-    notePaths: noteEntries.map((entry) => entry.path),
+    notePaths: noteEntries.map((entry: BrainEntry): string => entry.path),
     notes: await getNotes(noteEntries.slice(0, MAX_NOTES)),
   };
 }
@@ -33,40 +34,40 @@ async function getEntries(branch: string): Promise<BrainEntry[]> {
 }
 
 function isNoteOrFolder(entry: BrainEntry): boolean {
-  const isInBrain = entry.path.startsWith(`${BRAIN_FOLDER}/`);
-  const isHidden = entry.path.split("/").some((name) => name.startsWith("."));
+  const isInBrain: boolean = entry.path.startsWith(`${BRAIN_FOLDER}/`);
+  const isHidden: boolean = entry.path.split("/").some((name: string): boolean => name.startsWith("."));
   if (!isInBrain || isHidden) {
     return false;
   }
-  const isFolder = entry.type === "tree";
-  const isNote = entry.type === "blob" && MARKDOWN_EXTENSION.test(entry.path);
+  const isFolder: boolean = entry.type === "tree";
+  const isNote: boolean = entry.type === "blob" && MARKDOWN_EXTENSION.test(entry.path);
   return isFolder || isNote;
 }
 
-async function getNotes(entries: BrainEntry[]): Promise<BrainNote[]> {
+async function getNotes(entries: readonly BrainEntry[]): Promise<BrainNote[]> {
   const notes: BrainNote[] = [];
-  for (let start = 0; start < entries.length; start += PARALLEL_READS) {
-    const group = entries.slice(start, start + PARALLEL_READS);
-    const groupNotes = await Promise.all(group.map(getNote));
+  for (let start: number = 0; start < entries.length; start += PARALLEL_READS) {
+    const group: BrainEntry[] = entries.slice(start, start + PARALLEL_READS);
+    const groupNotes: BrainNote[] = await Promise.all(group.map(getNote));
     notes.push(...groupNotes);
   }
   return notes;
 }
 
 async function getNote(entry: BrainEntry): Promise<BrainNote> {
-  const text = await getText(entry.sha);
+  const text: string = await getText(entry.sha);
   return parseNote({ path: entry.path, text });
 }
 
-const textBySha = new Map<string, string>();
+const textBySha: Map<string, string> = new Map<string, string>();
 
 async function getText(sha: string): Promise<string> {
-  const savedText = textBySha.get(sha);
+  const savedText: string | undefined = textBySha.get(sha);
   if (savedText !== undefined) {
     return savedText;
   }
   const file = await api.get<{ content: string }>(`/git/blobs/${encodeURIComponent(sha)}`);
-  const text = readBase64Text(file.content);
+  const text: string = readBase64Text(file.content);
   textBySha.set(sha, text);
   return text;
 }

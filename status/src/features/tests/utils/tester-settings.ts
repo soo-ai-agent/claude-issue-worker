@@ -6,7 +6,7 @@ export interface TesterValues {
   CLAUDE_TEST_CAPTURE_DIR?: string;
 }
 
-interface TesterSetting {
+export interface TesterSetting {
   name: keyof TesterValues;
   label: string;
   isRequired: boolean;
@@ -26,8 +26,8 @@ export function isSameSetting(name: keyof TesterValues, left: string, right: str
 }
 
 export function getMissingLabels(values: Record<string, string>): string[] {
-  const missing = TESTER_SETTINGS.filter(({ name, isRequired }) => isRequired && !values[name]);
-  return missing.map((setting) => setting.label);
+  const missing: TesterSetting[] = TESTER_SETTINGS.filter(({ name, isRequired }: TesterSetting): boolean => isRequired && !values[name]);
+  return missing.map((setting: TesterSetting): string => setting.label);
 }
 
 export function isTesterWorking(values: Record<string, string>): boolean {

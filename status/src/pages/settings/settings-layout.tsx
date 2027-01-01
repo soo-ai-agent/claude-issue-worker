@@ -1,21 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet } from "react-router-dom";
+import type { JSX } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link, Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import {
-  AUTOMATION_PATH,
-  getFilesPath,
-  SETTINGS_AUTOMATION_PATH,
-  SETTINGS_PATH,
-  SKILLS_REPO_PATH,
-  TESTS_PATH,
-} from "@/config/paths";
+import { AUTOMATION_PATH, getFilesPath, SETTINGS_AUTOMATION_PATH, SETTINGS_PATH, SKILLS_REPO_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
-import { SETTINGS_FILE_PATH, settingsFileOptions } from "@/lib/github/settings";
+import { SETTINGS_FILE_PATH, settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 
-const SETTINGS_SAMPLE_URL = `${ENGINE_REPOSITORY_URL}/blob/main/template/${SETTINGS_FILE_PATH}`;
+const SETTINGS_SAMPLE_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/template/${SETTINGS_FILE_PATH}`;
 
 const TABS = [
   { to: `${SETTINGS_PATH}/system`, label: "시스템" },
@@ -26,7 +20,7 @@ const TABS = [
   { to: `${SETTINGS_PATH}/mcp`, label: "MCP 서버" },
 ];
 
-export function SettingsLayout() {
+export function SettingsLayout(): JSX.Element {
   return (
     <section>
       <PageHeader title="설정" description="저장하면 작업 저장소에 커밋돼요." />
@@ -39,15 +33,13 @@ export function SettingsLayout() {
   );
 }
 
-function SettingsElsewhere() {
-  const settingsQuery = useQuery(settingsFileOptions());
-  const hasNoFile = settingsQuery.data?.text === "";
+function SettingsElsewhere(): JSX.Element {
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const hasNoFile: boolean = settingsQuery.data?.text === "";
   return (
     <p className={styles.elsewhere}>
-      여기에 없는 설정도 있어요. 검사 명령과 테스트 경로는{" "}
-      <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>, 공유 스킬 저장소는{" "}
-      <Link to={SKILLS_REPO_PATH}>스킬 › 저장소</Link>, 자동화 켜고 끄기는{" "}
-      <Link to={AUTOMATION_PATH}>자동화</Link>에 있어요. 리뷰 통과 기준, 허용 명령, 커밋 규칙은{" "}
+      여기에 없는 설정도 있어요. 검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>, 공유 스킬 저장소는 <Link to={SKILLS_REPO_PATH}>스킬 › 저장소</Link>, 자동화
+      켜고 끄기는 <Link to={AUTOMATION_PATH}>자동화</Link>에 있어요. 리뷰 통과 기준, 허용 명령, 커밋 규칙은{" "}
       {hasNoFile ? (
         <>
           설정 파일에 직접 적어요. 아직 파일이 없으니{" "}
@@ -58,8 +50,7 @@ function SettingsElsewhere() {
         </>
       ) : (
         <>
-          <Link to={getFilesPath(null, { path: SETTINGS_FILE_PATH })}>설정 파일</Link>에서 직접
-          고쳐요.
+          <Link to={getFilesPath(null, { path: SETTINGS_FILE_PATH })}>설정 파일</Link>에서 직접 고쳐요.
         </>
       )}
     </p>

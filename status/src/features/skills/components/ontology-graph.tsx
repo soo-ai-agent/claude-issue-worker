@@ -1,20 +1,16 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useState, type ChangeEvent, type JSX } from "react";
+import { Link, useNavigate, type NavigateFunction } from "react-router";
 
 import tableStyles from "@/components/ui/data-table.module.css";
 import { getSkillPath } from "@/config/paths";
 import { OntologyPicture } from "@/features/skills/components/ontology-picture";
-import {
-  makeOntologyDrawing,
-  makeOntologyTermRows,
-  type OntologyTermRow,
-} from "@/features/skills/utils/ontology-drawing";
-import { buildOntologyGraph, EdgeKind } from "@/features/skills/utils/ontology-graph";
+import { makeOntologyDrawing, makeOntologyTermRows, type OntologyTermRow, type OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
+import { buildOntologyGraph, EdgeKind, type OntologyGraphData } from "@/features/skills/utils/ontology-graph";
 import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
-import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
+import type { Recommendation, SkillNode, Vocabulary, RecommendedSkill, TermMatch } from "@/features/skills/types";
 
-const MAX_NODES = 300;
+const MAX_NODES: number = 300;
 
 interface OntologyGraphProps {
   vocabulary: Vocabulary;
@@ -22,26 +18,22 @@ interface OntologyGraphProps {
   recommendation: Recommendation;
 }
 
-export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {
-  const navigate = useNavigate();
-  const [isTermsOnly, setIsTermsOnly] = useState(false);
-  const projectTermIds = useMemo(
-    () => new Set(recommendation.projectTerms.map((match) => match.termId)),
-    [recommendation],
-  );
-  const drawing = useMemo(() => {
-    const recommended = recommendation.skills;
-    const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
+export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps): JSX.Element {
+  const navigate: NavigateFunction = useNavigate();
+  const [isTermsOnly, setIsTermsOnly] = useState<boolean>(false);
+  const projectTermIds: Set<string> = useMemo((): Set<string> => new Set(recommendation.projectTerms.map((match: TermMatch): string => match.termId)), [recommendation]);
+  const drawing: OntologyDrawing = useMemo((): OntologyDrawing => {
+    const recommended: RecommendedSkill[] = recommendation.skills;
+    const graph: OntologyGraphData = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
     return makeOntologyDrawing(graph, makeOntologyLayout(graph));
   }, [vocabulary, skills, projectTermIds, recommendation, isTermsOnly]);
 
-  const skillCount = isTermsOnly ? 0 : skills.length;
-  const nodeCount = vocabulary.terms.length + skillCount;
-  const summary =
-    `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` +
-    `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
+  const skillCount: number = isTermsOnly ? 0 : skills.length;
+  const nodeCount: number = vocabulary.terms.length + skillCount;
+  const summary: string =
+    `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` + `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
 
-  function openSkill(skill: SkillNode) {
+  function openSkill(skill: SkillNode): void {
     void navigate(getSkillPath(skill.group, skill.name));
   }
 
@@ -57,15 +49,13 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
       )}
       <div className={styles.footer}>
         <Legend />
-        {skills.length > 0 && (
+        {skills.length > 0 ? (
           <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={isTermsOnly}
-              onChange={(event) => setIsTermsOnly(event.target.checked)}
-            />
+            <input type="checkbox" checked={isTermsOnly} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setIsTermsOnly(event.target.checked)} />
             용어만 보기
           </label>
+        ) : (
+          <></>
         )}
       </div>
       <details className={styles.details}>
@@ -76,7 +66,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
   );
 }
 
-function Legend() {
+function Legend(): JSX.Element {
   return (
     <ul className={styles.legend} aria-label="범례">
       <li>
@@ -110,7 +100,7 @@ function Legend() {
   );
 }
 
-function TermTable({ rows }: { rows: OntologyTermRow[] }) {
+function TermTable({ rows }: { rows: OntologyTermRow[] }): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table}>
@@ -124,33 +114,35 @@ function TermTable({ rows }: { rows: OntologyTermRow[] }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.term.id}>
-              <td>
-                {row.term.label} <code className={tableStyles.meta}>{row.term.id}</code>
-              </td>
-              <td>{row.parentLabels.length === 0 ? "-" : row.parentLabels.join(", ")}</td>
-              <td>{row.skills.length}</td>
-              <td className={tableStyles.wrap}>
-                {row.skills.length === 0 ? "-" : <SkillLinks skills={row.skills} />}
-              </td>
-              <td>{row.isInProject ? "맞음" : "-"}</td>
-            </tr>
-          ))}
+          {rows.map(
+            (row: OntologyTermRow): JSX.Element => (
+              <tr key={row.term.id}>
+                <td>
+                  {row.term.label} <code className={tableStyles.meta}>{row.term.id}</code>
+                </td>
+                <td>{row.parentLabels.length === 0 ? "-" : row.parentLabels.join(", ")}</td>
+                <td>{row.skills.length}</td>
+                <td className={tableStyles.wrap}>{row.skills.length === 0 ? "-" : <SkillLinks skills={row.skills} />}</td>
+                <td>{row.isInProject ? "맞음" : "-"}</td>
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>
   );
 }
 
-function SkillLinks({ skills }: { skills: SkillNode[] }) {
+function SkillLinks({ skills }: { skills: SkillNode[] }): JSX.Element {
   return (
     <ul className={styles.skillLinks}>
-      {skills.map((skill) => (
-        <li key={`${skill.group}/${skill.name}`}>
-          <Link to={getSkillPath(skill.group, skill.name)}>{skill.name}</Link>
-        </li>
-      ))}
+      {skills.map(
+        (skill: SkillNode): JSX.Element => (
+          <li key={`${skill.group}/${skill.name}`}>
+            <Link to={getSkillPath(skill.group, skill.name)}>{skill.name}</Link>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

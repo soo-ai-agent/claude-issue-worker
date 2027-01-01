@@ -1,18 +1,11 @@
+import type { Extension } from "@codemirror/state";
 import { HighlightStyle } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
-export const HIGHLIGHT = HighlightStyle.define([
+export const HIGHLIGHT: HighlightStyle = HighlightStyle.define([
   {
-    tag: [
-      tags.keyword,
-      tags.operatorKeyword,
-      tags.modifier,
-      tags.self,
-      tags.null,
-      tags.bool,
-      tags.atom,
-    ],
+    tag: [tags.keyword, tags.operatorKeyword, tags.modifier, tags.self, tags.null, tags.bool, tags.atom],
     color: "var(--ed-keyword)",
   },
   {
@@ -22,11 +15,7 @@ export const HIGHLIGHT = HighlightStyle.define([
   { tag: tags.comment, color: "var(--ed-comment)", fontStyle: "italic" },
   { tag: tags.number, color: "var(--ed-number)" },
   {
-    tag: [
-      tags.function(tags.variableName),
-      tags.function(tags.propertyName),
-      tags.definition(tags.function(tags.variableName)),
-    ],
+    tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.definition(tags.function(tags.variableName))],
     color: "var(--ed-function)",
   },
   { tag: [tags.propertyName, tags.definition(tags.propertyName)], color: "var(--ed-property)" },
@@ -41,7 +30,7 @@ export const HIGHLIGHT = HighlightStyle.define([
   { tag: tags.invalid, textDecoration: "underline wavy" },
 ]);
 
-export const THEME = EditorView.theme({
+export const THEME: Extension = EditorView.theme({
   "&": {
     maxHeight: "max(240px, calc(100dvh - 96px))",
     backgroundColor: "var(--ed-bg)",
@@ -66,8 +55,7 @@ export const THEME = EditorView.theme({
   ".cm-content": { minHeight: "160px", padding: "8px 0", caretColor: "var(--ed-fg)" },
   ".cm-line": { padding: "0 12px 0 8px" },
   ".cm-cursor": { borderLeftColor: "var(--ed-fg)", borderLeftWidth: "2px" },
-  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
-    { backgroundColor: "var(--ed-selection)" },
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "var(--ed-selection)" },
   ".cm-activeLine": { backgroundColor: "var(--ed-active-line)" },
   ".cm-gutters": {
     borderRight: "1px solid var(--ed-line)",

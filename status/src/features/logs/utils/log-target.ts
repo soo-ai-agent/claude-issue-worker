@@ -5,12 +5,12 @@ import type { LogRowTarget } from "@/features/logs/types";
 import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
 
 // 예: 「claude-workspace demo」, 「claude-workspace demo/mxx23uho」
-const WORKSPACE_TITLE_PATTERN = /^claude-workspace (\S+?)(?:\/(\S+))?$/;
-const TARGET_KEY_PATTERN = /^(issue|pr)#\d+$/;
-const WORKSPACE_KEY_START = "workspace:";
+const WORKSPACE_TITLE_PATTERN: RegExp = /^claude-workspace (\S+?)(?:\/(\S+))?$/;
+const TARGET_KEY_PATTERN: RegExp = /^(issue|pr)#\d+$/;
+const WORKSPACE_KEY_START: string = "workspace:";
 
 export function parseRunTarget(title: string): LogRowTarget | null {
-  const workspace = WORKSPACE_TITLE_PATTERN.exec(title.trim());
+  const workspace: RegExpExecArray | null = WORKSPACE_TITLE_PATTERN.exec(title.trim());
   if (workspace !== null) {
     return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? null };
   }
@@ -29,7 +29,7 @@ export function parseTargetKey(key: string | null): LogRowTarget | null {
     return null;
   }
   if (key.startsWith(WORKSPACE_KEY_START)) {
-    const name = key.slice(WORKSPACE_KEY_START.length);
+    const name: string = key.slice(WORKSPACE_KEY_START.length);
     return name === "" ? null : { kind: "workspace", name, thread: null };
   }
   return TARGET_KEY_PATTERN.test(key) ? parseTarget(key) : null;
@@ -46,14 +46,14 @@ export function getPullUrl(pullNumber: number): string {
   return `https://github.com/${REPOSITORY}/pull/${pullNumber}`;
 }
 
-interface TargetHref {
+export interface TargetHref {
   isInApp: boolean;
   to: string;
 }
 
 function getThreadHref(name: string, thread: string | null): TargetHref {
   if (name !== ISSUE_DRAFT_WORKSPACE) {
-    const folderUrl = `https://github.com/${REPOSITORY}/tree/${WORKSPACE_LOG_BRANCH}/threads/${name}`;
+    const folderUrl: string = `https://github.com/${REPOSITORY}/tree/${WORKSPACE_LOG_BRANCH}/threads/${name}`;
     return { isInApp: false, to: folderUrl };
   }
   if (thread === null) {

@@ -1,3 +1,4 @@
+import type { Label } from "@/types/github";
 import { EngineLabel } from "@/config/engine";
 import type { IssueDetail } from "@/types/shared";
 
@@ -21,8 +22,7 @@ const CLOSED_PULL_REQUEST: CommitBlock = {
   isLasting: true,
 };
 const NO_BRANCH_YET: CommitBlock = {
-  reason:
-    "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요.",
+  reason: "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요.",
   isLasting: true,
 };
 const DELETED_BRANCH: CommitBlock = {
@@ -34,13 +34,11 @@ const CHECKING_BRANCH: CommitBlock = {
   isLasting: false,
 };
 const CLAUDE_WORKING: CommitBlock = {
-  reason:
-    "지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.",
+  reason: "지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.",
   isLasting: false,
 };
 const CHECKS_RUNNING: CommitBlock = {
-  reason:
-    "지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.",
+  reason: "지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.",
   isLasting: false,
 };
 const NEW_COMMIT_ARRIVED: CommitBlock = {
@@ -52,13 +50,9 @@ export const LOADING_NEW_CODE: CommitBlock = {
   isLasting: false,
 };
 
-export function findCommitBlock(
-  detail: IssueDetail | null,
-  branchHead: string | null | undefined,
-  codeRef: string,
-): CommitBlock | null {
+export function findCommitBlock(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
   if (detail !== null) {
-    const issueBlock = findIssueBlock(detail, branchHead, codeRef);
+    const issueBlock: CommitBlock | null = findIssueBlock(detail, branchHead, codeRef);
     if (issueBlock !== null) {
       return issueBlock;
     }
@@ -66,11 +60,7 @@ export function findCommitBlock(
   return branchHead === codeRef ? null : NEW_COMMIT_ARRIVED;
 }
 
-function findIssueBlock(
-  { issue, pullRequest }: IssueDetail,
-  branchHead: string | null | undefined,
-  codeRef: string,
-): CommitBlock | null {
+function findIssueBlock({ issue, pullRequest }: IssueDetail, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
   if (issue.state !== "open") {
     return CLOSED_ISSUE;
   }
@@ -86,20 +76,16 @@ function findIssueBlock(
   if (branchHead === null) {
     return codeRef === "HEAD" ? NO_BRANCH_YET : DELETED_BRANCH;
   }
-  if (issue.labels.some((label) => label.name === EngineLabel.WORKING)) {
+  if (issue.labels.some((label: Label): boolean => label.name === EngineLabel.WORKING)) {
     return CLAUDE_WORKING;
   }
-  if (pullRequest?.labels.some((label) => CHECKING_LABELS.includes(label.name))) {
+  if (pullRequest?.labels.some((label: Label): boolean => CHECKING_LABELS.includes(label.name))) {
     return CHECKS_RUNNING;
   }
   return null;
 }
 
 // 엔진은 사람이 올린 커밋을 검사하지 않고, PR 의 통과 라벨도 그대로 둔다
-export function isUnchecked(
-  committed: string | null,
-  head: string,
-  reviewedSha: string | null,
-): committed is string {
+export function isUnchecked(committed: string | null, head: string, reviewedSha: string | null): committed is string {
   return committed === head && reviewedSha !== committed;
 }

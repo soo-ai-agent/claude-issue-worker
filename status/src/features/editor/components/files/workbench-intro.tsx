@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import { Link } from "react-router";
 
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
@@ -10,7 +11,7 @@ interface WorkbenchIntroProps {
   isChangesCut: boolean;
 }
 
-export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: WorkbenchIntroProps) {
+export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: WorkbenchIntroProps): JSX.Element {
   return (
     <p className={styles.intro}>
       {issueNumber !== null && codeRef === "HEAD" ? (
@@ -28,8 +29,7 @@ export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: Workbench
           이슈 <span className="data">#{issueNumber}</span> 로 가기
         </Link>
       )}
-      {isChangesCut &&
-        ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
+      {isChangesCut && ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
     </p>
   );
 }

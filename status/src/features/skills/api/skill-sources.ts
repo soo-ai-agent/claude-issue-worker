@@ -9,7 +9,7 @@ import { CANDIDATE_PAGE_SIZE } from "@/features/skills/utils/skill-source";
 import type { RepoCandidate, VersionTag } from "@/features/skills/types";
 
 // 예: soo-ai-agent
-const OWNER_PATTERN = /^[A-Za-z0-9_.-]+$/;
+const OWNER_PATTERN: RegExp = /^[A-Za-z0-9_.-]+$/;
 
 interface RepositoryRow {
   full_name: string;
@@ -20,7 +20,7 @@ interface RepositoryRow {
 }
 
 // ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
-interface SkillsVersions {
+export interface SkillsVersions {
   branches: string[];
   tags: VersionTag[];
 }
@@ -28,7 +28,7 @@ interface SkillsVersions {
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: ["skill-sources", "candidates", owner],
-    queryFn: () => getRepoCandidates(owner),
+    queryFn: (): Promise<RepoCandidate[]> => getRepoCandidates(owner),
     staleTime: STALE_MS.repoCandidates,
   });
 }
@@ -36,7 +36,7 @@ export function repoCandidatesOptions(owner: string) {
 export function repoSearchOptions(owner: string, term: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["skill-sources", "search", owner, term],
-    queryFn: () => searchRepoCandidates(owner, term),
+    queryFn: (): Promise<RepoCandidate[]> => searchRepoCandidates(owner, term),
     enabled: isEnabled,
     staleTime: STALE_MS.repoCandidates,
   });
@@ -45,21 +45,21 @@ export function repoSearchOptions(owner: string, term: string, isEnabled: boolea
 export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: ["skill-sources", "versions", repo],
-    queryFn: () => getSkillsVersions(repo),
+    queryFn: (): Promise<SkillsVersions> => getSkillsVersions(repo),
     enabled: repo !== "",
     staleTime: STALE_MS.skillVersions,
   });
 }
 
 async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
-  const listQuery = `sort=pushed&per_page=${CANDIDATE_PAGE_SIZE}`;
+  const listQuery: string = `sort=pushed&per_page=${CANDIDATE_PAGE_SIZE}`;
   const [mine, owners] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?${listQuery}`),
   ]);
-  const myRows = mine.status === "fulfilled" ? mine.value : [];
-  const ownerRows = owners.status === "fulfilled" ? owners.value : [];
-  const rows = [...myRows, ...ownerRows];
+  const myRows: RepositoryRow[] = mine.status === "fulfilled" ? mine.value : [];
+  const ownerRows: RepositoryRow[] = owners.status === "fulfilled" ? owners.value : [];
+  const rows: RepositoryRow[] = [...myRows, ...ownerRows];
   if (rows.length === 0 && mine.status === "rejected") {
     throw mine.reason;
   }
@@ -74,16 +74,14 @@ function encodeOwner(owner: string): string {
 }
 
 async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
-  const query = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
-  const found = await api.get<{ items: RepositoryRow[] }>(
-    `${GITHUB_API}/search/repositories?q=${query}&per_page=20`,
-  );
+  const query: string = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
+  const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
   return makeCandidates(found.items);
 }
 
-function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
-  const usableRows = rows.filter((row) => isRepositoryName(row.full_name));
-  return usableRows.map((row) => ({
+function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
+  const usableRows: RepositoryRow[] = rows.filter((row: RepositoryRow): boolean => isRepositoryName(row.full_name));
+  return usableRows.map((row: RepositoryRow) => ({
     fullName: row.full_name,
     description: row.description ?? "",
     isPrivate: row.private,
@@ -92,13 +90,10 @@ function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
 }
 
 async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
-  const url = makeRepositoryUrl(repo);
-  const [branches, tags] = await Promise.all([
-    api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
-    api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`),
-  ]);
+  const url: string = makeRepositoryUrl(repo);
+  const [branches, tags] = await Promise.all([api.get<{ name: string }[]>(`${url}/branches?per_page=100`), api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`)]);
   return {
-    branches: branches.map((branch) => branch.name),
+    branches: branches.map((branch): string => branch.name),
     tags: tags.map((tag) => ({ name: tag.name, sha: tag.commit.sha })),
   };
 }

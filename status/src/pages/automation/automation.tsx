@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
+import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -21,16 +21,16 @@ import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
-import type { WorkflowRun } from "@/types/github";
-import { StatusTone } from "@/types/shared";
+import type { WorkflowRun, Workflow } from "@/types/github";
+import { StatusTone, type Board } from "@/types/shared";
 
-const DISPATCH_RUN_COUNT = 5;
+const DISPATCH_RUN_COUNT: number = 5;
 
-export function AutomationRoute() {
-  const workflowQuery = useQuery(dispatchWorkflowOptions());
-  const boardQuery = useQuery(boardOptions());
+export function AutomationRoute(): JSX.Element {
+  const workflowQuery: UseQueryResult<Workflow, Error> = useQuery(dispatchWorkflowOptions());
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const { enable, disable } = useChangeAutomation();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   if (workflowQuery.isPending || boardQuery.isPending) {
     return <QueryLoading />;
   }
@@ -45,17 +45,15 @@ export function AutomationRoute() {
     return <QueryErrorNotice error={workflowQuery.error} />;
   }
 
-  const isAutomationOn = workflowQuery.data.state === "active";
-  const isChanging = enable.isPending || disable.isPending;
-  const dispatchRuns = boardQuery.data.runs.filter((run) =>
-    run.path.endsWith(`/${EngineWorkflow.DISPATCH}`),
-  );
+  const isAutomationOn: boolean = workflowQuery.data.state === "active";
+  const isChanging: boolean = enable.isPending || disable.isPending;
+  const dispatchRuns: WorkflowRun[] = boardQuery.data.runs.filter((run: WorkflowRun): boolean => run.path.endsWith(`/${EngineWorkflow.DISPATCH}`));
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
   }
 
-  function turnOff() {
+  function turnOff(): void {
     disable.mutate(undefined, { onSettled: closeConfirm });
   }
 
@@ -63,28 +61,26 @@ export function AutomationRoute() {
     <section>
       <PageHeader title="자동화" description="이슈를 스스로 찾아 맡는 자동화를 켜고 꺼요.">
         {isAutomationOn ? (
-          <Button data-variant="danger" disabled={isChanging} onClick={() => setIsConfirming(true)}>
+          <Button data-variant="danger" disabled={isChanging} onClick={(): void => setIsConfirming(true)}>
             {disable.isPending ? "끄는 중…" : "자동화 끄기"}
           </Button>
         ) : (
-          <Button data-variant="primary" disabled={isChanging} onClick={() => enable.mutate()}>
+          <Button data-variant="primary" disabled={isChanging} onClick={(): void => enable.mutate()}>
             {enable.isPending ? "켜는 중…" : "자동화 켜기"}
           </Button>
         )}
       </PageHeader>
-      {enable.error !== null && <QueryErrorNotice error={enable.error} />}
-      {disable.error !== null && <QueryErrorNotice error={disable.error} />}
+      {enable.error !== null ? <QueryErrorNotice error={enable.error} /> : <></>}
+      {disable.error !== null ? <QueryErrorNotice error={disable.error} /> : <></>}
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <CurrentState isAutomationOn={isAutomationOn} />
       <DispatchRuns runs={dispatchRuns.slice(0, DISPATCH_RUN_COUNT)} />
-      {isConfirming && (
-        <TurnOffDialog isPending={disable.isPending} onConfirm={turnOff} onClose={closeConfirm} />
-      )}
+      {isConfirming ? <TurnOffDialog isPending={disable.isPending} onConfirm={turnOff} onClose={closeConfirm} /> : <></>}
     </section>
   );
 }
 
-function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }) {
+function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }): JSX.Element {
   return (
     <Section title="지금 상태">
       {isAutomationOn ? (
@@ -107,13 +103,9 @@ function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }) {
   );
 }
 
-function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
+function DispatchRuns({ runs }: { runs: WorkflowRun[] }): JSX.Element {
   return (
-    <Section
-      title="최근 착수 실행"
-      actions={<Link to={`${LOGS_PATH}?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>}
-      card={false}
-    >
+    <Section title="최근 착수 실행" actions={<Link to={`${LOGS_PATH}?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>} card={false}>
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="최근 착수 실행">
           <thead>
@@ -126,22 +118,26 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
             </tr>
           </thead>
           <tbody>
-            {runs.map((run) => (
-              <DispatchRunRow key={run.id} run={run} />
-            ))}
+            {runs.map(
+              (run: WorkflowRun): JSX.Element => (
+                <DispatchRunRow key={run.id} run={run} />
+              ),
+            )}
           </tbody>
         </table>
-        {runs.length === 0 && (
+        {runs.length === 0 ? (
           <div className={tableStyles.empty}>
             <p>최근 실행 가운데 착수 실행이 없어요.</p>
           </div>
+        ) : (
+          <></>
         )}
       </div>
     </Section>
   );
 }
 
-function DispatchRunRow({ run }: { run: WorkflowRun }) {
+function DispatchRunRow({ run }: { run: WorkflowRun }): JSX.Element {
   return (
     <tr>
       <td>
@@ -167,15 +163,9 @@ interface TurnOffDialogProps {
   onClose: () => void;
 }
 
-function TurnOffDialog({ isPending, onConfirm, onClose }: TurnOffDialogProps) {
+function TurnOffDialog({ isPending, onConfirm, onClose }: TurnOffDialogProps): JSX.Element {
   return (
-    <ConfirmDialog
-      title="자동화를 끌까요?"
-      confirmLabel="자동화 끄기"
-      isPending={isPending}
-      onConfirm={onConfirm}
-      onClose={onClose}
-    >
+    <ConfirmDialog title="자동화를 끌까요?" confirmLabel="자동화 끄기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p>끄면 이 일들이 멈춰요.</p>
       <ul>
         <li>새 이슈 착수</li>
@@ -183,10 +173,7 @@ function TurnOffDialog({ isPending, onConfirm, onClose }: TurnOffDialogProps) {
         <li>CI 실패 고치기와 병합 관문 확인</li>
         <li>병합된 PR 정리</li>
       </ul>
-      <p>
-        이미 착수한 이슈는 일꾼, 테스터, 리뷰어가 서로를 바로 불러, 설정의 「멈추기까지의 실패
-        횟수」에 닿을 때까지 계속 돌아요.
-      </p>
+      <p>이미 착수한 이슈는 일꾼, 테스터, 리뷰어가 서로를 바로 불러, 설정의 「멈추기까지의 실패 횟수」에 닿을 때까지 계속 돌아요.</p>
     </ConfirmDialog>
   );
 }

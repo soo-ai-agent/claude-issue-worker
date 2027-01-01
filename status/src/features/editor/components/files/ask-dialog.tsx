@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useLayoutEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useLayoutEffect, useRef, type JSX, type RefObject, type SyntheticEvent } from "react";
 
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { getLinesInRange } from "@/features/editor/utils/code-lines";
@@ -19,34 +19,23 @@ interface AskDialogProps {
   onClose: () => void;
 }
 
-export function AskDialog({
-  detail,
-  codeRef,
-  path,
-  lines,
-  range,
-  focus,
-  text,
-  onTextChange,
-  onRangeChange,
-  onClose,
-}: AskDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function AskDialog({ detail, codeRef, path, lines, range, focus, text, onTextChange, onRangeChange, onClose }: AskDialogProps): JSX.Element {
+  const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
   // 안의 요청 칸이 포커스를 잡기 전에 열어야, 닫을 때 포커스가 누른 버튼으로 돌아간다
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
+  useLayoutEffect((): (() => void | undefined) => {
+    const dialog: HTMLDialogElement | null = dialogRef.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    return (): void | undefined => dialog?.close();
   }, []);
 
-  const canGrowUp = range.start > 1 && range.end <= lines.length;
-  const canGrowDown = range.end < lines.length;
+  const canGrowUp: boolean = range.start > 1 && range.end <= lines.length;
+  const canGrowDown: boolean = range.end < lines.length;
 
-  function growUp() {
+  function growUp(): void {
     onRangeChange({ start: range.start - 1, end: range.end }, "up");
   }
 
-  function growDown() {
+  function growDown(): void {
     onRangeChange({ start: range.start, end: range.end + 1 }, "down");
   }
 
@@ -55,7 +44,7 @@ export function AskDialog({
       ref={dialogRef}
       className={styles.ask}
       aria-label="Claude 에게 코드 수정 요청"
-      onCancel={(event) => {
+      onCancel={(event: SyntheticEvent<HTMLDialogElement, Event>): void => {
         event.preventDefault();
         onClose();
       }}

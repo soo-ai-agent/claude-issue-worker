@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import { Link } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
@@ -9,7 +10,7 @@ import type { PersonTodoItem } from "@/features/dashboard/utils/person-guides";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
-export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
+export function PersonTodoListItem({ item }: { item: PersonTodoItem }): JSX.Element {
   return (
     <PersonTodo
       guide={item.person.guide}
@@ -23,7 +24,7 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   );
 }
 
-export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
+export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }): JSX.Element {
   const badge = getBadge(guide.cause);
   return (
     <>

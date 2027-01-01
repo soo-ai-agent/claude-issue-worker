@@ -1,5 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import type { JSX } from "react";
+import type { Board, TestResult } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -13,14 +16,14 @@ import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function TestReportsRoute() {
+export function TestReportsRoute(): JSX.Element {
   const tests = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
@@ -34,13 +37,13 @@ export function TestReportsRoute() {
   return <Reports commentsByPr={tests.commentsByPr} />;
 }
 
-function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
-  const prs = getReportedPrs(commentsByPr);
-  const { picked, missing, pick } = usePickedPr(prs);
-  const boardQuery = useQuery(boardOptions());
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
-  const testLink = (
+function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JSX.Element {
+  const prs: number[] = getReportedPrs(commentsByPr);
+  const { picked, missing, pick }: PickedPr = usePickedPr(prs);
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
+  const testLink: JSX.Element = (
     <Link className="button" to={TESTS_PATH}>
       PR 테스트하러 가기
     </Link>
@@ -50,55 +53,59 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
     return (
       <div className={styles.page}>
         <PrPicker options={options} picked={null} onPick={pick} />
-        <EmptyState
-          title={`PR #${missing} 의 결과 보고가 아직 없어요.`}
-          description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
-          action={testLink}
-        />
+        <EmptyState title={`PR #${missing} 의 결과 보고가 아직 없어요.`} description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요." action={testLink} />
       </div>
     );
   }
   if (picked === null) {
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
-  const comments = commentsByPr.get(picked) ?? [];
+  const comments: Comment[] = commentsByPr.get(picked) ?? [];
   const [latest, ...earlier] = comments.toReversed();
-  const issue = findIssueOfPull(picked);
+  const issue: number | null = findIssueOfPull(picked);
 
   return (
     <div className={styles.page}>
       <PrPicker options={options} picked={picked} onPick={pick} />
       <p className={styles.muted}>
-        {issue !== null && (
+        {issue !== null ? (
           <>
             <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>
             {" · "}
           </>
+        ) : (
+          <></>
         )}
         <a href={getPullUrl(picked)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 PR 보기(새 탭)
         </a>
       </p>
       <CommandLog pr={picked} />
-      {latest !== undefined && (
+      {latest !== undefined ? (
         <>
           <FailedTests report={latest.body} />
           <ReportCard comment={latest} />
         </>
+      ) : (
+        <></>
       )}
-      {earlier.length > 0 && (
+      {earlier.length > 0 ? (
         <details className={styles.earlier}>
           <summary>
             앞선 보고 <span className="data">{earlier.length}</span>개
           </summary>
           <ul className={styles.list}>
-            {earlier.map((comment) => (
-              <li key={comment.id}>
-                <ReportCard comment={comment} />
-              </li>
-            ))}
+            {earlier.map(
+              (comment: Comment): JSX.Element => (
+                <li key={comment.id}>
+                  <ReportCard comment={comment} />
+                </li>
+              ),
+            )}
           </ul>
         </details>
+      ) : (
+        <></>
       )}
     </div>
   );
@@ -111,17 +118,15 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
       prs.push(pr);
     }
   }
-  return prs.sort((left, right) => right - left);
+  return prs.sort((left: number, right: number): number => right - left);
 }
 
-function CommandLog({ pr }: { pr: number }) {
-  const resultQuery = useQuery(testResultOptions(pr));
-  const result = resultQuery.data ?? null;
-  const logQuery = useQuery(
-    testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"),
-  );
+function CommandLog({ pr }: { pr: number }): JSX.Element {
+  const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
+  const result: TestResult | null = resultQuery.data ?? null;
+  const logQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
   if (!logQuery.data) {
-    return null;
+    return <></>;
   }
   return (
     <details className={styles.log}>
@@ -131,9 +136,9 @@ function CommandLog({ pr }: { pr: number }) {
   );
 }
 
-function ReportCard({ comment }: { comment: Comment }) {
+function ReportCard({ comment }: { comment: Comment }): JSX.Element {
   const [firstLine, ...restLines] = comment.body.trim().split("\n");
-  const body = restLines.join("\n").trim();
+  const body: string = restLines.join("\n").trim();
   return (
     <article className={styles.reportCard}>
       <header className={styles.reportCardHead}>
@@ -141,20 +146,17 @@ function ReportCard({ comment }: { comment: Comment }) {
           <MarkdownView text={makeCommentTitle(firstLine)} inline />
         </div>
         <span className={styles.reportMeta}>
-          <a
-            href={comment.html_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}
-          >
+          <a href={comment.html_url} target="_blank" rel="noopener noreferrer" title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}>
             <time dateTime={comment.created_at}>{getShortTimeText(comment.created_at)}</time>
           </a>
         </span>
       </header>
-      {body !== "" && (
+      {body !== "" ? (
         <div className={styles.reportBody}>
           <MarkdownView text={body} />
         </div>
+      ) : (
+        <></>
       )}
     </article>
   );

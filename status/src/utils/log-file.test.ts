@@ -1,11 +1,12 @@
+import type { LogFile } from "@/types/shared";
 import { expect, test } from "vitest";
 
 import { readLogFiles } from "./log-file";
 
 import { RoleKey } from "@/config/engine";
 
-test("트리에서 역할별 실행을 읽고 최근 것부터 놓는다", () => {
-  const files = readLogFiles([
+test("트리에서 역할별 실행을 읽고 최근 것부터 놓는다", (): void => {
+  const files: LogFile[] = readLogFiles([
     { path: "logs", type: "tree" },
     { path: "logs/work/100-1.log", type: "blob", size: 10 },
     { path: "logs/work/100-1.jsonl", type: "blob", size: 99 },
