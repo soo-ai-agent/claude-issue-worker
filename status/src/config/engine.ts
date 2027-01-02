@@ -33,6 +33,10 @@ export enum RoleKey {
   WORKSPACE = "workspace",
 }
 
+// 엔진의 shared/issue-kinds.txt, shared/issue-areas.txt 와 같은 이름이다
+export const ISSUE_KINDS: string[] = ["기능 추가", "버그 수정", "테스트 추가", "구조 개선"];
+export const ISSUE_AREAS: string[] = ["프론트엔드", "백엔드", "모바일"];
+
 export interface Handoff {
   when: string;
   labels: EngineLabel[];

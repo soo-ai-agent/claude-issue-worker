@@ -1,13 +1,20 @@
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useRef, type ChangeEvent, type JSX, type RefObject } from "react";
+import { Link } from "react-router";
 
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ISSUE_AREAS, ISSUE_KINDS } from "@/config/engine";
 import { CreateIssueFooter } from "@/features/dashboard/components/new-issue/create-issue-footer";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import { BodyMode } from "@/features/dashboard/types";
+import { BodyMode, type IssueChoices } from "@/features/dashboard/types";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
+import { readIssueChoices, readSettingNames, writeIssueChoices } from "@/features/dashboard/utils/issue-choices";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import { StatusTone } from "@/types/shared";
 import { getShortTimeText } from "@/utils/time";
 
@@ -70,6 +77,14 @@ export function DraftEditor({
     bodyFieldRef.current = field;
   }
 
+  function changeChoices(choices: IssueChoices): void {
+    if (hasBody) {
+      onChangeBody(writeIssueChoices(body, choices));
+    } else {
+      changeBody(writeIssueChoices(BODY_TEMPLATE, choices));
+    }
+  }
+
   function insertTemplate(): void {
     changeBody(BODY_TEMPLATE);
     bodyFieldRef.current?.focus();
@@ -91,6 +106,7 @@ export function DraftEditor({
             onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChangeTitle(event.target.value)}
           />
         </label>
+        <ChoiceFields choices={readIssueChoices(body)} isDisabled={isBusy} onChange={changeChoices} />
         <div className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
@@ -131,6 +147,68 @@ export function DraftEditor({
       />
     </section>
   );
+}
+
+interface ChoiceFieldsProps {
+  choices: IssueChoices;
+  isDisabled: boolean;
+  onChange: (choices: IssueChoices) => void;
+}
+
+function ChoiceFields({ choices, isDisabled, onChange }: ChoiceFieldsProps): JSX.Element {
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const values: Record<string, string> = settingsQuery.data?.values ?? {};
+  const kinds: string[] = makeOptions(ISSUE_KINDS, values.CLAUDE_ISSUE_KINDS ?? "", choices.kind === "" ? [] : [choices.kind]);
+  const areas: string[] = makeOptions(ISSUE_AREAS, values.CLAUDE_ISSUE_AREAS ?? "", choices.areas);
+
+  function changeArea(area: string, isChecked: boolean): void {
+    const otherAreas: string[] = choices.areas.filter((name: string): boolean => name !== area);
+    onChange({ ...choices, areas: isChecked ? [...otherAreas, area] : otherAreas });
+  }
+
+  return (
+    <div className={styles.choices}>
+      <div className={styles.kind}>
+        <label htmlFor="draft-kind">종류</label>
+        <select
+          id="draft-kind"
+          value={choices.kind}
+          disabled={isDisabled}
+          onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onChange({ ...choices, kind: event.target.value })}
+        >
+          <option value="">고르지 않음</option>
+          {kinds.map(
+            (kind: string): JSX.Element => (
+              <option key={kind} value={kind}>
+                {kind}
+              </option>
+            ),
+          )}
+        </select>
+      </div>
+      <fieldset className={styles.areas} disabled={isDisabled}>
+        <legend>분야</legend>
+        {areas.map(
+          (area: string): JSX.Element => (
+            <label key={area}>
+              <input type="checkbox" checked={choices.areas.includes(area)} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => changeArea(area, event.target.checked)} />
+              {area}
+            </label>
+          ),
+        )}
+      </fieldset>
+      <Link className={styles.addChoice} to="/settings/automation?part=issue">
+        종류와 분야 더하기
+      </Link>
+      {settingsQuery.isPending ? <QueryLoading label="더한 종류와 분야를 불러오는 중이에요…" /> : <></>}
+      {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : <></>}
+    </div>
+  );
+}
+
+// 설정에서 지운 이름도 이 글이 쓰고 있으면 보여 준다
+function makeOptions(defaultNames: readonly string[], settingText: string, chosenNames: readonly string[]): string[] {
+  return [...new Set<string>([...defaultNames, ...readSettingNames(settingText), ...chosenNames])];
 }
 
 function DraftPreview({ body }: { body: string }): JSX.Element {

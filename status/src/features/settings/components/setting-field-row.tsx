@@ -127,6 +127,18 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
       </span>
     );
   }
+  if (field.kind === FieldKind.TEXTAREA) {
+    return (
+      <textarea
+        id={id}
+        rows={4}
+        aria-describedby={describedBy}
+        placeholder={getPlaceholder(field)}
+        value={value}
+        onChange={(event: ChangeEvent<HTMLTextAreaElement, HTMLTextAreaElement>): void => onChange(event.target.value)}
+      />
+    );
+  }
   return (
     <input
       id={id}
