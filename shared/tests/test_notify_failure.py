@@ -1,11 +1,8 @@
 import subprocess
-import sys
 import unittest
 from pathlib import Path
 
 import yaml
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 
 from role_case import ENGINE, RoleCase
 

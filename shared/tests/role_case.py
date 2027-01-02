@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ENGINE = Path(__file__).resolve().parent.parent
+ENGINE = Path(__file__).resolve().parents[2]
 FAKES = Path(__file__).resolve().parent / "bin"
 TESTER_SETTINGS = 'CLAUDE_TEST_COMMAND: "true"\nCLAUDE_TEST_PATHS: "tests/*"\n'
 TS_FILES = {"src/a.ts": "export const a = 1\n", "src/b.ts": 'import { a } from "./a"\n'}

@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared/tests"))
 
 from role_case import HAS_TYPESCRIPT, REVIEW_COMMENT, TESTER_SETTINGS, TEST_FAILED_COMMENT, TS_CHANGE, TS_FILES, RoleCase, run_git
 
