@@ -324,11 +324,66 @@
   gap: 16px;
   min-height: 0;
   padding: 16px;
+  overflow-y: auto;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px 20px;
+  font-size: 14px;
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.areas legend {
+  padding: 0 0 6px;
+}
+
+.kind label,
+.areas legend {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.areas label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.areas input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.addChoice {
+  margin-left: auto;
+  font-size: 13px;
 }
 
 .bodyField {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  height: 290px;
 }
 
 .bodyHead {
@@ -394,6 +449,10 @@
 
   .panel:first-child {
     height: 75vh;
+  }
+
+  .bodyField {
+    height: auto;
   }
 
   .bodyField > :last-child {

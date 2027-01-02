@@ -7,7 +7,7 @@ stdin 의 'DIFF' 절을 아래 '리뷰 판정 계약' 대로 리뷰해줘.
 
 - 완료 기준을 어기거나 빠뜨린 것
 - 명세에 없는 기능을 덧붙인 것
-{{SPECS_NOTE}}{{TESTER_NOTE}}{{IMPACT_NOTE}}
+{{KIND_NOTE}}{{SPECS_NOTE}}{{TESTER_NOTE}}{{IMPACT_NOTE}}
 ## 통과 기준
 
 {{PASS_RULE}}

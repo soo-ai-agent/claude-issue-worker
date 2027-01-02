@@ -38,7 +38,7 @@ if "/tarball" in path:
 if method == "POST" and path.startswith("actions/workflows/") and os.environ.get("FAIL_DISPATCH") == "1":
     sys.exit(22)
 if method == "GET" and path == "pulls/17":
-    print(json.dumps({"title": "t", "body": "## 명세\n- [ ] a", "base": {"ref": "main"},
+    print(json.dumps({"title": "t", "body": os.environ.get("PR_TEXT", "## 명세\n- [ ] a"), "base": {"ref": "main"},
                       "head": {"ref": os.environ.get("PR_BRANCH", "feat"), "repo": {"full_name": "o/r"}}}))
 elif method == "GET" and path == "pulls/18":
     print(os.environ.get("PR_BODY") or json.dumps({"head": {

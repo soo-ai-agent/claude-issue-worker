@@ -1,10 +1,11 @@
 import { CLAUDE_MODELS, type ClaudeOption } from "@/config/claude";
+import { ISSUE_AREAS, ISSUE_KINDS } from "@/config/engine";
 import type { SettingGroup } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
-import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
+import { checkAreaLines, checkKindLines, checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
 export interface AutomationGroup extends SettingGroup {
-  part: "rework" | "ci" | "merge" | "eval";
+  part: "issue" | "rework" | "ci" | "merge" | "eval";
   tab: string;
 }
 
@@ -12,6 +13,25 @@ function makeModelOptions(defaultModel: string): SettingOption[] {
   const modelOptions: SettingOption[] = CLAUDE_MODELS.map(({ value }: ClaudeOption): SettingOption => ({ value, label: value }));
   return [{ value: "", label: `${defaultModel} (기본)` }, ...modelOptions];
 }
+
+const ISSUE_FIELDS: SettingField[] = [
+  {
+    name: "CLAUDE_ISSUE_KINDS",
+    label: "더 쓸 종류",
+    kind: FieldKind.TEXTAREA,
+    placeholder: "문서 정리: 문서만 고치고 코드는 고치지 않는다.",
+    help: `한 줄에 하나씩 「이름: 일꾼이 지킬 것」으로 적어요. 기본 종류(${ISSUE_KINDS.join(", ")})는 적지 않아도 나와요. 기본 종류의 이름을 적으면 그 종류에서 지킬 것이 바뀌어요.`,
+    check: checkKindLines,
+  },
+  {
+    name: "CLAUDE_ISSUE_AREAS",
+    label: "더 쓸 분야와 분야마다 읽을 스킬",
+    kind: FieldKind.TEXTAREA,
+    placeholder: "백엔드: api-rules, db-rules",
+    help: `한 줄에 하나씩 「이름: 스킬 이름」으로 적어요. 그 분야의 이슈에서만 일꾼과 리뷰어가 그 스킬을 더 읽어요. 스킬은 비워도 돼요. 기본 분야(${ISSUE_AREAS.join(", ")})는 적지 않아도 나와요.`,
+    check: checkAreaLines,
+  },
+];
 
 const BEFORE_PR_FIELDS: SettingField[] = [
   {
@@ -171,6 +191,13 @@ const EVAL_FIELDS: SettingField[] = [
 ];
 
 export const AUTOMATION_GROUPS: AutomationGroup[] = [
+  {
+    part: "issue",
+    tab: "이슈 분류",
+    title: "이슈의 종류와 분야",
+    description: "「새 이슈」에서 고를 종류와 분야를 더해요. 일꾼은 고른 것에 맞춰 일해요.",
+    fields: ISSUE_FIELDS,
+  },
   {
     part: "rework",
     tab: "다시 고치기",

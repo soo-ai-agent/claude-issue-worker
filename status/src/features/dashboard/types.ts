@@ -117,6 +117,11 @@ export interface DraftTurnRow {
   isStopped: boolean;
 }
 
+export interface IssueChoices {
+  kind: string;
+  areas: string[];
+}
+
 export enum BodyMode {
   PREVIEW = "preview",
   EDIT = "edit",

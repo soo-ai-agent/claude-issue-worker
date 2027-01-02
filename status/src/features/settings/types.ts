@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 export enum FieldKind {
   TEXT = "text",
+  TEXTAREA = "textarea",
   NUMBER = "number",
   SELECT = "select",
   CHECKBOX = "checkbox",
@@ -24,7 +25,7 @@ interface FieldBase {
 }
 
 interface InputField extends FieldBase {
-  kind: FieldKind.TEXT | FieldKind.NUMBER;
+  kind: FieldKind.TEXT | FieldKind.TEXTAREA | FieldKind.NUMBER;
 }
 
 interface SelectField extends FieldBase {

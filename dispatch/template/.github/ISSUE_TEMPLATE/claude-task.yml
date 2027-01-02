@@ -6,9 +6,19 @@ body:
     id: kind
     attributes:
       label: 종류
-      options: [기능 추가, 버그 수정, 구조 개선]
+      description: 일꾼이 종류에 맞춰 일해요.
+      # 설정의 CLAUDE_ISSUE_KINDS 에 더한 종류는 여기에도 적어요
+      options: [기능 추가, 버그 수정, 테스트 추가, 구조 개선]
     validations:
       required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 분야
+      description: 여러 개 고를 수 있어요. 맞는 것이 없으면 비워 둬요.
+      multiple: true
+      # 설정의 CLAUDE_ISSUE_AREAS 에 더한 분야는 여기에도 적어요
+      options: [프론트엔드, 백엔드, 모바일]
   - type: textarea
     id: goal
     attributes:
