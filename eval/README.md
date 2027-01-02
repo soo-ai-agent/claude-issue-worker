@@ -64,6 +64,7 @@ flowchart LR
 | `judgeRepro`                    | 채점 일관성: llm 채점기의 판정 가운데 채점 모델의 세 표(`judgeVotes`)가 같았던 비율(regex 채점기는 빼고, 없으면 `null`)                                |
 | `latencyP50`                    | 회차마다 걸린 시간(`durationSeconds`)의 중앙값(초)                                                                                                     |
 | `costUsd`, `margin`, `pr`       | 비용, 막는 여유(`CLAUDE_EVAL_MARGIN`), PR 결과면 PR 번호                                                                                               |
+| `problems`                      | 막는 까닭을 적은 문장의 목록. 비어 있으면 통과다. 대시보드가 이 판정을 그대로 보여 준다                                                                |
 | `cases[].graders`               | 채점기마다 `type`(regex, llm), `criterion`, `passRate`, `runs`, 판정 수(`judged`)와 만장일치 수(`unanimous`), 근거(`explanation`), 채점 기준(`rubric`) |
 | `cases[].output`                | 첫 회차의 스킬의 답(채점기의 evidence, 4000자까지)                                                                                                     |
 | `cases[].description`, `tags`   | 사례 `prompt.md` 머리말의 `description:`, `tags: [a, b]`                                                                                               |

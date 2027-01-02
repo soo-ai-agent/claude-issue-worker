@@ -38,7 +38,7 @@ function listDroppedCriteria(now, before, margin) {
     if (hasDropped) {
       const label = CRITERIA[name] ?? name;
       const change = `${formatPercent(oldScore)} → ${formatPercent(score)}`;
-      problems.push(`${label} 이 ${change} 로 떨어졌어요`);
+      problems.push(`${label} 점수가 ${change} 로 떨어졌어요`);
     }
   }
   return problems;
@@ -98,8 +98,8 @@ function formatConditions(summary) {
   return `${summary.model}/${summary.judgeModel}/${summary.runs}회`;
 }
 
-function makeReport(now, before, options) {
-  const problems = listProblems(now, before, options);
+function makeReport(now, before) {
+  const problems = now.problems;
   const lines = [`## 🧪 Eval — ${now.skill}`, ""];
   if (problems.length === 0) {
     lines.push("✅ 통과", "");
@@ -115,7 +115,7 @@ function makeReport(now, before, options) {
 
   const cost = `$${now.costUsd.toFixed(2)}`;
   lines.push(`모델 ${now.model} · 채점 ${now.judgeModel} · 사례당 ${now.runs}회 · ${cost}`);
-  return { text: lines.join("\n") + "\n", problems: problems };
+  return lines.join("\n") + "\n";
 }
 
 function makeOneLine(text) {
@@ -158,4 +158,4 @@ function makeFailureLog(summary) {
   return lines.join("\n");
 }
 
-module.exports = { makeReport, makeFailureLog };
+module.exports = { listProblems, makeReport, makeFailureLog };

@@ -79,6 +79,8 @@ class EvalTest(RoleCase):
         self.assertNotIn("results/code-reviewer/latest.json", saved)
         summary = json.loads(run_git(self.origin, "show", "claude-eval:results/code-reviewer/pr/7.json"))
         self.assertEqual(summary["pr"], 7)
+        # 대시보드가 이 판정을 그대로 보여 준다
+        self.assertEqual(summary["problems"], [])
         self.assertEqual(summary["judgeRepro"], 0)
         self.assertEqual(summary["latencyP50"], 25)
         self.assertEqual(summary["allGatesPass"], 0)

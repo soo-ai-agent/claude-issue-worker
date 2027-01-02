@@ -124,8 +124,8 @@ run_eval() {
 }
 
 compare_with_baseline() {
-  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
   load_baseline
+  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" "$OUT/baseline.json" > "$OUT/summary.json"
   node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
   COMPARE_EXIT_CODE=$?
   node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"

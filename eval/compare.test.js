@@ -4,7 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { makeFailureLog, makeReport, summarize } = require("./compare");
+const { listProblems, makeFailureLog, makeReport, summarize } = require("./compare");
 
 function result(passes) {
   return {
@@ -70,22 +70,22 @@ test("채점기 이름 앞부분으로 기준별 점수를 내고 점수 밖 채
 test("같은 조건에서 기준이 여유보다 많이 떨어지면 막는다", () => {
   const before = summarize(result([true, true, true]), ENV);
   const now = summarize(result([false, true, true]), ENV);
-  assert.strictEqual(makeReport(now, before, OPTIONS).problems.length, 1);
-  assert.strictEqual(makeReport(before, now, OPTIONS).problems.length, 0);
-  assert.strictEqual(makeReport(now, null, OPTIONS).problems.length, 0);
+  assert.strictEqual(listProblems(now, before, OPTIONS).length, 1);
+  assert.strictEqual(listProblems(before, now, OPTIONS).length, 0);
+  assert.strictEqual(listProblems(now, null, OPTIONS).length, 0);
 
   // 딱 여유만큼 떨어진 것은 막지 않는다. 0.8 - 0.1 은 0.7 보다 조금 크다
   before.criteria.detect = 0.8;
   now.criteria.detect = 0.7;
-  assert.strictEqual(makeReport(now, before, OPTIONS).problems.length, 0);
+  assert.strictEqual(listProblems(now, before, OPTIONS).length, 0);
 });
 
 test("조건이 다르면 견주지 않고 알리기만 한다", () => {
   const before = summarize(result([true, true, true]), { ...ENV, MODEL: "opus" });
   const now = summarize(result([false, true, true]), ENV);
-  const { text, problems } = makeReport(now, before, OPTIONS);
-  assert.strictEqual(problems.length, 0);
-  assert.match(text, /조건이 달라/);
+  now.problems = listProblems(now, before, OPTIONS);
+  assert.deepStrictEqual(now.problems, []);
+  assert.match(makeReport(now, before), /조건이 달라/);
 });
 
 test("사례마다 채점기별 통과율, 채점 일관성, 첫 회차의 답을 남기고 묶음 지표를 낸다", () => {
@@ -177,7 +177,7 @@ test("사례마다 채점기별 통과율, 채점 일관성, 첫 회차의 답�
   assert.strictEqual(summary.allGatesPass, 0.5);
   assert.strictEqual(summary.judgeRepro, 3 / 4);
   assert.strictEqual(summary.latencyP50, 25);
-  assert.ok(makeReport(summary, null, OPTIONS).text.includes("detect-comment"));
+  assert.ok(makeReport({ ...summary, problems: [] }, null).includes("detect-comment"));
 });
 
 test("PR 번호가 숫자가 아니면 남기지 않고, 지표를 낼 수 없으면 null 이다", () => {
