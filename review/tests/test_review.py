@@ -1,5 +1,9 @@
 import json
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 
 from role_case import BOT, FAKES, HAS_TYPESCRIPT, REVIEW_COMMENT, TS_CHANGE, TS_FILES, RoleCase
 
