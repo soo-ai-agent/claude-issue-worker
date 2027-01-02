@@ -66,7 +66,8 @@ describe("InstallCard", (): void => {
     });
     expect(missing).toContain('disabled="">지금 한 번 돌리기</button>');
     expect(missing).toContain("자동화를 돌리는 파일(claude-dispatch.yml)이 아직 없어요.");
-    expect(missing).toContain("/blob/main/template/.github/workflows/claude-dispatch.yml");
+    expect(missing).toContain("/blob/main/dispatch/template/.github/workflows/claude-dispatch.yml");
+    expect(missing).toContain("/blob/main/workspace/template/.github/workflows/claude-workspace.yml");
     expect(missing).toContain("/actions/workflows/claude-work.yml");
   });
 });

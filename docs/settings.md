@@ -22,7 +22,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 - 테스터와 리뷰어는 PR 브랜치가 아니라 기본 브랜치의 설정 파일과 `.mcp.json` 을 읽는다.  
   그래서 바꾼 설정이 열린 PR 에도 다음 실행부터 들고, PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓸 수 없다.
 
-복사해 쓸 설정 파일은 [template/.github/claude.yml](../template/.github/claude.yml)이다.  
+복사해 쓸 설정 파일은 [shared/template/.github/claude.yml](../shared/template/.github/claude.yml)이다.  
 모든 항목이 예시 값과 함께 주석으로 꺼져 있다.
 
 ## 하고 싶은 일로 찾기

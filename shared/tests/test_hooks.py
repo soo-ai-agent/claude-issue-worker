@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-HOOKS = Path(__file__).resolve().parents[2] / "template/.claude/hooks"
+HOOKS = Path(__file__).resolve().parents[1] / "template/.claude/hooks"
 BLOCKED = 2
 
 

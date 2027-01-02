@@ -67,7 +67,7 @@ function NoEval(): JSX.Element {
           <Link className="button" to="/settings/system">
             설치 점검 보기
           </Link>
-          <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/.claude/evals/code-reviewer`} target="_blank" rel="noreferrer">
+          <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/eval/template/.claude/evals/code-reviewer`} target="_blank" rel="noreferrer">
             사례 본보기 보기(새 탭)
           </a>
         </>

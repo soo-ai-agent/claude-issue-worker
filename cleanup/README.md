@@ -43,7 +43,7 @@ Claude 를 쓰지 않는다.
 
 ## 작업 저장소에서 부르기
 
-`template/.github/workflows/claude-dispatch.yml` 을 복사하면 착수 다음 잡으로 들어 있다.
+[`claude-dispatch.yml`](../dispatch/template/.github/workflows/claude-dispatch.yml)을 복사하면 착수 다음 잡으로 들어 있다.
 
 ```yaml
 jobs:

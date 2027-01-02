@@ -220,7 +220,7 @@ sequenceDiagram
 
 | 누가                            | 어떤 조건이면                                                                               | 누구를 띄우나                                      | 적힌 곳                                                      |
 |---------------------------------|---------------------------------------------------------------------------------------------|----------------------------------------------------|--------------------------------------------------------------|
-| GitHub                          | 이슈에 라벨이나 코멘트가 달린다, 이슈를 고치거나 닫거나 다시 연다, 10분이 지난다            | 착수(정리와 watch 가 뒤따라 돈다)                  | `template/.github/workflows/claude-dispatch.yml`             |
+| GitHub                          | 이슈에 라벨이나 코멘트가 달린다, 이슈를 고치거나 닫거나 다시 연다, 10분이 지난다            | 착수(정리와 watch 가 뒤따라 돈다)                  | `dispatch/template/.github/workflows/claude-dispatch.yml`    |
 | 착수                            | 완료 기준이 있는 `claude` 이슈가 있고, 작업 중인 이슈도 사용량 한도로 멈춘 실행도 없다      | 일꾼(새 작업)                                      | `dispatch/dispatch`                                          |
 | 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 있다                                | 테스터                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |
 | 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 없다                                | 리뷰어                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |

@@ -56,11 +56,12 @@ flowchart TD
 | `../shared/fill-prompt.sh`        | 지시문의 `{{이름}}` 자리에 값을 채운다          |
 | `../shared/notify-failure review` | 리뷰가 끝까지 가지 못하면 PR 에 알린다          |
 | `tests/test_review.py`            | 리뷰어가 처음부터 끝까지 하는 일 검사           |
+| `template/`                       | 작업 저장소에 복사할 파일: 워크플로, 리뷰 스킬  |
 | `../.github/workflows/review.yml` | 프로그램을 GitHub Actions 에서 돌린다           |
 
 ## 작업 저장소에서 부르기
 
-`template/.github/workflows/claude-review.yml` 을 복사하면 된다.  
+`template/` 의 파일을 작업 저장소에 복사하면 된다.  
 파일 이름을 바꾸지 않는다.  
 테스터와 일꾼이 이 이름으로 리뷰어를 띄운다.
 

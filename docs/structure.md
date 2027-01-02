@@ -13,7 +13,7 @@
 | `status/`                                                      | 대시보드 화면(React, Vite 로 빌드한다)             |
 | `shared/`                                                      | 역할 프로그램이 함께 쓰는 셸 함수와 작은 프로그램  |
 | `.github/workflows/`                                           | 역할을 GitHub Actions 에서 돌리는 워크플로 아홉 개 |
-| `template/`                                                    | 작업 저장소에 복사할 파일                          |
+| `<모듈>/template/`                                             | 작업 저장소에 복사할 파일                          |
 | `docs/`                                                        | 문서                                               |
 | `docs/e2e-screenshots/`                                        | 대시보드 화면 캡처(가짜 데이터로 찍는다)           |
 
@@ -171,6 +171,6 @@ Node 22 는 TypeScript 파일을 빌드 없이 바로 돌린다.
 - 역할의 검사는 그 역할 폴더의 `tests/` 에 둔다.
 - 일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval 은 프로그램을 처음부터 끝까지 돌려 본다.  
   이때 쓰는 가짜 GitHub 과 가짜 Claude 는 `shared/tests` 의 `role_case.py` 와 `bin/` 에 있다.
-- 작업 저장소에 복사하는 훅(`template/.claude/hooks`)의 검사도 `shared/tests` 에 둔다.  
-  `template/` 에 두면 작업 저장소로 복사된다.
+- 작업 저장소에 복사할 파일의 검사는 `template/` 이 아니라 그 모듈의 `tests/` 에 둔다.  
+  `template/` 의 파일은 모두 작업 저장소로 복사된다.
 - 검사는 `/tmp` 의 정해진 파일을 쓰므로 한 번에 하나만 돌린다.

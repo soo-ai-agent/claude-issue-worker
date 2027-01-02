@@ -43,8 +43,9 @@ flowchart TD
 | `thread.ts`               | 대화 파일을 읽고 고친다                           |
 | `issue-draft-prompt.md`   | 이슈 초안을 쓰거나 추천할 때 지시문의 첫머리      |
 | `tests/test_workspace.py` | 새 이슈 대화가 처음부터 끝까지 하는 일 검사       |
+| `template/`               | 작업 저장소에 복사할 파일: 워크플로               |
 
 ## 작업 저장소에서 부르기
 
-`template/.github/workflows/claude-workspace.yml` 을 복사한다.  
+`template/` 의 파일을 작업 저장소에 복사한다.  
 파일 이름을 바꾸지 않는다.

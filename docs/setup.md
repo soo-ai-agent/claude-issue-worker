@@ -17,7 +17,7 @@
    바꿀 곳은 세 종류다.
    - `.github/workflows/*.yml` 의 `ENGINE_REPOSITORY`.  
      아홉 파일에 한 줄씩 있다.
-   - `template/.github/workflows/*.yml` 의 `uses:` 와 맨 위 주석.  
+   - `<모듈>/template/.github/workflows/*.yml` 의 `uses:` 와 맨 위 주석.  
      여섯 파일에 있다.
    - `status/src/config/dashboard.ts` 의 `ENGINE_REPOSITORY_URL`.  
      대시보드가 넣을 파일과 문서로 가는 링크에 쓴다.
@@ -26,7 +26,7 @@
    `<소유자>/<저장소>` 자리에 올린 주소를 적는다.
 
    ```bash
-   grep -rl 'soo-ai-agent/claude-issue-worker' .github template status/src \
+   grep -rl 'soo-ai-agent/claude-issue-worker' .github */template status/src \
      | xargs perl -pi -e 's#soo-ai-agent/claude-issue-worker#<소유자>/<저장소>#g'
    ```
 
@@ -35,14 +35,25 @@
 
 ## 2단계: 작업 저장소에 파일 복사하기
 
-`template/.github/`, `template/.claude/`, `template/CLAUDE.md` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.  
-`template/brain/` 은 선택이다.  
-대시보드의 「브레인」 메뉴와 일꾼의 개발일지를 쓰려면 함께 복사한다.
+복사할 파일은 모듈마다 `template/` 폴더에 있다.  
+엔진 저장소 맨 위에서 아래 명령으로 한 번에 작업 저장소 맨 위로 합쳐 복사하고, 기본 브랜치에 올린다.  
+`<작업 저장소>` 자리에 그 폴더의 경로를 적는다.
 
-통째로 복사하면 선택인 워크플로 셋(테스터, 새 이슈 대화, Eval)도 함께 들어간다.  
-쓰지 않을 것은 복사하지 않는다.
+```bash
+for module in shared dispatch work review test workspace eval; do
+  cp -r "$module/template/." "<작업 저장소>/"
+done
+```
 
-테스터를 쓰지 않으려면 `claude-test.yml` 을 복사하지 않는다.  
+같은 이름의 파일이 있으면 덮어쓴다.  
+작업 저장소에 이미 `CLAUDE.md` 나 `.claude/settings.json` 이 있으면 먼저 커밋해 두고, 복사한 뒤 두 내용을 합친다.
+
+`test`, `workspace`, `eval` 은 선택이다.  
+쓰지 않을 모듈은 명령에서 이름을 뺀다.  
+`brain/` 도 선택이다.  
+대시보드의 「브레인」 메뉴와 일꾼의 개발일지를 쓰지 않으려면 복사한 뒤 지운다.
+
+`test` 를 빼면 테스터를 쓰지 않는다.  
 그러면 일꾼이 올린 PR 은 바로 리뷰된다.  
 테스터를 쓰면 `.github/claude.yml` 의 `CLAUDE_TEST_COMMAND` 에 그 저장소의 타입 검사와 테스트 명령을 꼭 적는다.  
 `CLAUDE_TEST_PATHS` 에는 테스트 파일의 경로 패턴을 적는다.  
@@ -50,27 +61,27 @@
 
 Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의 기본 브랜치 이름으로 바꾼다.
 
-| 파일                                        | 하는 일                                                                     |
-|---------------------------------------------|-----------------------------------------------------------------------------|
-| `.github/workflows/claude-dispatch.yml`     | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다(필수)                      |
-| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다(필수)                          |
-| `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다(선택)                              |
-| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다(필수)      |
-| `.github/workflows/claude-workspace.yml`    | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다(선택)                   |
-| `.github/workflows/claude-eval.yml`         | 스킬이나 평가 사례를 고치면 스킬을 채점한다(선택, 「Eval」 메뉴가 읽는다)   |
-| `.github/ISSUE_TEMPLATE/claude-task.yml`    | GitHub 에서 새 이슈를 만들 때 쓰는 양식(선택, `claude` 라벨이 붙는다)       |
-| `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정(전부 선택이다)                                   |
-| `.claude/skills/claude-issue/SKILL.md`      | 요구사항을 GitHub 이슈로 올리는 로컬 스킬(선택)                             |
-| `.claude/skills/minimal-tests/SKILL.md`     | 테스터가 테스트를 쓰는 기준(`claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다) |
-| `.claude/skills/code-reviewer/SKILL.md`     | 리뷰어가 PR 을 읽는 기준(`claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다)  |
-| `.claude/skills/agentic-coding/SKILL.md`    | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식(선택)                           |
-| `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위(선택)                                          |
-| `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차(선택)                               |
-| `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식(선택)                                |
-| `.claude/evals/code-reviewer/`              | `code-reviewer` 스킬을 채점할 평가 사례(선택, Eval 을 쓸 때만 쓰인다)       |
-| `.claude/settings.json`, `.claude/hooks/`   | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅(선택)   |
-| `CLAUDE.md`                                 | 프로젝트 기억(선택, `<채우기>` 를 저장소에 맞게 고친다)                     |
-| `brain/`                                    | 설계 결정과 개발일지 노트(선택, 대시보드의 「브레인」 메뉴가 보여 준다)     |
+| 파일                                        | 모듈        | 하는 일                                                                     |
+|---------------------------------------------|-------------|-----------------------------------------------------------------------------|
+| `.github/workflows/claude-dispatch.yml`     | `dispatch`  | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다(필수)                      |
+| `.github/workflows/claude-work.yml`         | `work`      | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다(필수)                          |
+| `.github/workflows/claude-test.yml`         | `test`      | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다(선택)                              |
+| `.github/workflows/claude-review.yml`       | `review`    | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다(필수)      |
+| `.github/workflows/claude-workspace.yml`    | `workspace` | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다(선택)                   |
+| `.github/workflows/claude-eval.yml`         | `eval`      | 스킬이나 평가 사례를 고치면 스킬을 채점한다(선택, 「Eval」 메뉴가 읽는다)   |
+| `.github/ISSUE_TEMPLATE/claude-task.yml`    | `dispatch`  | GitHub 에서 새 이슈를 만들 때 쓰는 양식(선택, `claude` 라벨이 붙는다)       |
+| `.github/claude.yml`                        | `shared`    | 역할, 스킬, 리뷰 기준 설정(전부 선택이다)                                   |
+| `.claude/skills/claude-issue/SKILL.md`      | `dispatch`  | 요구사항을 GitHub 이슈로 올리는 로컬 스킬(선택)                             |
+| `.claude/skills/minimal-tests/SKILL.md`     | `test`      | 테스터가 테스트를 쓰는 기준(`claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다) |
+| `.claude/skills/code-reviewer/SKILL.md`     | `review`    | 리뷰어가 PR 을 읽는 기준(`claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다)  |
+| `.claude/skills/agentic-coding/SKILL.md`    | `work`      | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식(선택)                           |
+| `.claude/skills/commit-convention/SKILL.md` | `work`      | 커밋 메시지 형식과 커밋 단위(선택)                                          |
+| `.claude/skills/commit-splitting/`          | `work`      | 섞인 변경을 역할별 커밋으로 나누는 절차(선택)                               |
+| `.claude/skills/markdown-style/SKILL.md`    | `shared`    | Markdown 파일의 줄 길이, 표, 목록 형식(선택)                                |
+| `.claude/evals/code-reviewer/`              | `eval`      | `code-reviewer` 스킬을 채점할 평가 사례(선택, Eval 을 쓸 때만 쓰인다)       |
+| `.claude/settings.json`, `.claude/hooks/`   | `shared`    | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅(선택)   |
+| `CLAUDE.md`                                 | `shared`    | 프로젝트 기억(선택, `<채우기>` 를 저장소에 맞게 고친다)                     |
+| `brain/`                                    | `work`      | 설계 결정과 개발일지 노트(선택, 대시보드의 「브레인」 메뉴가 보여 준다)     |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다.  
 Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:

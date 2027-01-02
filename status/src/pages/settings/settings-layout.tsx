@@ -8,7 +8,7 @@ import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import styles from "@/features/settings/components/settings.module.css";
 import { SETTINGS_FILE_PATH, settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 
-const SETTINGS_SAMPLE_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/template/${SETTINGS_FILE_PATH}`;
+const SETTINGS_SAMPLE_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/shared/template/${SETTINGS_FILE_PATH}`;
 
 const TABS: SubMenuItem[] = [
   { to: "/settings/system", label: "시스템" },

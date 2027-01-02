@@ -84,11 +84,12 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.ts` �
 | `../shared/claude-result.ts`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
 | `../shared/diff-report.ts`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
 | `tests/test_work.py`            | 일꾼이 처음부터 끝까지 하는 일 검사                                          |
+| `template/`                     | 작업 저장소에 복사할 파일: 워크플로, 코딩과 커밋 스킬, `brain/` 노트         |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                                        |
 
 ## 작업 저장소에서 부르기
 
-`template/.github/workflows/claude-work.yml` 을 복사하면 된다.  
+`template/` 의 파일을 작업 저장소에 복사하면 된다.  
 파일 이름을 바꾸지 않는다.  
 착수, 테스터, 리뷰어가 이 이름으로 일꾼을 띄운다.
 
