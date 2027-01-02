@@ -1,5 +1,5 @@
 import type { BrainGraph, BrainNote, GraphNode } from "@/features/brain/types";
-import { getNoteName } from "@/features/brain/utils/note";
+import { getNamedPath, getNoteName, SKILL_FOLDER } from "@/features/brain/utils/note";
 import type { GraphEdge } from "@/types/shared";
 
 interface NoteLink {
@@ -18,6 +18,7 @@ export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
 
 function listLinks(notes: readonly BrainNote[]): NoteLink[] {
   const links: NoteLink[] = [];
+  const skills: BrainNote[] = notes.filter((note: BrainNote): boolean => note.folder === SKILL_FOLDER);
   for (const note of notes) {
     for (const name of note.linkedNames) {
       const linkedPath: string = findNotePath(notes, name);
@@ -26,6 +27,11 @@ function listLinks(notes: readonly BrainNote[]): NoteLink[] {
         links.push({ source: note.path, target: ghostId, name, isGhost: true });
       } else if (linkedPath !== note.path) {
         links.push({ source: note.path, target: linkedPath, name, isGhost: false });
+      }
+    }
+    for (const skill of skills) {
+      if (skill.path !== note.path && note.mentionedNames.includes(skill.name)) {
+        links.push({ source: note.path, target: skill.path, name: skill.name, isGhost: false });
       }
     }
   }
@@ -96,7 +102,7 @@ export function findNotePath(notes: readonly BrainNote[], target: string): strin
 
 function findShortestPath(notes: readonly BrainNote[], target: string): string {
   const pathEnd: string = `/${target}.md`.toLowerCase();
-  const foundNotes: BrainNote[] = notes.filter((note: BrainNote): boolean => `/${note.path}`.toLowerCase().endsWith(pathEnd));
+  const foundNotes: BrainNote[] = notes.filter((note: BrainNote): boolean => `/${getNamedPath(note.path)}`.toLowerCase().endsWith(pathEnd));
   const foundPaths: string[] = foundNotes.map((note: BrainNote): string => note.path);
   const [shortest = ""]: string[] = foundPaths.toSorted((left: string, right: string): number => left.length - right.length);
   return shortest;

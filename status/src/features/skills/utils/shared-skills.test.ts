@@ -104,15 +104,15 @@ test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를
 
 test("로컬과 공유 스킬을 합치면 같은 이름은 로컬이 이긴다", (): void => {
   const rows: SkillRow[] = mergeSkills(
-    [{ name: "a", description: "로컬 a" }],
+    [{ name: "a", description: "로컬 a", path: ".claude/skills/a", text: "로컬 글" }],
     [
-      { name: "a", description: "공유 a" },
-      { name: "b", description: "공유 b" },
+      { name: "a", description: "공유 a", path: "skills/web/a", text: "공유 글" },
+      { name: "b", description: "공유 b", path: "skills/web/b", text: "공유 글" },
     ],
   );
   expect(rows).toEqual([
-    { name: "a", description: "로컬 a", source: SkillSource.LOCAL, isReplacingShared: true },
-    { name: "b", description: "공유 b", source: SkillSource.SHARED, isReplacingShared: false },
+    { name: "a", description: "로컬 a", path: ".claude/skills/a", text: "로컬 글", source: SkillSource.LOCAL, isReplacingShared: true },
+    { name: "b", description: "공유 b", path: "skills/web/b", text: "공유 글", source: SkillSource.SHARED, isReplacingShared: false },
   ]);
 });
 

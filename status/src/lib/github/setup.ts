@@ -95,6 +95,8 @@ async function getAgents(): Promise<string[]> {
 export interface Skill {
   name: string;
   description: string;
+  path: string;
+  text: string;
 }
 
 export function getSkillDescription(text: string): string {
@@ -129,7 +131,7 @@ async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
 
 async function getSkill(folder: ContentEntry): Promise<Skill> {
   const file: TextFile = (await getTextFile(`${folder.path}/SKILL.md`)) ?? NO_FILE;
-  return { name: folder.name, description: getSkillDescription(file.text) };
+  return { name: folder.name, description: getSkillDescription(file.text), path: folder.path, text: file.text };
 }
 
 async function getSkills(addDirs: string): Promise<Skill[]> {

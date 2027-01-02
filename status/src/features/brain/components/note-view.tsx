@@ -5,11 +5,12 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
+import { MarkdownFile } from "@/components/ui/markdown-file";
 import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
 import { getFileView } from "@/lib/github/workspace";
 import styles from "./note-view.module.css";
-import type { BrainNote, PropertyValue } from "@/features/brain/types";
+import type { BrainNote, BrainSkill, PropertyValue } from "@/features/brain/types";
 
 interface NoteViewProps {
   branch: string;
@@ -55,6 +56,27 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
   );
 }
 
+interface SkillViewProps {
+  skill: BrainSkill;
+  backlinks: string[];
+  onOpen: (path: string) => void;
+}
+
+export function SkillView({ skill, backlinks, onOpen }: SkillViewProps): JSX.Element {
+  return (
+    <article className={styles.note}>
+      <h3 className={styles.title}>{skill.note.name}</h3>
+      <p className={styles.path}>
+        {skill.location}
+        {" · "}
+        <Link to={skill.link}>스킬 고치러 가기</Link>
+      </p>
+      {skill.text === "" ? <p>이 스킬의 글을 읽지 못했어요.</p> : <MarkdownFile text={skill.text} />}
+      <Footer wordCount={skill.note.wordCount} backlinks={backlinks} onOpen={onOpen} />
+    </article>
+  );
+}
+
 function Properties({ properties }: { properties: [string, PropertyValue][] }): JSX.Element {
   return (
     <section className={styles.properties} aria-label="속성">
@@ -92,11 +114,11 @@ function Footer({ wordCount, backlinks, onOpen }: { wordCount: number; backlinks
   return (
     <footer className={styles.footer}>
       <div className={styles.footerHead}>
-        <h4 className={styles.footerTitle}>이 노트를 가리키는 노트 {backlinks.length}개</h4>
+        <h4 className={styles.footerTitle}>여기를 가리키는 글 {backlinks.length}개</h4>
         <p className={styles.counts}>{wordCount.toLocaleString("ko-KR")} 단어</p>
       </div>
       {backlinks.length > 0 ? (
-        <ul className={styles.backlinks} aria-label="이 노트를 링크한 노트">
+        <ul className={styles.backlinks} aria-label="여기를 가리키는 글">
           {backlinks.map(
             (backlink: string): JSX.Element => (
               <li key={backlink}>

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { parseNote, splitWikilinks } from "./note";
+import { getNoteName, parseNote, parseSkill, splitWikilinks } from "./note";
 import { parseCallout } from "./note-html";
 import { CalloutTone, LinkPartKind } from "@/features/brain/types";
 
@@ -32,8 +32,20 @@ test("앞머리 속성과 태그, 별칭·제목을 뗀 링크, 낱말 수를 �
       stack: ["Next.js 15", "TypeScript"],
     },
     linkedNames: ["ADR-014 결제 상태머신", "모듈/주문", "주문"],
+    mentionedNames: [],
     wordCount: 23,
   });
+});
+
+test("스킬은 폴더 이름으로 부르고, 본문에서 굵게 쓰거나 - 가 든 코드로 쓴 스킬 이름만 읽는다", (): void => {
+  const text: string = "---\nname: react\n---\n**form** 과 `ts-types` 를 본다. `react` 와 [[ -f a ]] 는 아니다.\n```\n**hooks**\n```";
+  expect(parseSkill({ path: "skills/web/react/SKILL.md", text })).toMatchObject({
+    name: "react",
+    folder: "에이전트 스킬",
+    linkedNames: [],
+    mentionedNames: ["form", "ts-types"],
+  });
+  expect(getNoteName(".claude/skills/claude-issue/SKILL.md")).toBe("claude-issue");
 });
 
 test("글을 링크 조각으로 나누고 별칭을 보일 글로 쓴다", (): void => {

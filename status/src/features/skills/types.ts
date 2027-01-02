@@ -1,4 +1,5 @@
 import type { TextFile } from "@/lib/github/contents";
+import type { Skill } from "@/lib/github/setup";
 import type { Repository } from "@/types/github";
 
 export type Loaded<T> = { status: "pending" } | { status: "error"; error: Error } | { status: "success"; data: T };
@@ -48,9 +49,7 @@ export enum SkillSource {
   SHARED = "shared",
 }
 
-export interface SkillRow {
-  name: string;
-  description: string;
+export interface SkillRow extends Skill {
   source: SkillSource;
   isReplacingShared: boolean;
 }

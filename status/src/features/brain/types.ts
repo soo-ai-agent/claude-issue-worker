@@ -13,7 +13,19 @@ export interface BrainNote {
   folder: string;
   properties: Record<string, PropertyValue>;
   linkedNames: string[];
+  mentionedNames: string[];
   wordCount: number;
+}
+
+export interface BrainSkill {
+  note: BrainNote;
+  location: string;
+  text: string;
+  link: string;
+}
+
+export interface BrainSkillGroup extends BrainSkill {
+  skills: BrainSkill[];
 }
 
 export type PropertyValue = string | string[];
