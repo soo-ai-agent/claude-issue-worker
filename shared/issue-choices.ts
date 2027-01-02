@@ -80,6 +80,8 @@ function makeLine({ name, detail }: Choice): string {
   return detail === "" ? `- ${name}` : `- ${name}: ${detail}`;
 }
 
+const NO_CHOICE: Choice = { name: "", detail: "" };
+
 function makeAnswer(question: string): string {
   const kinds: Choice[] = readChoices("issue-kinds.txt", process.env.CLAUDE_ISSUE_KINDS ?? "");
   const areas: Choice[] = readChoices("issue-areas.txt", process.env.CLAUDE_ISSUE_AREAS ?? "");
@@ -91,12 +93,12 @@ function makeAnswer(question: string): string {
   }
 
   const text: string = fs.readFileSync(0, "utf8");
-  const kind: Choice | undefined = pickChoices(kinds, text, "종류")[0];
+  const kind: Choice = pickChoices(kinds, text, "종류")[0] ?? NO_CHOICE;
   switch (question) {
     case "kind":
-      return kind?.name ?? "";
+      return kind.name;
     case "kind-rule":
-      return kind?.detail ?? "";
+      return kind.detail;
     case "area-skills":
       return pickChoices(areas, text, "분야")
         .map((area: Choice): string => area.detail)

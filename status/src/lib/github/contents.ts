@@ -53,14 +53,17 @@ export function getRawText(path: string, ref: string): Promise<string> {
   return api.getText(getContentsPath(path, ref), RAW_MEDIA_TYPE);
 }
 
+// GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
+export function isContentMissing({ content, size }: FileContent): boolean {
+  return content === "" && size !== 0;
+}
+
 async function readTextFile(request: Promise<FileContent>): Promise<TextFile | null> {
   const file: FileContent | null = await getOrNull(request, [404]);
   if (file === null) {
     return null;
   }
-  // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
-  const isContentMissing: boolean = file.content === "" && file.size !== 0;
-  if (isContentMissing) {
+  if (isContentMissing(file)) {
     const blob: GitBlob = await api.get<GitBlob>(file.git_url);
     return { text: readBase64Text(blob.content), sha: file.sha };
   }

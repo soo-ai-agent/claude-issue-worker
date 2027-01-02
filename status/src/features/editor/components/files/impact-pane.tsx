@@ -51,7 +51,12 @@ export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canR
       {detail === null ? <BorrowedImpact {...impactProps} /> : <></>}
       {detail !== null && pullRequest === null ? <NoPullRequestImpact /> : <></>}
       {pullRequest !== null ? (
-        <FileImpact {...impactProps} pr={pullRequest.number} emptyAction={canRunTester && pullRequest.state === "open" ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined} />
+        <FileImpact
+          {...impactProps}
+          pr={pullRequest.number}
+          isBorrowed={false}
+          emptyAction={canRunTester && pullRequest.state === "open" ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined}
+        />
       ) : (
         <></>
       )}

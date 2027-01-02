@@ -6,7 +6,7 @@ import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { getTreeAt } from "@/lib/github/branch";
 import { getComments } from "@/lib/github/comments";
-import { NO_FILE, RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile, isContentMissing, type TextFile } from "@/lib/github/contents";
 import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
@@ -110,16 +110,11 @@ async function getFileResults(paths: readonly string[]): Promise<PromiseSettledR
   return results;
 }
 
-// GitHub 은 1MB 를 넘는 파일의 content 를 비워 보낸다
-function isTooBig({ content, size }: FileContent): boolean {
-  return content === "" && size !== 0;
-}
-
 async function getTestSources(paths: readonly string[]): Promise<TestSources> {
   const sources: TestSources = { texts: [], missingPaths: [] };
   const results: PromiseSettledResult<FileContent>[] = await getFileResults(paths);
   results.forEach((result: PromiseSettledResult<FileContent>, index: number): void => {
-    if (result.status === "rejected" || isTooBig(result.value)) {
+    if (result.status === "rejected" || isContentMissing(result.value)) {
       sources.missingPaths.push(paths[index]);
     } else {
       sources.texts.push([paths[index], readBase64Text(result.value.content)]);

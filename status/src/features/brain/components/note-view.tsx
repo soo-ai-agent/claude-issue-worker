@@ -28,6 +28,7 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
   const name: string = getNoteName(path);
   const note: BrainNote | undefined = notes.find((item: BrainNote): boolean => item.path === path);
   const properties: [string, PropertyValue][] = Object.entries(note?.properties ?? {});
+  const hasProperties: boolean = properties.length > 0;
 
   return (
     <article className={styles.note}>
@@ -37,7 +38,7 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
         {" · "}
         <Link to={`/files?path=${encodeURIComponent(path)}`}>파일에서 고치기</Link>
       </p>
-      {properties.length > 0 ? <Properties properties={properties} /> : <></>}
+      {hasProperties ? <Properties properties={properties} /> : <></>}
       {bodyQuery.isPending ? <QueryLoading /> : <></>}
       {bodyQuery.isLoadingError ? <QueryErrorNotice error={bodyQuery.error} /> : <></>}
       {bodyQuery.data !== undefined ? (
@@ -45,7 +46,7 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
           className={styles.markdown}
           // GitHub 이 스크립트와 이벤트 속성을 걸러 낸 HTML 이라 그대로 넣어도 안전하다
           dangerouslySetInnerHTML={{
-            __html: makeNoteHtml(bodyQuery.data, name, properties.length > 0, notes),
+            __html: makeNoteHtml(bodyQuery.data, name, hasProperties, notes),
           }}
         />
       ) : (

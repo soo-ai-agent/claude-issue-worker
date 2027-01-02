@@ -56,7 +56,7 @@ export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
     rings,
     halfSize: radius + PADDING,
     omittedFiles,
-    isLastHopCut: omittedFiles.some((file: SpreadFile): boolean => file.hop === drawnFiles.at(-1)?.hop),
+    isLastHopCut: omittedFiles.some((file: SpreadFile): boolean => file.hop === drawnFiles[drawnFiles.length - 1].hop),
   };
 }
 

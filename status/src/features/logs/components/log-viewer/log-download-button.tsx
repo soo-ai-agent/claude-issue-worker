@@ -7,10 +7,10 @@ import styles from "@/features/logs/components/logs.module.css";
 interface LogDownloadButtonProps {
   name: string;
   text: string;
-  isTool?: boolean;
+  isTool: boolean;
 }
 
-export function LogDownloadButton({ name, text, isTool = false }: LogDownloadButtonProps): JSX.Element {
+export function LogDownloadButton({ name, text, isTool }: LogDownloadButtonProps): JSX.Element {
   const [url, setUrl] = useState<string>("");
   const linkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
 

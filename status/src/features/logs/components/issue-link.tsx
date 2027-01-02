@@ -8,7 +8,7 @@ interface IssueLinkProps {
   title: string;
   to: string;
   label?: string;
-  isOneLine?: boolean;
+  isOneLine: boolean;
 }
 
 export function IssueLink({ number, title, to, label, isOneLine }: IssueLinkProps): JSX.Element {

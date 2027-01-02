@@ -6,10 +6,10 @@ import { ColumnKind, type Delta, type MetricUnit, type RateRow } from "@/feature
 interface RateBarsProps {
   rows: RateRow[];
   unit: MetricUnit;
-  isCodeName?: boolean;
+  isCodeName: boolean;
 }
 
-export function RateBars({ rows, unit, isCodeName = false }: RateBarsProps): JSX.Element {
+export function RateBars({ rows, unit, isCodeName }: RateBarsProps): JSX.Element {
   return (
     <div>
       <ul className={styles.legend} aria-hidden="true">

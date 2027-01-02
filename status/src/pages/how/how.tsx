@@ -10,6 +10,7 @@ import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey, type
 import styles from "@/features/dashboard/components/how/how.module.css";
 import { Stage } from "@/features/dashboard/types";
 import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
+import { getRoleName } from "@/features/logs/utils/role-name";
 import { StatusTone } from "@/types/shared";
 
 const ROLE_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
@@ -189,7 +190,7 @@ function HandoffRow({ handoff }: { handoff: Handoff }): JSX.Element {
       )}
       <span aria-hidden="true">→</span>
       <span className="sr-only">다음:</span>
-      <strong>{getRoleName(handoff.nextRole)}</strong>
+      <strong>{handoff.nextRole === "person" ? "사람" : getRoleName(handoff.nextRole)}</strong>
     </li>
   );
 }
@@ -200,9 +201,4 @@ function TextWithCode({ text }: { text: string }): (string | JSX.Element)[] {
     const isCode: boolean = index % 2 === 1;
     return isCode ? <code key={index}>{part}</code> : part;
   });
-}
-
-function getRoleName(nextRole: Handoff["nextRole"]): string {
-  const role: Role | undefined = ROLES.find((item: Role): boolean => item.key === nextRole);
-  return role?.name ?? "사람";
 }

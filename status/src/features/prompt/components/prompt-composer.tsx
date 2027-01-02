@@ -21,10 +21,10 @@ interface PromptComposerProps {
   onChange: (value: string) => void;
   canSend: boolean;
   onSend: (options: PromptOptions) => void;
-  submitLabel?: string;
+  submitLabel: string;
   placeholder: string;
   hint: string;
-  rows?: number;
+  rows: number;
   maxLength?: number;
   autoFocus?: boolean;
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
@@ -62,6 +62,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
   const isMenuOpen: boolean = items.length > 0 && !isMenuClosed;
   const shownIndex: number = Math.min(activeIndex, items.length - 1);
   const activeItem: SlashItem = items[shownIndex];
+  const canSubmit: boolean = props.canSend && value.trim() !== "";
 
   useLayoutEffect((): void => {
     if (nextCursorRef.current !== null) {
@@ -137,7 +138,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
       fieldRef.current?.focus();
       changeTextNow("", 0);
       runCommand(command.name, command.value);
-    } else if (props.canSend && value.trim() !== "") {
+    } else if (canSubmit) {
       setIsSkillsOpen(false);
       props.onSend({ ...choice, skills: calledSkills });
     }
@@ -203,7 +204,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
         <textarea
           ref={fieldRef}
           id={fieldId}
-          rows={props.rows ?? 3}
+          rows={props.rows}
           maxLength={props.maxLength}
           autoFocus={props.autoFocus}
           placeholder={props.placeholder}
@@ -236,8 +237,8 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
           )}
           <div className={styles.actions}>
             {props.actions}
-            <Button type="submit" data-variant="primary" disabled={!props.canSend || value.trim() === ""}>
-              {props.submitLabel ?? "보내기"}
+            <Button type="submit" data-variant="primary" disabled={!canSubmit}>
+              {props.submitLabel}
             </Button>
           </div>
         </div>

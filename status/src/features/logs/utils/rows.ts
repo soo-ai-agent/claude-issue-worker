@@ -37,7 +37,8 @@ export function makeLogRows(files: readonly LogFile[], runs: Map<number, Workflo
     const { role, runId, attempt }: LogFile = rowFiles[0];
     const run: WorkflowRun | null = runs.get(runId) ?? null;
     const headers: LogHeader[] = rowFiles.flatMap((file: LogFile): LogHeader | [] => headerByFile.get(file) ?? []);
-    const headerIssue: number | null = headers.find((header: LogHeader): boolean => header.issue !== null)?.issue ?? null;
+    const headerIssues: (number | null)[] = headers.map((header: LogHeader): number | null => header.issue);
+    const headerIssue: number | null = headerIssues.find((issue: number | null): boolean => issue !== null) ?? null;
     const target: LogRowTarget | null = findRowTarget(headers, run);
     const isPeriodic: boolean = isPeriodicMerged && isPeriodicRole(role);
     const isLatestAttempt: boolean = latestLogs.get(runId)?.attempt === attempt;

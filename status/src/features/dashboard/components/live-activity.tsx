@@ -26,13 +26,13 @@ export function EndedActivity({ comment, label }: { comment: Comment; label: str
 }
 
 interface LiveActivityProps {
-  comment: Comment | null;
+  comment: Comment | undefined;
   run: WorkflowRun;
 }
 
 export function LiveActivity({ comment, run }: LiveActivityProps): JSX.Element {
-  const commentQuery: UseQueryResult<Comment, Error> = useQuery({ ...commentOptions(comment?.id ?? 0), enabled: comment !== null });
-  const latestComment: Comment | null = pickNewerComment(comment, commentQuery.data);
+  const commentQuery: UseQueryResult<Comment, Error> = useQuery({ ...commentOptions(comment?.id ?? 0), enabled: comment !== undefined });
+  const latestComment: Comment | undefined = pickNewerComment(comment, commentQuery.data);
   return (
     <section className={styles.activity} aria-label="실시간 활동">
       <h4 className={styles.title}>
@@ -41,7 +41,7 @@ export function LiveActivity({ comment, run }: LiveActivityProps): JSX.Element {
           실시간
         </span>
         활동
-        {latestComment === null ? (
+        {latestComment === undefined ? (
           <span className={styles.when}>첫 기록을 기다리는 중</span>
         ) : (
           <LastChange comment={latestComment}>
@@ -67,8 +67,8 @@ function LiveLogLink({ run }: { run: WorkflowRun }): JSX.Element {
   );
 }
 
-function pickNewerComment(comment: Comment | null, reloadedComment: Comment | undefined): Comment | null {
-  if (comment === null || reloadedComment === undefined) {
+function pickNewerComment(comment: Comment | undefined, reloadedComment: Comment | undefined): Comment | undefined {
+  if (comment === undefined || reloadedComment === undefined) {
     return comment;
   }
   return reloadedComment.updated_at > comment.updated_at ? reloadedComment : comment;

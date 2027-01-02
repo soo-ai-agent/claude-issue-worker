@@ -75,14 +75,14 @@ interface SpreadSummaryProps {
 
 function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps): JSX.Element {
   const badge: CoverageBadge = COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage];
-  if (isAllUnknown && spread.docs.length === spread.unknown.length) {
-    return (
-      <p className={sectionStyles.summary}>
-        <span>문서 파일이라 영향 범위를 따지지 않아요.</span>
-      </p>
-    );
-  }
   if (isAllUnknown) {
+    if (spread.docs.length === spread.unknown.length) {
+      return (
+        <p className={sectionStyles.summary}>
+          <span>문서 파일이라 영향 범위를 따지지 않아요.</span>
+        </p>
+      );
+    }
     return (
       <p className={sectionStyles.summary}>
         <span>이 파일이 어디에 영향을 주는지 알 수 없어요.</span>

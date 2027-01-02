@@ -37,6 +37,7 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
     saving.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
   }
 
+  const currentGroupsText: string = currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ");
   const applyAction: JSX.Element = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={saving.isPending} onClick={(): void => setIsConfirming(true)} />;
 
   return (
@@ -79,8 +80,8 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
       {isConfirming ? (
         <ConfirmDialog title="추천 그룹으로 바꿀까요?" confirmLabel="추천 그룹으로 바꾸기" isPending={saving.isPending} onConfirm={applyGroups} onClose={closeConfirm}>
           <p>
-            엔진이 싣는 스킬 그룹을 <span className="data">{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서 <span className="data">{groups.join(", ")}</span> 로
-            바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
+            엔진이 싣는 스킬 그룹을 <span className="data">{currentGroupsText}</span> 에서 <span className="data">{groups.join(", ")}</span> 로 바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터
+            적용돼요.
           </p>
         </ConfirmDialog>
       ) : (

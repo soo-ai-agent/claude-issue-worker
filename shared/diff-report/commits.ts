@@ -26,7 +26,7 @@ export interface LineCounts {
 interface Commit {
   sha: string;
   subject: string;
-  task: string;
+  taskText: string;
 }
 
 export interface ChangedCommit extends Commit {
@@ -83,7 +83,8 @@ function listCommits(start: string): Commit[] {
   return entries.filter(Boolean).map((entry: string): Commit => {
     const [sha, subject, body]: string[] = entry.split(FIELD_SEPARATOR);
     const taskLine: RegExpExecArray | null = TASK_LINE.exec(body);
-    return { sha, subject, task: taskLine === null ? "" : taskLine[1] };
+    const taskText: string = taskLine === null ? "" : ` · 할 일 ${taskLine[1]}`;
+    return { sha, subject, taskText };
   });
 }
 

@@ -113,12 +113,11 @@ function makeGroupHead(group: CommitGroup): string {
 
 function makeCommitHead(commit: ChangedCommit, maxCommitLines: number): string {
   const shortSha: string = commit.sha.slice(0, 7);
-  const task: string = commit.task === "" ? "" : ` · 할 일 ${commit.task}`;
   const counts: string = `파일 ${commit.files.length}개 · ${formatLineCounts(commit.files)}`;
   const lines: string[] = [
     `#### ${commit.order}. ${escapeText(commit.subject)}`,
     "",
-    `\`${shortSha}\`${task} · ${counts}`,
+    `\`${shortSha}\`${commit.taskText} · ${counts}`,
     "",
   ];
   if (commit.isBig) {

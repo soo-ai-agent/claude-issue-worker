@@ -60,10 +60,10 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
   if (sourceQuery.isPending) {
     return <QueryLoading />;
   }
-  if (sourceQuery.isLoadingError && isNotFound(sourceQuery.error)) {
-    return <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />;
-  }
   if (sourceQuery.isLoadingError) {
+    if (isNotFound(sourceQuery.error)) {
+      return <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />;
+    }
     return <QueryErrorNotice error={sourceQuery.error} />;
   }
   const source: string = sourceQuery.data.text;

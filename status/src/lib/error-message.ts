@@ -46,10 +46,10 @@ export function getErrorMessage(error: Error): string {
   if (isRateLimit(error)) {
     return getRateLimitMessage(error.resetAt);
   }
-  if (isNotFound(error)) {
+  if (error.status === 404) {
     return "찾지 못했어요 (404). 지워졌거나 토큰이 이 저장소를 볼 수 없어요.";
   }
-  if (isNoAccess(error)) {
+  if (error.status === 403) {
     return `토큰에 이 일을 할 권한이 없어요 (${error.status}). 토큰 화면의 「토큰에 담는 권한」을 확인해 주세요.`;
   }
   if (REFUSAL_STATUSES.includes(error.status)) {

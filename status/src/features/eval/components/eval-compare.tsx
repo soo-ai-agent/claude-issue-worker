@@ -69,7 +69,7 @@ export function EvalCompare({ skill, candidate, comparison, sources, history }: 
         level={2}
       />
 
-      {tab === "summary" ? <CompareSummaryTab candidate={summary} baseline={baseline} hasBaseline={comparison.kind === ComparisonKind.COMPARED} columns={columns} history={history} /> : <></>}
+      {tab === "summary" ? <CompareSummaryTab candidate={summary} baseline={baseline} hasBaseline={baseline !== NO_SCORES} columns={columns} history={history} /> : <></>}
       {tab === "cases" ? <CompareCasesTab candidate={summary} baseline={baseline} columns={columns} diffs={diffs} onOpen={setOpenedCaseName} /> : <></>}
       {tab === "trend" ? <CompareTrendTab skill={skill} candidate={summary} sources={sources} history={history} /> : <></>}
 

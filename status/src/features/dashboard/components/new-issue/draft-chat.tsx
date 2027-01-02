@@ -68,14 +68,14 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
     },
   });
   const runs: WorkflowRun[] = runsQuery.data ?? [];
+  const hasUnfinishedRun: boolean = findUnfinishedDraftRun(runs, threadId) !== null;
   const threadQuery: UseQueryResult<Thread | null, Error> = useQuery({
     queryKey: workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId),
     queryFn: (): Promise<Thread | null> => getThreadById(ISSUE_DRAFT_WORKSPACE, threadId),
-    enabled: isThreadInUrl || isWaiting || sending.isSuccess,
+    enabled: isStarted || isWaiting,
     refetchInterval: (query: Query<Thread | null, Error, Thread | null, readonly ["workspace-thread", string, string]>): number => {
       const isAnswering: boolean = isAnsweringDraft(query.state.data?.turns ?? [], runs, Date.now());
-      const hasRun: boolean = findUnfinishedDraftRun(runs, threadId) !== null;
-      return isWaiting || hasRun || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
+      return isWaiting || hasUnfinishedRun || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
     },
   });
   const turns: Turn[] = threadQuery.data?.turns ?? [];
@@ -113,7 +113,6 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
     }
   }, [draftKey, isDraftKeyUnknown, hasOwnText, ownMessage, title, body, draftRunId]);
 
-  const hasUnfinishedRun: boolean = findUnfinishedDraftRun(runs, threadId) !== null;
   const isBusy: boolean = isWaiting || hasUnfinishedRun || isAnsweringDraft(turns, runs, now);
   const isThreadUnknown: boolean = isThreadInUrl && threadQuery.data === undefined;
   let progressText: string = "";

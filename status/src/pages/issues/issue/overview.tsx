@@ -52,11 +52,14 @@ function NowSection({ detail, comments, hasPersonTodo }: NowSectionProps): JSX.E
     return (
       <>
         <h3 className="sr-only">지금 하는 일</h3>
-        <LiveActivity comment={findRunActivity(comments, unfinishedRun.run) ?? null} run={unfinishedRun.run} />
+        <LiveActivity comment={findRunActivity(comments, unfinishedRun.run)} run={unfinishedRun.run} />
       </>
     );
   }
-  const openStop: Comment | undefined = hasPersonTodo ? undefined : findOpenStop(comments);
+  if (hasPersonTodo) {
+    return <></>;
+  }
+  const openStop: Comment | undefined = findOpenStop(comments);
   if (openStop === undefined) {
     return <></>;
   }

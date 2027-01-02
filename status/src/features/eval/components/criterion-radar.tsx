@@ -19,7 +19,7 @@ const LINE_HEIGHT: number = 16;
 
 export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBaseline: boolean }): JSX.Element {
   if (rows.length < MIN_CRITERIA) {
-    return <RateBars rows={rows} unit={MetricUnit.SCORE} />;
+    return <RateBars rows={rows} unit={MetricUnit.SCORE} isCodeName={false} />;
   }
   const candidateScores: number[] = rows.map((row: RateRow): number => row.candidate ?? 0);
   const baselineScores: number[] = rows.map((row: RateRow): number => row.baseline ?? 0);
@@ -47,7 +47,7 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
         <polygon className={styles.candidateShape} points={makeRadarPolygon(candidateScores, CENTER, RADIUS)} />
         {rows.map(
           (row: RateRow, index: number): JSX.Element => (
-            <CriterionScore key={row.key} row={row} index={index} count={rows.length} hasBaseline={hasBaseline} />
+            <CriterionScore key={row.key} row={row} candidateScore={candidateScores[index]} index={index} count={rows.length} hasBaseline={hasBaseline} />
           ),
         )}
       </svg>
@@ -71,18 +71,19 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
 
 interface CriterionScoreProps {
   row: RateRow;
+  candidateScore: number;
   index: number;
   count: number;
   hasBaseline: boolean;
 }
 
-function CriterionScore({ row, index, count, hasBaseline }: CriterionScoreProps): JSX.Element {
+function CriterionScore({ row, candidateScore, index, count, hasBaseline }: CriterionScoreProps): JSX.Element {
   const candidateText: string = makeValueText(row.candidate, MetricUnit.SCORE);
   const baselineText: string = makeValueText(row.baseline, MetricUnit.SCORE);
   const title: string = `${row.label} · 후보 ${candidateText} · 기준 ${baselineText}`;
   const droppedPoints: number = getDroppedPoints(row);
 
-  const dot: Point = getRadarPoint(index, count, row.candidate ?? 0, CENTER, RADIUS);
+  const dot: Point = getRadarPoint(index, count, candidateScore, CENTER, RADIUS);
   const label: Point = getLabelPoint(index, count);
   const isBaselineBelow: boolean = hasBaseline && isSideLabel(label);
 

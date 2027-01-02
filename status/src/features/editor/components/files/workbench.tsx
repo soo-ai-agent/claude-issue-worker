@@ -103,7 +103,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   return (
     <>
       {detail !== null ? <SentRequests comments={detail.comments} /> : <></>}
-      <WorkbenchIntro issueNumber={detail?.issue.number ?? null} codeRef={codeRef} isChangesCut={changes.length === CHANGED_FILES_MAX} />
+      <WorkbenchIntro detail={detail} codeRef={codeRef} isChangesCut={changes.length === CHANGED_FILES_MAX} />
       {treeQuery.data.truncated ? (
         <p className={styles.saveFailed} role="status">
           저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.

@@ -64,6 +64,8 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps): JSX.
     dragPointRef.current = null;
   }
 
+  const hint: string = hasMouse ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요";
+
   return (
     <div className={styles.wrap}>
       <svg ref={listenToWheel} className={styles.graph} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="group" aria-label={label}>
@@ -72,11 +74,7 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps): JSX.
       </svg>
       <div className={styles.footer}>
         {legend}
-        {position === START_POSITION ? (
-          <span className={styles.hint}>{hasMouse ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>
-        ) : (
-          <Button onClick={(): void => setPosition(START_POSITION)}>처음 크기로</Button>
-        )}
+        {position === START_POSITION ? <span className={styles.hint}>{hint}</span> : <Button onClick={(): void => setPosition(START_POSITION)}>처음 크기로</Button>}
       </div>
     </div>
   );

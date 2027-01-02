@@ -37,12 +37,14 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
     void navigate(getSkillPath(skill.group, skill.name));
   }
 
+  const tableHint: string = isTermsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요.";
+
   return (
     <div className={styles.wrap}>
       {nodeCount > MAX_NODES ? (
         <p className={styles.tooLarge}>
           점이 <span className="data">{nodeCount}개</span>로 많아 그래프를 그리지 않아요.
-          {isTermsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
+          {tableHint}
         </p>
       ) : (
         <OntologyPicture drawing={drawing} summary={summary} onOpenSkill={openSkill} />

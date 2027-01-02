@@ -94,7 +94,9 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
       {!isOff ? (
         <SkillsRepositoryCheck
           repo={repo}
+          state={repository}
           gitRef={gitRef}
+          readRef={readRef}
           savedRef={repo === saved.repo ? saved.ref : ""}
           onRefChange={(ref: string): void => setEdited({ ...edited, ref })}
           groups={groups}

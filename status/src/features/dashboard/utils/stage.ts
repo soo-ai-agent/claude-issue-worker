@@ -44,12 +44,15 @@ export const STAGE_DESCRIPTION: Record<Stage, string> = {
 };
 
 // 엔진의 차례(docs/flow.md 「한눈에 보기」)와 같아야 한다
-export const NEXT_TEXT: Partial<Record<Stage, string>> = {
+export const NEXT_TEXT: Record<Stage, string> = {
   [Stage.QUEUE]: "차례가 오면 일꾼이 코드를 고치기 시작해요. 한 번에 한 이슈만 맡아요.",
   [Stage.WORK]: "일꾼이 고친 코드를 올리면 테스트(테스터가 없으면 리뷰)로 넘어가요.",
   [Stage.TEST]: "통과하면 리뷰로 넘어가고, 실패하면 일꾼이 다시 고쳐요.",
   [Stage.REVIEW]: "통과하면 자동 검사로 넘어가고, 고칠 점이 있으면 일꾼이 다시 고쳐요.",
   [Stage.CI]: "자동 검사를 통과하면 병합만 남고, 실패하면 일꾼이 다시 고쳐요.",
+  [Stage.MERGE]: "",
+  [Stage.CLOSED]: "",
+  [Stage.PERSON]: "",
 };
 
 export const FLOW_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED];

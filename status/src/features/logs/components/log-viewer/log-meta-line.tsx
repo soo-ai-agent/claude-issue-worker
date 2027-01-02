@@ -35,7 +35,7 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   if (issueNumber !== null) {
     const issues: Issue[] = boardQuery.data?.issues ?? [];
     const title: string = issues.find((issue: Issue): boolean => issue.number === issueNumber)?.title ?? "";
-    parts.push({ key: "issue", node: <IssueLink number={issueNumber} title={title} to={`/issues/${issueNumber}/overview`} /> });
+    parts.push({ key: "issue", node: <IssueLink number={issueNumber} title={title} to={`/issues/${issueNumber}/overview`} isOneLine={false} /> });
     parts.push({
       key: "issueLogs",
       node: <Link to={`/logs?target=issue%23${issueNumber}`}>이 이슈의 다른 로그</Link>,
