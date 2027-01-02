@@ -41,7 +41,7 @@ class NotifyFailureTest(RoleCase):
             steps = yaml.safe_load((ENGINE / f".github/workflows/{workflow}.yml").read_text())["jobs"][workflow]["steps"]
             notice = next(step for step in steps if step.get("name") == "실패 알림")
             self.assertEqual(notice["if"], "failure() || cancelled()", workflow)
-            self.assertTrue(notice["run"].startswith(f"/tmp/engine/shared/notify-failure {workflow} "), workflow)
+            self.assertEqual(notice["run"], f"/tmp/engine/shared/notify-failure {workflow}")
 
 
 if __name__ == "__main__":

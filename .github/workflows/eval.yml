@@ -44,29 +44,16 @@ jobs:
       CLAUDE_SETTINGS: ${{ inputs.settings }}
     steps:
       - uses: actions/checkout@v4
-      - name: 준비
+      - name: 엔진 받기
+        run: git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+      - name: 도구 설치
+        run: /tmp/engine/shared/install-tools yaml claude
+      - name: 커밋에 쓸 이름 정하기
         run: |
-          python3 -c 'import yaml' || pip install pyyaml
-          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
-          npm install -g @anthropic-ai/claude-code
           git config user.name "Claude"
           git config user.email "claude@anthropic.com"
       - name: Eval
-        run: |
-          set -o pipefail
-          date -u +%FT%TZ > /tmp/role-started
-          {
-            failed=0
-            skills=$(/tmp/engine/eval/eval --list) || exit 1
-            if [ -z "$skills" ]; then
-              echo "::notice::평가 사례가 없어요(.claude/evals/<스킬> 이나 공유 스킬 저장소의 evals/<스킬>). 채점할 스킬이 없어 끝내요."
-              exit 0
-            fi
-            while read -r skill; do
-              CLAUDE_EVAL_SKILL="$skill" EVAL_OUT="/tmp/skill-eval/$skill" /tmp/engine/eval/eval < /dev/null || failed=1
-            done <<< "$skills"
-            exit "$failed"
-          } 2>&1 | tee -a /tmp/role.log
+        run: /tmp/engine/shared/run-role eval/eval-all
       - name: 결과 보관
         if: always()
         uses: actions/upload-artifact@v4
@@ -78,11 +65,12 @@ jobs:
       # 지켜보기(watch)가 이 결과를 CI 로 보고 이어서 일하게 해요. 템플릿에 actions: write 가 없으면 다음 예약 때 봐요
       - name: 착수 다시 띄우기
         if: always()
-        run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY" || echo "착수를 띄우지 못했어요"
+        continue-on-error: true
+        run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY"
       - name: 로그 남기기
         if: always()
         timeout-minutes: 2
         continue-on-error: true
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
-        run: /tmp/engine/shared/save-run-log eval || echo "로그를 남기지 못했어요"
+        run: /tmp/engine/shared/save-run-log eval

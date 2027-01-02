@@ -17,12 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 엔진 받기
+        run: git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
       - name: 대시보드 빌드
+        working-directory: /tmp/engine/status
         env:
           VITE_GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
-          cd /tmp/engine/status
           npm ci
           npm run build
       - uses: actions/upload-pages-artifact@v3

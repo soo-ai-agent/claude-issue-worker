@@ -142,7 +142,7 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
      목록은 끝 페이지까지 다 본다.
 - 실패 알림(공통): `shared/notify-failure <work|test|review>`가 로그 주소와 실패한 단계를 코멘트로 남긴다.  
   역할이 이미 알렸으면 건너뛴다.
-- 한도(공통): `claude-limit.js`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다.
+- 한도(공통): `claude-limit.ts`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다.
 - eval: `claude plugin eval`을 돌린다.
 - workspace: `claude -p`를 돌리고 `claude-workspace` 브랜치에 기록한다.
 
@@ -246,8 +246,8 @@ sequenceDiagram
 
     A->>Git: 작업 저장소를 내려받는다 (actions/checkout)
     A->>Git: 엔진 저장소를 /tmp/engine 에 내려받는다 (git clone)
-    A->>A: Claude CLI 를 설치한다 (npm install -g)
-    A->>P: /tmp/engine/<역할>/<역할> 을 실행한다
+    A->>A: 역할이 쓰는 도구를 설치한다 (shared/install-tools)
+    A->>P: 역할 프로그램을 실행하고 출력을 파일에도 남긴다 (shared/run-role)
     P->>P: shared/lib.sh(함께 쓰는 함수 모두)와 shared/next-role.sh 를 읽는다
     P->>P: 작업 저장소의 .github/claude.yml 설정을 읽는다
 ```
@@ -548,7 +548,7 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다.
 - 브랜치가 없으면 첫 로그를 남길 때 작업 코드와 섞이지 않는 빈 브랜치로 만든다.
 - 5MB 를 넘는 로그는 뒤의 5MB 만 남기고 잘린 첫 줄은 버린다.  
   잘랐다는 메모는 `.log` 헤더 바로 뒤에만 적는다.
-- 올리기 전에 토큰, API 키, 비밀번호 같은 비밀 값을 `***` 로 가리며(`shared/scrub-secrets.js`), 대상은 아래와 같다.
+- 올리기 전에 토큰, API 키, 비밀번호 같은 비밀 값을 `***` 로 가리며(`shared/scrub-secrets.ts`), 대상은 아래와 같다.
   - 이름에 TOKEN, KEY, SECRET, PASSWORD, PAT, CREDENTIAL 이 든 환경변수의 값(JSON 안에 이스케이프된 모양 포함)
   - `CLAUDE_MCP_ENV` 의 값
   - GitHub 토큰과 Anthropic 키 모양

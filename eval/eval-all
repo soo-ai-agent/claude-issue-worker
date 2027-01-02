@@ -1,0 +1,23 @@
+#!/bin/bash
+EVAL_DIR=$(dirname "$0")
+
+main() {
+  local skills skill has_failed=0
+  skills=$("$EVAL_DIR/eval" --list) || exit 1
+  if [ -z "$skills" ]; then
+    echo "::notice::평가 사례가 없어요(.claude/evals/<스킬> 이나 공유 스킬 저장소의 evals/<스킬>). 채점할 스킬이 없어 끝내요."
+    exit 0
+  fi
+  while read -r skill; do
+    eval_skill "$skill" || has_failed=1
+  done <<< "$skills"
+  exit "$has_failed"
+}
+
+# claude 가 stdin 을 읽으면 남은 스킬 이름을 가져가 버린다
+eval_skill() {
+  local skill="$1"
+  CLAUDE_EVAL_SKILL="$skill" EVAL_OUT="/tmp/skill-eval/$skill" "$EVAL_DIR/eval" < /dev/null
+}
+
+main

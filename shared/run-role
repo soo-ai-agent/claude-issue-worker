@@ -1,0 +1,8 @@
+#!/bin/bash
+# save-run-log 가 시작 시각과 출력을 이 두 파일에서 읽는다
+set -o pipefail
+ENGINE_DIR=$(dirname "$0")/..
+ROLE_PROGRAM="$1"
+
+date -u +%FT%TZ > /tmp/role-started
+"$ENGINE_DIR/$ROLE_PROGRAM" 2>&1 | tee -a /tmp/role.log

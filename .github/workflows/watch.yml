@@ -19,19 +19,16 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       CLAUDE_SETTINGS: ${{ inputs.settings }}
     steps:
-      - name: 준비
-        run: |
-          python3 -c 'import yaml' || pip install pyyaml
-          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+      - name: 엔진 받기
+        run: git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+      - name: 도구 설치
+        run: /tmp/engine/shared/install-tools yaml
       - name: 지켜보기
-        run: |
-          set -o pipefail
-          date -u +%FT%TZ > /tmp/role-started
-          /tmp/engine/watch/watch 2>&1 | tee -a /tmp/role.log
+        run: /tmp/engine/shared/run-role watch/watch
       - name: 로그 남기기
         if: always()
         timeout-minutes: 2
         continue-on-error: true
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
-        run: /tmp/engine/shared/save-run-log watch || echo "로그를 남기지 못했어요"
+        run: /tmp/engine/shared/save-run-log watch
