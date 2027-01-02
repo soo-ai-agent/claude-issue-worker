@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" role="img" aria-labelledby="title">
+  <title id="title">모듈마다 하는 일: 착수, 일꾼, 테스터, 리뷰어, 지켜보기가 차례로 돌고 정리, 새 이슈 대화, Eval, 공용 코드가 옆에서 돕는다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; fill: #1f2937; text-anchor: middle; }
+    .icon { font-size: 36px; }
+    .name { font-size: 22px; font-weight: 700; }
+    .folder, .label { font-size: 13px; fill: #6b7280; }
+    .work { font-size: 16px; }
+    .result { font-size: 15px; font-weight: 600; }
+    .section { font-size: 17px; font-weight: 700; text-anchor: start; }
+    .person { font-size: 16px; font-weight: 700; fill: #ffffff; }
+    .number { font-size: 15px; font-weight: 700; fill: #ffffff; }
+    .back { font-size: 15px; font-weight: 600; fill: #b91c1c; }
+    .card { fill: #ffffff; stroke: #d1d5db; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #4b5563; stroke-width: 2.5; marker-end: url(#head); }
+    .arrow-back { fill: none; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker>
+    <marker id="head-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+  </defs>
+  <rect width="1000" height="690" rx="16" fill="#f3f4f6"/>
+  <rect x="20" y="24" width="172" height="42" rx="21" fill="#1f2937"/>
+  <text class="person" x="106" y="51">사람이 일을 맡긴다</text>
+  <rect x="808" y="24" width="172" height="42" rx="21" fill="#1f2937"/>
+  <text class="person" x="894" y="51">사람이 병합한다</text>
+  <path class="arrow" d="M106 68V108"/>
+  <path class="arrow" d="M894 110V72"/>
+
+  <!-- 착수 -->
+  <rect class="card" x="20" y="112" width="172" height="248" rx="12"/>
+  <rect x="20" y="112" width="172" height="8" rx="4" fill="#2563eb"/>
+  <circle cx="44" cy="144" r="13" fill="#2563eb"/>
+  <text class="number" x="44" y="149">1</text>
+  <text class="icon" x="106" y="170">📋</text>
+  <text class="name" x="106" y="204">착수</text>
+  <text class="folder" x="106" y="224">dispatch/</text>
+  <text class="work" x="106" y="254">새 이슈를 확인하고</text>
+  <text class="work" x="106" y="276">일꾼에게 맡긴다</text>
+  <path d="M36 296H176" stroke="#e5e7eb"/>
+  <text class="label" x="106" y="318">남기는 것</text>
+  <text class="result" x="106" y="341">착수 코멘트</text>
+  <path class="arrow" d="M195 236H214"/>
+
+  <!-- 일꾼 -->
+  <rect class="card" x="217" y="112" width="172" height="248" rx="12"/>
+  <rect x="217" y="112" width="172" height="8" rx="4" fill="#7c3aed"/>
+  <circle cx="241" cy="144" r="13" fill="#7c3aed"/>
+  <text class="number" x="241" y="149">2</text>
+  <text class="icon" x="303" y="170">🔧</text>
+  <text class="name" x="303" y="204">일꾼</text>
+  <text class="folder" x="303" y="224">work/</text>
+  <text class="work" x="303" y="254">코드를 고치고</text>
+  <text class="work" x="303" y="276">PR 을 올린다</text>
+  <path d="M233 296H373" stroke="#e5e7eb"/>
+  <text class="label" x="303" y="318">남기는 것</text>
+  <text class="result" x="303" y="341">커밋과 PR</text>
+  <path class="arrow" d="M392 236H411"/>
+
+  <!-- 테스터 -->
+  <rect class="card" x="414" y="112" width="172" height="248" rx="12"/>
+  <rect x="414" y="112" width="172" height="8" rx="4" fill="#059669"/>
+  <circle cx="438" cy="144" r="13" fill="#059669"/>
+  <text class="number" x="438" y="149">3</text>
+  <text class="icon" x="500" y="170">🧪</text>
+  <text class="name" x="500" y="204">테스터</text>
+  <text class="folder" x="500" y="224">test/</text>
+  <text class="work" x="500" y="254">테스트를 쓰고</text>
+  <text class="work" x="500" y="276">직접 돌려 본다</text>
+  <path d="M430 296H570" stroke="#e5e7eb"/>
+  <text class="label" x="500" y="318">남기는 것</text>
+  <text class="result" x="500" y="341">테스트와 결과</text>
+  <path class="arrow" d="M589 236H608"/>
+
+  <!-- 리뷰어 -->
+  <rect class="card" x="611" y="112" width="172" height="248" rx="12"/>
+  <rect x="611" y="112" width="172" height="8" rx="4" fill="#d97706"/>
+  <circle cx="635" cy="144" r="13" fill="#d97706"/>
+  <text class="number" x="635" y="149">4</text>
+  <text class="icon" x="697" y="170">🔍</text>
+  <text class="name" x="697" y="204">리뷰어</text>
+  <text class="folder" x="697" y="224">review/</text>
+  <text class="work" x="697" y="254">코드를 읽고</text>
+  <text class="work" x="697" y="276">통과인지 정한다</text>
+  <path d="M627 296H767" stroke="#e5e7eb"/>
+  <text class="label" x="697" y="318">남기는 것</text>
+  <text class="result" x="697" y="341">리뷰 의견</text>
+  <path class="arrow" d="M786 236H805"/>
+
+  <!-- 지켜보기 -->
+  <rect class="card" x="808" y="112" width="172" height="248" rx="12"/>
+  <rect x="808" y="112" width="172" height="8" rx="4" fill="#dc2626"/>
+  <circle cx="832" cy="144" r="13" fill="#dc2626"/>
+  <text class="number" x="832" y="149">5</text>
+  <text class="icon" x="894" y="170">🚦</text>
+  <text class="name" x="894" y="204">지켜보기</text>
+  <text class="folder" x="894" y="224">watch/</text>
+  <text class="work" x="894" y="254">자동 검사를 보고</text>
+  <text class="work" x="894" y="276">병합해도 되나 본다</text>
+  <path d="M824 296H964" stroke="#e5e7eb"/>
+  <text class="label" x="894" y="318">남기는 것</text>
+  <text class="result" x="894" y="341">병합 관문 결과</text>
+
+  <!-- 문제가 있으면 일꾼에게 -->
+  <path class="arrow-back" d="M894 360V394H303V365" marker-end="url(#head-back)"/>
+  <path class="arrow-back" d="M500 360V394M697 360V394"/>
+  <text class="back" x="598.5" y="418">문제가 있으면 일꾼이 다시 고친다</text>
+
+  <text class="section" x="20" y="466">옆에서 돕는 모듈</text>
+
+  <!-- 정리 -->
+  <rect class="card" x="20" y="484" width="225" height="182" rx="12"/>
+  <text class="icon" x="132.5" y="530">🧹</text>
+  <text class="name" x="132.5" y="562">정리</text>
+  <text class="folder" x="132.5" y="581">cleanup/</text>
+  <text class="work" x="132.5" y="607">끝난 이슈와 PR 을 닫는다</text>
+  <path d="M36 621H229" stroke="#e5e7eb"/>
+  <text class="result" x="132.5" y="647">병합되거나 이슈를 닫은 뒤</text>
+
+  <!-- 새 이슈 대화 -->
+  <rect class="card" x="265" y="484" width="225" height="182" rx="12"/>
+  <text class="icon" x="377.5" y="530">💬</text>
+  <text class="name" x="377.5" y="562">새 이슈 대화</text>
+  <text class="folder" x="377.5" y="581">workspace/</text>
+  <text class="work" x="377.5" y="607">이슈 초안을 함께 쓴다</text>
+  <path d="M281 621H474" stroke="#e5e7eb"/>
+  <text class="result" x="377.5" y="647">대시보드에서 말을 걸 때</text>
+
+  <!-- Eval -->
+  <rect class="card" x="510" y="484" width="225" height="182" rx="12"/>
+  <text class="icon" x="622.5" y="530">💯</text>
+  <text class="name" x="622.5" y="562">Eval</text>
+  <text class="folder" x="622.5" y="581">eval/</text>
+  <text class="work" x="622.5" y="607">스킬이 지켜지는지 채점한다</text>
+  <path d="M526 621H719" stroke="#e5e7eb"/>
+  <text class="result" x="622.5" y="647">스킬이 바뀔 때</text>
+
+  <!-- 공용 코드 -->
+  <rect class="card" x="755" y="484" width="225" height="182" rx="12"/>
+  <text class="icon" x="867.5" y="530">🧰</text>
+  <text class="name" x="867.5" y="562">공용 코드</text>
+  <text class="folder" x="867.5" y="581">shared/</text>
+  <text class="work" x="867.5" y="607">위 모듈이 함께 쓰는 코드</text>
+  <path d="M771 621H964" stroke="#e5e7eb"/>
+  <text class="result" x="867.5" y="647">혼자서는 돌지 않는다</text>
+</svg>

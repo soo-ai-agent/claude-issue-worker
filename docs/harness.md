@@ -1,7 +1,7 @@
 # 하네스
 
 Claude 가 작업 저장소에서 안전하고 싸게 일하도록 둘러싸는 장치(하네스)를 이 엔진에서 어떻게 쓰는지 정리한 문서다.  
-기법 여섯 개가 각각 어느 파일과 설정에 대응하는지, 언제 무엇을 고르는지를 다룬다.
+기법 일곱 개가 각각 어느 파일과 설정에 대응하는지, 언제 무엇을 고르는지를 다룬다.
 
 ## 한눈에 보기
 
@@ -44,15 +44,17 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 - 체크포인트가 든 `.git` 을 지우는 `rm -r`
 - `git push --force`, `git push -f`, `git push origin +main` (`--force-with-lease` 는 막지 않는다)
 - `git -C <폴더> reset --hard` 처럼 전역 옵션이 낀 경우도 똑같이 막는다
-- `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`
+- `git reset --hard`, `git clean -f`/`--force`
+- `git checkout -- .`, `git checkout .`, `git checkout -f`, `git switch -f`
 - `git restore .` (`--worktree` 없이 `--staged` 만 쓰면 막지 않는다)
 - `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`, `git branch -d --force`
-- 체크포인트를 지울 수 있는 `git update-ref -d`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
+- 체크포인트를 지울 수 있는 `git update-ref -d`/`--stdin`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
 - `DROP TABLE`, `DROP DATABASE`, `chmod -R 777`
 
 `rm -rf node_modules` 처럼 폴더 하나를 지우는 명령은 막지 않는다.  
 엔진이 쓰는 `git add`, `git commit`, `git status`, `git diff`, `git log`, `npm test` 도 막지 않는다.  
-`git commit` 의 메시지는 보지 않는다.  
+`git commit` 의 한 줄 메시지는 보지 않는다.  
+다만 `$( )` 나 백틱이 든 메시지, 메시지 안의 `;`, `|`, `&` 뒤, 둘째 줄부터는 다른 명령처럼 본다.  
 다른 명령은 글 안의 낱말로 판단하므로, `grep "DROP TABLE"` 처럼 그 낱말을 찾기만 하는 명령도 막힐 수 있다.
 
 `guard-edit.sh` 는 아래 파일의 편집을 막는다.  
@@ -154,22 +156,27 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
   `partial` 은 풀지 못한 import 나 추적하지 못한 파일이 있어 빠진 파일이 있을 수 있다는 뜻이다.
 - 테스트가 아닌 파일은 200개씩, 테스트는 가까운 것부터 200개까지만 싣는다.  
   넘으면 `truncated` 다.
-- 지워진 파일, 전역 선언이 든 파일(`.d.ts`, `declare global`, import/export 없는 `.ts`)이 바뀌면 `partial` 이다.
-- 테스트 표시는 아래처럼 파일 이름으로 고르고, `fixtures`, `helpers`, `mocks`, `utils`, `support` 폴더는 뺀다.
+- 지워진 파일, 전역 선언이 든 파일(`.d.ts`, `declare global`, import/export 없는 `.ts`)이 바뀌면 `partial` 이다.  
+  `tsconfig*.json`, `jsconfig.json`, `package.json` 이나 JS/TS 가 아닌데 import 되는 파일(CSS 등)이 바뀌어도 같다.  
+  저장소에 `.vue`, `.svelte`, `.astro`, `.mdx` 파일이 있으면 늘 `partial` 이다.
+- 테스트 표시는 아래처럼 파일 이름과 폴더로 고른다.  
+  폴더로 고를 때는 `fixtures`, `helpers`, `mocks`, `utils`, `support` 아래를 뺀다.
   - `.test.`, `.spec.`, `.cy.`, `.e2e.`, `_test.` 가 든 이름
   - `__tests__/` 아래
   - 경로에 `src/` 가 없는 `test/`, `tests/`, `spec/` 아래
 - 문자열 경로, 설정 파일, 다른 언어로 이어진 연결은 보지 못한다.
-- JS/TS 저장소가 아니거나 계산이 60초를 넘기거나 실패하면 절과 지시가 빠지고 작업은 그대로 간다.
+- JS/TS 저장소가 아니거나 계산이 60초를 넘기거나 실패하면 절과 지시가 빠지고 작업은 그대로 간다.  
+  문서만 고친 PR 처럼 추적할 파일이 없어도 절이 빠진다.
 - 테스터는 같은 계산 결과를 브랜치 `claude-tests` 의 `tests/pr-번호/impact.json` 으로 올린다.  
   대시보드 PR 탭의 「영향 범위」가 읽는다.  
   사람이 push 한 변경이라 테스트 명령만 돌릴 때도 계산해 올린다.  
-  숫자(`total`, `tests`, `hops`)는 전체 기준이고 `files` 만 잘린다.  
+  숫자(`total`, `tests`, `hops`, `unresolvedCount`)는 전체 기준이고, 목록인 `files` 와 `unresolved` 만 잘린다.  
+  Claude 가 돌기 전에 엔진의 변수로 옮겨 둔 내용을 올리므로 테스터 Claude 가 바꿀 수 없다.  
   `sha` 는 올릴 때의 머리 커밋이다.
 - 테스터는 저장소 전체의 「누가 누구를 import 하나」 표도 `tests/pr-번호/graph.json` 으로 올린다 (`IMPACT_GRAPH_FILE` 을 준 `shared/impact.ts`).  
   대시보드 「파일」 메뉴가 이 표로 고른 파일의 영향 범위를 그래프로 그린다.  
   파일은 번호로 가리키고(`importers[i]` 는 `files[i]` 를 import 하는 파일), 파일 20000개나 간선 200000개를 넘으면 표 없이 `tooLarge` 만 싣는다.  
   계산하지 않았으면 파일이 없다.  
-  Claude 가 돌기 전에 엔진의 변수로 옮겨 둔 내용을 올리므로 테스터 Claude 가 바꿀 수 없다.
+  테스터가 쓴 테스트도 표에 들도록 Claude 가 끝난 뒤 올릴 때 계산한다.
 - JSON 은 환경변수 `IMPACT_JSON_FILE` 로 받은 파일에만 쓴다.  
   인자로는 받지 않는다: 일꾼 Claude 가 승인 없이 줄 수 있는 것은 인자뿐이라, 인자로 받으면 저장소 안팎의 파일을 덮을 수 있다.

@@ -61,32 +61,32 @@ done
 
 Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의 기본 브랜치 이름으로 바꾼다.
 
-| 파일                                        | 모듈        | 하는 일                                                                     |
-|---------------------------------------------|-------------|-----------------------------------------------------------------------------|
-| `.github/workflows/claude-dispatch.yml`     | `dispatch`  | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다(필수)                      |
-| `.github/workflows/claude-work.yml`         | `work`      | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다(필수)                          |
-| `.github/workflows/claude-test.yml`         | `test`      | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다(선택)                              |
-| `.github/workflows/claude-review.yml`       | `review`    | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다(필수)      |
-| `.github/workflows/claude-workspace.yml`    | `workspace` | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다(선택)                   |
-| `.github/workflows/claude-eval.yml`         | `eval`      | 스킬이나 평가 사례를 고치면 스킬을 채점한다(선택, 「Eval」 메뉴가 읽는다)   |
-| `.github/ISSUE_TEMPLATE/claude-task.yml`    | `dispatch`  | GitHub 에서 새 이슈를 만들 때 쓰는 양식(선택, `claude` 라벨이 붙는다)       |
-| `.github/claude.yml`                        | `shared`    | 역할, 스킬, 리뷰 기준 설정(전부 선택이다)                                   |
-| `.claude/skills/claude-issue/SKILL.md`      | `dispatch`  | 요구사항을 GitHub 이슈로 올리는 로컬 스킬(선택)                             |
-| `.claude/skills/minimal-tests/SKILL.md`     | `test`      | 테스터가 테스트를 쓰는 기준(`claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다) |
-| `.claude/skills/code-reviewer/SKILL.md`     | `review`    | 리뷰어가 PR 을 읽는 기준(`claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다)  |
-| `.claude/skills/agentic-coding/SKILL.md`    | `work`      | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식(선택)                           |
-| `.claude/skills/commit-convention/SKILL.md` | `work`      | 커밋 메시지 형식과 커밋 단위(선택)                                          |
-| `.claude/skills/commit-splitting/`          | `work`      | 섞인 변경을 역할별 커밋으로 나누는 절차(선택)                               |
-| `.claude/skills/markdown-style/SKILL.md`    | `shared`    | Markdown 파일의 줄 길이, 표, 목록 형식(선택)                                |
-| `.claude/evals/code-reviewer/`              | `eval`      | `code-reviewer` 스킬을 채점할 평가 사례(선택, Eval 을 쓸 때만 쓰인다)       |
-| `.claude/settings.json`, `.claude/hooks/`   | `shared`    | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅(선택)   |
-| `CLAUDE.md`                                 | `shared`    | 프로젝트 기억(선택, `<채우기>` 를 저장소에 맞게 고친다)                     |
-| `brain/`                                    | `work`      | 설계 결정과 개발일지 노트(선택, 대시보드의 「브레인」 메뉴가 보여 준다)     |
+| 파일                                        | 모듈        | 하는 일                                                                       |
+|---------------------------------------------|-------------|-------------------------------------------------------------------------------|
+| `.github/workflows/claude-dispatch.yml`     | `dispatch`  | 이슈가 바뀌거나 역할이 끝날 때 착수하고, 정리하고, PR 의 CI 를 지켜본다(필수) |
+| `.github/workflows/claude-work.yml`         | `work`      | 착수, 테스터, 리뷰어, 지켜보기가 띄울 때 코드를 고친다(필수)                  |
+| `.github/workflows/claude-test.yml`         | `test`      | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다(선택)                                |
+| `.github/workflows/claude-review.yml`       | `review`    | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다(필수)        |
+| `.github/workflows/claude-workspace.yml`    | `workspace` | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다(선택)                     |
+| `.github/workflows/claude-eval.yml`         | `eval`      | 스킬이나 평가 사례를 고치면 스킬을 채점한다(선택, 「Eval」 메뉴가 읽는다)     |
+| `.github/ISSUE_TEMPLATE/claude-task.yml`    | `dispatch`  | GitHub 에서 새 이슈를 만들 때 쓰는 양식(선택, `claude` 라벨이 붙는다)         |
+| `.github/claude.yml`                        | `shared`    | 역할, 스킬, 리뷰 기준 설정(전부 선택이다)                                     |
+| `.claude/skills/claude-issue/SKILL.md`      | `dispatch`  | 요구사항을 GitHub 이슈로 올리는 로컬 스킬(선택)                               |
+| `.claude/skills/minimal-tests/SKILL.md`     | `test`      | 테스터가 테스트를 쓰는 기준(`claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다)   |
+| `.claude/skills/code-reviewer/SKILL.md`     | `review`    | 리뷰어가 PR 을 읽는 기준(`claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다)    |
+| `.claude/skills/agentic-coding/SKILL.md`    | `work`      | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식(선택)                             |
+| `.claude/skills/commit-convention/SKILL.md` | `work`      | 커밋 메시지 형식과 커밋 단위(선택)                                            |
+| `.claude/skills/commit-splitting/`          | `work`      | 섞인 변경을 역할별 커밋으로 나누는 절차(선택)                                 |
+| `.claude/skills/markdown-style/SKILL.md`    | `shared`    | Markdown 파일의 줄 길이, 표, 목록 형식(선택)                                  |
+| `.claude/evals/code-reviewer/`              | `eval`      | `code-reviewer` 스킬을 채점할 평가 사례(선택, Eval 을 쓸 때만 쓰인다)         |
+| `.claude/settings.json`, `.claude/hooks/`   | `shared`    | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅(선택)     |
+| `CLAUDE.md`                                 | `shared`    | 프로젝트 기억(선택, `<채우기>` 를 저장소에 맞게 고친다)                       |
+| `brain/`                                    | `work`      | 설계 결정과 개발일지 노트(선택, 대시보드의 「브레인」 메뉴가 보여 준다)       |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다.  
 Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 
-1. 요구사항을 `## 배경`, `## 할 일`, `## 완료 기준` 절이 있는 GitHub 이슈 본문으로 쓴다.  
+1. 요구사항을 `## 목표`, `## 배경`, `## 고칠 범위`, `## 완료 기준` 절이 있는 GitHub 이슈 본문으로 쓴다.  
    정하지 못한 완료 기준은 사용자에게 묻는다.
 2. 제목과 본문을 보여 주고 승인을 받는다.
 3. `gh issue create --label claude` 로 작업 저장소의 Issues 탭에 GitHub 이슈를 만든다.  
@@ -107,11 +107,13 @@ Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 | Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`(비공개 공유 스킬 저장소를 읽을 토큰)             |
 | Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기                     |
 | Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                           |
+| Settings > Secrets and variables > Actions | 선택: Secret `ANTHROPIC_API_KEY`(Eval 을 API 키로 돌릴 때만)                        |
 | Issues > Labels                            | `claude` 만들기(다른 `claude-*` 라벨은 엔진이 처음 붙일 때 생긴다)                  |
 | Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                               |
 
-개인 접근 토큰(PAT)은 만들지 않는다.  
-워크플로가 실행마다 받는 `GITHUB_TOKEN` 만 쓴다.
+엔진을 돌리는 데는 개인 접근 토큰(PAT)이 필요 없다.  
+워크플로가 실행마다 받는 `GITHUB_TOKEN` 을 쓴다.  
+토큰은 대시보드(4단계)와 비공개 공유 스킬 저장소(5단계)를 쓸 때만 만든다.
 
 ## 4단계: 대시보드 켜기
 
@@ -133,12 +135,13 @@ GitHub Pages 에 올리므로 작업 저장소가 공개이거나 Pages 를 쓸 
 
 ## 5단계: 저장소에 맞게 설정하기
 
-`.github/claude.yml` 의 항목은 모두 주석으로 꺼져 있다.  
-그대로 두면 엔진 기본값으로 돈다.  
+`.github/claude.yml` 의 항목은 `CLAUDE_TEST_SKILLS` 와 `CLAUDE_REVIEW_SKILLS` 만 켜져 있고 나머지는 주석으로 꺼져 있다.  
+꺼진 항목은 엔진 기본값으로 돈다.  
 작업 저장소에 역할이나 스킬이 있으면 필요한 줄의 주석을 풀고 값을 적는다.
 
 항목과 기본값은 [설정](settings.md)에 있다.  
-대시보드를 켰으면 같은 값을 「설정」 메뉴에서 고친다.  
+대시보드를 켰으면 대부분의 값을 「설정」 메뉴에서 고친다.  
+거기에 없는 항목은 `.github/claude.yml` 을 직접 고친다.  
 저장하면 `.github/claude.yml` 에 커밋된다.  
 테스터의 검사 명령과 테스트 경로는 「E2E 테스트」 > 「설정」의 「빠른 설정」이 저장소를 보고 추천한다.
 
@@ -169,8 +172,8 @@ GitHub Pages 에 올리므로 작업 저장소가 공개이거나 Pages 를 쓸 
 같은 이름의 로컬 스킬이 있으면 로컬이 이긴다.  
 대시보드에서 공유 스킬을 고치면 기본 브랜치에 바로 쓰지 않고 `skills/<create|update|delete>-<이름>-<시각>` 브랜치와 PR 로 올린다.
 
-스킬 저장소를 git submodule 로 넣고 그 저장소의 `apply.sh` 로 `.claude/skills` 에 링크하던 방식도 그대로 돈다.  
-대시보드는 실행 때 받는 이 방식만 관리한다.
+스킬 저장소를 git submodule 로 넣고 그 저장소의 `apply.sh` 로 `.claude/skills` 에 링크하는 방식은 로컬 Claude Code 에서만 돈다.  
+엔진의 워크플로는 submodule 을 받지 않아 링크한 스킬을 읽지 못한다.
 
 ## 6단계: 확인하기
 
@@ -206,8 +209,10 @@ GitHub Pages 에 올리므로 작업 저장소가 공개이거나 Pages 를 쓸 
    `*/10` 으로 적은 저장소에서 실제 간격은 중앙값 116분, 가장 길 때 26시간이었다.  
    그래서 착수는 이벤트로 돈다.
 2. 이슈에 `claude-sent` 라벨이 붙었는가.  
-   붙지 않았으면 착수가 그 이슈를 읽지 않은 것이다.  
-   쓰기 권한자가 라벨을 붙였는지, 제목과 본문을 마지막으로 고친 사람이 쓰기 권한자인지 본다.
+   붙지 않았으면 먼저 `claude-working` 이나 `claude-limit` 이 붙은 다른 이슈나 PR 이 있는지 본다.  
+   있으면 차례를 기다리는 것이다.  
+   없으면 쓰기 권한자가 `claude` 라벨을 붙였는지 본다.  
+   `❓` 코멘트가 달렸으면 본문에 `## 완료 기준` 이 있는지, 본문을 마지막으로 고친 사람이 쓰기 권한자인지 본다.
 3. `claude-work` 실행 로그에 인증 오류가 있는가.  
    있으면 `CLAUDE_CODE_OAUTH_TOKEN` 을 다시 발급한다.
 
