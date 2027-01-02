@@ -64,7 +64,7 @@ def is_engine_run(run: dict) -> bool:
 
 
 def is_engine_check(check: dict, engine_run_ids: list[int]) -> bool:
-    url = check.get("details_url") or ""
+    url = check["details_url"] or ""
     return any(f"/actions/runs/{run_id}/" in url for run_id in engine_run_ids)
 
 
@@ -72,7 +72,7 @@ def get_ci_result(checks: list[dict], statuses: list[dict]) -> tuple[str, list[d
     failed = [check for check in checks if check["conclusion"] in FAILED_CONCLUSIONS]
     for status in statuses:
         if status["state"] in ("failure", "error"):
-            failed.append({"name": status["context"], "html_url": status.get("target_url") or "", "id": None})
+            failed.append({"name": status["context"], "html_url": status["target_url"], "details_url": ""})
     if failed:
         return "failure", failed
     if any(check["status"] != "completed" for check in checks):
@@ -128,8 +128,7 @@ def ask_ci_fix(pr: dict, failed: list[dict], settings: dict[str, str]):
 def count_ci_fix_comments(comments: list[dict]) -> int:
     count = 0
     for comment in comments:
-        body = comment.get("body") or ""
-        if is_bot(comment) and body.startswith(CI_FIX_TITLE):
+        if is_bot(comment) and comment["body"].startswith(CI_FIX_TITLE):
             count += 1
     return count
 
@@ -137,7 +136,7 @@ def count_ci_fix_comments(comments: list[dict]) -> int:
 def make_ci_fix_request(failed: list[dict], round_text: str) -> str:
     lines = [f"{CI_FIX_TITLE} ({round_text})", "", "PR 의 CI 가 실패했어요. 아래 실패만 고쳐 주세요.", ""]
     for check in failed:
-        lines.append(f"- {check['name']}: {check.get('html_url') or ''}")
+        lines.append(f"- {check['name']}: {check['html_url'] or ''}")
     for check in failed[:MAX_LOGS]:
         log = read_log_tail(check)
         if log:
@@ -146,8 +145,8 @@ def make_ci_fix_request(failed: list[dict], round_text: str) -> str:
 
 
 def read_log_tail(check: dict) -> str:
-    url = check.get("details_url") or ""
-    if check.get("id") is None or "/actions/runs/" not in url:
+    url = check["details_url"] or ""
+    if "/actions/runs/" not in url:
         return ""
     try:
         log = send_request(f"{REPOSITORY_URL}/actions/jobs/{check['id']}/logs").decode(errors="replace")

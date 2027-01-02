@@ -4,7 +4,7 @@ import urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from github import LIMIT_LABEL, REPOSITORY, change, get_all_pages, mark_working, read_list, write_comment
+from github import LIMIT_LABEL, REPOSITORY, change, get_all_pages, mark_working, read_list, remove_label, write_comment
 from notes import DID, is_bot, set_step_label, write_stop_comment
 
 # 예: <!-- claude-resume at=1797000000 run=123 -->
@@ -17,7 +17,7 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo):
     mark = find_resume_mark(get_all_pages(f"issues/{number}/comments"))
     if mark is None:
         print(f"#{number}: 한도 라벨이 있지만 재개 표시가 없어요 — 라벨만 떼요", file=sys.stderr)
-        change("DELETE", f"issues/{number}/labels/{LIMIT_LABEL}")
+        remove_label(number, LIMIT_LABEL)
         DID.append(f"#{number} 에 남아 있던 사용량 한도 라벨을 뗐어요.")
         return
 
@@ -39,7 +39,7 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo):
     # 다시 도는 일꾼이 뜨기 전에 착수가 다른 이슈를 시작하지 않게 한도 라벨보다 먼저 붙인다
     if "pull_request" not in item:
         mark_working(number)
-    change("DELETE", f"issues/{number}/labels/{LIMIT_LABEL}")
+    remove_label(number, LIMIT_LABEL)
     write_comment(number, f"▶️ 사용량 한도가 풀려 멈췄던 실행을 다시 돌려요 — 실행 {run_id}")
     print(f"#{number}: 한도 리셋 시각이 지나 다시 돌렸어요 — run {run_id}", file=sys.stderr)
     DID.append(f"사용량 한도로 멈췄던 #{number} 의 일을 다시 돌렸어요.")
@@ -56,7 +56,7 @@ def stop_resume(item: dict, run_id: int, error_code: int):
         set_step_label(number, "claude-halted")
     else:
         halt_open_pr(number)
-    change("DELETE", f"issues/{number}/labels/{LIMIT_LABEL}")
+    remove_label(number, LIMIT_LABEL)
     DID.append(f"#{number} 의 멈춘 일을 다시 돌리지 못해 사람에게 넘겼어요.")
 
 
@@ -72,7 +72,7 @@ def find_resume_mark(comments: list[dict]) -> tuple[int, int] | None:
     for comment in reversed(comments):
         if not is_bot(comment):
             continue
-        found = RESUME_MARK.search(comment.get("body") or "")
+        found = RESUME_MARK.search(comment["body"])
         if found:
             return int(found.group(1)), int(found.group(2))
     return None

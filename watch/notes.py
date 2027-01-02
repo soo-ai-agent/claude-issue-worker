@@ -1,6 +1,4 @@
-import urllib.error
-
-from github import add_labels, change, is_bot_login, write_comment
+from github import add_labels, is_bot_login, remove_label, write_comment
 
 CI_LABEL = "claude-ci"
 STEP_LABELS = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL, "claude-passed", "claude-halted")
@@ -10,12 +8,8 @@ DID = []
 
 def set_step_label(number: int, new_label: str):
     for label in STEP_LABELS:
-        if label == new_label:
-            continue
-        try:
-            change("DELETE", f"issues/{number}/labels/{label}")
-        except urllib.error.HTTPError:
-            pass  # 붙어 있지 않은 라벨을 떼면 404 로 답한다
+        if label != new_label:
+            remove_label(number, label)
     add_labels(number, [new_label])
 
 
@@ -34,5 +28,5 @@ def write_stop_comment(number: int, message: str, why: str, what_person_should_d
 
 
 def is_bot(comment: dict) -> bool:
-    user = comment.get("user") or {}
-    return is_bot_login(user.get("login", ""))
+    user = comment["user"]  # 지워진 계정이면 None 이다
+    return user is not None and is_bot_login(user["login"])

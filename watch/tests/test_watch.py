@@ -95,7 +95,7 @@ class CiResultTest(unittest.TestCase):
         self.assertEqual(ci.get_ci_result([], []), ("success", []))
 
     def test_커밋_상태의_실패도_실패(self):
-        self.assertEqual(ci.get_ci_result([], [{"context": "ci/x", "state": "error"}])[0], "failure")
+        self.assertEqual(ci.get_ci_result([], [{"context": "ci/x", "state": "error", "target_url": None}])[0], "failure")
 
 
 class GateTest(unittest.TestCase):
@@ -182,6 +182,21 @@ class DecisionLogTest(unittest.TestCase):
         self.assertIn("PR #17: claude-passed 를 붙여요 — 걸린 항목이 있어", err.getvalue())
 
 
+class SettingsTest(unittest.TestCase):
+    def read(self, answer):
+        with mock.patch.object(settings, "send_request", side_effect=[answer]), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return settings.read_settings_file(".github/claude.yml")
+
+    def test_설정_파일이_없을_때만_기본값으로_돈다(self):
+        self.assertEqual(self.read(urllib.error.HTTPError("url", 404, "Not Found", {}, io.BytesIO())), {})
+        with self.assertRaises(urllib.error.HTTPError):
+            self.read(urllib.error.HTTPError("url", 502, "Bad Gateway", {}, io.BytesIO()))
+
+    def test_variables_아래의_값을_읽는다(self):
+        self.assertEqual(self.read(b"variables:\n  CLAUDE_AFTER_PR: off\n"), {"CLAUDE_AFTER_PR": "off"})
+
+
 class WatchTest(unittest.TestCase):
     def run_watch(self, answers, remaining_work=""):
         posted = []
@@ -237,7 +252,8 @@ class WatchTest(unittest.TestCase):
         self.assertIn("PR #17 ", did)
 
     def test_이슈에_남은_일이_있으면_병합하지도_고치지도_않고_기다린다(self):
-        failed = {"id": 1, "name": "build", "status": "completed", "conclusion": "failure"}
+        failed = {"id": 1, "name": "build", "status": "completed", "conclusion": "failure", "html_url": None,
+                  "details_url": None}
         posted, did = self.run_watch({**self.CI_PR, f"commits/{SHA}/check-runs": {"check_runs": [failed]},
                                       "issues?labels=claude-limit": []}, remaining_work="작업 중이에요")
 
@@ -268,7 +284,8 @@ class WatchTest(unittest.TestCase):
     FAILED_PR = {**CI_PR, "issues?labels=claude-limit": [], "issues/17/comments?": [],
                  "https://": {"default_branch": "main"},
                  f"commits/{SHA}/check-runs": {"check_runs": [
-                     {"id": None, "name": "build", "status": "completed", "conclusion": "failure"}]}}
+                     {"id": 1, "name": "build", "status": "completed", "conclusion": "failure", "html_url": None,
+                      "details_url": None}]}}
 
     def test_CI_가_실패하면_일꾼을_띄운_뒤에_횟수로_셀_코멘트를_쓴다(self):
         posted, _ = self.run_watch({**self.FAILED_PR, "actions/workflows/": {}})

@@ -85,13 +85,18 @@ def add_labels(number: int, labels: list[str]) -> None:
     change("POST", f"issues/{number}/labels", {"labels": labels})
 
 
-# 이미 붙은 라벨을 또 붙이면 GitHub 이 붙인 시각을 새로 적지 않는다. 죽은 일꾼이 남긴 라벨이면 도는 일을 멈춘 일로 본다
-def mark_working(number: int) -> None:
+# 붙어 있지 않은 라벨을 떼면 GitHub 이 404 로 답한다
+def remove_label(number: int, label: str) -> None:
     try:
-        change("DELETE", f"issues/{number}/labels/{WORKING_LABEL}")
+        change("DELETE", f"issues/{number}/labels/{label}")
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
+
+
+# 이미 붙은 라벨을 또 붙이면 GitHub 이 붙인 시각을 새로 적지 않는다. 죽은 일꾼이 남긴 라벨이면 도는 일을 멈춘 일로 본다
+def mark_working(number: int) -> None:
+    remove_label(number, WORKING_LABEL)
     add_labels(number, [WORKING_LABEL])
 
 

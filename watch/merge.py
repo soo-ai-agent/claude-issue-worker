@@ -37,16 +37,13 @@ def close_issue_merged_to(pr: dict, target_branch: str, default_branch: str):
     issue = read_issue_number(pr)
     if issue is None:
         return
-    try:
-        write_comment(issue, f"✅ PR #{pr['number']} 을 `{target_branch}` 브랜치에 병합해 이 이슈를 닫아요. "
-                             f"`{default_branch}` 에는 아직 들어가지 않았어요.")
-        change("PATCH", f"issues/{issue}", {"state": "closed", "state_reason": "completed"})
-    except urllib.error.HTTPError as error:
-        print(f"⚠ 이슈 #{issue} 를 닫지 못했어요({error.code})", file=sys.stderr)
+    write_comment(issue, f"✅ PR #{pr['number']} 을 `{target_branch}` 브랜치에 병합해 이 이슈를 닫아요. "
+                         f"`{default_branch}` 에는 아직 들어가지 않았어요.")
+    change("PATCH", f"issues/{issue}", {"state": "closed", "state_reason": "completed"})
 
 
 def read_issue_number(pr: dict) -> int | None:
-    matched = ISSUE_BRANCH.match(pr["head"].get("ref", ""))
+    matched = ISSUE_BRANCH.match(pr["head"]["ref"])
     if matched is None:
         return None
     return int(matched.group(1))

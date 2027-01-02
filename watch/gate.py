@@ -48,7 +48,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime):
         print(f"PR #{number}: 자동 병합이 꺼져(off) 관문 없이 claude-passed 를 붙여요", file=sys.stderr)
         hand_to_person(number)
         return
-    if pr.get("mergeable") is None:
+    if pr["mergeable"] is None:
         print(f"PR #{number}: GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
         DID.append(f"PR #{number} 은 GitHub 이 병합할 수 있는지 계산하기를 기다렸어요.")
         return
@@ -139,7 +139,7 @@ def find_reviewed_sha(comments: list[dict]) -> str:
     for comment in reversed(comments):
         if not is_bot(comment):
             continue
-        found = REVIEW_MARK.search(comment.get("body") or "")
+        found = REVIEW_MARK.search(comment["body"])
         if found:
             return found.group(1)
     return ""
@@ -149,7 +149,7 @@ def count_merged_today(now: datetime, time_zone: ZoneInfo) -> int:
     today = now.astimezone(time_zone).date()
     count = 0
     for pr in read_list("pulls?state=closed&sort=updated&direction=desc&per_page=100"):
-        if not pr.get("merged_at"):
+        if pr["merged_at"] is None:
             continue
         merged_date = read_time(pr["merged_at"]).astimezone(time_zone).date()
         if merged_date != today:
