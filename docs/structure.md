@@ -16,6 +16,7 @@
 | `.github/workflows/`                                           | 역할을 GitHub Actions 에서 돌리는 워크플로 아홉 개 |
 | `template/`                                                    | 작업 저장소에 복사할 파일                          |
 | `docs/`                                                        | 문서                                               |
+| `docs/e2e-screenshots/`                                        | 대시보드 화면 캡처(가짜 데이터로 찍는다)           |
 
 역할 폴더끼리는 서로의 파일을 읽지 않는다.  
 함께 쓰는 것은 `shared/` 에만 둔다.
