@@ -19,11 +19,7 @@ read_settings() {
 }
 
 list_settings_files() {
-  if [ -n "$CLAUDE_SETTINGS" ]; then
-    echo "$CLAUDE_SETTINGS"
-  else
-    echo .github/claude.yml
-  fi
+  echo "${CLAUDE_SETTINGS:-.github/claude.yml}"
 }
 
 # PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓰지 못하게 기본 브랜치의 설정을 읽는다

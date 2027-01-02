@@ -18,12 +18,11 @@ MAX_COMMENT_LENGTH = 2000
 
 
 def has_done_checklist(issue: Issue) -> bool:
-    if has_done_checklist_in_text(issue.body):
-        return True
-    for comment in issue.comments:
-        if not comment.is_from_agent and has_done_checklist_in_text(comment.body):
-            return True
-    return False
+    return any(has_done_checklist_in_text(text) for text in get_human_texts(issue))
+
+
+def get_human_texts(issue: Issue) -> list[str]:
+    return [issue.body] + [comment.body for comment in issue.comments if not comment.is_from_agent]
 
 
 def has_done_checklist_in_text(text: str) -> bool:
@@ -59,10 +58,8 @@ def make_request_options(issue: Issue) -> str:
 
 
 def pick_latest_choices(issue: Issue) -> list[str]:
-    human_texts = [issue.body]
-    human_texts += [comment.body for comment in issue.comments if not comment.is_from_agent]
     latest = {}
-    for text in human_texts:
+    for text in get_human_texts(issue):
         for choice in read_request_options(text):
             if not choice.startswith("skills="):
                 name = choice.split("=")[0]

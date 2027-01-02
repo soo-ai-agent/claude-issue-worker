@@ -14,11 +14,7 @@ read_reason() {
 get_reason_or() {
   local report_file="$1" sentence_without_reason="$2" reason
   reason=$(read_reason "$report_file")
-  if [ -n "$reason" ]; then
-    printf '%s' "$reason"
-  else
-    printf '%s' "$sentence_without_reason"
-  fi
+  printf '%s' "${reason:-$sentence_without_reason}"
 }
 
 get_ask_or() {

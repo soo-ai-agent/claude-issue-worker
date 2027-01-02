@@ -12,6 +12,8 @@ CLAUDE_LABEL = "claude"
 START_MARK = "🤖 착수했어요"
 QUESTION_MARK = "❓ 착수 전에 확인할게요"
 WRITE_PERMISSIONS = ("admin", "write")
+NO_EVENT = {"actor": None, "createdAt": "0001-01-01T00:00:00Z"}
+NOT_WORKING = read_time(NO_EVENT["createdAt"])
 
 # 글을 고친 사람(editor)은 REST 가 알려 주지 않아 GraphQL 로 읽는다
 ISSUE_QUERY = """
@@ -50,7 +52,7 @@ class Issue:
     body: str
     labels: tuple[str, ...]
     comments: tuple[Comment, ...]
-    working_since: datetime | None
+    working_since: datetime
 
 
 def download_issue(number: int) -> dict:
@@ -79,15 +81,13 @@ def read_issue(raw: dict, can_write: Callable[[str], bool]) -> Issue | None:
     return Issue(raw["number"], title, body, labels, tuple(comments), read_working_since(raw, can_write))
 
 
-def read_working_since(raw: dict, can_write: Callable[[str], bool]) -> datetime | None:
+def read_working_since(raw: dict, can_write: Callable[[str], bool]) -> datetime:
     if WORKING_LABEL not in get_label_names(raw):
-        return None
+        return NOT_WORKING
     event = find_last_label_event(raw["timelineItems"]["nodes"], WORKING_LABEL)
-    if event is None:
-        return None
     labeler = get_login(event["actor"])
     if not is_bot_login(labeler) and not is_writer(labeler, can_write):
-        return None
+        return NOT_WORKING
     return read_time(event["createdAt"])
 
 
@@ -133,9 +133,7 @@ def get_login(actor: dict | None) -> str:
 
 
 def get_last_writer(item: dict) -> str:
-    if item["editor"] is not None:
-        return get_login(item["editor"])
-    return get_login(item["author"])
+    return get_login(item["editor"] or item["author"])
 
 
 def get_last_title_writer(raw: dict) -> str:
@@ -147,14 +145,11 @@ def get_last_title_writer(raw: dict) -> str:
 
 
 def get_last_labeler(events: list[dict], label: str) -> str:
-    event = find_last_label_event(events, label)
-    if event is None:
-        return ""
-    return get_login(event["actor"])
+    return get_login(find_last_label_event(events, label)["actor"])
 
 
-def find_last_label_event(events: list[dict], label: str) -> dict | None:
-    last_event = None
+def find_last_label_event(events: list[dict], label: str) -> dict:
+    last_event = NO_EVENT
     for event in events:
         if event["__typename"] == "LabeledEvent" and event["label"]["name"] == label:
             last_event = event

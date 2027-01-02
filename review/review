@@ -39,10 +39,7 @@ read_review_settings() {
   AGENT_MODEL="${CLAUDE_REVIEW_MODEL:-$CLAUDE_MODEL}"
   DIFF_MAX_BYTES="${DIFF_MAX_BYTES:-100000}"
   REVIEW_CONTRACT="${CLAUDE_REVIEW_CONTRACT:-$REVIEW_DIR/review-contract.md}"
-  PASS_RULE="$CLAUDE_REVIEW_BAR"
-  if [ -z "$PASS_RULE" ]; then
-    PASS_RULE="버그, 요청과 다른 동작, 저장소 규칙 위반처럼 머지 전에 고쳐야 할 지적이 한 건이라도 있으면 CHANGES_REQUESTED 이고, 없으면 APPROVED 입니다."
-  fi
+  PASS_RULE="${CLAUDE_REVIEW_BAR:-버그, 요청과 다른 동작, 저장소 규칙 위반처럼 머지 전에 고쳐야 할 지적이 한 건이라도 있으면 CHANGES_REQUESTED 이고, 없으면 APPROVED 입니다.}"
 }
 
 read_options() {
@@ -217,11 +214,7 @@ act_on_verdict() {
 # github.token 으로 올린 커밋은 claude-eval 의 pull_request 를 띄우지 않고, 사람이 올린 커밋은 스스로 띄운다
 start_eval_if_skills_changed() {
   local eval_workflow="${CLAUDE_EVAL_WORKFLOW:-claude-eval.yml}"
-  case "$SOURCE_BRANCH" in
-    claude/*) ;;
-    *) return 0 ;;
-  esac
-  if [ ! -f ".github/workflows/${eval_workflow}" ]; then
+  if [[ "$SOURCE_BRANCH" != claude/* || ! -f ".github/workflows/${eval_workflow}" ]]; then
     return 0
   fi
   if [ -z "$(git diff --name-only "origin/${TARGET_BRANCH}...HEAD" -- .claude/skills .claude/evals)" ]; then

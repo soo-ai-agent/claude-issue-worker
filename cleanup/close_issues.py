@@ -1,5 +1,5 @@
 from branch_prs import get_merged_prs, has_open_pr
-from github import change, get_all_pages, is_bot_login, write_comment
+from github import change, get_all_pages, is_bot, write_comment
 from issues import START_MARK, find_remaining_work
 
 
@@ -46,10 +46,7 @@ def has_started_after(number: int, time: str) -> bool:
 
 
 def is_start_comment(comment: dict) -> bool:
-    writer = comment["user"]  # 지워진 계정이면 None 이다
-    if writer is None or not is_bot_login(writer["login"]):
-        return False
-    return comment["body"].startswith(START_MARK)
+    return is_bot(comment["user"]) and comment["body"].startswith(START_MARK)
 
 
 def close_issue(number: int) -> None:

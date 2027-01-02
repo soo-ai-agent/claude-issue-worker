@@ -2,7 +2,7 @@ SHARED_SKILLS_DIR=/tmp/claude-skills
 SHARED_SKILLS_SOURCE_DIR=/tmp/claude-skills-repo
 
 REQUIRED_SKILLS="markdown-style"
-ENGINE_SKILLS_DIR="$(cd "$SHARED_DIR" && pwd)/template/.claude/skills"
+ENGINE_TEMPLATE_DIR="$(cd "$SHARED_DIR" && pwd)/template"
 
 # 맞는 이름: soo-ai-agent/agent-skills
 REPOSITORY_PATTERN='^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
@@ -123,13 +123,10 @@ join_skill_files() {
 
 find_skill_file() {
   local skill_name="$1" folder
-  for folder in . $CLAUDE_ADD_DIRS; do
+  for folder in . $CLAUDE_ADD_DIRS "$ENGINE_TEMPLATE_DIR"; do
     if [ -f "$folder/.claude/skills/$skill_name/SKILL.md" ]; then
       echo "$folder/.claude/skills/$skill_name/SKILL.md"
       return 0
     fi
   done
-  if [ -f "$ENGINE_SKILLS_DIR/$skill_name/SKILL.md" ]; then
-    echo "$ENGINE_SKILLS_DIR/$skill_name/SKILL.md"
-  fi
 }

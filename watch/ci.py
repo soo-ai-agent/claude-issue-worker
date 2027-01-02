@@ -4,10 +4,10 @@ from datetime import datetime
 from typing import Literal
 
 from gate import run_gate
-from github import REPOSITORY_URL, WORK_WORKFLOW, change, get_all_pages, read_one, send_request, write_comment
+from github import REPOSITORY_URL, WORK_WORKFLOW, change, get_all_pages, is_bot, read_one, send_request, write_comment
 from issues import find_remaining_work
 from merge import read_issue_number
-from notes import DONE_SENTENCES, is_bot, set_step_label, stop_pr
+from notes import DONE_SENTENCES, set_step_label, stop_pr
 from settings import read_number_setting
 
 # 일꾼이 앞선 실패를 찾는 제목(shared/next-role.sh 의 CI_FAILED_TITLE)과 같아야 한다

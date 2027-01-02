@@ -6,9 +6,9 @@ from enum import StrEnum
 from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
-from github import get_all_pages, read_list, read_one, read_time, write_comment
+from github import get_all_pages, is_bot, read_list, read_one, read_time, write_comment
 from merge import merge_pr
-from notes import DONE_SENTENCES, is_bot, set_step_label
+from notes import DONE_SENTENCES, set_step_label
 from settings import read_number_setting, read_time_zone_setting
 
 GATE_TITLE = "## 🚦 병합 관문"
@@ -39,13 +39,11 @@ class Mode(StrEnum):
 
 
 # 예전 값 "true" 도 on 이다
+MERGE_MODES = {"true": Mode.ON, "on": Mode.ON, "false": Mode.OFF, "off": Mode.OFF}
+
+
 def read_merge_mode(value: str) -> Mode:
-    value = value.strip().lower()
-    if value in ("true", "on"):
-        return Mode.ON
-    if value in ("false", "off"):
-        return Mode.OFF
-    return Mode.OBSERVE
+    return MERGE_MODES.get(value.strip().lower(), Mode.OBSERVE)
 
 
 def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:

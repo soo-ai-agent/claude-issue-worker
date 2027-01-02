@@ -291,6 +291,15 @@ class PermissionLookupTest(unittest.TestCase):
                 issues.can_write("maintainer")
 
 
+class WorkingSinceTest(unittest.TestCase):
+    def test_작업_중_라벨만_있고_붙인_기록이_없으면_작업_중으로_보지_않는다(self):
+        raw = {"labels": {"nodes": [{"name": "claude-working"}]}, "timelineItems": {"nodes": []}}
+        for bot_login in ("github-actions", ""):
+            with self.subTest(bot_login=bot_login), mock.patch.object(github, "BOT_LOGIN", bot_login):
+                since = issues.read_working_since(raw, lambda login: False)
+                self.assertEqual(since, issues.NOT_WORKING)
+
+
 class DecisionLogTest(unittest.TestCase):
     def test_건너뛴_이유를_한_줄씩_남긴다(self):
         import importlib.machinery
@@ -300,7 +309,7 @@ class DecisionLogTest(unittest.TestCase):
         loader.exec_module(dispatch)
         working = issues.Issue(5, "t", "b", ("claude", "claude-sent", "claude-working"), (),
                                datetime.now(timezone.utc))
-        waiting = issues.Issue(7, "t", DONE_CRITERIA, ("claude",), (), None)
+        waiting = issues.Issue(7, "t", DONE_CRITERIA, ("claude",), (), issues.NOT_WORKING)
         with mock.patch.object(dispatch, "read_claude_issues", return_value=[working, waiting]), \
                 mock.patch.object(dispatch, "read_list", return_value=[]), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as err:

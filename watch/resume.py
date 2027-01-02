@@ -5,8 +5,8 @@ from datetime import datetime
 from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
-from github import LIMIT_LABEL, REPOSITORY, change, get_all_pages, mark_working, read_list, remove_label, write_comment
-from notes import DONE_SENTENCES, is_bot, set_step_label, write_stop_comment
+from github import LIMIT_LABEL, REPOSITORY, change, get_all_pages, is_bot, mark_working, read_list, remove_label, write_comment
+from notes import DONE_SENTENCES, set_step_label, write_stop_comment
 
 # 예: <!-- claude-resume at=1797000000 run=123 -->
 # 줄 머리에서만 읽는다. 일꾼 보고에 붙는 diff 의 줄은 +, -, 빈칸으로 시작해 표시가 되지 못한다

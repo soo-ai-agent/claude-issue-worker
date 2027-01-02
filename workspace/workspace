@@ -83,10 +83,7 @@ save_activity_until_finished() {
   until [ -f /tmp/workspace-finished ]; do
     sleep "$ACTIVITY_INTERVAL_SECONDS"
     now=$(read_last_activity)
-    if [ -z "$now" ] || [ "$now" = "$saved" ]; then
-      continue
-    fi
-    if [ -f /tmp/workspace-finished ]; then
+    if [ "$now" = "$saved" ] || [ -f /tmp/workspace-finished ]; then
       continue
     fi
     save_turn running "" "$now"

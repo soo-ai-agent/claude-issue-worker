@@ -23,14 +23,9 @@ publish_for_dashboard() {
 
 push_dashboard_folder() {
   local folder="$1" files commit
-  if ! open_dashboard_branch; then
-    return 1
-  fi
-  if ! write_dashboard_folder "${DASHBOARD_DIR}/${folder}"; then
-    return 1
-  fi
-
-  if ! git -C "$DASHBOARD_DIR" add -A .; then
+  if ! open_dashboard_branch \
+    || ! write_dashboard_folder "${DASHBOARD_DIR}/${folder}" \
+    || ! git -C "$DASHBOARD_DIR" add -A .; then
     return 1
   fi
   files=$(git -C "$DASHBOARD_DIR" write-tree)
@@ -76,11 +71,8 @@ write_dashboard_folder() {
 
 copy_dashboard_captures() {
   local target="$1" file relative count=0
-  if [ ! -d /tmp/test-captures ]; then
-    return 0
-  fi
   find /tmp/test-captures -type f \
-    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \) \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \) 2>/dev/null \
     | sort > /tmp/capture-files.txt
   while IFS= read -r file; do
     if [ "$count" -ge "$CAPTURE_MAX_FILES" ]; then

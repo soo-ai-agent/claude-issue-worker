@@ -61,10 +61,7 @@ export function listFiles(root: string): Set<string> {
   });
   const files: Set<string> = new Set();
   for (const file of output.split("\0")) {
-    if (file === "" || NODE_MODULES_DIR.test(file)) {
-      continue;
-    }
-    if (isRealFile(path.join(root, file))) {
+    if (!NODE_MODULES_DIR.test(file) && isRealFile(path.join(root, file))) {
       files.add(file);
     }
   }
