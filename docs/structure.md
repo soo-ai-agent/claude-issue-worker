@@ -59,14 +59,14 @@
 셸 함수가 부르는 작은 프로그램이다.  
 이름이 하는 일이다.
 
-| 프로그램                                                                                                  | 부르는 곳         |
-|-----------------------------------------------------------------------------------------------------------|-------------------|
-| `read-settings.py`                                                                                        | `settings.sh`     |
-| `read-pull-request.ts`                                                                                    | `pull-request.sh` |
-| `print-test-command-tools.ts`                                                       | `run-claude.sh`   |
-| `read-report-line.ts`                                                                                     | `verdict.sh`      |
+| 프로그램                                                                             | 부르는 곳         |
+|--------------------------------------------------------------------------------------|-------------------|
+| `read-settings.py`                                                                   | `settings.sh`     |
+| `read-pull-request.ts`                                                               | `pull-request.sh` |
+| `print-test-command-tools.ts`                                                        | `run-claude.sh`   |
+| `read-report-line.ts`                                                                | `verdict.sh`      |
 | `print-workflow-request.ts`, `add-comments-page.ts`, `print-earlier-fix-requests.ts` | `next-role.sh`    |
-| `read-issue-number.ts`, `print-did-field.ts`                                                              | `save-run-log`    |
+| `read-issue-number.ts`, `print-did-field.ts`                                         | `save-run-log`    |
 
 여러 곳에서 쓰는 프로그램이다.
 
