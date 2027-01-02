@@ -92,7 +92,7 @@ print_issue_field() {
         return 0
       fi
       issue_number=$(call_github_api_in_30s GET "pulls/${pr_number}" 2>/dev/null \
-        | node "$SHARED_DIR/read-issue-number.js" 2>/dev/null)
+        | node "$SHARED_DIR/read-issue-number.ts" 2>/dev/null)
       ;;
   esac
   if [[ "$issue_number" =~ $number_pattern ]]; then
@@ -101,7 +101,7 @@ print_issue_field() {
 }
 
 print_did_field() {
-  grep -a '^한 일: ' "$ROLE_LOG" | tail -n 1 | node "$SHARED_DIR/print-did-field.js" 2>/dev/null
+  grep -a '^한 일: ' "$ROLE_LOG" | tail -n 1 | node "$SHARED_DIR/print-did-field.ts" 2>/dev/null
 }
 
 # jsonl 에는 JSON 이 아닌 줄을 넣을 수 없어 메모는 .log 에만 적는다
@@ -159,7 +159,7 @@ create_log_branch() {
 }
 
 read_sha() {
-  node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).sha)'
+  jq -er .sha
 }
 
 call_github_api_in_30s() {

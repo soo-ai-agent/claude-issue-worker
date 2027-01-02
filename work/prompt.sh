@@ -95,7 +95,7 @@ ask_claude_for_plan() {
   if ! run_claude_cli "" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS" < /tmp/plan-prompt.txt; then
     return 1
   fi
-  node "$SHARED_DIR/claude-result.js" > /tmp/claude-plan.txt
+  node "$SHARED_DIR/claude-result.ts" > /tmp/claude-plan.txt
 }
 
 write_plan_comment() {
@@ -116,7 +116,7 @@ add_plan_to_prompt() {
 }
 
 print_impact_instruction() {
-  if ! run_without_secrets timeout 60 node "$SHARED_DIR/impact.js" >/dev/null 2>&1; then
+  if ! run_without_secrets timeout 60 node "$SHARED_DIR/impact.ts" >/dev/null 2>&1; then
     return 0
   fi
   echo

@@ -10,8 +10,8 @@ flowchart LR
     a[평가 사례<br>.claude/evals/스킬] --> b[실행기<br>claude plugin eval]
     s[스킬<br>.claude/skills/스킬] --> b
     b --> c[채점기<br>regex · LLM]
-    c --> d[요약<br>compare.js summary]
-    d --> e{앞선 결과와 견주기<br>compare.js report}
+    c --> d[요약<br>compare.ts summary]
+    d --> e{앞선 결과와 견주기<br>compare.ts report}
     e -->|떨어짐| f[체크 실패 · PR 코멘트]
     e -->|그대로이거나 오름| g[통과]
     g -->|기본 브랜치| h[claude-eval 브랜치에 쌓기]
@@ -27,7 +27,7 @@ flowchart LR
 | 사례   | `.claude/evals/<스킬>/<사례>/prompt.md`, 없으면 공유 스킬 저장소의 `evals/<스킬>/<사례>/prompt.md` | 스킬에 줄 요청(코드 리뷰 스킬은 결함을 심은 diff 와 문제없는 diff)                                         |
 | 실행기 | `claude plugin eval`                                                                               | 임시 플러그인으로 감싼 스킬과 사례를 넘겨받아, 사례마다 깨끗한 `claude -p` 를 `CLAUDE_EVAL_RUNS` 번 돌린다 |
 | 채점기 | `<사례>/graders/<기준>-<이름>.md`                                                                  | regex(글자로 확인)와 llm(채점 기준을 모델이 셋이 투표해 판정)                                              |
-| 리포트 | `compare.js`                                                                                       | 기준별 점수, 사례별 실패 사유, 앞선 결과와의 차이, 실패 로그                                               |
+| 리포트 | `compare.ts`                                                                                       | 기준별 점수, 사례별 실패 사유, 앞선 결과와의 차이, 실패 로그                                               |
 
 ### 공유 사례
 
@@ -38,7 +38,8 @@ flowchart LR
   프로젝트마다 사례를 덮어쓸 수 있다.
 - 이 프로젝트가 이은 스킬(`CLAUDE_SKILLS_GROUPS`)의 사례만 돈다.
 - 공유 사례는 `CLAUDE_SKILLS_REF` 로 고정되므로, 그 값을 올리는 PR 에서 다시 채점해 전후를 견준다.
-- 워크플로는 `eval/eval --list` 로 돌릴 스킬을 고른다.
+- 워크플로는 `eval/eval-all` 을 부른다.  
+  `eval/eval --list` 로 돌릴 스킬을 골라 하나씩 채점한다.
 
 ## 기준
 
@@ -53,7 +54,7 @@ flowchart LR
 
 ## 요약 파일
 
-`compare.js summary` 가 내는 요약(`summary.json`)에 들어가는 값이다.  
+`compare.ts summary` 가 내는 요약(`summary.json`)에 들어가는 값이다.  
 대시보드가 이 값만 읽는다.
 
 | 값                              | 뜻                                                                                                                                                     |
@@ -144,6 +145,6 @@ EVAL_BASELINE=/tmp/before/summary.json EVAL_OUT=/tmp/after /path/to/engine/eval/
 ## 검사
 
 ```bash
-node --test eval/compare.test.js
+node --test eval/compare.test.ts
 python3 -m unittest discover -s tests -p test_eval.py
 ```

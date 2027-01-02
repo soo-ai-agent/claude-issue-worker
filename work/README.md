@@ -65,7 +65,7 @@ flowchart TD
 
 저장소에 `specs/` 폴더가 있으면 그 안의 스펙을 완료 기준으로 삼으라고 Claude 에게 알린다.  
 `CLAUDE_DEV_MODE: "tdd"` 면 TDD 순서를, `brain/Main.md` 가 있으면 개발일지와 ADR 을 남기라고 알린다.  
-JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` 로 먼저 확인하라고 알린다.  
+JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.ts` 로 먼저 확인하라고 알린다.  
 자세한 내용은 [하네스](../docs/harness.md)에 있다.
 
 ## 파일
@@ -77,13 +77,12 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` �
 | `push.sh`                       | 커밋을 push 하고 PR 을 열거나 고친 뒤 다음 역할을 띄운다                     |
 | `*-prompt.md`                   | Claude 에게 주는 지시문 조각(`prompt.sh` 가 이 작업에 맞는 것만 이어 붙인다) |
 | `plan-prompt.md`                | 계획만 세우게 할 때 뒤에 붙이는 지시문                                       |
-| `cut-report.js`                 | 너무 긴 결과 보고를 자른다                                                   |
-| `pull-request.js`               | PR 을 만들고 고칠 때 보낼 글을 쓰고, 답에서 PR 번호를 꺼낸다                 |
+| `cut-report.ts`                 | 너무 긴 결과 보고를 자른다                                                   |
 | `../shared/fill-prompt.sh`      | 지시문의 `{{이름}}` 자리에 값을 채운다                                       |
 | `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다                      |
-| `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                    |
-| `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
-| `../shared/diff-report.js`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
+| `../shared/claude-log.ts`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                    |
+| `../shared/claude-result.ts`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
+| `../shared/diff-report.ts`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                                        |
 
 ## 작업 저장소에서 부르기

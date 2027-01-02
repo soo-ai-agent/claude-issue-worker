@@ -26,9 +26,9 @@ start_activity_comment() {
     return 0
   fi
   write_activity_note
-  ACTIVITY_COMMENT_ID=$(print_comment_json /tmp/activity-note.md \
+  ACTIVITY_COMMENT_ID=$(print_body_json /tmp/activity-note.md \
     | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- \
-    | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).id))' 2>/dev/null)
+    | jq -r '.id // empty')
   if [ -z "$ACTIVITY_COMMENT_ID" ]; then
     echo "⚠ 활동 코멘트를 남기지 못했어요 — 작업은 계속"
     return 0
@@ -41,7 +41,7 @@ start_activity_comment() {
 show_claude_activity() {
   tee /tmp/claude-log.jsonl \
     | tee -a /tmp/claude-log-all.jsonl \
-    | node "$SHARED_DIR/claude-log.js" \
+    | node "$SHARED_DIR/claude-log.ts" \
     | tee -a /tmp/claude-activity.txt
 }
 
@@ -70,7 +70,7 @@ update_activity_comment_until_finished() {
 
 update_activity_comment() {
   write_activity_note
-  print_comment_json /tmp/activity-note.md \
+  print_body_json /tmp/activity-note.md \
     | call_github_api PATCH "issues/comments/${ACTIVITY_COMMENT_ID}" --data-binary @- >/dev/null
 }
 

@@ -45,7 +45,7 @@ write_prompt() {
 }
 
 print_earlier_turns() {
-  node "$WORKSPACE_DIR/thread.js" history /tmp/thread-file.json
+  node "$WORKSPACE_DIR/thread.ts" history /tmp/thread-file.json
 }
 
 run_claude() {
@@ -64,7 +64,7 @@ run_claude() {
   touch /tmp/workspace-finished
   wait "$activity_process"
 
-  node "$SHARED_DIR/claude-result.js" > /tmp/claude-out.txt
+  node "$SHARED_DIR/claude-result.ts" > /tmp/claude-out.txt
   TURN_STATE=done
   if [ "$CLAUDE_EXIT_CODE" != "0" ]; then
     TURN_STATE=failed
@@ -90,7 +90,7 @@ save_activity_until_finished() {
 
 answer_usage_limit() {
   local reset_epoch reset_text
-  reset_epoch=$(node "$SHARED_DIR/claude-limit.js")
+  reset_epoch=$(node "$SHARED_DIR/claude-limit.ts")
   if [ -z "$reset_epoch" ]; then
     return 0
   fi

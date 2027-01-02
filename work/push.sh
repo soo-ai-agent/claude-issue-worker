@@ -129,17 +129,20 @@ open_or_update_pr() {
 # 본문의 명세에 새 요청이 없으면 리뷰어가 요청대로 고친 것을 「명세에 없는 변경」으로 지적한다
 update_pr_body() {
   write_pr_body
-  node "$WORK_DIR/pull-request.js" new-body /tmp/pr-body.md > /tmp/pr-change.json
-  if ! call_github_api PATCH "pulls/${PR_NUMBER}" --data-binary @- < /tmp/pr-change.json > /dev/null; then
+  if ! print_body_json /tmp/pr-body.md | call_github_api PATCH "pulls/${PR_NUMBER}" --data-binary @- > /dev/null; then
     echo "⚠ PR #${PR_NUMBER} 본문을 새 명세로 고치지 못했어요 — 작업은 계속" >&2
   fi
 }
 
 create_pr() {
   write_pr_body
-  node "$WORK_DIR/pull-request.js" new-pr "$(make_pr_title)" "$BRANCH" "$BASE_BRANCH" /tmp/pr-body.md > /tmp/new-pr.json
-  call_github_api POST pulls --data-binary @- < /tmp/new-pr.json > /tmp/created-pr.json
-  node "$WORK_DIR/pull-request.js" created-number /tmp/created-pr.json
+  jq -cn --arg title "$(make_pr_title)" --arg head "$BRANCH" --arg base "$BASE_BRANCH" --rawfile body /tmp/pr-body.md \
+    '{$title, $head, $base, $body}' > /tmp/new-pr.json
+  if ! call_github_api POST pulls --data-binary @- < /tmp/new-pr.json > /tmp/created-pr.json; then
+    cat /tmp/created-pr.json >&2
+    return 1
+  fi
+  jq .number /tmp/created-pr.json
 }
 
 write_pr_body() {

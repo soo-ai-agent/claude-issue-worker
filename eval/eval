@@ -63,7 +63,7 @@ find_skill_dir() {
   fi
 }
 
-# export 한 값은 compare.js 가 읽는다
+# export 한 값은 compare.ts 가 읽는다
 read_eval_settings() {
   read_settings
 
@@ -76,7 +76,8 @@ read_eval_settings() {
   export RUNS="${CLAUDE_EVAL_RUNS:-3}"
   export MARGIN="${CLAUDE_EVAL_MARGIN:-0.1}"
   export MIN_SCORE="${CLAUDE_EVAL_MIN_SCORE:-0}"
-  export SHA="${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null)}"
+  export SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
+  export CLAUDE_PR_NUMBER="${CLAUDE_PR_NUMBER:-}"
   OUT="${EVAL_OUT:-/tmp/skill-eval}"
 }
 
@@ -103,7 +104,7 @@ run_eval() {
   if [ -n "$CLAUDE_EVAL_MAX_COST" ]; then
     cost_limit=(--max-cost-usd "$CLAUDE_EVAL_MAX_COST")
   fi
-  # 점수로 막는 일은 compare.js 가 하므로 threshold 는 0 으로 둔다. 플러그인 없이 도는 비교는 비용만 들어 끈다
+  # 점수로 막는 일은 compare.ts 가 하므로 threshold 는 0 으로 둔다. 플러그인 없이 도는 비교는 비용만 들어 끈다
   claude plugin eval "$OUT/plugin" \
     --trust-plugin \
     --no-publish \
@@ -117,7 +118,7 @@ run_eval() {
     --json "$OUT/result.json" \
     --report "$OUT/report.html"
   local exit_code=$?
-  # 2 는 일부만 돈 경우다. 결과 파일은 있으므로 compare.js 가 막는다
+  # 2 는 일부만 돈 경우다. 결과 파일은 있으므로 compare.ts 가 막는다
   if [ "$exit_code" != "0" ] && [ "$exit_code" != "2" ]; then
     stop_with_message "Eval 을 돌리지 못했어요 (종료 코드 $exit_code)"
   fi
@@ -125,10 +126,10 @@ run_eval() {
 
 compare_with_baseline() {
   load_baseline
-  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" "$OUT/baseline.json" > "$OUT/summary.json"
-  node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
+  node "$EVAL_DIR/compare.ts" summary "$OUT/result.json" "$OUT/baseline.json" > "$OUT/summary.json"
+  node "$EVAL_DIR/compare.ts" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
   COMPARE_EXIT_CODE=$?
-  node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"
+  node "$EVAL_DIR/compare.ts" failures "$OUT/summary.json" > "$OUT/failures.md"
 }
 
 load_baseline() {
@@ -185,7 +186,7 @@ copy_main_result() {
   cp "$OUT/summary.json" "$dir/latest.json"
   cp "$OUT/summary.json" "$dir/${SHA}.json"
   cp "$OUT/failures.md" "$dir/failures.md"
-  node "$EVAL_DIR/history.js" "$dir/history.json" "$OUT/summary.json"
+  node "$EVAL_DIR/history.ts" "$dir/history.json" "$OUT/summary.json"
 }
 
 save_pr_result() {

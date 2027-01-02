@@ -73,7 +73,7 @@ export_mcp_env() {
 }
 
 hide_secrets() {
-  CLAUDE_MCP_ENV="${CLAUDE_MCP_ENV:-}" node "$SHARED_DIR/scrub-secrets.js"
+  CLAUDE_MCP_ENV="${CLAUDE_MCP_ENV:-}" node "$SHARED_DIR/scrub-secrets.ts"
 }
 
 # 대상 저장소의 코드를 돌리는 명령에는 엔진의 비밀 값을 넘기지 않는다

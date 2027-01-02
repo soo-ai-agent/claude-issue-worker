@@ -118,7 +118,7 @@ class TesterTest(RoleCase):
     def test_영향_범위를_못_써도_테스트_결과는_기록_브랜치에_올린다(self):
         path = self.replace_command("node", f"""#!/bin/bash
 case "$1" in
-  */scrub-secrets.js) text="$(cat)"
+  */scrub-secrets.ts) text="$(cat)"
     case "$text" in *unresolvedCount*) exit 1 ;; esac
     printf '%s\\n' "$text" | exec {shutil.which("node")} "$@" ;;
   *) exec {shutil.which("node")} "$@" ;;

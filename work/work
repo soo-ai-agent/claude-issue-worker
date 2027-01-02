@@ -1,6 +1,6 @@
 #!/bin/bash
 # 사본을 돌린다. git 이 작업 브랜치로 옮겨도 도는 중인 이 파일이 바뀌지 않고,
-# Claude 에게 허락한 명령(node /tmp/agent-run/shared/impact.js)의 주소가 늘 같다
+# Claude 에게 허락한 명령(node /tmp/agent-run/shared/impact.ts)의 주소가 늘 같다
 if [ "$RUNNING_FROM_COPY" != "1" ]; then
   work_dir=$(dirname "$0")
   engine_dir=$(cd "$work_dir/.." && pwd)
@@ -69,7 +69,7 @@ read_work_settings() {
 
   COMMIT_RULE="$CLAUDE_COMMIT_RULE"
   if [ -z "$COMMIT_RULE" ]; then
-    COMMIT_RULE="리팩터링과 기능 변경은 같은 커밋에 섞지 말고, 메시지는 <type>:<제목> 형식으로
+    COMMIT_RULE="리팩터링과 기능 변경은 같은 커밋에 섞지 말고, 메시지는 <type>:<제목> 형식으로 쓴다
 (type 소문자, 콜론 뒤 공백 없음: feat/fix/refactor/test/docs/chore 등)."
   fi
   FIX_INSTRUCTION="$CLAUDE_NODE_FIX"
@@ -230,16 +230,16 @@ run_claude() {
 
   touch /tmp/claude-finished
   wait "$push_process"
-  node "$SHARED_DIR/claude-result.js" > /tmp/claude-out.txt
+  node "$SHARED_DIR/claude-result.ts" > /tmp/claude-out.txt
   if [ "$CLAUDE_EXIT_CODE" != "0" ] && is_login_needed; then
     echo "인증 실패 — 엔진이 로그인되지 않았어요." >&2
     echo "  저장소 Secret CLAUDE_CODE_OAUTH_TOKEN 이 없거나 만료됐어요. 로컬에서 'claude setup-token' 으로 발급해 등록하세요 (엔진 저장소의 docs/setup.md 3단계)." >&2
   fi
-  REPORT=$(node "$WORK_DIR/cut-report.js" /tmp/claude-out.txt "$REPORT_MAX_LENGTH")
+  REPORT=$(node "$WORK_DIR/cut-report.ts" /tmp/claude-out.txt "$REPORT_MAX_LENGTH")
 }
 
 list_allowed_tools() {
-  local tools="$COMMIT_TOOLS,Bash(git -C:*),Bash(node /tmp/agent-run/shared/impact.js:*)"
+  local tools="$COMMIT_TOOLS,Bash(git -C:*),Bash(node /tmp/agent-run/shared/impact.ts:*)"
   if [ -n "$CLAUDE_ALLOWED_TOOLS" ]; then
     tools="$tools,$CLAUDE_ALLOWED_TOOLS"
   else
@@ -350,7 +350,7 @@ print_changed_code() {
 
   # 비밀 값을 가리지 못하면 싣지 않는다
   local code_diff
-  if ! code_diff=$(node "$SHARED_DIR/diff-report.js" "$START_COMMIT" "$COMMIT_MAX_LINES" 2>/dev/null \
+  if ! code_diff=$(node "$SHARED_DIR/diff-report.ts" "$START_COMMIT" "$COMMIT_MAX_LINES" 2>/dev/null \
     | hide_secrets); then
     return 0
   fi

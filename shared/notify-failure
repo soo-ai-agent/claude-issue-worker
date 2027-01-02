@@ -61,7 +61,7 @@ print_failure_reason() {
   local failed_steps=""
   if [ -n "$GITHUB_RUN_ID" ]; then
     failed_steps=$(call_github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
-      | node "$SHARED_DIR/print-failed-steps.js" 2>/dev/null)
+      | jq -r '[.jobs[].steps[] | select(.conclusion | IN("failure", "cancelled", "timed_out")) | .name] | join(", ")')
   fi
   if [ -n "$failed_steps" ]; then
     printf '\n실패한 단계: %s\n' "$failed_steps"

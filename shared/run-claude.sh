@@ -52,7 +52,7 @@ list_test_command_tools() {
   if [ -z "$CLAUDE_TEST_COMMAND" ]; then
     return 0
   fi
-  node "$SHARED_DIR/print-test-command-tools.js" "$CLAUDE_TEST_COMMAND"
+  node "$SHARED_DIR/print-test-command-tools.ts" "$CLAUDE_TEST_COMMAND"
 }
 
 list_mcp_tools() {
@@ -60,7 +60,7 @@ list_mcp_tools() {
   if [ ! -f "$mcp_config" ]; then
     return 0
   fi
-  node "$SHARED_DIR/print-mcp-tools.js" "$mcp_config"
+  jq -j '.mcpServers // {} | keys_unsorted[] | ",mcp__\(.)"' "$mcp_config"
 }
 
 is_role_file_missing() {
@@ -83,7 +83,7 @@ LIMIT_LABEL=claude-limit
 
 stop_if_usage_limit() {
   local issue_or_pr_number="$1" reset_epoch reset_text
-  reset_epoch=$(node "$SHARED_DIR/claude-limit.js")
+  reset_epoch=$(node "$SHARED_DIR/claude-limit.ts")
   if [ -z "$reset_epoch" ]; then
     return 0
   fi

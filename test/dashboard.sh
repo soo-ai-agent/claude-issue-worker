@@ -66,7 +66,7 @@ write_dashboard_folder() {
   print_without_verdict_line /tmp/test-report.md > "$folder/report.md"
   tail -n 400 /tmp/test-command.log > "$folder/command.log" 2>/dev/null
   copy_dashboard_captures "$folder/captures"
-  if ! node "$TEST_DIR/write-result.js" "$folder/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" \
+  if ! node "$TEST_DIR/write-result.ts" "$folder/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" \
     "$TEST_EXIT_CODE" "$CLAUDE_TEST_COMMAND" "$folder/captures"; then
     return 1
   fi
@@ -111,20 +111,16 @@ write_dashboard_impact() {
 
 # 테스터가 쓴 테스트도 표에 들도록 save_impact 때가 아니라 올릴 때 계산한다
 write_dashboard_graph() {
-  local file="$1" table_file
-  if ! table_file=$(mktemp); then
-    return 0
-  fi
-  if ! make_dashboard_graph "$table_file" "$file"; then
+  local file="$1"
+  if ! make_dashboard_graph "$file"; then
     rm -f "$file"
     echo "영향 범위 표(graph.json)는 올리지 않았어요 — JS/TS 저장소가 아니거나 계산하지 못했어요 — 테스트 결과는 계속 올려요"
   fi
-  rm -f "$table_file"
 }
 
 make_dashboard_graph() {
-  local table_file="$1" file="$2"
-  if ! run_without_secrets env "IMPACT_GRAPH_FILE=$table_file" timeout 60 node "$SHARED_DIR/impact.js" 2>/dev/null; then
+  local file="$1" table_file=/tmp/dashboard-graph.json
+  if ! run_without_secrets env "IMPACT_GRAPH_FILE=$table_file" timeout 60 node "$SHARED_DIR/impact.ts" 2>/dev/null; then
     return 1
   fi
   add_commit_and_hide_secrets 0 < "$table_file" > "$file"
@@ -133,5 +129,5 @@ make_dashboard_graph() {
 add_commit_and_hide_secrets() {
   local indent="$1" head_commit
   head_commit=$(git rev-parse HEAD)
-  node "$TEST_DIR/add-commit.js" "$head_commit" "$indent" | hide_secrets
+  node "$TEST_DIR/add-commit.ts" "$head_commit" "$indent" | hide_secrets
 }

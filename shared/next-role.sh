@@ -4,10 +4,10 @@ TEST_WORKFLOW=claude-test.yml
 REVIEW_WORKFLOW=claude-review.yml
 
 # 회차를 셀 때도, 대시보드도 이 제목으로 코멘트를 찾는다
-REVIEW_TITLE="${REVIEW_TITLE:-🔍 Claude 코드 리뷰}"
+REVIEW_TITLE="🔍 Claude 코드 리뷰"
 REVIEW_FAILED_TEXT="❌ 수정 필요"
 REVIEW_FAILED_TITLE="${REVIEW_TITLE} — ${REVIEW_FAILED_TEXT}"
-TEST_TITLE="${TEST_TITLE:-🧪 Claude 테스트}"
+TEST_TITLE="🧪 Claude 테스트"
 TEST_FAILED_TEXT="❌ 실패"
 TEST_FAILED_TITLE="${TEST_TITLE} — ${TEST_FAILED_TEXT}"
 # watch/ci.py 의 CI_FIX_TITLE 과 같아야 한다
@@ -16,7 +16,7 @@ CI_FAILED_TITLE="🛠 CI 실패"
 start_workflow() {
   local workflow_file="$1"
   shift
-  node "$SHARED_DIR/print-workflow-request.js" "${WORKFLOW_REF:-$CLAUDE_DEFAULT_BRANCH}" "$@" \
+  node "$SHARED_DIR/print-workflow-request.ts" "${WORKFLOW_REF:-$CLAUDE_DEFAULT_BRANCH}" "$@" \
     | call_github_api POST "actions/workflows/${workflow_file}/dispatches" --data-binary @- >/dev/null
 }
 
@@ -102,7 +102,7 @@ count_comments_with_title() {
   if ! read_pr_comments "$pr_number"; then
     return 1
   fi
-  node "$SHARED_DIR/count-comments.js" "$title"
+  jq --arg title "## $title" '[.[] | select(.body | startswith($title))] | length' /tmp/pr-comments.json
 }
 
 print_earlier_fix_requests() {
@@ -110,7 +110,7 @@ print_earlier_fix_requests() {
   if ! read_pr_comments "$pr_number"; then
     return 0
   fi
-  node "$SHARED_DIR/print-earlier-fix-requests.js" "$REVIEW_FAILED_TITLE" "$TEST_FAILED_TITLE" "$CI_FAILED_TITLE"
+  node "$SHARED_DIR/print-earlier-fix-requests.ts" "$REVIEW_FAILED_TITLE" "$TEST_FAILED_TITLE" "$CI_FAILED_TITLE"
 }
 
 read_pr_comments() {
@@ -120,7 +120,7 @@ read_pr_comments() {
     if ! call_github_api GET "issues/${pr_number}/comments?per_page=100&page=${page}" > /tmp/pr-comments-page.json; then
       return 1
     fi
-    if ! comments_in_page=$(node "$SHARED_DIR/add-comments-page.js"); then
+    if ! comments_in_page=$(node "$SHARED_DIR/add-comments-page.ts"); then
       return 1
     fi
     if [ "$comments_in_page" -lt 100 ]; then

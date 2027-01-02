@@ -6,14 +6,14 @@ call_github_api() {
     "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${path}" "$@"
 }
 
-print_comment_json() {
+print_body_json() {
   local text_file="$1"
-  node "$SHARED_DIR/print-comment-json.js" "$text_file"
+  jq -cRs '{body: .}' "$text_file"
 }
 
 write_comment() {
   local issue_or_pr_number="$1" text_file="$2"
-  print_comment_json "$text_file" \
+  print_body_json "$text_file" \
     | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
 }
 
@@ -22,7 +22,7 @@ STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-pass
 find_open_pr_number() {
   local branch="$1" repository_owner="${GITHUB_REPOSITORY%%/*}"
   call_github_api GET "pulls?head=${repository_owner}:${branch}&state=open" > /tmp/open-prs.json
-  node "$SHARED_DIR/../work/pull-request.js" first-number /tmp/open-prs.json
+  jq -r '.[0].number // empty' /tmp/open-prs.json
 }
 
 # 이슈의 새 요청을 하다 멈췄을 때 부른다. 그대로 두면 그 요청이 빠진 PR 이 병합되고 이슈가 닫힌다

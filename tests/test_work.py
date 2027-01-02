@@ -61,9 +61,9 @@ class WorkTest(RoleCase):
                 calls = "\n".join(run.claude_calls)
                 self.assertEqual("## 영향 범위 확인" in calls, expected)
                 # 지시문의 명령은 허용 무늬와 같은 글자로 시작해야 승인 없이 돈다
-                self.assertEqual("`node /tmp/agent-run/shared/impact.js -- " in calls, expected)
+                self.assertEqual("    node /tmp/agent-run/shared/impact.ts -- " in calls, expected)
                 self.assertEqual("그 테스트를 실행해라" in calls, expected and not has_tester)
-                self.assertIn("Bash(node /tmp/agent-run/shared/impact.js:*)", calls)
+                self.assertIn("Bash(node /tmp/agent-run/shared/impact.ts:*)", calls)
 
     def test_일꾼은_한_일을_활동_코멘트에_올린다(self):
         run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")

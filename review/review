@@ -107,13 +107,13 @@ join_rule_files() {
 write_prompt() {
   local specs_note="" tester_note="" impact_note="" line_break=$'\n'
   if [ -d specs ]; then
-    specs_note="${line_break}$(cat "$REVIEW_DIR/specs-prompt.md")"
+    specs_note="${line_break}$(cat "$REVIEW_DIR/specs-prompt.md")${line_break}"
   fi
   if has_tester; then
-    tester_note="${line_break}$(fill_prompt "$REVIEW_DIR/tester-prompt.md" "TEST_PATHS=$CLAUDE_TEST_PATHS")"
+    tester_note="${line_break}$(fill_prompt "$REVIEW_DIR/tester-prompt.md" "TEST_PATHS=$CLAUDE_TEST_PATHS")${line_break}"
   fi
   if [ -s /tmp/impact.md ]; then
-    impact_note="${line_break}$(cat "$REVIEW_DIR/impact-prompt.md")"
+    impact_note="${line_break}$(cat "$REVIEW_DIR/impact-prompt.md")${line_break}"
   fi
   fill_prompt "$REVIEW_DIR/review-prompt.md" \
     "SPECS_NOTE=$specs_note" \
@@ -130,7 +130,7 @@ run_claude() {
     | run_claude_cli "$(cat /tmp/prompt.txt)" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS"
   finish_activity_comment
   stop_if_usage_limit "$PR_NUMBER"
-  node "$SHARED_DIR/claude-result.js" > /tmp/review.md
+  node "$SHARED_DIR/claude-result.ts" > /tmp/review.md
   ask_verdict_again /tmp/review.md "$PR_NUMBER" "\`VERDICT: APPROVED\`, \`VERDICT: CHANGES_REQUESTED\`, \`VERDICT: BLOCKED\`"
   cat /tmp/review.md
 }
