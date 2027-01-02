@@ -1,29 +1,31 @@
 import sys
 import urllib.error
 from datetime import datetime
+from typing import Literal
 
 from gate import run_gate
 from github import REPOSITORY_URL, WORK_WORKFLOW, change, get_all_pages, read_one, send_request, write_comment
 from issues import find_remaining_work
 from merge import read_issue_number
-from notes import DID, is_bot, set_step_label, stop_pr
+from notes import DONE_SENTENCES, is_bot, set_step_label, stop_pr
 from settings import read_number_setting
 
 # 일꾼이 앞선 실패를 찾는 제목(shared/next-role.sh 의 CI_FAILED_TITLE)과 같아야 한다
 CI_FIX_TITLE = "## 🛠 CI 실패"
 EVAL_RUN_NAME = "claude-eval"
+CiResult = Literal["success", "failure", "pending"]
 FAILED_CONCLUSIONS = ("failure", "timed_out", "cancelled", "action_required", "startup_failure")
 MAX_LOGS = 3
 LOG_LINES = 60
 LOG_LINE_MAX_LENGTH = 300
 
 
-def watch_ci(number: int, settings: dict[str, str], now: datetime):
+def watch_ci(number: int, settings: dict[str, str], now: datetime) -> None:
     pr = read_one(f"pulls/{number}")
     remaining_work = find_remaining_issue_work(pr)
     if remaining_work:
         print(f"PR #{number}: 다음에 봐요 — {remaining_work}", file=sys.stderr)
-        DID.append(f"PR #{number} 은 이슈에 남은 일이 끝나기를 기다렸어요.")
+        DONE_SENTENCES.append(f"PR #{number} 은 이슈에 남은 일이 끝나기를 기다렸어요.")
         return
 
     sha = pr["head"]["sha"]
@@ -38,7 +40,7 @@ def watch_ci(number: int, settings: dict[str, str], now: datetime):
     elif result == "success":
         run_gate(pr, settings, now)
     else:
-        DID.append(f"PR #{number} 의 자동 검사가 끝나기를 기다렸어요.")
+        DONE_SENTENCES.append(f"PR #{number} 의 자동 검사가 끝나기를 기다렸어요.")
 
 
 # 이 PR 에 커밋이 더 올라올 수 있어, 그 일이 끝나기 전에는 병합하지도 고치지도 않는다
@@ -68,7 +70,7 @@ def is_engine_check(check: dict, engine_run_ids: list[int]) -> bool:
     return any(f"/actions/runs/{run_id}/" in url for run_id in engine_run_ids)
 
 
-def get_ci_result(checks: list[dict], statuses: list[dict]) -> tuple[str, list[dict]]:
+def get_ci_result(checks: list[dict], statuses: list[dict]) -> tuple[CiResult, list[dict]]:
     failed = [check for check in checks if check["conclusion"] in FAILED_CONCLUSIONS]
     for status in statuses:
         if status["state"] in ("failure", "error"):
@@ -93,7 +95,7 @@ def make_count_text(checks: list[dict], statuses: list[dict], failed: list[dict]
     return text
 
 
-def ask_ci_fix(pr: dict, failed: list[dict], settings: dict[str, str]):
+def ask_ci_fix(pr: dict, failed: list[dict], settings: dict[str, str]) -> None:
     number = pr["number"]
     max_rounds = read_number_setting(settings, "CLAUDE_CI_FIX_MAX", 2)
     rounds = count_ci_fix_comments(get_all_pages(f"issues/{number}/comments"))
@@ -105,7 +107,7 @@ def ask_ci_fix(pr: dict, failed: list[dict], settings: dict[str, str]):
                 why=f"통과하지 못한 검사가 남았어요({failed_names}).",
                 what_person_should_do=f"통과하지 못한 자동 검사({failed_names})를 어떻게 고칠지 "
                                       "이 PR 의 이슈에 코멘트로 알려 주세요.")
-        DID.append(f"PR #{number} 은 자동 검사가 {rounds}번 고쳐도 통과하지 못해 사람에게 넘겼어요.")
+        DONE_SENTENCES.append(f"PR #{number} 은 자동 검사가 {rounds}번 고쳐도 통과하지 못해 사람에게 넘겼어요.")
         return
 
     round_text = f"{rounds + 1}/{max_rounds}"
@@ -118,17 +120,17 @@ def ask_ci_fix(pr: dict, failed: list[dict], settings: dict[str, str]):
         stop_pr(number, "CI 자동 검사가 실패했는데 일꾼을 다시 시작하지 못했어요.",
                 why=f"통과하지 못한 검사가 있는데({failed_names}) 일꾼({WORK_WORKFLOW})을 띄우지 못했어요({error.code}).",
                 what_person_should_do="일꾼이 다시 시작하도록 이 PR 의 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요.")
-        DID.append(f"PR #{number} 의 일꾼을 띄우지 못해 사람에게 넘겼어요.")
+        DONE_SENTENCES.append(f"PR #{number} 의 일꾼을 띄우지 못해 사람에게 넘겼어요.")
         return
     write_comment(number, fix_request)
     set_step_label(number, "claude-fixing")
-    DID.append(f"PR #{number} 의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요.")
+    DONE_SENTENCES.append(f"PR #{number} 의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요.")
 
 
 def count_ci_fix_comments(comments: list[dict]) -> int:
     count = 0
     for comment in comments:
-        if is_bot(comment) and comment["body"].startswith(CI_FIX_TITLE):
+        if is_bot(comment["user"]) and comment["body"].startswith(CI_FIX_TITLE):
             count += 1
     return count
 
@@ -164,7 +166,7 @@ def drop_lines_after_error(lines: list[str]) -> list[str]:
     return lines
 
 
-def start_fix(pr: dict, fix_request: str):
+def start_fix(pr: dict, fix_request: str) -> None:
     inputs = {
         "node": "fix",
         "prompt": fix_request,

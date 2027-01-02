@@ -197,18 +197,18 @@ class WorkingTest(unittest.TestCase):
         return issues.read_issue(raw, can_write)
 
     def test_recent_label_from_agent_is_working(self):
-        self.assertTrue(issues.is_working(self.working_issue("github-actions", "2026-12-16T02:00:00Z"), self.now))
+        self.assertTrue(github.is_still_working(self.working_issue("github-actions", "2026-12-16T02:00:00Z").working_since, self.now))
 
     def test_label_older_than_limit_is_not_working(self):
-        self.assertFalse(issues.is_working(self.working_issue("github-actions", "2026-12-16T00:59:00Z"), self.now))
+        self.assertFalse(github.is_still_working(self.working_issue("github-actions", "2026-12-16T00:59:00Z").working_since, self.now))
 
     def test_label_from_non_writer_is_not_working(self):
-        self.assertFalse(issues.is_working(self.working_issue("outsider", "2026-12-16T02:59:00Z"), self.now))
+        self.assertFalse(github.is_still_working(self.working_issue("outsider", "2026-12-16T02:59:00Z").working_since, self.now))
 
     def test_removed_label_is_not_working(self):
         raw = raw_issue(events=[labeled("claude", "maintainer"),
                                 labeled("claude-working", "github-actions", "2026-12-16T02:59:00Z")])
-        self.assertFalse(issues.is_working(issues.read_issue(raw, can_write), self.now))
+        self.assertFalse(github.is_still_working(issues.read_issue(raw, can_write).working_since, self.now))
 
     def test_limit_matches_constant(self):
         self.assertEqual(timedelta(hours=2), github.WORKING_MAX_TIME)

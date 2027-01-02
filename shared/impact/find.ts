@@ -1,5 +1,5 @@
 import path from "node:path";
-import { CODE_FILE, countUnparsedFiles, getRelativePath, isInsidePath, isTest, isUnsafeText } from "./files.ts";
+import { CODE_FILE, countUnparsedFiles, isInsidePath, isTest, isUnsafeText } from "./files.ts";
 import { scanImports } from "./scan.ts";
 import type {
   AffectedFile,
@@ -52,7 +52,7 @@ function splitChangedPaths(scanned: ImportScan, changedPaths: string[]): StartFi
   const skipped: SkippedPath[] = [];
   for (const changedPath of changedPaths) {
     const absolutePath: string = path.resolve(scanned.root, changedPath);
-    const file: string = getRelativePath(scanned.root, absolutePath);
+    const file: string = path.relative(scanned.root, absolutePath);
     const reason: SkipReason | "" = getSkipReason(scanned, file);
     if (reason === "") {
       starts.add(file);

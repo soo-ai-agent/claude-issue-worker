@@ -10,7 +10,6 @@ interface CommitGroup extends CommitType {
   commits: ChangedCommit[];
 }
 
-export const MAX_COMMIT_LINES: number = 200;
 export const MAX_FILE_LINES: number = 120;
 const MAX_TOTAL_CHARS: number = 30000;
 
@@ -196,9 +195,9 @@ export function makeDiffReport(start: string, maxCommitLines: number): string {
 }
 
 if (import.meta.main) {
-  const [start = "", maxCommitLines = String(MAX_COMMIT_LINES)]: string[] = process.argv.slice(2);
+  const [start, maxCommitLines]: string[] = process.argv.slice(2);
   if (!COMMIT_SHA.test(start)) {
-    console.error("사용법: node diff-report.ts <시작 커밋 sha 40자> [커밋 하나의 기준 줄 수]");
+    console.error("사용법: node diff-report.ts <시작 커밋 sha 40자> <커밋 하나의 기준 줄 수>");
     process.exit(1);
   }
   process.stdout.write(makeDiffReport(start, Number(maxCommitLines)));

@@ -1,4 +1,3 @@
-// 쓰기: node add-commit.ts <커밋> <들여쓸 칸 수, 0 이면 한 줄>
 import fs from "node:fs";
 
 interface ImpactFile {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { makeConfigReader, makePackageReader, makeSafeHost } from "./config.ts";
+import type { ConfigReader } from "./config.ts";
 import { CODE_FILE, DECLARATION_FILE, listFiles } from "./files.ts";
 import { findImportTargets, findListedFile } from "./resolve.ts";
 import { UnsupportedError, loadTypescript } from "./typescript.ts";
@@ -83,7 +84,7 @@ export function scanImports(folder: string): ImportScan {
   }
 
   const host: CompilerHost = makeSafeHost(ts, root);
-  const { brokenConfigs, getConfig }: ReturnType<typeof makeConfigReader> = makeConfigReader(ts, root, files, host);
+  const { brokenConfigs, getConfig }: ConfigReader = makeConfigReader(ts, root, files, host);
   const repo: Repo = { ts, root, files, host, getConfig, ...makePackageReader(root, files) };
 
   const importers: Map<string, Set<string>> = new Map();

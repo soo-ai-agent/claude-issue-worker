@@ -12,7 +12,7 @@ REF_PATTERN='^[A-Za-z0-9_./-]*$'
 SKILL_GROUP_PATTERN='^[A-Za-z0-9_.-]+$'
 
 fetch_shared_skills() {
-  if [ -z "${CLAUDE_SKILLS_REPO:-}" ]; then
+  if [ -z "$CLAUDE_SKILLS_REPO" ]; then
     return 0
   fi
   check_shared_skills_settings
@@ -23,7 +23,7 @@ fetch_shared_skills() {
 }
 
 check_shared_skills_settings() {
-  local repo="$CLAUDE_SKILLS_REPO" ref="${CLAUDE_SKILLS_REF:-}"
+  local repo="$CLAUDE_SKILLS_REPO" ref="$CLAUDE_SKILLS_REF"
   if [[ ! "$repo" =~ $REPOSITORY_PATTERN || "/$repo/" == */./* || "/$repo/" == */../* ]]; then
     stop_with_message "CLAUDE_SKILLS_REPO 는 owner/name 형식이어야 해요: $repo"
   fi
@@ -33,7 +33,7 @@ check_shared_skills_settings() {
 }
 
 download_shared_skills() {
-  local repo="$CLAUDE_SKILLS_REPO" ref="${CLAUDE_SKILLS_REF:-}" archive=/tmp/claude-skills.tar.gz
+  local repo="$CLAUDE_SKILLS_REPO" ref="$CLAUDE_SKILLS_REF" archive=/tmp/claude-skills.tar.gz
   rm -rf "$SHARED_SKILLS_DIR" "$SHARED_SKILLS_SOURCE_DIR"
   mkdir -p "$SHARED_SKILLS_DIR/.claude/skills" "$SHARED_SKILLS_SOURCE_DIR"
   if ! curl -sfL --header "Authorization: Bearer ${CLAUDE_SKILLS_TOKEN:-$GITHUB_TOKEN}" \
@@ -84,7 +84,7 @@ link_shared_skills() {
 
 list_shared_skill_groups() {
   local groups
-  groups=$(printf '%s' "${CLAUDE_SKILLS_GROUPS:-}" | tr ',' ' ')
+  groups=$(printf '%s' "$CLAUDE_SKILLS_GROUPS" | tr ',' ' ')
   if [ -n "${groups// /}" ]; then
     printf '%s\n' "$groups"
     return 0
@@ -94,7 +94,7 @@ list_shared_skill_groups() {
 
 has_local_skill() {
   local skill_name="$1" folder
-  for folder in . ${CLAUDE_ADD_DIRS:-}; do
+  for folder in . $CLAUDE_ADD_DIRS; do
     if [ -e "$folder/.claude/skills/$skill_name" ]; then
       return 0
     fi

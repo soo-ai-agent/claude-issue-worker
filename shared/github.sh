@@ -42,7 +42,7 @@ set_step_label() {
   local pr_number="$1" new_label="$2" old_label
   for old_label in $STEP_LABELS; do
     if [ "$old_label" != "$new_label" ]; then
-      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
+      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null
     fi
   done
   if ! call_github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then

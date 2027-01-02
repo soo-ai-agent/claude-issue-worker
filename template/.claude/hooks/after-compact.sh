@@ -1,7 +1,7 @@
 #!/bin/bash
 # 이 훅이 stdout 에 쓴 글은 압축 뒤 대화 맨 앞에 붙어요.
 
-cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" 2>/dev/null || exit 0
+cd "$CLAUDE_PROJECT_DIR"
 
 echo "## 압축 뒤 다시 읽을 맥락"
 echo
@@ -11,4 +11,3 @@ if [ -f brain/Main.md ]; then
   echo
   head -n 40 brain/Main.md
 fi
-exit 0

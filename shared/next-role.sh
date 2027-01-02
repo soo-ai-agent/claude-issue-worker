@@ -45,11 +45,6 @@ start_next_role_after_work() {
   fi
 }
 
-start_next_role_after_test() {
-  local pr_number="$1"
-  start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
-}
-
 # 사람이 올린 PR 에는 pull_request 이벤트로 테스터와 리뷰어가 함께 뜬다. 그때 리뷰어는 물러난다
 is_tester_first() {
   if [ "$CLAUDE_EVENT_NAME" != "pull_request" ]; then

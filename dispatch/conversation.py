@@ -21,18 +21,18 @@ def has_done_checklist(issue: Issue) -> bool:
     if has_done_checklist_in_text(issue.body):
         return True
     for comment in issue.comments:
-        if not comment.from_agent and has_done_checklist_in_text(comment.body):
+        if not comment.is_from_agent and has_done_checklist_in_text(comment.body):
             return True
     return False
 
 
 def has_done_checklist_in_text(text: str) -> bool:
-    in_done_section = False
+    is_in_done_section = False
     for line in text.splitlines():
         if ANY_TITLE.match(line):
-            in_done_section = DONE_TITLE.fullmatch(line) is not None
+            is_in_done_section = DONE_TITLE.fullmatch(line) is not None
             continue
-        if not in_done_section:
+        if not is_in_done_section:
             continue
         item = LIST_ITEM.fullmatch(line)
         if item is not None and item.group(2).strip() != "":
@@ -60,7 +60,7 @@ def make_request_options(issue: Issue) -> str:
 
 def pick_latest_choices(issue: Issue) -> list[str]:
     human_texts = [issue.body]
-    human_texts += [comment.body for comment in issue.comments if not comment.from_agent]
+    human_texts += [comment.body for comment in issue.comments if not comment.is_from_agent]
     latest = {}
     for text in human_texts:
         for choice in read_request_options(text):
@@ -72,7 +72,7 @@ def pick_latest_choices(issue: Issue) -> list[str]:
 
 def collect_new_skills(issue: Issue) -> list[str]:
     new_comments = get_comments_after_start(issue.comments)
-    new_texts = [comment.body for comment in new_comments if not comment.from_agent]
+    new_texts = [comment.body for comment in new_comments if not comment.is_from_agent]
     is_first_request = len(new_comments) == len(issue.comments)
     if is_first_request:
         new_texts.append(issue.body)
@@ -95,7 +95,7 @@ def make_issue_text(issue: Issue) -> str:
         return prompt
     lines = ["", "", "## 이슈 대화 (오래된 순, 아래가 최신)", ""]
     for comment in pick_comments_for_prompt(issue.comments):
-        who = "에이전트" if comment.from_agent else f"사람({comment.login})"
+        who = "에이전트" if comment.is_from_agent else f"사람({comment.login})"
         lines += [f"**{who}**:", remove_request_options(comment.body)[:MAX_COMMENT_LENGTH], ""]
     return prompt + "\n".join(lines).rstrip()
 
@@ -107,7 +107,7 @@ def remove_request_options(text: str) -> str:
 def pick_comments_for_prompt(comments: tuple[Comment, ...]) -> list[Comment]:
     # 이번에 반영할 요청이라, 뒤에 엔진 코멘트가 많이 끼어도 빠지지 않게 최근 코멘트와 따로 고른다
     after_start = get_comments_after_start(comments)
-    human_requests = [comment for comment in after_start if not comment.from_agent]
+    human_requests = [comment for comment in after_start if not comment.is_from_agent]
     human_requests = human_requests[-MAX_NEW_HUMAN_COMMENTS_IN_PROMPT:]
     recent_comments = comments[-MAX_COMMENTS_IN_PROMPT:]
 

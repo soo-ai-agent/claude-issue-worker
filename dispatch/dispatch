@@ -7,9 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 from conversation import has_done_checklist, make_issue_prompt
-from github import (LIMIT_LABEL, WORK_WORKFLOW, add_labels, change, check_env, get_all_pages, mark_working, read_list,
-                    read_one, write_comment)
-from issues import (CLAUDE_LABEL, QUESTION_MARK, START_MARK, Issue, can_write, download_issue, has_human_reply, is_working,
+from github import (LIMIT_LABEL, WORK_WORKFLOW, add_labels, change, get_all_pages, is_still_working, mark_working,
+                    read_list, read_one, write_comment)
+from issues import (CLAUDE_LABEL, QUESTION_MARK, START_MARK, Issue, can_write, download_issue, has_human_reply,
                     read_issue)
 
 SENT_LABEL = "claude-sent"
@@ -29,16 +29,15 @@ START_COMMENT = f"""{START_MARK}. 구현 전에 작업 계획을, 끝나면 결�
 작업 중에 단 코멘트도 이번 작업이 끝난 뒤 이어서 반영해요."""
 
 
-def main() -> int:
-    check_env()
+def main() -> None:
     issues = read_claude_issues()
     busy_reason = find_busy_reason(issues)
     started_numbers = []
     asked_count = 0
 
     for issue in issues:
-        already_sent = SENT_LABEL in issue.labels
-        if already_sent and not has_human_reply(issue.comments):
+        is_already_sent = SENT_LABEL in issue.labels
+        if is_already_sent and not has_human_reply(issue.comments):
             print(f"issue #{issue.number}: 건너뜀 — 이미 착수했고 사람 답이 없어요", file=sys.stderr)
             continue
 
@@ -59,7 +58,6 @@ def main() -> int:
 
     print(f"검사 {len(issues)}건, 착수 {len(started_numbers)}건, 질문 {asked_count}건", file=sys.stderr)
     print(f"한 일: {make_did_sentence(started_numbers, asked_count, len(issues))}", file=sys.stderr)
-    return 0
 
 
 def read_claude_issues() -> list[Issue]:
@@ -82,7 +80,7 @@ def find_busy_reason(issues: list[Issue]) -> str:
     now = datetime.now(timezone.utc)
     limited_items = read_list(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1")
 
-    working_numbers = [issue.number for issue in issues if is_working(issue, now)]
+    working_numbers = [issue.number for issue in issues if is_still_working(issue.working_since, now)]
     if working_numbers:
         return f"작업 중인 이슈 #{working_numbers[-1]} 가 있어요"
     # 새 이슈도 같은 한도에 걸리므로 watch 가 다시 돌릴 때까지 기다린다
@@ -91,12 +89,12 @@ def find_busy_reason(issues: list[Issue]) -> str:
     return ""
 
 
-def ask_done_checklist(issue: Issue):
+def ask_done_checklist(issue: Issue) -> None:
     add_labels(issue.number, [SENT_LABEL])
     write_comment(issue.number, QUESTION_COMMENT)
 
 
-def start_work(issue: Issue):
+def start_work(issue: Issue) -> None:
     inputs = {
         "prompt": make_issue_prompt(issue),
         "context_type": "issue",
@@ -125,4 +123,4 @@ def make_did_sentence(started_numbers: list[int], asked_count: int, issue_count:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

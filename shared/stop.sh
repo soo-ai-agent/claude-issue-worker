@@ -31,12 +31,8 @@ stop_pr() {
   echo "$message" >&2
   {
     printf '⚠️ %s\n\n' "$message"
-    if [ -n "$why" ]; then
-      printf -- '- **왜**: %s\n' "$why"
-    fi
-    if [ -n "$what_person_should_do" ]; then
-      printf -- '- **사람이 할 일**: %s\n' "$what_person_should_do"
-    fi
+    printf -- '- **왜**: %s\n' "$why"
+    printf -- '- **사람이 할 일**: %s\n' "$what_person_should_do"
     if [ -n "$CLAUDE_JOB_URL" ]; then
       printf -- '- 로그: %s\n' "$CLAUDE_JOB_URL"
     fi

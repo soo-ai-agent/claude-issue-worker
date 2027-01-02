@@ -4,18 +4,19 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { MAX_COMMIT_LINES, MAX_FILE_LINES, makeDiffReport } from "./diff-report.ts";
+import { MAX_FILE_LINES, makeDiffReport } from "./diff-report.ts";
 
+const MAX_COMMIT_LINES: number = 200;
 const DELETED: unique symbol = Symbol("지운 파일");
 
 type RepoFiles = Record<string, string | Buffer | typeof DELETED>;
 type CommitChange = [files: RepoFiles, message: string];
 type RunGit = (...args: string[]) => string;
-type Setup = (git: RunGit, root: string) => void;
+type Setup = (runGit: RunGit, root: string) => void;
 
 function reportCommits(base: RepoFiles, changes: CommitChange[], setup: Setup = (): void => {}): string {
   const root: string = fs.mkdtempSync(path.join(os.tmpdir(), "diff-report-"));
-  const git: RunGit = (...args: string[]): string =>
+  const runGit: RunGit = (...args: string[]): string =>
     execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" });
   const write = (files: RepoFiles): void => {
     for (const [name, content] of Object.entries(files)) {
@@ -27,17 +28,17 @@ function reportCommits(base: RepoFiles, changes: CommitChange[], setup: Setup = 
         fs.writeFileSync(file, content);
       }
     }
-    git("add", "-A");
+    runGit("add", "-A");
   };
-  git("init", "-q");
+  runGit("init", "-q");
   write(base);
-  git("commit", "-qm", "base", "--allow-empty");
-  const start: string = git("rev-parse", "HEAD").trim();
+  runGit("commit", "-qm", "base", "--allow-empty");
+  const start: string = runGit("rev-parse", "HEAD").trim();
   for (const [files, message] of changes) {
     write(files);
-    setup(git, root);
-    git("add", "-A");
-    git("commit", "-qm", message, "--allow-empty");
+    setup(runGit, root);
+    runGit("add", "-A");
+    runGit("commit", "-qm", message, "--allow-empty");
   }
   const cwd: string = process.cwd();
   process.chdir(root);
@@ -99,7 +100,7 @@ test("경로의 HTML 과 제어 문자는 그대로 읽히지 않는다", (): vo
 });
 
 test("권한만 바뀐 파일은 머리를 싣고, 한글 이름을 8진수로 바꾸지 않는다", (): void => {
-  const text: string = reportChange({ "한글.sh": "x\n" }, {}, (_git: RunGit, root: string): void =>
+  const text: string = reportChange({ "한글.sh": "x\n" }, {}, (_runGit: RunGit, root: string): void =>
     fs.chmodSync(path.join(root, "한글.sh"), 0o755),
   );
   assert.match(text, /diff --git a\/한글\.sh b\/한글\.sh\nold mode 100644\nnew mode 100755\n````/);
@@ -116,9 +117,9 @@ test("저장소 설정의 textconv, 외부 diff 명령을 돌리지 않는다", 
   const text: string = reportChange(
     {},
     { "a.js": "real\n", ".gitattributes": "*.js diff=x\n" },
-    (git: RunGit): void => {
-      git("config", "diff.x.textconv", "echo TEXTCONV-RAN #");
-      git("config", "diff.external", "echo EXTERNAL-RAN #");
+    (runGit: RunGit): void => {
+      runGit("config", "diff.x.textconv", "echo TEXTCONV-RAN #");
+      runGit("config", "diff.external", "echo EXTERNAL-RAN #");
     },
   );
   assert.match(text, /\n\+real\n/);

@@ -7,15 +7,15 @@ CAPTURE_MAX_FILES=40
 CAPTURE_MAX_BYTES=2000000
 
 publish_for_dashboard() {
-  local folder="tests/pr-${PR_NUMBER}" try
-  for try in 1 2 3; do
+  local folder="tests/pr-${PR_NUMBER}" attempt
+  for attempt in 1 2 3; do
     if push_dashboard_folder "$folder"; then
       echo "대시보드에 테스트 결과를 올렸어요: ${DASHBOARD_BRANCH}/${folder}"
       git worktree remove --force "$DASHBOARD_DIR"
       return 0
     fi
     # 다른 테스터가 그사이 같은 브랜치에 썼을 수 있어 다시 받아 처음부터 쓴다
-    sleep "$try"
+    sleep "$attempt"
   done
   git worktree remove --force "$DASHBOARD_DIR" 2>/dev/null
   echo "⚠ 대시보드에 테스트 결과를 올리지 못했어요 — 테스트는 계속"
@@ -64,7 +64,7 @@ write_dashboard_folder() {
   rm -rf "${folder:?}"
   mkdir -p "$folder"
   print_without_verdict_line /tmp/test-report.md > "$folder/report.md"
-  tail -n 400 /tmp/test-command.log > "$folder/command.log" 2>/dev/null
+  tail -n 400 /tmp/test-command.log > "$folder/command.log"
   copy_dashboard_captures "$folder/captures"
   if ! node "$TEST_DIR/write-result.ts" "$folder/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" \
     "$TEST_EXIT_CODE" "$CLAUDE_TEST_COMMAND" "$folder/captures"; then

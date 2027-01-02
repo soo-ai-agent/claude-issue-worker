@@ -39,7 +39,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
 @dataclass(frozen=True)
 class Comment:
     login: str
-    from_agent: bool
+    is_from_agent: bool
     body: str
 
 
@@ -82,11 +82,13 @@ def read_issue(raw: dict, can_write: Callable[[str], bool]) -> Issue | None:
 def read_working_since(raw: dict, can_write: Callable[[str], bool]) -> datetime | None:
     if WORKING_LABEL not in get_label_names(raw):
         return None
-    events = raw["timelineItems"]["nodes"]
-    labeler = get_last_labeler(events, WORKING_LABEL)
-    if not is_agent(labeler) and not is_writer(labeler, can_write):
+    event = find_last_label_event(raw["timelineItems"]["nodes"], WORKING_LABEL)
+    if event is None:
         return None
-    return get_last_labeled_at(events, WORKING_LABEL)
+    labeler = get_login(event["actor"])
+    if not is_bot_login(labeler) and not is_writer(labeler, can_write):
+        return None
+    return read_time(event["createdAt"])
 
 
 def get_label_names(raw: dict) -> tuple[str, ...]:
@@ -97,10 +99,10 @@ def pick_trusted_comments(raw: dict, can_write: Callable[[str], bool]) -> list[C
     comments = []
     for node in raw["comments"]["nodes"]:
         writer = get_last_writer(node)
-        if is_agent(writer):
-            comments.append(Comment(writer, from_agent=True, body=node["body"]))
+        if is_bot_login(writer):
+            comments.append(Comment(writer, is_from_agent=True, body=node["body"]))
         elif is_writer(writer, can_write):
-            comments.append(Comment(writer, from_agent=False, body=node["body"]))
+            comments.append(Comment(writer, is_from_agent=False, body=node["body"]))
     return comments
 
 
@@ -121,10 +123,6 @@ def is_writer(login: str, can_write: Callable[[str], bool]) -> bool:
     if login == "":
         return False
     return can_write(login)
-
-
-def is_agent(login: str) -> bool:
-    return login != "" and is_bot_login(login)
 
 
 # 지워진 계정은 None 으로 온다
@@ -155,13 +153,6 @@ def get_last_labeler(events: list[dict], label: str) -> str:
     return get_login(event["actor"])
 
 
-def get_last_labeled_at(events: list[dict], label: str) -> datetime | None:
-    event = find_last_label_event(events, label)
-    if event is None:
-        return None
-    return read_time(event["createdAt"])
-
-
 def find_last_label_event(events: list[dict], label: str) -> dict | None:
     last_event = None
     for event in events:
@@ -170,21 +161,17 @@ def find_last_label_event(events: list[dict], label: str) -> dict | None:
     return last_event
 
 
-def is_working(issue: Issue, now: datetime) -> bool:
-    return is_still_working(issue.working_since, now)
-
-
 # 결과나 실패 코멘트는 기준점이 아니다. 작업 중에 단 코멘트도 놓치지 않기 위해서다
 def get_comments_after_start(comments: tuple[Comment, ...]) -> tuple[Comment, ...]:
     comments_after_mark = comments
     for index, comment in enumerate(comments):
-        if comment.from_agent and comment.body.startswith((START_MARK, QUESTION_MARK)):
+        if comment.is_from_agent and comment.body.startswith((START_MARK, QUESTION_MARK)):
             comments_after_mark = comments[index + 1:]
     return comments_after_mark
 
 
 def has_human_reply(comments: tuple[Comment, ...]) -> bool:
-    return any(not comment.from_agent for comment in get_comments_after_start(comments))
+    return any(not comment.is_from_agent for comment in get_comments_after_start(comments))
 
 
 def find_remaining_work(number: int) -> str:

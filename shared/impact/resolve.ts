@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
-import { DECLARATION_FILE, NODE_MODULES_DIR, getRelativePath, isInsidePath } from "./files.ts";
+import { DECLARATION_FILE, NODE_MODULES_DIR, isInsidePath } from "./files.ts";
 import type { ResolvedModule } from "./typescript.ts";
 import type { ImportTarget, ModuleConfig, ModuleLookup, PathAlias, Repo } from "./types.ts";
 
@@ -12,14 +12,14 @@ const QUERY_AFTER_PATH: RegExp = /\?.*$/; // "./icon.svg?react" 의 "?react"
 const RELATIVE_PATH: RegExp = /^\.\.?(\/|$)/; // "./cart", "../cart", ".."
 
 export function findListedFile(repo: Repo, absolutePaths: string[]): ImportTarget {
-  const relativePaths: string[] = absolutePaths.map((file: string): string => getRelativePath(repo.root, file));
+  const relativePaths: string[] = absolutePaths.map((file: string): string => path.relative(repo.root, file));
   const listedPath: string | undefined = relativePaths.find((file: string): boolean => repo.files.has(file));
   return listedPath === undefined ? MISSING : { kind: "file", path: listedPath };
 }
 
 function getModuleTarget(repo: Repo, resolvedModule: ResolvedModule): ImportTarget {
   const realPath: string = fs.realpathSync(resolvedModule.resolvedFileName);
-  const file: string = getRelativePath(repo.root, realPath);
+  const file: string = path.relative(repo.root, realPath);
   if (!isInsidePath(file)) {
     return MISSING;
   }

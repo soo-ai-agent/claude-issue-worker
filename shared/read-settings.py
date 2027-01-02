@@ -32,7 +32,7 @@ def read_file(path: str) -> dict:
 def print_export(name: str, value: str) -> None:
     # 셸의 작은따옴표 글 안에서는 ' 를 '\'' 로 적는다
     safe_value = value.replace("'", "'\\''")
-    print(f'if [ -z "${{{name}:-}}" ]; then')
+    print(f'if [ -z "${name}" ]; then')
     print(f"  export {name}='{safe_value}'")
     print("fi")
 

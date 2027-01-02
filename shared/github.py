@@ -3,12 +3,14 @@ import os
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
+from http.client import HTTPMessage
+from typing import IO
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 GRAPHQL = os.environ.get("GITHUB_GRAPHQL_URL", f"{API}/graphql")
-REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")
+REPOSITORY = os.environ["GITHUB_REPOSITORY"]
 REPOSITORY_URL = f"{API}/repos/{REPOSITORY}"
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
+TOKEN = os.environ["GITHUB_TOKEN"]
 BOT_LOGIN = os.environ.get("CLAUDE_BOT_LOGIN", "github-actions")
 
 # 역할이 이 이름으로 서로를 띄우므로 바꾸지 못한다. 셸 역할의 이름은 shared/next-role.sh 에 있다
@@ -20,22 +22,17 @@ WORKING_LABEL = "claude-working"
 WORKING_MAX_TIME = timedelta(hours=2)
 
 
-def check_env() -> None:
-    for name in ("GITHUB_REPOSITORY", "GITHUB_TOKEN"):
-        if name not in os.environ:
-            raise KeyError(name)
-
-
 # 잡 로그는 서명된 저장소 주소로 넘겨진다. 그곳에 토큰을 보내면 거절당하고 토큰도 샌다
-class DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl) -> urllib.request.Request | None:
+class AuthDroppingRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req: urllib.request.Request, fp: IO[bytes], code: int, msg: str, headers: HTTPMessage,
+                         newurl: str) -> urllib.request.Request | None:
         new_request = super().redirect_request(req, fp, code, msg, headers, newurl)
         if new_request is not None:
             new_request.remove_header("Authorization")
         return new_request
 
 
-# watch 만 이것을 DropAuthOnRedirect 를 넣은 연결로 바꾼다.
+# watch 만 이것을 AuthDroppingRedirectHandler 를 넣은 연결로 바꾼다.
 # 늘 바꾸면 이름이 바뀐 저장소의 새 주소로 넘겨질 때 토큰이 빠진다
 OPENER = urllib.request.build_opener()
 

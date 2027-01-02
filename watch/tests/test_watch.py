@@ -12,6 +12,8 @@ from pathlib import Path
 from unittest import mock
 from zoneinfo import ZoneInfo
 
+os.environ.setdefault("GITHUB_REPOSITORY", "owner/repo")
+os.environ.setdefault("GITHUB_TOKEN", "test-token")
 WATCH = Path(__file__).resolve().parent.parent / "watch"
 sys.path.insert(0, str(WATCH.parent))
 loader = importlib.machinery.SourceFileLoader("watch", str(WATCH))
@@ -39,7 +41,7 @@ def pr(**changes):
 
 def failed_items(**changes):
     checks = gate.make_gate_checks(pr(**changes), ["src/a.ts"], SHA, 0, "main", {})
-    return [text for text, ok in checks if not ok]
+    return [check.text for check in checks if not check.is_passed]
 
 
 class IssueOfBranchTest(unittest.TestCase):
@@ -135,7 +137,7 @@ class GateTest(unittest.TestCase):
 
     def test_하루_상한(self):
         checks = gate.make_gate_checks(pr(), [], SHA, 10, "main", {"CLAUDE_MERGE_DAILY_CAP": "10"})
-        self.assertEqual(len([text for text, ok in checks if not ok]), 1)
+        self.assertEqual(len([check.text for check in checks if not check.is_passed]), 1)
 
     def test_오늘_엔진이_병합한_PR_만_센다(self):
         # GitHub 의 PR 목록에는 merged_by 가 없다. PR 하나를 읽을 때만 온다
@@ -167,7 +169,7 @@ class GithubApiUrlTest(unittest.TestCase):
 
 class TokenTest(unittest.TestCase):
     def test_다른_주소로_넘겨지면_토큰을_떼는_연결을_쓴다(self):
-        self.assertTrue(any(isinstance(handler, github.DropAuthOnRedirect) for handler in github.OPENER.handlers))
+        self.assertTrue(any(isinstance(handler, github.AuthDroppingRedirectHandler) for handler in github.OPENER.handlers))
 
 
 class DecisionLogTest(unittest.TestCase):
@@ -227,10 +229,10 @@ class WatchTest(unittest.TestCase):
         with mock.patch.object(github, "send_request", side_effect=answer), \
                 mock.patch.object(watch, "read_settings", return_value={}), \
                 mock.patch.object(ci, "find_remaining_work", return_value=remaining_work), \
-                mock.patch.object(watch, "DID", []) as did, mock.patch.object(gate, "DID", did), \
-                mock.patch.object(ci, "DID", did), \
-                mock.patch.object(resume, "DID", did), contextlib.redirect_stderr(err):
-            self.assertEqual(watch.main(), 0)
+                mock.patch.object(watch, "DONE_SENTENCES", []) as did, mock.patch.object(gate, "DONE_SENTENCES", did), \
+                mock.patch.object(ci, "DONE_SENTENCES", did), \
+                mock.patch.object(resume, "DONE_SENTENCES", did), contextlib.redirect_stderr(err):
+            watch.main()
         return posted, err.getvalue().splitlines()[-1]
 
     CI_PR = {"issues?labels=claude-ci": [{"number": 17, "pull_request": {}}], "pulls/17": pr(mergeable=None),

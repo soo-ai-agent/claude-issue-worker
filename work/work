@@ -292,7 +292,7 @@ list_changed_tester_files() {
 LOGIN_NEEDED_PATTERN='not logged in|please run /login|invalid api key|authentication'
 
 is_login_needed() {
-  grep -qiE "$LOGIN_NEEDED_PATTERN" /tmp/claude-out.txt 2>/dev/null
+  grep -qiE "$LOGIN_NEEDED_PATTERN" /tmp/claude-out.txt
 }
 
 keep_spec_out_of_commit() {

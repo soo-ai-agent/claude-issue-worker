@@ -15,7 +15,6 @@ OUT_DIR=$(mktemp -d)
 trap 'rm -rf "$OUT_DIR" "$ROLE_LOG" "$CLAUDE_LOG"' EXIT
 
 main() {
-  check_role_and_env
   if [ ! -f "$ROLE_LOG" ]; then
     echo "(역할 프로그램의 출력이 없어요)" > "$ROLE_LOG"
   fi
@@ -39,18 +38,6 @@ main() {
   echo "실행 로그 남김: ${RUN_LOG_BRANCH} 브랜치 logs/${ROLE}/${RUN_NAME}.log" >&2
 }
 
-check_role_and_env() {
-  local name
-  case "$ROLE" in
-    dispatch | watch | cleanup | work | test | review | eval | workspace) ;;
-    *) give_up "모르는 역할이에요(${ROLE})" ;;
-  esac
-  for name in GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN; do
-    if [ -z "${!name:-}" ]; then
-      give_up "환경변수 없음: ${name}"
-    fi
-  done
-}
 
 give_up() {
   echo "⚠ 실행 로그를 남기지 못했어요: $1" >&2
@@ -66,16 +53,16 @@ print_role_log() {
   last_field=$(print_did_field)
   echo "# claude-log role=${ROLE} run=${GITHUB_RUN_ID:-local} attempt=${GITHUB_RUN_ATTEMPT:-1}" \
     "target=${target}$(print_issue_field "$target")" \
-    "status=${CLAUDE_JOB_STATUS:-failure} started=${started} finished=${finished}${last_field}"
+    "status=${CLAUDE_JOB_STATUS} started=${started} finished=${finished}${last_field}"
   print_cut_note "$ROLE_LOG" "출력"
   print_cut_note "$CLAUDE_LOG" "Claude 기록(.jsonl)"
   print_last_5mb "$ROLE_LOG"
 }
 
 print_target() {
-  if [ -n "${CLAUDE_CONTEXT_NUMBER:-}" ]; then
+  if [ -n "$CLAUDE_CONTEXT_NUMBER" ]; then
     echo "${CLAUDE_CONTEXT_TYPE:-issue}#${CLAUDE_CONTEXT_NUMBER}"
-  elif [ -n "${CLAUDE_PR_NUMBER:-}" ]; then
+  elif [ -n "$CLAUDE_PR_NUMBER" ]; then
     echo "pr#${CLAUDE_PR_NUMBER}"
   else
     echo "-"
@@ -91,7 +78,7 @@ print_issue_field() {
       if [[ ! "$pr_number" =~ $number_pattern ]]; then
         return 0
       fi
-      issue_number=$(call_github_api_in_30s GET "pulls/${pr_number}" 2>/dev/null \
+      issue_number=$(call_github_api_in_30s GET "pulls/${pr_number}" \
         | node "$SHARED_DIR/read-issue-number.ts" 2>/dev/null)
       ;;
   esac
@@ -133,7 +120,7 @@ upload() {
   for attempt in 1 2 3 4 5; do
     if printf '{"message":"chore:%s 실행 로그 %s","branch":"%s","content":"%s"}' \
       "$ROLE" "$RUN_NAME" "$RUN_LOG_BRANCH" "$(base64 -w0 < "$file")" \
-      | call_github_api_in_30s PUT "contents/logs/${ROLE}/${RUN_NAME}.${extension}" --data-binary @- >/dev/null 2>&1; then
+      | call_github_api_in_30s PUT "contents/logs/${ROLE}/${RUN_NAME}.${extension}" --data-binary @- >/dev/null; then
       return 0
     fi
     if [ "$attempt" = 5 ]; then
@@ -147,7 +134,7 @@ upload() {
 # 작업 코드와 섞이지 않게 부모 없는 커밋으로 만든다. 동시에 만들다 진 쪽은 422 를 받고 넘어간다
 create_log_branch() {
   local tree commit
-  if call_github_api_in_30s GET "git/ref/heads/${RUN_LOG_BRANCH}" >/dev/null 2>&1; then
+  if call_github_api_in_30s GET "git/ref/heads/${RUN_LOG_BRANCH}" >/dev/null; then
     return 0
   fi
   tree=$(call_github_api_in_30s POST git/trees \
@@ -155,7 +142,7 @@ create_log_branch() {
     | read_sha) || return 1
   commit=$(call_github_api_in_30s POST git/commits \
     --data "{\"message\":\"chore:실행 로그 브랜치\",\"tree\":\"${tree}\",\"parents\":[]}" | read_sha) || return 1
-  call_github_api_in_30s POST git/refs --data "{\"ref\":\"refs/heads/${RUN_LOG_BRANCH}\",\"sha\":\"${commit}\"}" >/dev/null 2>&1
+  call_github_api_in_30s POST git/refs --data "{\"ref\":\"refs/heads/${RUN_LOG_BRANCH}\",\"sha\":\"${commit}\"}" >/dev/null
 }
 
 read_sha() {

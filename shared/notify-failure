@@ -3,8 +3,6 @@
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN
 
 ROLE="$1"
-JOB_STATUS="${CLAUDE_JOB_STATUS:-failure}"
-LOG_PLACE="${CLAUDE_JOB_URL:-Actions 탭}"
 
 main() {
   case "$ROLE" in
@@ -49,20 +47,18 @@ write_failure_comment() {
   local number="$1" message="$2" ask="$3"
   {
     printf '⚠️ %s\n\n' "$message"
-    printf -- '- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n' "$JOB_STATUS"
+    printf -- '- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n' "$CLAUDE_JOB_STATUS"
     printf -- '- **사람이 할 일**: %s\n' "$ask"
-    printf -- '- 로그: %s\n' "$LOG_PLACE"
+    printf -- '- 로그: %s\n' "$CLAUDE_JOB_URL"
     print_failure_reason
   } > /tmp/fail-note.md
   write_comment "$number" /tmp/fail-note.md
 }
 
 print_failure_reason() {
-  local failed_steps=""
-  if [ -n "$GITHUB_RUN_ID" ]; then
-    failed_steps=$(call_github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
-      | jq -r '[.jobs[].steps[] | select(.conclusion | IN("failure", "cancelled", "timed_out")) | .name] | join(", ")')
-  fi
+  local failed_steps
+  failed_steps=$(call_github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
+    | jq -r '[.jobs[].steps[] | select(.conclusion | IN("failure", "cancelled", "timed_out")) | .name] | join(", ")')
   if [ -n "$failed_steps" ]; then
     printf '\n실패한 단계: %s\n' "$failed_steps"
   fi

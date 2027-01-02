@@ -6,11 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 from close_issues import close_merged_issues
 from close_prs import close_prs_of_closed_issues
-from github import check_env
 
 
 def main() -> None:
-    check_env()
     did = close_merged_issues() + close_prs_of_closed_issues()
     if not did:
         print("정리할 것이 없어요")

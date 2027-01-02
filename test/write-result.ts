@@ -1,4 +1,3 @@
-// 쓰기: node write-result.ts <쓸 파일> <실행 번호> <PR 번호> <판정> <종료 코드> <테스트 명령> <캡처 폴더>
 import fs from "node:fs";
 
 // 대시보드의 status/src/types/shared.ts 가 같은 모양으로 읽는다

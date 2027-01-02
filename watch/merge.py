@@ -3,12 +3,12 @@ import sys
 import urllib.error
 
 from github import change, write_comment
-from notes import DID, stop_pr
+from notes import DONE_SENTENCES, stop_pr
 
 ISSUE_BRANCH = re.compile(r"^claude/issue-(\d+)$")  # 예: claude/issue-5
 
 
-def merge_pr(pr: dict, file_names: list[str], default_branch: str, settings: dict[str, str]):
+def merge_pr(pr: dict, file_names: list[str], default_branch: str, settings: dict[str, str]) -> None:
     number = pr["number"]
     sha = pr["head"]["sha"]
     target_branch = pr["base"]["ref"]
@@ -21,9 +21,9 @@ def merge_pr(pr: dict, file_names: list[str], default_branch: str, settings: dic
         stop_pr(number, "관문은 지났지만 자동으로 병합하지 못했어요.",
                 why=f"GitHub 이 병합을 거절했어요({error.code}). 엔진은 다시 시도하지 않아요.",
                 what_person_should_do="PR 화면에서 병합을 막는 것을 풀고 직접 병합해 주세요.")
-        DID.append(f"PR #{number} 을 병합하지 못해 사람에게 넘겼어요.")
+        DONE_SENTENCES.append(f"PR #{number} 을 병합하지 못해 사람에게 넘겼어요.")
         return
-    DID.append(f"PR #{number} 이 자동 검사를 통과해 {target_branch} 에 병합했어요.")
+    DONE_SENTENCES.append(f"PR #{number} 이 자동 검사를 통과해 {target_branch} 에 병합했어요.")
     print(f"PR #{number}: 관문을 모두 지나 {sha[:7]} 를 병합했어요", file=sys.stderr)
 
     if target_branch != default_branch:
@@ -33,7 +33,7 @@ def merge_pr(pr: dict, file_names: list[str], default_branch: str, settings: dic
 
 
 # GitHub 은 「Closes #N」을 기본 브랜치로 병합할 때만 따른다
-def close_issue_merged_to(pr: dict, target_branch: str, default_branch: str):
+def close_issue_merged_to(pr: dict, target_branch: str, default_branch: str) -> None:
     issue = read_issue_number(pr)
     if issue is None:
         return
@@ -55,7 +55,7 @@ def has_skill_change(file_names: list[str]) -> bool:
 
 # github.token 으로 병합한 push 는 claude-eval 을 띄우지 않는다
 # 기본 브랜치로 병합했을 때만 부른다. 아니면 예전 스킬의 결과로 latest 를 덮는다
-def start_eval(default_branch: str, settings: dict[str, str]):
+def start_eval(default_branch: str, settings: dict[str, str]) -> None:
     workflow = settings.get("CLAUDE_EVAL_WORKFLOW", "claude-eval.yml")
     try:
         change("POST", f"actions/workflows/{workflow}/dispatches", {"ref": default_branch})

@@ -83,7 +83,7 @@ class ReviewTest(RoleCase):
 
     def test_리뷰가_통과하면_CI_확인으로_넘기고_머지하지_않는다(self):
         run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "on"\n',
-                            CLAUDE_DEFAULT_BRANCH="release", CLAUDE_SAYS="VERDICT: APPROVED")
+                            CLAUDE_SAYS="VERDICT: APPROVED")
 
         self.assertEqual(run.status, 0)
         self.assertTrue(run.labeled("claude-ci"))

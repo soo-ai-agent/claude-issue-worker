@@ -112,7 +112,7 @@ export function summarize(result: EvalResult, settings: EvalSettings): Scores {
 
 function readTestCase(result: CaseResult): TestCase {
   const definitions: Record<string, GraderDefinition> = Object.fromEntries(
-    result.graders.map((definition: GraderDefinition) => [definition.name, definition]),
+    result.graders.map((definition: GraderDefinition): [string, GraderDefinition] => [definition.name, definition]),
   );
   return {
     name: result.name,

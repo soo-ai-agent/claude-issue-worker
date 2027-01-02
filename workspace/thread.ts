@@ -103,7 +103,7 @@ function printSaveRequest(path: string, state: string, reply: string, activity: 
   const response: FileResponse = readResponse(path);
   const thread: Thread = readThread(response);
   saveTurn(thread, {
-    run: Number(process.env.GITHUB_RUN_ID ?? 0),
+    run: Number(readEnv("GITHUB_RUN_ID")),
     at: new Date().toISOString(),
     prompt: readEnv("CLAUDE_PROMPT"),
     state: state,

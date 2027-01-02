@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getRelativePath, isInsidePath } from "./files.ts";
+import { isInsidePath } from "./files.ts";
 import type {
   CompilerHost,
   CompilerOptions,
@@ -43,7 +43,7 @@ interface PackageReader {
   getDependencies: (dir: string) => Set<string>;
 }
 
-interface ConfigReader {
+export interface ConfigReader {
   getConfig: (file: string) => ModuleConfig;
   brokenConfigs: Set<string>;
 }
@@ -79,7 +79,7 @@ export function makeSafeHost(ts: Typescript, root: string): CompilerHost {
   const isInsideDir: (dir: string) => boolean = cacheResults((dir: string): boolean => {
     try {
       const realDir: string = fs.realpathSync(dir);
-      return realDir === root || isInsidePath(getRelativePath(root, realDir));
+      return realDir === root || isInsidePath(path.relative(root, realDir));
     } catch {
       return false;
     }

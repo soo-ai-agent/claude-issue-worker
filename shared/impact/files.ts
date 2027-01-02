@@ -19,15 +19,11 @@ const MAX_NAME_LENGTH: number = 200;
 
 const MAX_GIT_OUTPUT_BYTES: number = 1024 * 1024 * 1024;
 
-export function getRelativePath(root: string, file: string): string {
-  return path.relative(root, file).split(path.sep).join("/");
-}
-
 export function isInsidePath(relativePath: string): boolean {
   if (relativePath === "" || relativePath === "..") {
     return false;
   }
-  return !relativePath.startsWith("../") && !path.isAbsolute(relativePath);
+  return !relativePath.startsWith("../");
 }
 
 export function isTest(file: string): boolean {
