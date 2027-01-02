@@ -1,138 +1,21 @@
 #!/usr/bin/env python3
 import sys
-import urllib.error
-import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
-from github import REPOSITORY, call_github_api, check_env, get_all_pages, is_bot_login, write_comment
-from issues import START_MARK, find_remaining_work
-
-ISSUE_BRANCH_START = "claude/issue-"
-
-DID = []
+from close_issues import close_merged_issues
+from close_prs import close_prs_of_closed_issues
+from github import check_env
 
 
-def main():
+def main() -> None:
     check_env()
-    issue_count = close_merged_issues()
-    pr_count = close_prs_of_closed_issues()
-    if DID:
-        print(f"한 일: {' '.join(DID)}")
-    else:
-        print(f"정리할 것이 없어요 (이슈 {issue_count}개, PR {pr_count}개 확인)")
-        print("한 일: 끝난 일이 없어 정리한 것이 없어요.")
-
-
-def close_merged_issues() -> int:
-    items = get_all_pages("issues?labels=claude,claude-sent&state=open")
-    # 이슈 목록 API 는 PR 도 함께 돌려준다
-    issues = [item for item in items if "pull_request" not in item]
-    print(f"착수한 열린 이슈 {len(issues)}개를 봐요")
-
-    for issue in issues:
-        number = issue["number"]
-        branch = f"{ISSUE_BRANCH_START}{number}"
-
-        # 작업 중에는 열린 PR 이 없어 끝난 작업과 구별되지 않는다
-        remaining_work = find_remaining_work(number)
-        if remaining_work:
-            print(f"issue #{number}: 건너뜀 — {remaining_work}")
-            continue
-
-        if get_branch_prs(branch, "open"):
-            print(f"issue #{number}: 열린 PR 이 있어 그대로 둬요")
-            continue
-
-        closed_prs = get_branch_prs(branch, "closed")
-        merged_prs = [pr for pr in closed_prs if pr["merged_at"] is not None]
-        if not merged_prs:
-            print(f"issue #{number}: 병합된 PR 이 없어 그대로 둬요")
-            continue
-
-        # 병합 뒤에 온 요청을 맡은 일꾼이 PR 없이 끝났으면 그 요청은 아직 남아 있다
-        if has_started_after(number, max(pr["merged_at"] for pr in merged_prs)):
-            print(f"issue #{number}: 병합 뒤에 다시 착수한 일이 있어 그대로 둬요")
-            continue
-
-        close_issue(number, merged_prs[0]["number"])
-    return len(issues)
-
-
-def has_started_after(issue_number: int, time: str) -> bool:
-    return any(is_bot_login(comment["user"]["login"]) and comment["body"].startswith(START_MARK)
-               and comment["created_at"] > time
-               for comment in get_all_pages(f"issues/{issue_number}/comments") if comment["user"])
-
-
-def close_issue(number: int, merged_pr_number: int):
-    write_comment(number, "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요.")
-    call_github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
-    print(f"issue #{number}: PR #{merged_pr_number} 이 병합돼 닫았어요")
-    DID.append(f"일이 끝난 이슈 #{number} 를 닫았어요.")
-
-
-def close_prs_of_closed_issues() -> int:
-    prs = get_all_pages("pulls?state=open")
-    print(f"열린 PR {len(prs)}개를 봐요")
-
-    for pr in prs:
-        number = pr["number"]
-        issue_number = read_issue_number(pr)
-        if issue_number is None:
-            continue
-
-        try:
-            issue = call_github_api(f"issues/{issue_number}")
-        except urllib.error.HTTPError:
-            print(f"PR #{number}: 이슈 #{issue_number} 를 읽지 못해 건너뜀")
-            continue
-
-        if issue["state"] != "closed":
-            print(f"PR #{number}: 이슈 #{issue_number} 가 열려 있어 그대로 둬요")
-            continue
-
-        remaining_work = find_remaining_work(int(issue_number))
-        if remaining_work:
-            print(f"PR #{number}: 건너뜀 — 이슈 #{issue_number} 가 {remaining_work}")
-            continue
-
-        branch = pr["head"]["ref"]
-        close_pr(number, issue_number)
-        delete_branch(branch)
-        print(f"PR #{number}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요")
-    return len(prs)
-
-
-def close_pr(number: int, issue_number: str):
-    write_comment(number, f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요.")
-    call_github_api(f"pulls/{number}", method="PATCH", data={"state": "closed"})
-    DID.append(f"이슈가 닫힌 PR #{number} 을 닫았어요.")
-
-
-def delete_branch(branch: str):
-    call_github_api(f"git/refs/heads/{branch}", method="DELETE")
-
-
-# 포크와 사람 브랜치의 PR 은 건드리지 않게 None 을 돌려준다
-def read_issue_number(pr: dict) -> str | None:
-    head_repository = pr["head"]["repo"]  # 지워진 포크면 None 이다
-    if head_repository is None or head_repository["full_name"] != REPOSITORY:
-        return None
-    branch = pr["head"]["ref"]
-    if not branch.startswith(ISSUE_BRANCH_START):
-        return None
-    issue_number = branch.removeprefix(ISSUE_BRANCH_START)
-    if not issue_number.isdigit():
-        return None
-    return issue_number
-
-
-def get_branch_prs(branch: str, state: str) -> list[dict]:
-    owner = REPOSITORY.split("/")[0]
-    head = urllib.parse.quote(f"{owner}:{branch}", safe="")
-    return call_github_api(f"pulls?head={head}&state={state}&per_page=100")
+    did = close_merged_issues() + close_prs_of_closed_issues()
+    if not did:
+        print("정리할 것이 없어요")
+        did = ["끝난 일이 없어 정리한 것이 없어요."]
+    print(f"한 일: {' '.join(did)}")
 
 
 if __name__ == "__main__":

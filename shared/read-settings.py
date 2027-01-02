@@ -3,7 +3,7 @@ import sys
 import yaml
 
 
-def main():
+def main() -> None:
     for path in sys.argv[1:]:
         settings = read_file(path)
         variables = settings.get("variables") or settings
@@ -17,7 +17,7 @@ def main():
 
 
 # safe_load 는 on 을 True 로 바꿔 "on" 비교가 어긋난다
-def read_file(path):
+def read_file(path: str) -> dict:
     try:
         with open(path) as file:
             settings = yaml.load(file, Loader=yaml.BaseLoader)
@@ -29,9 +29,9 @@ def read_file(path):
     return settings
 
 
-def print_export(name, value):
+def print_export(name: str, value: str) -> None:
     # 셸의 작은따옴표 글 안에서는 ' 를 '\'' 로 적는다
-    safe_value = str(value).replace("'", "'\\''")
+    safe_value = value.replace("'", "'\\''")
     print(f'if [ -z "${{{name}:-}}" ]; then')
     print(f"  export {name}='{safe_value}'")
     print("fi")

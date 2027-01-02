@@ -271,7 +271,7 @@ class PermissionLookupTest(unittest.TestCase):
         issues.can_write.cache_clear()
 
     def lookup(self, login, permission):
-        with mock.patch.object(issues, "call_github_api", return_value={"permission": permission}):
+        with mock.patch.object(issues, "read_one", return_value={"permission": permission}):
             return issues.can_write(login)
 
     def test_only_admin_and_write_pass(self):
@@ -281,12 +281,12 @@ class PermissionLookupTest(unittest.TestCase):
 
     def test_unknown_account_cannot_write(self):
         not_found = urllib.error.HTTPError("url", 404, "Not Found", {}, io.BytesIO())
-        with mock.patch.object(issues, "call_github_api", side_effect=not_found):
+        with mock.patch.object(issues, "read_one", side_effect=not_found):
             self.assertFalse(issues.can_write("nobody"))
 
     def test_failed_lookup_raises(self):
         forbidden = urllib.error.HTTPError("url", 403, "Forbidden", {}, io.BytesIO())
-        with mock.patch.object(issues, "call_github_api", side_effect=forbidden):
+        with mock.patch.object(issues, "read_one", side_effect=forbidden):
             with self.assertRaises(urllib.error.HTTPError):
                 issues.can_write("maintainer")
 
@@ -302,7 +302,7 @@ class DecisionLogTest(unittest.TestCase):
                                datetime.now(timezone.utc))
         waiting = issues.Issue(7, "t", DONE_CRITERIA, ("claude",), (), None)
         with mock.patch.object(dispatch, "read_claude_issues", return_value=[working, waiting]), \
-                mock.patch.object(dispatch, "call_github_api", return_value=[]), \
+                mock.patch.object(dispatch, "read_list", return_value=[]), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as err:
             dispatch.main()
         self.assertIn("issue #5: 건너뜀 — 이미 착수했고 사람 답이 없어요", err.getvalue())

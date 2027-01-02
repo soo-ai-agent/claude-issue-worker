@@ -20,7 +20,7 @@ WORKING_LABEL = "claude-working"
 WORKING_MAX_TIME = timedelta(hours=2)
 
 
-def check_env():
+def check_env() -> None:
     for name in ("GITHUB_REPOSITORY", "GITHUB_TOKEN"):
         if name not in os.environ:
             raise KeyError(name)
@@ -28,8 +28,8 @@ def check_env():
 
 # 잡 로그는 서명된 저장소 주소로 넘겨진다. 그곳에 토큰을 보내면 거절당하고 토큰도 샌다
 class DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, msg, headers, new_url):
-        new_request = super().redirect_request(request, fp, code, msg, headers, new_url)
+    def redirect_request(self, req, fp, code, msg, headers, newurl) -> urllib.request.Request | None:
+        new_request = super().redirect_request(req, fp, code, msg, headers, newurl)
         if new_request is not None:
             new_request.remove_header("Authorization")
         return new_request
@@ -42,20 +42,26 @@ OPENER = urllib.request.build_opener()
 
 def send_request(url: str, data: dict | None = None, method: str = "GET",
                  accept: str = "application/vnd.github+json") -> bytes:
-    body = None
-    if data is not None:
-        body = json.dumps(data).encode()
+    body = None if data is None else json.dumps(data).encode()
     headers = {"Authorization": f"Bearer {TOKEN}", "Accept": accept}
     request = urllib.request.Request(url, method=method, headers=headers, data=body)
     return OPENER.open(request).read()
 
 
-def call_github_api(path: str, data: dict | None = None, method: str = "GET"):
-    url = f"{REPOSITORY_URL}/{path}".rstrip("/")
-    answer = send_request(url, data, method)
-    if not answer:
-        return None
-    return json.loads(answer)
+def read_one(path: str) -> dict:
+    return json.loads(send_request(make_url(path)))
+
+
+def read_list(path: str) -> list[dict]:
+    return json.loads(send_request(make_url(path)))
+
+
+def change(method: str, path: str, data: dict | None = None) -> None:
+    send_request(make_url(path), data, method)
+
+
+def make_url(path: str) -> str:
+    return f"{REPOSITORY_URL}/{path}".rstrip("/")
 
 
 # 받는 중에 하나를 닫으면 다음 페이지가 밀리므로 끝까지 다 받고 일한다
@@ -64,25 +70,25 @@ def get_all_pages(path: str) -> list[dict]:
     items = []
     page = 1
     while True:
-        page_items = call_github_api(f"{path}{separator}per_page=100&page={page}")
+        page_items = read_list(f"{path}{separator}per_page=100&page={page}")
         items.extend(page_items)
         if len(page_items) < 100:
             return items
         page += 1
 
 
-def write_comment(number: int, body: str):
-    call_github_api(f"issues/{number}/comments", method="POST", data={"body": body})
+def write_comment(number: int, body: str) -> None:
+    change("POST", f"issues/{number}/comments", {"body": body})
 
 
-def add_labels(number: int, labels: list[str]):
-    call_github_api(f"issues/{number}/labels", method="POST", data={"labels": labels})
+def add_labels(number: int, labels: list[str]) -> None:
+    change("POST", f"issues/{number}/labels", {"labels": labels})
 
 
 # 이미 붙은 라벨을 또 붙이면 GitHub 이 붙인 시각을 새로 적지 않는다. 죽은 일꾼이 남긴 라벨이면 도는 일을 멈춘 일로 본다
-def mark_working(number: int):
+def mark_working(number: int) -> None:
     try:
-        call_github_api(f"issues/{number}/labels/{WORKING_LABEL}", method="DELETE")
+        change("DELETE", f"issues/{number}/labels/{WORKING_LABEL}")
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise

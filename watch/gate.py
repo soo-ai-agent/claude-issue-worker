@@ -4,7 +4,7 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from github import call_github_api, get_all_pages, read_time, write_comment
+from github import get_all_pages, read_list, read_one, read_time, write_comment
 from merge import merge_pr
 from notes import DID, is_bot, set_step_label
 from settings import read_number_setting, read_time_zone_setting
@@ -54,7 +54,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime):
         return
 
     file_names = [file["filename"] for file in get_all_pages(f"pulls/{number}/files")]
-    default_branch = call_github_api("")["default_branch"]
+    default_branch = read_one("")["default_branch"]
     checks = get_gate_checks(pr, file_names, default_branch, settings, now)
     for text, ok in checks:
         print(f"PR #{number}: 관문 {'✓' if ok else '✗'} {text}", file=sys.stderr)
@@ -148,14 +148,14 @@ def find_reviewed_sha(comments: list[dict]) -> str:
 def count_merged_today(now: datetime, time_zone: ZoneInfo) -> int:
     today = now.astimezone(time_zone).date()
     count = 0
-    for pr in call_github_api("pulls?state=closed&sort=updated&direction=desc&per_page=100"):
+    for pr in read_list("pulls?state=closed&sort=updated&direction=desc&per_page=100"):
         if not pr.get("merged_at"):
             continue
         merged_date = read_time(pr["merged_at"]).astimezone(time_zone).date()
         if merged_date != today:
             continue
         # 누가 병합했는지(merged_by)는 목록에 없고 PR 하나를 읽을 때만 온다
-        full_pr = call_github_api(f"pulls/{pr['number']}")
+        full_pr = read_one(f"pulls/{pr['number']}")
         if is_bot({"user": full_pr["merged_by"]}):
             count += 1
     return count

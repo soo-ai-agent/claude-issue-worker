@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 from conversation import has_done_checklist, make_issue_prompt
-from github import (LIMIT_LABEL, WORK_WORKFLOW, add_labels, call_github_api, check_env, get_all_pages, mark_working,
-                    write_comment)
+from github import (LIMIT_LABEL, WORK_WORKFLOW, add_labels, change, check_env, get_all_pages, mark_working, read_list,
+                    read_one, write_comment)
 from issues import (CLAUDE_LABEL, QUESTION_MARK, START_MARK, Issue, can_write, download_issue, has_human_reply, is_working,
                     read_issue)
 
@@ -80,7 +80,7 @@ def read_claude_issues() -> list[Issue]:
 
 def find_busy_reason(issues: list[Issue]) -> str:
     now = datetime.now(timezone.utc)
-    limited_items = call_github_api(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1")
+    limited_items = read_list(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1")
 
     working_numbers = [issue.number for issue in issues if is_working(issue, now)]
     if working_numbers:
@@ -103,9 +103,8 @@ def start_work(issue: Issue):
         "context_number": str(issue.number),
         "branch": f"claude/issue-{issue.number}",
     }
-    default_branch = call_github_api("")["default_branch"]
-    call_github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
-                    data={"ref": default_branch, "inputs": inputs})
+    default_branch = read_one("")["default_branch"]
+    change("POST", f"actions/workflows/{WORK_WORKFLOW}/dispatches", {"ref": default_branch, "inputs": inputs})
     add_labels(issue.number, [SENT_LABEL])
     mark_working(issue.number)
     write_comment(issue.number, START_COMMENT)

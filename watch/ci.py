@@ -3,7 +3,7 @@ import urllib.error
 from datetime import datetime
 
 from gate import run_gate
-from github import REPOSITORY_URL, WORK_WORKFLOW, call_github_api, get_all_pages, send_request, write_comment
+from github import REPOSITORY_URL, WORK_WORKFLOW, change, get_all_pages, read_one, send_request, write_comment
 from issues import find_remaining_work
 from merge import read_issue_number
 from notes import DID, is_bot, set_step_label, stop_pr
@@ -19,7 +19,7 @@ LOG_LINE_MAX_LENGTH = 300
 
 
 def watch_ci(number: int, settings: dict[str, str], now: datetime):
-    pr = call_github_api(f"pulls/{number}")
+    pr = read_one(f"pulls/{number}")
     remaining_work = find_remaining_issue_work(pr)
     if remaining_work:
         print(f"PR #{number}: 다음에 봐요 — {remaining_work}", file=sys.stderr)
@@ -29,7 +29,7 @@ def watch_ci(number: int, settings: dict[str, str], now: datetime):
     sha = pr["head"]["sha"]
     # Actions 는 검사(checks)에, 바깥 CI 는 커밋 상태(statuses)에도 결과를 남긴다
     checks = read_ci_checks(sha)
-    statuses = call_github_api(f"commits/{sha}/status")["statuses"]
+    statuses = read_one(f"commits/{sha}/status")["statuses"]
     result, failed = get_ci_result(checks, statuses)
     print(f"PR #{number}: CI {result} — 검사 {make_count_text(checks, statuses, failed)}", file=sys.stderr)
 
@@ -50,11 +50,11 @@ def find_remaining_issue_work(pr: dict) -> str:
 
 
 def read_ci_checks(sha: str) -> list[dict]:
-    runs = call_github_api(f"actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+    runs = read_one(f"actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]
     # 다시 돌린 Eval 이 통과하면 앞선 실패와 취소는 보지 않는다. GitHub 은 새 실행부터 준다
     eval_run_ids = [run["id"] for run in runs if run["name"] == EVAL_RUN_NAME]
     engine_run_ids = [run["id"] for run in runs if is_engine_run(run)] + eval_run_ids[1:]
-    checks = call_github_api(f"commits/{sha}/check-runs?per_page=100")["check_runs"]
+    checks = read_one(f"commits/{sha}/check-runs?per_page=100")["check_runs"]
     return [check for check in checks if not is_engine_check(check, engine_run_ids)]
 
 
@@ -173,6 +173,5 @@ def start_fix(pr: dict, fix_request: str):
         "context_type": "pr",
         "context_number": str(pr["number"]),
     }
-    default_branch = call_github_api("")["default_branch"]
-    call_github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
-                    data={"ref": default_branch, "inputs": inputs})
+    default_branch = read_one("")["default_branch"]
+    change("POST", f"actions/workflows/{WORK_WORKFLOW}/dispatches", {"ref": default_branch, "inputs": inputs})

@@ -1,6 +1,6 @@
 import urllib.error
 
-from github import add_labels, call_github_api, is_bot_login, write_comment
+from github import add_labels, change, is_bot_login, write_comment
 
 CI_LABEL = "claude-ci"
 STEP_LABELS = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL, "claude-passed", "claude-halted")
@@ -13,7 +13,7 @@ def set_step_label(number: int, new_label: str):
         if label == new_label:
             continue
         try:
-            call_github_api(f"issues/{number}/labels/{label}", method="DELETE")
+            change("DELETE", f"issues/{number}/labels/{label}")
         except urllib.error.HTTPError:
             pass  # 붙어 있지 않은 라벨을 떼면 404 로 답한다
     add_labels(number, [new_label])

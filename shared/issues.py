@@ -5,8 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from github import (LIMIT_LABEL, WORKING_LABEL, MissingIssueError, call_github_api, is_bot_login, is_still_working, read_issue_by_graphql,
-                    read_time)
+from github import (LIMIT_LABEL, WORKING_LABEL, MissingIssueError, is_bot_login, is_still_working,
+                    read_issue_by_graphql, read_one, read_time)
 
 CLAUDE_LABEL = "claude"
 START_MARK = "🤖 착수했어요"
@@ -109,7 +109,7 @@ def pick_trusted_comments(raw: dict, can_write: Callable[[str], bool]) -> list[C
 def can_write(login: str) -> bool:
     login_in_url = urllib.parse.quote(login, safe="")
     try:
-        answer = call_github_api(f"collaborators/{login_in_url}/permission")
+        answer = read_one(f"collaborators/{login_in_url}/permission")
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return False
@@ -187,7 +187,6 @@ def has_human_reply(comments: tuple[Comment, ...]) -> bool:
     return any(not comment.from_agent for comment in get_comments_after_start(comments))
 
 
-# 이슈를 닫거나 PR 을 병합하기 전에 부른다. 남은 일이 없으면 빈 글을 돌려준다
 def find_remaining_work(number: int) -> str:
     try:
         raw = download_issue(number)

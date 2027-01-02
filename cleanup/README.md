@@ -30,13 +30,16 @@ Claude 를 쓰지 않는다.
 
 ## 파일
 
-| 파일                               | 하는 일                                   |
-|------------------------------------|-------------------------------------------|
-| `cleanup`                          | 정리 프로그램(`main()` 이 하는 일 전부다) |
-| `../shared/github.py`              | GitHub 에 요청을 보낸다                   |
-| `../shared/issues.py`              | 이슈에 남은 일이 있는지 본다              |
-| `tests/test_cleanup.py`            | 닫을 것과 남길 것을 가르는 검사           |
-| `../.github/workflows/cleanup.yml` | 프로그램을 GitHub Actions 에서 돌린다     |
+| 파일                               | 하는 일                                  |
+|------------------------------------|------------------------------------------|
+| `cleanup`                          | 아래 둘을 차례로 부르고 한 일을 남긴다   |
+| `close_issues.py`                  | PR 이 병합된 이슈를 닫는다               |
+| `close_prs.py`                     | 이슈가 닫힌 PR 을 닫고 브랜치를 지운다   |
+| `branch_prs.py`                    | 이슈 번호와 브랜치 이름으로 PR 을 찾는다 |
+| `../shared/github.py`              | GitHub 에 요청을 보낸다                  |
+| `../shared/issues.py`              | 이슈에 남은 일이 있는지 본다             |
+| `tests/test_cleanup.py`            | 닫을 것과 남길 것을 가르는 검사          |
+| `../.github/workflows/cleanup.yml` | 프로그램을 GitHub Actions 에서 돌린다    |
 
 ## 작업 저장소에서 부르기
 

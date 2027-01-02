@@ -49,13 +49,13 @@ class IssueOfBranchTest(unittest.TestCase):
 
     def test_개발_브랜치로_병합하면_이슈에_알리고_닫는다(self):
         calls = []
-        original = (merge.write_comment, merge.call_github_api)
+        original = (merge.write_comment, merge.change)
         merge.write_comment = lambda number, body: calls.append(("comment", number, body))
-        merge.call_github_api = lambda path, method="GET", data=None: calls.append((method, path, data))
+        merge.change = lambda method, path, data=None: calls.append((method, path, data))
         try:
             merge.close_issue_merged_to(pr(), "develop", "main")
         finally:
-            merge.write_comment, merge.call_github_api = original
+            merge.write_comment, merge.change = original
         self.assertEqual(calls[0][:2], ("comment", 5))
         self.assertIn("develop", calls[0][2])
         self.assertEqual(calls[1], ("PATCH", "issues/5", {"state": "closed", "state_reason": "completed"}))
@@ -140,8 +140,8 @@ class GateTest(unittest.TestCase):
         closed = [{"number": 1, "merged_at": "2026-12-27T03:00:00Z"}, {"number": 2, "merged_at": "2026-12-27T02:00:00Z"},
                   {"number": 3, "merged_at": "2026-12-26T14:59:59Z"}, {"number": 4, "merged_at": None}]
         merged_by = {"pulls/1": BOT, "pulls/2": PERSON}
-        answer = lambda path: closed if path.startswith("pulls?") else {"merged_by": merged_by[path]}
-        with mock.patch.object(gate, "call_github_api", side_effect=answer):
+        with mock.patch.object(gate, "read_list", return_value=closed), \
+                mock.patch.object(gate, "read_one", side_effect=lambda path: {"merged_by": merged_by[path]}):
             count = gate.count_merged_today(datetime(2026, 12, 27, 4, tzinfo=timezone.utc), ZoneInfo("Asia/Seoul"))
         self.assertEqual(count, 1)
 
@@ -157,7 +157,7 @@ class GithubApiUrlTest(unittest.TestCase):
 
         original, github.OPENER = github.OPENER, Opener()
         try:
-            self.assertEqual(github.call_github_api("")["default_branch"], "main")
+            self.assertEqual(github.read_one("")["default_branch"], "main")
         finally:
             github.OPENER = original
         self.assertFalse(seen[0].endswith("/"), seen[0])
@@ -172,7 +172,7 @@ class DecisionLogTest(unittest.TestCase):
     def test_관문_항목마다_통과_여부와_이유를_남긴다(self):
         err = io.StringIO()
         with mock.patch.object(gate, "get_all_pages", return_value=[]), \
-                mock.patch.object(gate, "call_github_api", return_value={"default_branch": "main"}), \
+                mock.patch.object(gate, "read_one", return_value={"default_branch": "main"}), \
                 mock.patch.object(gate, "count_merged_today", return_value=0), \
                 mock.patch.object(gate, "write_comment"), mock.patch.object(gate, "set_step_label"), \
                 contextlib.redirect_stderr(err):
@@ -292,7 +292,7 @@ class WatchTest(unittest.TestCase):
                                   {"id": 3, "name": "claude-eval"}]}
         checks = {"check_runs": [{"name": name, "details_url": f"https://x/actions/runs/{run_id}/job/9"}
                                  for run_id, name in ((1, "test"), (2, "eval"), (3, "old-eval"))]}
-        with mock.patch.object(ci, "call_github_api", side_effect=[runs, checks]):
+        with mock.patch.object(ci, "read_one", side_effect=[runs, checks]):
             self.assertEqual([check["name"] for check in ci.read_ci_checks(SHA)], ["eval"])
 
 
