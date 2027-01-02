@@ -32,6 +32,8 @@ main() {
   switch_to_work_branch
   download_contract
   START_COMMIT=$(git rev-parse HEAD)
+  read_task_text
+  read_kind_and_areas
   write_prompt
   start_activity_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼
 
@@ -250,6 +252,19 @@ list_allowed_tools() {
   printf '%s' "$tools"
 }
 
+# 다시 고칠 때의 지시는 리뷰나 테스트의 보고라 종류가 없다. 그때는 PR 본문에 실린 이슈 글을 읽는다
+read_kind_and_areas() {
+  local text="$TASK_TEXT"
+  if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
+    if call_github_api GET "pulls/${CLAUDE_CONTEXT_NUMBER}" > /tmp/pr.json; then
+      text=$(read_pr_field title_and_body)
+    else
+      echo "⚠ PR #${CLAUDE_CONTEXT_NUMBER} 을 읽지 못해 이슈의 종류와 분야를 모르고 진행해요" >&2
+    fi
+  fi
+  read_issue_choices "$text"
+}
+
 push_commits_until_claude_finishes() {
   local pushed_commit="$START_COMMIT" new_commit waited_seconds=0
   until [ -f /tmp/claude-finished ]; do
@@ -282,8 +297,12 @@ has_files_work_must_not_push() {
   [ -n "$files" ]
 }
 
+should_tester_write_tests() {
+  has_tester && ! is_test_issue
+}
+
 list_changed_tester_files() {
-  if has_tester; then
+  if should_tester_write_tests; then
     list_changed_test_files "$START_COMMIT"
   fi
 }

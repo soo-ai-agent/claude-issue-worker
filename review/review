@@ -15,6 +15,7 @@ main() {
   save_diff "$TARGET_BRANCH"
   exit_if_nothing_changed
   save_impact "$TARGET_BRANCH"
+  read_issue_choices "$(cat /tmp/request.md)"
   set_step_label "$PR_NUMBER" claude-reviewing
   join_rule_files
   download_contract
@@ -105,17 +106,22 @@ join_rule_files() {
 }
 
 write_prompt() {
-  local specs_note="" tester_note="" impact_note="" line_break=$'\n'
+  local kind_note="" specs_note="" tester_note="" impact_note="" line_break=$'\n'
   if [ -d specs ]; then
     specs_note="${line_break}$(cat "$REVIEW_DIR/specs-prompt.md")${line_break}"
   fi
-  if has_tester; then
+  if [ -n "$ISSUE_KIND_RULE" ]; then
+    kind_note="${line_break}$(fill_prompt "$REVIEW_DIR/kind-prompt.md" "KIND=$ISSUE_KIND" "RULE=$ISSUE_KIND_RULE")${line_break}"
+  fi
+  # 테스트를 더하는 이슈는 테스트 코드가 곧 리뷰할 내용이다
+  if has_tester && ! is_test_issue; then
     tester_note="${line_break}$(fill_prompt "$REVIEW_DIR/tester-prompt.md" "TEST_PATHS=$CLAUDE_TEST_PATHS")${line_break}"
   fi
   if [ -s /tmp/impact.md ]; then
     impact_note="${line_break}$(cat "$REVIEW_DIR/impact-prompt.md")${line_break}"
   fi
   fill_prompt "$REVIEW_DIR/review-prompt.md" \
+    "KIND_NOTE=$kind_note" \
     "SPECS_NOTE=$specs_note" \
     "TESTER_NOTE=$tester_note" \
     "IMPACT_NOTE=$impact_note" \

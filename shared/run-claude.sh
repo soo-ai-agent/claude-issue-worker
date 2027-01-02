@@ -18,7 +18,7 @@ make_claude_options() {
   if [ -n "$AGENT_ROLE" ]; then
     options="$options --agent $AGENT_ROLE"
   fi
-  options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS,$REQUEST_SKILLS,$REQUIRED_SKILLS")"
+  options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS,$AREA_SKILLS,$REQUEST_SKILLS,$REQUIRED_SKILLS")"
   if [ -n "$CLAUDE_MAX_TURNS" ]; then
     options="$options --max-turns $CLAUDE_MAX_TURNS"
   fi

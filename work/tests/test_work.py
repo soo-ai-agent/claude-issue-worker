@@ -35,6 +35,44 @@ class WorkTest(RoleCase):
                 self.assertEqual("사람이 코드의 한 부분을 짚어 남긴 요청이다" in calls, expected)
                 self.assertEqual("요청마다 한 줄씩" in calls, expected)
 
+    def work_on(self, prompt, **options):
+        return self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", prompt, **options)
+
+    def test_일꾼은_이슈의_종류와_분야에_맞는_규칙과_스킬만_받는다(self):
+        settings = ("CLAUDE_ISSUE_KINDS: |\n  문서 정리: 문서만 고친다\n"
+                    "CLAUDE_ISSUE_AREAS: |\n  백엔드: api-rules\n  데이터: sql-rules\n")
+        skills = {f".claude/skills/{name}/SKILL.md": f"{name} 규칙" for name in ("api-rules", "sql-rules")}
+        prompt = "제목\n\n### 종류\n\n문서 정리\n\n### 분야\n\n프론트엔드, 데이터\n\n### 목표\n\n고친다"
+        run = self.work_on(prompt, settings=settings, files=skills, CLAUDE_WRITES="src/a.ts")
+
+        self.assertIn("「문서 정리」다. 문서만 고친다", "\n".join(run.claude_calls))
+        read_skills = Path("/tmp/agent-skills.md").read_text()
+        self.assertIn("sql-rules 규칙", read_skills)
+        self.assertNotIn("api-rules 규칙", read_skills)
+
+    def test_종류가_없는_이슈는_예전처럼_일한다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertNotIn("이 일의 종류", "\n".join(run.claude_calls))
+
+    def test_테스트를_더하는_이슈는_테스터가_있어도_일꾼이_테스트를_올린다(self):
+        for kind, expected in (("테스트 추가", True), ("기능 추가", False)):
+            with self.subTest(kind=kind):
+                self.setUp()
+                run = self.work_on(f"제목\n\n## 종류\n\n{kind}, 구조 개선\n\n## 이슈 대화\n\n## 종류\n\n버그 수정", settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/a.py")
+
+                self.assertEqual("tests/a.py" in run.remote_files.get("claude/issue-5", []), expected)
+                self.assertEqual(len(run.started("claude-test.yml")), int(expected))
+                self.assertEqual("테스트 코드는 쓰지도" in "\n".join(run.claude_calls), not expected)
+
+    def test_다시_고칠_때는_PR_본문에_실린_이슈의_종류를_따른다(self):
+        run = self.run_role("work", "--pr", "17", "--branch", "feat", "--node", "fix", "--prompt", "지적",
+                            settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/a.py", PR_TEXT="## 명세\n\n제목\n\n## 종류\n\n테스트 추가")
+
+        self.assertIn("「테스트 추가」", "\n".join(run.claude_calls))
+        self.assertIn("tests/a.py", run.remote_files["feat"])
+
     def test_TDD_로_정하면_테스터가_없을_때만_일꾼이_테스트를_먼저_쓴다(self):
         cases = (('CLAUDE_DEV_MODE: "tdd"\n', False, "빨강:", True),
                  ('CLAUDE_DEV_MODE: "tdd"\n', True, "빨강:", False),

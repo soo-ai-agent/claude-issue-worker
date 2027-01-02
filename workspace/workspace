@@ -38,10 +38,16 @@ write_prompt() {
   {
     cat "$WORKSPACE_DIR/issue-draft-prompt.md"
     echo
+    print_kinds_and_areas
     print_earlier_turns
     printf '## 이번 말\n\n%s\n\n' "$REQUEST_TEXT"
     print_request_skills_note
   } > /tmp/prompt.txt
+}
+
+print_kinds_and_areas() {
+  printf '## 고를 수 있는 종류\n\n%s\n\n' "$(print_issue_choice kind-list "")"
+  printf '## 고를 수 있는 분야\n\n%s\n\n' "$(print_issue_choice area-list "")"
 }
 
 print_earlier_turns() {

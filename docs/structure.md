@@ -56,6 +56,7 @@
 | `pull-request.sh`    | PR 의 요청, 바뀐 부분(diff), 영향 범위를 모아 테스터와 리뷰어의 Claude 에게 줄 자료를 만든다 |
 | `activity.sh`        | Claude 가 받은 지시문과 지금 하는 일을 코멘트로 보여 준다                                    |
 | `request-options.sh` | 이번 요청에서만 고른 모델, 노력, 스킬을 글의 끝 줄에서 읽는다                                |
+| `issue-choices.sh`   | 이슈 글이나 PR 본문에서 종류와 분야를 읽어 지킬 것과 스킬을 찾는다                           |
 | `run-claude.sh`      | Claude 를 돌린다(넘기는 설정, 쓸 수 있는 도구, 사용량 한도)                                  |
 | `verdict.sh`         | Claude 의 보고에서 판정, 까닭, 사람에게 할 부탁을 꺼낸다                                     |
 
@@ -78,14 +79,15 @@
 셸 함수가 부르는 작은 프로그램이다.  
 이름이 하는 일이다.
 
-| 프로그램                                                                             | 부르는 곳         |
-|--------------------------------------------------------------------------------------|-------------------|
-| `read-settings.py`                                                                   | `settings.sh`     |
-| `read-pull-request.ts`                                                               | `pull-request.sh` |
-| `print-test-command-tools.ts`                                                        | `run-claude.sh`   |
-| `read-report-line.ts`                                                                | `verdict.sh`      |
-| `print-workflow-request.ts`, `add-comments-page.ts`, `print-earlier-fix-requests.ts` | `next-role.sh`    |
-| `read-issue-number.ts`, `print-did-field.ts`                                         | `save-run-log`    |
+| 프로그램                                                                             | 부르는 곳          |
+|--------------------------------------------------------------------------------------|--------------------|
+| `read-settings.py`                                                                   | `settings.sh`      |
+| `issue-choices.ts`(기본 목록은 `issue-kinds.txt`, `issue-areas.txt`)                 | `issue-choices.sh` |
+| `read-pull-request.ts`                                                               | `pull-request.sh`  |
+| `print-test-command-tools.ts`                                                        | `run-claude.sh`    |
+| `read-report-line.ts`                                                                | `verdict.sh`       |
+| `print-workflow-request.ts`, `add-comments-page.ts`, `print-earlier-fix-requests.ts` | `next-role.sh`     |
+| `read-issue-number.ts`, `print-did-field.ts`                                         | `save-run-log`     |
 
 Claude 의 실행 기록, 바뀐 코드, GitHub 을 다루는 프로그램이다.
 

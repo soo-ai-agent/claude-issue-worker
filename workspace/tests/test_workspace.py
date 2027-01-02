@@ -57,6 +57,13 @@ class WorkspaceTest(RoleCase):
         self.assertIn("--append-system-prompt-file /tmp/agent-skills.md", "\n".join(run.claude_calls))
         self.assertIn("name: markdown-style", Path("/tmp/agent-skills.md").read_text())
 
+    def test_이슈_초안_대화는_설정에_더한_종류와_분야도_안다(self):
+        run = self.run_workspace(settings="CLAUDE_ISSUE_KINDS: |\n  문서 정리: 문서만 고친다\nCLAUDE_ISSUE_AREAS: |\n  데이터: sql-rules\n")
+
+        calls = "\n".join(run.claude_calls)
+        for line in ("- 버그 수정: ", "- 문서 정리: 문서만 고친다", "- 백엔드\n", "- 데이터\n"):
+            self.assertIn(line, calls)
+
     def test_새_이슈에_정한_스킬을_읽는다(self):
         files = {".claude/skills/spec/SKILL.md": "이슈 쓰는 법"}
         self.run_workspace(settings='CLAUDE_ISSUE_SKILLS: "spec"\n', files=files)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared/tests"))
 
-from role_case import BOT, FAKES, HAS_TYPESCRIPT, REVIEW_COMMENT, TS_CHANGE, TS_FILES, RoleCase
+from role_case import BOT, FAKES, HAS_TYPESCRIPT, REVIEW_COMMENT, TESTER_SETTINGS, TS_CHANGE, TS_FILES, RoleCase
 
 
 class ReviewTest(RoleCase):
@@ -57,6 +57,16 @@ class ReviewTest(RoleCase):
         self.assertIn("60초 안에 끝나지 않았어요", run.stdout)
         self.assertNotIn("영향 범위", run.claude_stdin + "\n".join(run.claude_calls))
         self.assertTrue(run.labeled("claude-ci"))
+
+    def test_리뷰어는_종류의_규칙을_받고_테스트를_더하는_이슈면_테스트_코드도_본다(self):
+        for kind, is_testing in (("테스트 추가", True), ("버그 수정", False)):
+            with self.subTest(kind=kind):
+                self.setUp()
+                run = self.run_role("review", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: APPROVED",
+                                    PR_TEXT=f"## 명세\n\n제목\n\n## 종류\n\n{kind}")
+                calls = "\n".join(run.claude_calls)
+                self.assertIn(f"종류는 「{kind}」이고", calls)
+                self.assertEqual("테스트 코드를 지적하지 않는다" in calls, not is_testing)
 
     def test_리뷰어는_프롬프트와_활동을_PR_에_올린다(self):
         run = self.run_role("review", "--pr", "17", has_tester=False, CLAUDE_SAYS="VERDICT: APPROVED")

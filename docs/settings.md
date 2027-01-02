@@ -28,29 +28,74 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 ## 하고 싶은 일로 찾기
 
-| 하고 싶은 일                       | 고치는 항목                                                        | 대시보드에서는                                |
-|------------------------------------|--------------------------------------------------------------------|-----------------------------------------------|
-| 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               | 설정 > 에이전트                               |
-| 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` | 설정 > 스킬                                   |
-| 새 이슈 대화에 스킬 싣기           | `CLAUDE_ISSUE_SKILLS`                                              | 설정 > 스킬                                   |
-| 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              | E2E 테스트 > 설정                             |
-| 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              | 설정 > 에이전트                               |
-| 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          | 없다                                          |
-| 통과 기준 바꾸기                   | `CLAUDE_REVIEW_BAR`                                                | 없다                                          |
-| 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             | 없다                                          |
-| 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               | 없다                                          |
-| 역할마다 모델 고르기               | `CLAUDE_MODEL`, `CLAUDE_WORK_MODEL` 등                             | 설정 > 에이전트                               |
-| 멈추기까지의 실패 횟수 정하기      | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
-| 자동 병합을 켜고 상한 정하기       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_TO_DEFAULT` 등                  | 설정 > 이슈 자동화 > 자동 병합                |
-| 스킬 채점 기준 바꾸기              | `CLAUDE_EVAL_MODEL`, `CLAUDE_EVAL_MARGIN` 등                       | 설정 > 이슈 자동화 > 스킬 채점(Eval)          |
-| MCP 서버 쓰기                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
-| 공유 스킬 저장소 잇기              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
+| 하고 싶은 일                                       | 고치는 항목                                                        | 대시보드에서는                                |
+|----------------------------------------------------|--------------------------------------------------------------------|-----------------------------------------------|
+| 일꾼이 특정 역할로 일하게 하기                     | `CLAUDE_NODE_AGENTS`                                               | 설정 > 에이전트                               |
+| 일꾼, 테스터, 리뷰어에게 스킬 싣기                 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` | 설정 > 스킬                                   |
+| 이슈의 종류와 분야 더하기, 분야마다 다른 스킬 싣기 | `CLAUDE_ISSUE_KINDS`, `CLAUDE_ISSUE_AREAS`                         | 설정 > 이슈 자동화 > 이슈 분류                |
+| 새 이슈 대화에 스킬 싣기                           | `CLAUDE_ISSUE_SKILLS`                                              | 설정 > 스킬                                   |
+| 테스트 통과를 명령으로 판정하기                    | `CLAUDE_TEST_COMMAND`                                              | E2E 테스트 > 설정                             |
+| 리뷰어가 특정 역할로 리뷰하게 하기                 | `CLAUDE_REVIEW_AGENT`                                              | 설정 > 에이전트                               |
+| 리뷰 규칙 문서를 리뷰어에게 주기                   | `CLAUDE_REVIEW_RULES_DIR`                                          | 없다                                          |
+| 통과 기준 바꾸기                                   | `CLAUDE_REVIEW_BAR`                                                | 없다                                          |
+| 일꾼과 테스터가 쓸 명령 허용하기                   | `CLAUDE_ALLOWED_TOOLS`                                             | 없다                                          |
+| 커밋 메시지 규칙 바꾸기                            | `CLAUDE_COMMIT_RULE`                                               | 없다                                          |
+| 역할마다 모델 고르기                               | `CLAUDE_MODEL`, `CLAUDE_WORK_MODEL` 등                             | 설정 > 에이전트                               |
+| 멈추기까지의 실패 횟수 정하기                      | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
+| 자동 병합을 켜고 상한 정하기                       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_TO_DEFAULT` 등                  | 설정 > 이슈 자동화 > 자동 병합                |
+| 스킬 채점 기준 바꾸기                              | `CLAUDE_EVAL_MODEL`, `CLAUDE_EVAL_MARGIN` 등                       | 설정 > 이슈 자동화 > 스킬 채점(Eval)          |
+| MCP 서버 쓰기                                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
+| 공유 스킬 저장소 잇기                              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
 
 대시보드에서 저장하면 작업 저장소의 `.github/claude.yml` 에(MCP 서버는 `.mcp.json` 에) 커밋된다.  
 Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.  
 「없다」인 항목은 설정 파일을 직접 고친다.  
 자동화를 켜고 끄는 일은 설정 항목이 아니다.  
 대시보드의 「자동화」 메뉴에서 한다.
+
+## 이슈의 종류와 분야
+
+이슈 본문에 종류와 분야를 적으면 일꾼과 리뷰어가 그에 맞춰 일한다.  
+대시보드의 「새 이슈」와 GitHub 이슈 양식에서 고르면 본문에 저절로 들어간다.  
+적지 않은 이슈는 종류별 지시 없이 일한다.
+
+```markdown
+## 종류
+
+버그 수정
+
+## 분야
+
+프론트엔드, 백엔드
+```
+
+| 기본 종류   | 일꾼이 지킬 것                          |
+|-------------|-----------------------------------------|
+| 기능 추가   | 완료 기준에 없는 기능은 넣지 않는다     |
+| 버그 수정   | 원인을 먼저 찾고 그 원인을 고친다       |
+| 테스트 추가 | 테스트만 쓰고 제품 코드는 고치지 않는다 |
+| 구조 개선   | 겉으로 보이는 동작을 바꾸지 않는다      |
+
+기본 분야는 프론트엔드, 백엔드, 모바일이다.  
+더 쓸 것은 한 줄에 하나씩 `이름: 내용` 으로 적는다.
+
+```yaml
+CLAUDE_ISSUE_KINDS: |
+  문서 정리: 문서만 고치고 코드는 고치지 않는다.
+CLAUDE_ISSUE_AREAS: |
+  백엔드: api-rules,db-rules
+  데이터: sql-rules
+```
+
+- `CLAUDE_ISSUE_KINDS` 의 내용은 일꾼이 지킬 것이다.  
+  리뷰어는 그것을 어긴 변경을 지적한다.
+- `CLAUDE_ISSUE_AREAS` 의 내용은 그 분야의 이슈에서만 일꾼과 리뷰어가 더 읽는 스킬이다.  
+  여러 개면 쉼표로 나누고, 없으면 비운다.
+- 기본 이름을 다시 적으면 그 내용이 바뀐다.  
+  기본 이름을 없앨 수는 없다.
+- 이름에는 쉼표와 쌍점을 쓸 수 없다.
+- GitHub 이슈 양식은 설정을 읽지 못한다.  
+  양식에서도 고르려면 `.github/ISSUE_TEMPLATE/claude-task.yml` 의 `options` 에 같은 이름을 더한다.
 
 ## 일꾼 항목
 
@@ -95,6 +140,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
   `*` 는 `/` 도 포함한다.  
   테스터가 이 경로 밖의 파일을 고치면 push 하지 않고 멈춘다.  
   일꾼이 이 경로의 파일을 고쳐도 push 하지 않고 멈춘다.  
+  종류가 「테스트 추가」인 이슈의 일꾼은 고칠 수 있다.  
   사람이 push 한 변경은 테스트 명령만 돌리므로 이 항목이 없어도 된다.
 - `CLAUDE_TEST_CAPTURE_DIR` 에는 테스트 명령이 캡처를 남기는 폴더(예: `e2e/screenshots`)를 적는다.  
   폴더를 적으면 그 안의 캡처를 Actions 아티팩트 `test-captures` 로 90일 보관하고, PR 의 테스트 코멘트에 실행 주소를 적는다.  
