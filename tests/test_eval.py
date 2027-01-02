@@ -70,6 +70,13 @@ class EvalTest(RoleCase):
         self.assertNotIn("README.md", saved)
         self.assertNotIn("results/code-reviewer/pr/7.json", saved)
 
+    def test_일부만_돈_Eval_결과는_다음_PR_의_기준으로_삼지_않는다(self):
+        run = self.eval_skill(CLAUDE_EVAL_SAVE="true", EVAL_PARTIAL="true")
+
+        saved = run.remote_files["claude-eval"]
+        self.assertIn("results/code-reviewer/history.json", saved)
+        self.assertNotIn("results/code-reviewer/latest.json", saved)
+
     def test_Eval_은_PR_결과를_기록_브랜치의_pr_폴더에_따로_남긴다(self):
         run = self.eval_skill(EVAL_PASS="0", CLAUDE_PR_NUMBER="7")
 

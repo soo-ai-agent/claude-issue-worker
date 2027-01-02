@@ -183,7 +183,10 @@ save_result() {
 copy_main_result() {
   local dir="${LOG_DIR}/results/${SKILL}"
   mkdir -p "$dir"
-  cp "$OUT/summary.json" "$dir/latest.json"
+  # 일부만 돈 결과를 기준으로 삼으면 다음 PR 의 점수 하락을 놓친다
+  if [ "$(jq .partial "$OUT/summary.json")" = "false" ]; then
+    cp "$OUT/summary.json" "$dir/latest.json"
+  fi
   cp "$OUT/summary.json" "$dir/${SHA}.json"
   cp "$OUT/failures.md" "$dir/failures.md"
   node "$EVAL_DIR/history.ts" "$dir/history.json" "$OUT/summary.json"
@@ -191,7 +194,7 @@ copy_main_result() {
 
 save_pr_result() {
   case "$CLAUDE_PR_NUMBER" in
-    '' | *[!0-9]*)
+    *[!0-9]*)
       echo "⚠ PR 번호가 숫자가 아니라 결과를 남기지 않았어요" >&2
       return 0
       ;;

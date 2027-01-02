@@ -16,7 +16,7 @@ main() {
 
   print_stage "3/3 정리 — 변경 버리기, 대화 기록"
   git reset -q --hard
-  finish_turn "대화로 이슈 초안을 다듬었어요."
+  finish_turn
   exit "$CLAUDE_EXIT_CODE"
 }
 

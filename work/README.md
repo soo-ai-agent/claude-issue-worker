@@ -112,7 +112,7 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.ts` �
 ## 직접 실행하기
 
 작업 저장소의 맨 위 폴더에서 실행한다.  
-Claude Code CLI(`claude`), `node`, `python3` 와 PyYAML 이 필요하다.
+Claude Code CLI(`claude`), `node`, `jq`, `python3` 와 PyYAML 이 필요하다.
 
 ```bash
 export GITHUB_API_URL=https://api.github.com GITHUB_REPOSITORY=<소유자>/<저장소> GITHUB_TOKEN=<토큰>

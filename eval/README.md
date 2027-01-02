@@ -78,7 +78,8 @@ flowchart LR
 
 | 경로                                       | 쓰는 때                                             | 읽는 곳                      |
 |--------------------------------------------|-----------------------------------------------------|------------------------------|
-| `results/<스킬>/latest.json`, `<sha>.json` | 기본 브랜치 (`CLAUDE_EVAL_SAVE=true`)               | 다음 PR 의 기준, 대시보드    |
+| `results/<스킬>/latest.json`               | 기본 브랜치 (`CLAUDE_EVAL_SAVE=true`), 끝까지 돌 때 | 다음 PR 의 기준, 대시보드    |
+| `results/<스킬>/<sha>.json`                | 기본 브랜치 (`CLAUDE_EVAL_SAVE=true`)               | 대시보드의 지난 결과         |
 | `results/<스킬>/history.json`              | 기본 브랜치(점수와 묶음 지표만 한 줄씩)             | 대시보드의 추이              |
 | `results/<스킬>/failures.md`               | 기본 브랜치                                         | 「실패 로그로 Skill 고치기」 |
 | `results/<스킬>/pr/<번호>.json`            | PR (`CLAUDE_PR_NUMBER` 가 있고 저장을 켜지 않은 때) | 대시보드의 후보              |

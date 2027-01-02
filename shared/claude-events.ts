@@ -23,7 +23,7 @@ interface ImagePart {
 
 interface ToolResultPart {
   type: "tool_result";
-  content: string | (TextPart | ImagePart)[];
+  content?: string | (TextPart | ImagePart)[];
   is_error?: boolean;
 }
 

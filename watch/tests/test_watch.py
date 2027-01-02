@@ -3,6 +3,7 @@ import importlib.machinery
 import importlib.util
 import io
 import json
+import os
 import sys
 import unittest
 import urllib.error
@@ -21,6 +22,7 @@ import ci  # noqa: E402
 import gate  # noqa: E402
 import github  # noqa: E402
 import merge  # noqa: E402
+import notes  # noqa: E402
 import resume  # noqa: E402
 import settings  # noqa: E402
 
@@ -196,6 +198,15 @@ class SettingsTest(unittest.TestCase):
     def test_variables_아래의_값을_읽는다(self):
         self.assertEqual(self.read(b"variables:\n  CLAUDE_AFTER_PR: off\n"), {"CLAUDE_AFTER_PR": "off"})
 
+    def test_빈_값으로_적은_설정은_없는_설정으로_본다(self):
+        with mock.patch.dict(os.environ, {"CLAUDE_MERGE_METHOD": ""}), \
+                mock.patch.object(settings, "send_request", return_value=b'CLAUDE_EVAL_WORKFLOW: ""\n'), \
+                contextlib.redirect_stderr(io.StringIO()):
+            read = settings.read_settings()
+
+        self.assertNotIn("CLAUDE_MERGE_METHOD", read)
+        self.assertNotIn("CLAUDE_EVAL_WORKFLOW", read)
+
 
 class WatchTest(unittest.TestCase):
     def run_watch(self, answers, remaining_work=""):
@@ -237,6 +248,14 @@ class WatchTest(unittest.TestCase):
         self.assertIn(("DELETE", "issues/5/labels/claude-limit", None), posted)
         self.assertIn("#6 ", did)
         self.assertIn("PR #17 ", did)
+
+    def test_단계를_바꾸다_끊겨도_다시_찾게_claude_ci_를_맨_나중에_뗀다(self):
+        posted = []
+        with mock.patch.object(notes, "add_labels", side_effect=lambda number, labels: posted.extend(labels)), \
+                mock.patch.object(notes, "remove_label", side_effect=lambda number, label: posted.append(label)):
+            notes.set_step_label(17, "claude-fixing")
+
+        self.assertEqual((posted[0], posted[-1]), ("claude-fixing", "claude-ci"))
 
     def test_서버_오류로_다시_돌리지_못하면_한도_라벨을_남겨_다음에_다시_한다(self):
         mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}

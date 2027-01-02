@@ -14,10 +14,10 @@ def read_settings() -> dict[str, str]:
     paths = os.environ.get("CLAUDE_SETTINGS", ".github/claude.yml").split()
     for path in reversed(paths):
         for name, value in read_settings_file(path).items():
-            if isinstance(value, str):
+            if isinstance(value, str) and value != "":
                 settings[name] = value
     for name, value in os.environ.items():
-        if name.startswith("CLAUDE_"):
+        if name.startswith("CLAUDE_") and value != "":
             settings[name] = value
     return settings
 
@@ -44,7 +44,7 @@ def read_number_setting(settings: dict[str, str], name: str, default: int) -> in
 
 
 def read_time_zone_setting(settings: dict[str, str]) -> ZoneInfo:
-    name = settings.get("CLAUDE_TIME_ZONE") or "Asia/Seoul"
+    name = settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul")
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):

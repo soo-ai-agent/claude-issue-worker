@@ -45,7 +45,7 @@ function printClaudeMessage(parts: AssistantPart[]): void {
 function printToolErrors(parts: UserPart[]): void {
   for (const part of parts) {
     if (part.type === "tool_result" && part.is_error) {
-      const text: string = typeof part.content === "string" ? part.content : JSON.stringify(part.content);
+      const text: string = typeof part.content === "string" ? part.content : JSON.stringify(part.content ?? "");
       console.log(`⚠ 도구 오류  ${shorten(text, 70)}`);
     }
   }

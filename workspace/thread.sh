@@ -29,7 +29,7 @@ read_thread_file() {
 
 download_or_empty() {
   local path="$1" file="$2"
-  if ! call_github_api GET "$path" > "$file" 2>/dev/null; then
+  if ! call_github_api GET "$path" > "$file"; then
     : > "$file"
   fi
 }
@@ -46,7 +46,10 @@ read_last_activity() {
 }
 
 finish_turn() {
-  local did="$1"
-  say_did "$did"
+  if [ "$TURN_STATE" = "done" ]; then
+    say_did "대화로 이슈 초안을 다듬었어요."
+  else
+    say_did "이슈 초안 대화를 끝내지 못했어요."
+  fi
   save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(read_last_activity)"
 }
