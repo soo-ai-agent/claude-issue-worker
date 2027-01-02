@@ -1,5 +1,6 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
 import { type SharedSkillEntry, type SkillAction, type SkillRow, SkillSource } from "@/features/skills/types";
+import type { Skill } from "@/lib/github/setup";
 
 // 예: soo-ai-agent/agent-skills, kim_acme/skills(기업 관리 계정)
 const REPOSITORY_PATTERN: RegExp = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
@@ -72,11 +73,6 @@ export function hasSameNames(left: readonly string[], right: readonly string[]):
   return left.toSorted().join(",") === right.toSorted().join(",");
 }
 
-interface SkillSummary {
-  name: string;
-  description: string;
-}
-
 export function findSkillEntries(paths: readonly string[]): SharedSkillEntry[] {
   const entries: SharedSkillEntry[] = [];
   for (const path of paths) {
@@ -99,19 +95,19 @@ function compareEntries(left: SharedSkillEntry, right: SharedSkillEntry): number
   return left.name.localeCompare(right.name);
 }
 
-export function mergeSkills(local: readonly SkillSummary[], shared: readonly SkillSummary[]): SkillRow[] {
-  const localNames: string[] = local.map((skill: SkillSummary): string => skill.name);
-  const sharedNames: string[] = shared.map((skill: SkillSummary): string => skill.name);
+export function mergeSkills(local: readonly Skill[], shared: readonly Skill[]): SkillRow[] {
+  const localNames: string[] = local.map((skill: Skill): string => skill.name);
+  const sharedNames: string[] = shared.map((skill: Skill): string => skill.name);
   const localRows: SkillRow[] = local.map(
-    (skill: SkillSummary): SkillRow => ({
+    (skill: Skill): SkillRow => ({
       ...skill,
       source: SkillSource.LOCAL,
       isReplacingShared: sharedNames.includes(skill.name),
     }),
   );
-  const onlyShared: SkillSummary[] = shared.filter((skill: SkillSummary): boolean => !localNames.includes(skill.name));
+  const onlyShared: Skill[] = shared.filter((skill: Skill): boolean => !localNames.includes(skill.name));
   const sharedRows: SkillRow[] = onlyShared.map(
-    (skill: SkillSummary): SkillRow => ({
+    (skill: Skill): SkillRow => ({
       ...skill,
       source: SkillSource.SHARED,
       isReplacingShared: false,

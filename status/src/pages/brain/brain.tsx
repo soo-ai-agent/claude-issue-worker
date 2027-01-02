@@ -11,17 +11,21 @@ import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getBrainFolder } from "@/features/brain/api/brain";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
-import { NoteView } from "@/features/brain/components/note-view";
+import { NoteView, SkillView } from "@/features/brain/components/note-view";
 import { buildGraph } from "@/features/brain/utils/graph";
 import { getNoteName } from "@/features/brain/utils/note";
+import { makeSkillGroups } from "@/features/brain/utils/skill-notes";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
-import { buildTree } from "@/features/editor/utils/file-tree";
+import { buildTree, type TreeNode } from "@/features/editor/utils/file-tree";
+import { useAllSkills, type AllSkills } from "@/features/skills/hooks/use-all-skills";
+import type { SkillRow } from "@/features/skills/types";
 import styles from "@/features/brain/components/brain-vault.module.css";
-import type { BrainFolder, BrainGraph, GraphNode } from "@/features/brain/types";
+import type { BrainFolder, BrainGraph, BrainNote, BrainSkill, BrainSkillGroup, GraphNode } from "@/features/brain/types";
 
 export function BrainRoute(): JSX.Element {
   const folderQuery: UseQueryResult<BrainFolder, Error> = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });
-  if (folderQuery.isPending) {
+  const { skills, isPending, error, unreadableRepo }: AllSkills = useAllSkills(true);
+  if (folderQuery.isPending || isPending) {
     return <QueryLoading />;
   }
   if (folderQuery.isLoadingError) {
@@ -30,8 +34,18 @@ export function BrainRoute(): JSX.Element {
   const folder: BrainFolder = folderQuery.data;
   return (
     <section>
-      <PageHeader title="브레인" description="일꾼이 일을 마칠 때마다 남기는 작업 기록과 설계 결정 노트예요. 다음 일을 시작할 때 먼저 읽어요." />
-      {folder.notePaths.length === 0 ? <NoNotes branch={folder.branch} /> : <Notes folder={folder} />}
+      <PageHeader title="브레인" description="일꾼이 남긴 작업 기록과 설계 결정 노트, 그리고 일할 때 따르는 에이전트 스킬이에요. 서로 어떻게 이어지는지 봐요." />
+      {error !== null ? <QueryErrorNotice error={error} /> : <></>}
+      {unreadableRepo !== "" ? (
+        <p className={styles.warn}>
+          <strong>주의</strong>
+          {unreadableRepo} 저장소를 읽지 못해 공유 스킬은 빠졌어요.
+        </p>
+      ) : (
+        <></>
+      )}
+      {folder.notePaths.length === 0 ? <NoNotes branch={folder.branch} /> : <></>}
+      {folder.notePaths.length + skills.length > 0 ? <Notes folder={folder} skills={skills} /> : <></>}
     </section>
   );
 }
@@ -54,10 +68,24 @@ function NoNotes({ branch }: { branch: string }): JSX.Element {
   );
 }
 
-function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
+interface BrainContents {
+  skillGroups: BrainSkillGroup[];
+  brainSkills: BrainSkill[];
+  notes: BrainNote[];
+  graph: BrainGraph;
+}
+
+function makeContents(folderNotes: readonly BrainNote[], skills: readonly SkillRow[]): BrainContents {
+  const skillGroups: BrainSkillGroup[] = makeSkillGroups(skills);
+  const brainSkills: BrainSkill[] = skillGroups.flatMap((group: BrainSkillGroup): BrainSkill[] => [group, ...group.skills]);
+  const notes: BrainNote[] = [...folderNotes, ...brainSkills.map((skill: BrainSkill): BrainNote => skill.note)];
+  return { skillGroups, brainSkills, notes, graph: buildGraph(notes) };
+}
+
+function Notes({ folder, skills }: { folder: BrainFolder; skills: SkillRow[] }): JSX.Element {
   const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const openPath: string = searchParams.get("note") ?? "";
-  const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(folder.notes), [folder.notes]);
+  const { skillGroups, brainSkills, notes, graph }: BrainContents = useMemo((): BrainContents => makeContents(folder.notes, skills), [folder.notes, skills]);
   const ghostCount: number = graph.nodes.filter((node: GraphNode): boolean => node.isGhost).length;
 
   function openNote(path: string): void {
@@ -71,7 +99,7 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
   return (
     <>
       <p className={styles.summary}>
-        노트 <span className="data">{folder.notePaths.length}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
+        노트 <span className="data">{folder.notePaths.length}</span>개 · 에이전트 스킬 <span className="data">{skills.length}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
         {ghostCount > 0 ? (
           <>
             {" "}
@@ -89,12 +117,12 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
         <></>
       )}
       <div className={styles.columns}>
-        <NoteList folder={folder} openPath={openPath} onOpen={openNote} />
+        <NoteList folder={folder} skillGroups={skillGroups} openPath={openPath} onOpen={openNote} />
         <div className={styles.main}>
           {openPath === "" ? (
             <BrainGraphView graph={graph} onOpen={openNote} />
           ) : (
-            <OpenNote folder={folder} path={openPath} backlinks={graph.backlinks.get(openPath) ?? []} onOpen={openNote} onClose={closeNote} />
+            <OpenNote folder={folder} notes={notes} skills={brainSkills} path={openPath} backlinks={graph.backlinks.get(openPath) ?? []} onOpen={openNote} onClose={closeNote} />
           )}
         </div>
       </div>
@@ -104,31 +132,33 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
 
 interface NoteListProps {
   folder: BrainFolder;
+  skillGroups: BrainSkillGroup[];
   openPath: string;
   onOpen: (path: string) => void;
 }
 
-function NoteList({ folder, openPath, onOpen }: NoteListProps): JSX.Element {
+function NoteList({ folder, skillGroups, openPath, onOpen }: NoteListProps): JSX.Element {
   const [search, setSearch] = useState<string>("");
   const keyword: string = search.trim().toLowerCase();
-  const foundPaths: string[] = folder.notePaths.filter((path: string): boolean => getNoteName(path).toLowerCase().includes(keyword));
+  const skillPaths: string[] = skillGroups.flatMap((group: BrainSkillGroup): string[] => group.skills.map((skill: BrainSkill): string => skill.note.path));
+  const foundPaths: string[] = [...folder.notePaths, ...skillPaths].filter((path: string): boolean => getNoteName(path).toLowerCase().includes(keyword));
 
   return (
-    <nav className={styles.side} aria-label="노트">
+    <nav className={styles.side} aria-label="노트와 스킬">
       <input
         type="search"
-        aria-label="노트 이름 찾기"
-        placeholder="노트 이름 찾기"
+        aria-label="노트나 스킬 이름 찾기"
+        placeholder="노트나 스킬 이름 찾기"
         value={search}
         onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setSearch(event.target.value)}
       />
       {keyword === "" ? (
-        <FileTreeView nodes={buildTree(folder.entries, BRAIN_FOLDER)} selectedPath={openPath} onSelect={onOpen} />
+        <FileTreeView nodes={[...buildTree(folder.entries, BRAIN_FOLDER), ...skillGroups.map(makeSkillFolder)]} selectedPath={openPath} onSelect={onOpen} />
       ) : (
         <ul className={styles.found}>
           {foundPaths.length === 0 ? (
             <li>
-              <EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." />
+              <EmptyState compact title="맞는 노트나 스킬이 없어요." description="다른 낱말로 찾아보세요." />
             </li>
           ) : (
             <></>
@@ -138,7 +168,7 @@ function NoteList({ folder, openPath, onOpen }: NoteListProps): JSX.Element {
               <li key={path}>
                 <Button className={styles.foundItem} aria-current={path === openPath ? "true" : undefined} onClick={(): void => onOpen(path)}>
                   {getNoteName(path)}
-                  <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
+                  <span className={styles.foundPath}>{path.replace(`${BRAIN_FOLDER}/`, "")}</span>
                 </Button>
               </li>
             ),
@@ -149,29 +179,42 @@ function NoteList({ folder, openPath, onOpen }: NoteListProps): JSX.Element {
   );
 }
 
+function makeSkillFolder(group: BrainSkillGroup): TreeNode {
+  const children: TreeNode[] = group.skills.map(({ note }: BrainSkill): TreeNode => ({ name: note.name, path: note.path, isFolder: false, children: [] }));
+  return { name: group.note.name, path: group.location, isFolder: true, children };
+}
+
 interface OpenNoteProps {
   folder: BrainFolder;
+  notes: BrainNote[];
+  skills: BrainSkill[];
   path: string;
   backlinks: string[];
   onOpen: (path: string) => void;
   onClose: () => void;
 }
 
-function OpenNote({ folder, path, backlinks, onOpen, onClose }: OpenNoteProps): JSX.Element {
-  // 주소에 아무 경로나 적어 brain/ 밖의 파일을 읽지 못하게, 목록에 있는 노트만 연다
-  const isInFolder: boolean = folder.notePaths.includes(path);
+function OpenNote(props: OpenNoteProps): JSX.Element {
   return (
     <>
       <div className={styles.toolbar}>
-        <Button onClick={onClose}>
+        <Button onClick={props.onClose}>
           <span aria-hidden="true">← </span>그래프 보기
         </Button>
       </div>
-      {isInFolder ? (
-        <NoteView key={path} branch={folder.branch} path={path} notes={folder.notes} backlinks={backlinks} onOpen={onOpen} />
-      ) : (
-        <EmptyState title="노트를 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요." action={<Button onClick={onClose}>그래프 보기</Button>} />
-      )}
+      <NoteOrSkill {...props} />
     </>
   );
+}
+
+function NoteOrSkill({ folder, notes, skills, path, backlinks, onOpen, onClose }: OpenNoteProps): JSX.Element {
+  // 주소에 아무 경로나 적어 brain/ 밖의 파일을 읽지 못하게, 목록에 있는 노트와 스킬만 연다
+  if (folder.notePaths.includes(path)) {
+    return <NoteView key={path} branch={folder.branch} path={path} notes={notes} backlinks={backlinks} onOpen={onOpen} />;
+  }
+  const skill: BrainSkill | undefined = skills.find((item: BrainSkill): boolean => item.note.path === path);
+  if (skill !== undefined) {
+    return <SkillView key={path} skill={skill} backlinks={backlinks} onOpen={onOpen} />;
+  }
+  return <EmptyState title="노트를 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요." action={<Button onClick={onClose}>그래프 보기</Button>} />;
 }

@@ -95,6 +95,11 @@
   fill: var(--idle-dot);
   background: var(--idle-dot);
 }
+.dot[data-color="skill"],
+.swatch[data-color="skill"] {
+  fill: var(--ink);
+  background: var(--ink);
+}
 .dot[data-color="0"],
 .swatch[data-color="0"] {
   fill: var(--brand);

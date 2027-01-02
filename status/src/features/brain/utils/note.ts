@@ -20,6 +20,9 @@ interface Wikilink {
 }
 
 export const MARKDOWN_EXTENSION: RegExp = /\.md$/i;
+export const SKILL_FOLDER: string = "에이전트 스킬";
+// 예: skills/web/react/SKILL.md
+const SKILL_FILE_END: RegExp = /\/SKILL\.md$/;
 
 export function parseNote(file: NoteFile): BrainNote {
   const { properties, body }: NoteParts = splitProperties(file.text);
@@ -29,12 +32,24 @@ export function parseNote(file: NoteFile): BrainNote {
     folder: getTopFolder(file.path),
     properties,
     linkedNames: readLinkedNames(body),
+    mentionedNames: readMentionedNames(body),
     wordCount: body.split(/\s+/).filter((word: string): boolean => word !== "").length,
   };
 }
 
+// 스킬의 본문에 있는 [[ ]] 는 셸 코드나 보기라서 링크로 읽지 않는다
+export function parseSkill(file: NoteFile): BrainNote {
+  return { ...parseNote(file), folder: SKILL_FOLDER, linkedNames: [] };
+}
+
+// 스킬은 파일 이름이 모두 SKILL.md 라서 폴더 이름으로 부른다. 예: skills/web/react/SKILL.md -> skills/web/react.md
+export function getNamedPath(path: string): string {
+  return path.replace(SKILL_FILE_END, ".md");
+}
+
 export function getNoteName(path: string): string {
-  const fileName: string = path.slice(path.lastIndexOf("/") + 1);
+  const namedPath: string = getNamedPath(path);
+  const fileName: string = namedPath.slice(namedPath.lastIndexOf("/") + 1);
   return fileName.replace(MARKDOWN_EXTENSION, "");
 }
 
@@ -100,6 +115,14 @@ function readLinkedNames(body: string): string[] {
     }
   }
   return [...names];
+}
+
+// 예: **react**, `ts-types`. `react` 처럼 - 가 없는 코드는 스킬이 아니라 패키지나 명령의 이름일 때가 많아 뺀다
+const SKILL_MENTION: RegExp = /\*\*([a-z0-9][a-z0-9-]*)\*\*|`([a-z0-9]+(?:-[a-z0-9]+)+)`/g;
+
+function readMentionedNames(body: string): string[] {
+  const mentions: RegExpExecArray[] = [...body.replace(CODE_BLOCK, "").matchAll(SKILL_MENTION)];
+  return [...new Set(mentions.map(([, boldName, codeName]: RegExpExecArray): string => boldName ?? codeName))];
 }
 
 export type LinkPart = { kind: LinkPartKind.TEXT; text: string } | ({ kind: LinkPartKind.LINK } & Wikilink);

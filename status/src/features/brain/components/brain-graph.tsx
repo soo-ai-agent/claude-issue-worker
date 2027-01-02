@@ -4,6 +4,7 @@ import { BRAIN_FOLDER } from "@/config/engine";
 import { GraphCanvas } from "@/features/brain/components/graph-canvas";
 import { findHubId, getLinkedIds } from "@/features/brain/utils/graph";
 import { getLabelY, getNodeRadius, pickLabelledIds } from "@/features/brain/utils/graph-labels";
+import { SKILL_FOLDER } from "@/features/brain/utils/note";
 import { findLinkedPairs, fitToView, makeGraphLayout, type LinkedPair } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
 import type { BrainGraph, GraphNode, PlacedNode } from "@/features/brain/types";
@@ -77,7 +78,7 @@ function GraphDot({ node, color, isHub, isDimmed, hasLabel, onActiveChange, onOp
   const linkProps: SVGProps<SVGGElement> = {
     tabIndex: 0,
     role: "link",
-    "aria-label": `${node.name} 노트 열기, 링크 ${node.linkCount}개`,
+    "aria-label": `${node.name} ${getKindName(node.folder)} 열기, 링크 ${node.linkCount}개`,
     onClick: (): void => onOpen(node.id),
     onKeyDown: (event: KeyboardEvent): void => {
       if (event.key === "Enter") {
@@ -117,7 +118,7 @@ function Legend({ folders, hasGhosts }: { folders: string[]; hasGhosts: boolean 
         (folder: string): JSX.Element => (
           <li key={folder}>
             <span className={styles.swatch} data-color={getFolderColor(folders, folder)} />
-            {folder === "" ? <span>{BRAIN_FOLDER}/ 바로 아래</span> : <span className="data">{folder}/</span>}
+            <FolderName folder={folder} />
           </li>
         ),
       )}
@@ -133,11 +134,28 @@ function Legend({ folders, hasGhosts }: { folders: string[]; hasGhosts: boolean 
   );
 }
 
+function FolderName({ folder }: { folder: string }): JSX.Element {
+  if (folder === "") {
+    return <span>{BRAIN_FOLDER}/ 바로 아래</span>;
+  }
+  if (folder === SKILL_FOLDER) {
+    return <span>{SKILL_FOLDER}</span>;
+  }
+  return <span className="data">{folder}/</span>;
+}
+
+function getKindName(folder: string): string {
+  return folder === SKILL_FOLDER ? "스킬" : "노트";
+}
+
 function getFolders(nodes: readonly GraphNode[]): string[] {
   const notes: GraphNode[] = nodes.filter((node: GraphNode): boolean => !node.isGhost);
   return [...new Set(notes.map((note: GraphNode): string => note.folder))].sort();
 }
 
 function getFolderColor(folders: readonly string[], folder: string): string {
+  if (folder === SKILL_FOLDER) {
+    return "skill";
+  }
   return folder === "" ? "root" : String(folders.indexOf(folder) % COLOR_COUNT);
 }

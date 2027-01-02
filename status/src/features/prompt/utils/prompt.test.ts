@@ -34,7 +34,7 @@ test("줄 맨 앞의 / 낱말만 목록을 띄우고, 고르면 그 낱말만 �
 });
 
 test("새 대화를 열 수 없는 칸에는 /clear 가 없고, 앞이 맞는 이름이 먼저 온다", (): void => {
-  const items: SlashItem[] = makeSlashItems([{ name: "my-model", description: "" }], false);
+  const items: SlashItem[] = makeSlashItems([{ name: "my-model", description: "", path: ".claude/skills/my-model", text: "" }], false);
   expect(items.map((item: SlashItem): string => item.name)).not.toContain("clear");
   expect(filterSlashItems(items, "mod").map((item: SlashItem): string => item.name)).toEqual(["model", "my-model"]);
 });
