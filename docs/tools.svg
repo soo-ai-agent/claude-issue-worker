@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 796" role="img" aria-labelledby="title">
+  <title id="title">모듈마다 Claude, Git, GitHub 를 쓰는 곳</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; fill: #1f2937; text-anchor: middle; }
+    .icon { font-size: 30px; }
+    .name { font-size: 21px; font-weight: 700; fill: #ffffff; }
+    .work { font-size: 18px; }
+    .none { font-size: 17px; fill: #6b7280; }
+    .card { fill: #ffffff; stroke-width: 2; }
+    .empty { fill: none; stroke: #d1d5db; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .arrow { fill: none; stroke: #4b5563; stroke-width: 2.5; marker-end: url(#head); }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker>
+  </defs>
+  <rect width="1000" height="796" rx="16" fill="#f3f4f6"/>
+  <rect x="196" y="20" width="252" height="48" rx="12" fill="#c2410c"/>
+  <text class="name" x="322" y="52">🤖 Claude</text>
+  <rect x="462" y="20" width="252" height="48" rx="12" fill="#4338ca"/>
+  <text class="name" x="588" y="52">🌿 Git</text>
+  <rect x="728" y="20" width="252" height="48" rx="12" fill="#0f172a"/>
+  <text class="name" x="854" y="52">🐙 GitHub</text>
+
+  <!-- 착수 -->
+  <rect x="20" y="84" width="150" height="76" rx="12" fill="#2563eb"/>
+  <text class="icon" x="95" y="119">📋</text>
+  <text class="name" x="95" y="147">착수</text>
+  <rect class="empty" x="196" y="84" width="252" height="76" rx="12"/>
+  <text class="none" x="322" y="128">쓰지 않는다</text>
+  <rect class="empty" x="462" y="84" width="252" height="76" rx="12"/>
+  <text class="none" x="588" y="128">쓰지 않는다</text>
+  <rect class="card" x="728" y="84" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="117">이슈를 읽고</text>
+  <text class="work" x="854" y="142">일꾼을 부른다</text>
+
+  <!-- 일꾼 -->
+  <rect x="20" y="172" width="150" height="76" rx="12" fill="#7c3aed"/>
+  <text class="icon" x="95" y="207">🔧</text>
+  <text class="name" x="95" y="235">일꾼</text>
+  <rect class="card" x="196" y="172" width="252" height="76" rx="12" stroke="#c2410c"/>
+  <text class="work" x="322" y="205">계획을 세우고</text>
+  <text class="work" x="322" y="230">코드를 고친다</text>
+  <rect class="card" x="462" y="172" width="252" height="76" rx="12" stroke="#4338ca"/>
+  <text class="work" x="588" y="205">고친 코드를</text>
+  <text class="work" x="588" y="230">저장하고 올린다</text>
+  <rect class="card" x="728" y="172" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="205">PR 을 만들고</text>
+  <text class="work" x="854" y="230">테스터를 부른다</text>
+
+  <!-- 테스터 -->
+  <rect x="20" y="260" width="150" height="76" rx="12" fill="#059669"/>
+  <text class="icon" x="95" y="295">🧪</text>
+  <text class="name" x="95" y="323">테스터</text>
+  <rect class="card" x="196" y="260" width="252" height="76" rx="12" stroke="#c2410c"/>
+  <text class="work" x="322" y="293">테스트를</text>
+  <text class="work" x="322" y="318">만든다</text>
+  <rect class="card" x="462" y="260" width="252" height="76" rx="12" stroke="#4338ca"/>
+  <text class="work" x="588" y="293">만든 테스트를</text>
+  <text class="work" x="588" y="318">저장하고 올린다</text>
+  <rect class="card" x="728" y="260" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="293">결과를 쓰고</text>
+  <text class="work" x="854" y="318">다음 모듈을 부른다</text>
+
+  <!-- 리뷰어 -->
+  <rect x="20" y="348" width="150" height="76" rx="12" fill="#d97706"/>
+  <text class="icon" x="95" y="383">🔍</text>
+  <text class="name" x="95" y="411">리뷰어</text>
+  <rect class="card" x="196" y="348" width="252" height="76" rx="12" stroke="#c2410c"/>
+  <text class="work" x="322" y="381">코드를 읽고</text>
+  <text class="work" x="322" y="406">판정한다</text>
+  <rect class="card" x="462" y="348" width="252" height="76" rx="12" stroke="#4338ca"/>
+  <text class="work" x="588" y="381">바뀐 곳을</text>
+  <text class="work" x="588" y="406">찾는다</text>
+  <rect class="card" x="728" y="348" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="381">의견을 쓰고</text>
+  <text class="work" x="854" y="406">다음 모듈을 부른다</text>
+
+  <!-- 지켜보기 -->
+  <rect x="20" y="436" width="150" height="76" rx="12" fill="#dc2626"/>
+  <text class="icon" x="95" y="471">🚦</text>
+  <text class="name" x="95" y="499">지켜보기</text>
+  <rect class="empty" x="196" y="436" width="252" height="76" rx="12"/>
+  <text class="none" x="322" y="480">쓰지 않는다</text>
+  <rect class="empty" x="462" y="436" width="252" height="76" rx="12"/>
+  <text class="none" x="588" y="480">쓰지 않는다</text>
+  <rect class="card" x="728" y="436" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="469">자동 검사를 보고</text>
+  <text class="work" x="854" y="494">점검표를 쓴다</text>
+
+  <!-- 정리 -->
+  <rect x="20" y="524" width="150" height="76" rx="12" fill="#4b5563"/>
+  <text class="icon" x="95" y="559">🧹</text>
+  <text class="name" x="95" y="587">정리</text>
+  <rect class="empty" x="196" y="524" width="252" height="76" rx="12"/>
+  <text class="none" x="322" y="568">쓰지 않는다</text>
+  <rect class="empty" x="462" y="524" width="252" height="76" rx="12"/>
+  <text class="none" x="588" y="568">쓰지 않는다</text>
+  <rect class="card" x="728" y="524" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="557">끝난 이슈와</text>
+  <text class="work" x="854" y="582">PR 을 닫는다</text>
+
+  <!-- 새 이슈 대화 -->
+  <rect x="20" y="612" width="150" height="76" rx="12" fill="#4b5563"/>
+  <text class="icon" x="95" y="647">💬</text>
+  <text class="name" x="95" y="675">새 이슈 대화</text>
+  <rect class="card" x="196" y="612" width="252" height="76" rx="12" stroke="#c2410c"/>
+  <text class="work" x="322" y="645">코드를 읽고</text>
+  <text class="work" x="322" y="670">답한다</text>
+  <rect class="card" x="462" y="612" width="252" height="76" rx="12" stroke="#4338ca"/>
+  <text class="work" x="588" y="645">지난 변경을</text>
+  <text class="work" x="588" y="670">찾아본다</text>
+  <rect class="card" x="728" y="612" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="645">대화를</text>
+  <text class="work" x="854" y="670">저장한다</text>
+
+  <!-- 채점(Eval) -->
+  <rect x="20" y="700" width="150" height="76" rx="12" fill="#4b5563"/>
+  <text class="icon" x="95" y="735">💯</text>
+  <text class="name" x="95" y="763">채점(Eval)</text>
+  <rect class="card" x="196" y="700" width="252" height="76" rx="12" stroke="#c2410c"/>
+  <text class="work" x="322" y="733">문제를 풀고</text>
+  <text class="work" x="322" y="758">채점한다</text>
+  <rect class="card" x="462" y="700" width="252" height="76" rx="12" stroke="#4338ca"/>
+  <text class="work" x="588" y="733">점수를</text>
+  <text class="work" x="588" y="758">저장하고 올린다</text>
+  <rect class="card" x="728" y="700" width="252" height="76" rx="12" stroke="#0f172a"/>
+  <text class="work" x="854" y="733">PR 에</text>
+  <text class="work" x="854" y="758">결과를 쓴다</text>
+</svg>
