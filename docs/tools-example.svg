@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 170" role="img" aria-labelledby="title">
+  <title id="title">일꾼이 한 번 일할 때 GitHub, Git, Claude 가 이어지는 순서</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; fill: #1f2937; text-anchor: middle; }
+    .icon { font-size: 30px; }
+    .name { font-size: 21px; font-weight: 700; fill: #ffffff; }
+    .work { font-size: 18px; }
+    .none { font-size: 17px; fill: #6b7280; }
+    .card { fill: #ffffff; stroke-width: 2; }
+    .empty { fill: none; stroke: #d1d5db; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .arrow { fill: none; stroke: #4b5563; stroke-width: 2.5; marker-end: url(#head); }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker>
+  </defs>
+  <rect width="1000" height="170" rx="16" fill="#f3f4f6"/>
+  <rect class="card" x="20" y="20" width="172" height="130" rx="12" stroke="#0f172a"/>
+  <path d="M20 66V32a12 12 0 0 1 12-12H180a12 12 0 0 1 12 12V66z" fill="#0f172a"/>
+  <text class="name" x="106" y="51">🐙 GitHub</text>
+  <text class="work" x="106" y="100">일꾼을</text>
+  <text class="work" x="106" y="126">실행한다</text>
+  <path class="arrow" d="M195 85H214"/>
+  <rect class="card" x="217" y="20" width="172" height="130" rx="12" stroke="#4338ca"/>
+  <path d="M217 66V32a12 12 0 0 1 12-12H377a12 12 0 0 1 12 12V66z" fill="#4338ca"/>
+  <text class="name" x="303" y="51">🌿 Git</text>
+  <text class="work" x="303" y="100">코드를</text>
+  <text class="work" x="303" y="126">내려받는다</text>
+  <path class="arrow" d="M392 85H411"/>
+  <rect class="card" x="414" y="20" width="172" height="130" rx="12" stroke="#c2410c"/>
+  <path d="M414 66V32a12 12 0 0 1 12-12H574a12 12 0 0 1 12 12V66z" fill="#c2410c"/>
+  <text class="name" x="500" y="51">🤖 Claude</text>
+  <text class="work" x="500" y="100">코드를</text>
+  <text class="work" x="500" y="126">고친다</text>
+  <path class="arrow" d="M589 85H608"/>
+  <rect class="card" x="611" y="20" width="172" height="130" rx="12" stroke="#4338ca"/>
+  <path d="M611 66V32a12 12 0 0 1 12-12H771a12 12 0 0 1 12 12V66z" fill="#4338ca"/>
+  <text class="name" x="697" y="51">🌿 Git</text>
+  <text class="work" x="697" y="100">고친 것을</text>
+  <text class="work" x="697" y="126">올린다</text>
+  <path class="arrow" d="M786 85H805"/>
+  <rect class="card" x="808" y="20" width="172" height="130" rx="12" stroke="#0f172a"/>
+  <path d="M808 66V32a12 12 0 0 1 12-12H968a12 12 0 0 1 12 12V66z" fill="#0f172a"/>
+  <text class="name" x="894" y="51">🐙 GitHub</text>
+  <text class="work" x="894" y="100">PR 을</text>
+  <text class="work" x="894" y="126">만든다</text>
+</svg>
