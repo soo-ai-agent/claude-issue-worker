@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { NoValue } from "@/components/ui/no-value";
 import { IssueLink } from "@/features/logs/components/issue-link";
@@ -12,7 +12,7 @@ import type { LogListItem, LogRowTarget } from "@/features/logs/types";
 const MAX_PERIODIC_ISSUES: number = 4;
 
 export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const { row, issueTitle }: LogListItem = item;
   if (row.target === null) {
     return <NoTargetText item={item} />;

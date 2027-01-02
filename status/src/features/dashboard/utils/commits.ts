@@ -36,7 +36,7 @@ export function findCommit(commits: readonly Commit[], sha: string): Commit | un
   return commits.find((commit: Commit): boolean => commit.sha.startsWith(sha.toLowerCase()));
 }
 
-interface CommitEntry {
+export interface CommitEntry {
   commit: Commit;
   order: number;
 }
@@ -74,10 +74,12 @@ export function hasNoChangedLines(file: ChangedFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 
-export function getCommitsAround(commits: readonly Commit[], sha: string): { previous?: Commit; next?: Commit } {
+export interface CommitNeighbors {
+  previous?: Commit;
+  next?: Commit;
+}
+
+export function getCommitsAround(commits: readonly Commit[], sha: string): CommitNeighbors {
   const index: number = commits.findIndex((commit: Commit): boolean => commit.sha === sha);
-  if (index === -1) {
-    return {};
-  }
   return { previous: commits[index - 1], next: commits[index + 1] };
 }

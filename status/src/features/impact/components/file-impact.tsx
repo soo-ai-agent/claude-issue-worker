@@ -67,7 +67,7 @@ export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, k
   if (graphQuery.data === null) {
     return <NoGraph description={isBorrowed ? <BorrowedNoGraphReason pr={pr} /> : "테스터가 이 PR 을 테스트할 때 만들어요. JS/TS 코드가 없으면 생기지 않아요."} action={emptyAction} />;
   }
-  if (graphQuery.data.tooLarge) {
+  if (graphQuery.data.isTooLarge) {
     return (
       <div className={styles.body}>
         <EmptyState

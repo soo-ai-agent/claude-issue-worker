@@ -4,7 +4,7 @@ import { useState, type JSX } from "react";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
-import { captureOptions, type LoadedImage } from "@/features/tests/api/read-capture";
+import { captureOptions, type LoadedCapture, type LoadedImage } from "@/features/tests/api/read-capture";
 import { CaptureViewer, type ViewerImage } from "@/features/tests/components/capture-viewer";
 import styles from "@/features/tests/components/tests.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
@@ -23,7 +23,7 @@ type OtherFile = { name: string; isRead: false } | { name: string; isRead: true;
 export function CaptureList({ pr, result }: { pr: number; result: TestResult }): JSX.Element {
   const [openName, setOpenName] = useState<string>("");
   const reportQuery: UseQueryResult<string, Error> = useQuery(testFileOptions(pr, result.at, "report.md"));
-  const captureQueries = useQueries({
+  const captureQueries: UseQueryResult<LoadedCapture, Error>[] = useQueries({
     queries: result.captures.map((name: string) => captureOptions(pr, result.at, name)),
   });
 
@@ -31,7 +31,7 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
   const shots: Shot[] = [];
   const otherFiles: OtherFile[] = [];
   result.captures.forEach((name: string, index: number): void => {
-    const captureQuery = captureQueries[index];
+    const captureQuery: UseQueryResult<LoadedCapture, Error> = captureQueries[index];
     if (captureQuery.isPending) {
       return;
     }
@@ -51,7 +51,7 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
 
   return (
     <>
-      {captureQueries.some((query): boolean => query.isPending) ? <QueryLoading /> : <></>}
+      {captureQueries.some((query: UseQueryResult<LoadedCapture, Error>): boolean => query.isPending) ? <QueryLoading /> : <></>}
       <ShotGroup title="웹 화면" kind={CaptureKind.WEB} shots={webShots} onOpen={setOpenName} />
       <ShotGroup title="모바일 화면" kind={CaptureKind.MOBILE} shots={mobileShots} onOpen={setOpenName} />
       {otherFiles.length > 0 ? (

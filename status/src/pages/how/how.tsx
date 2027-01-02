@@ -31,10 +31,15 @@ const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.HALTED]: StatusTone.FAILED,
 };
 
-const AGENT_SETTINGS = { label: "설정", to: "/settings/agent" };
-const ON_OFF = { label: "켜고 끄기", to: "/automation" };
+interface RolePlace {
+  label: string;
+  to: string;
+}
 
-const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
+const AGENT_SETTINGS: RolePlace = { label: "설정", to: "/settings/agent" };
+const ON_OFF: RolePlace = { label: "켜고 끄기", to: "/automation" };
+
+const ROLE_PLACES: Record<RoleKey, RolePlace> = {
   [RoleKey.DISPATCH]: ON_OFF,
   [RoleKey.WORK]: AGENT_SETTINGS,
   [RoleKey.TEST]: { label: "설정", to: "/tests/settings" },
@@ -156,7 +161,7 @@ function RoleCard({ role }: { role: Role }): JSX.Element {
 }
 
 function RoleLinks({ role }: { role: Role }): JSX.Element {
-  const place = ROLE_PLACES[role.key];
+  const place: RolePlace = ROLE_PLACES[role.key];
   return (
     <span className={styles.roleLinks}>
       <Link to={place.to} aria-label={`${role.name} ${place.label}`}>

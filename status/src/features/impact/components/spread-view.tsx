@@ -3,7 +3,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
 import { ImpactCoverage, type ImportGraph, type Spread } from "@/features/impact/types";
-import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
+import { COVERAGE_BADGE, type CoverageBadge } from "@/features/impact/utils/coverage-badge";
 import { makeSpread } from "@/features/impact/utils/spread";
 import styles from "./file-impact.module.css";
 import sectionStyles from "./impact-section.module.css";
@@ -74,7 +74,7 @@ interface SpreadSummaryProps {
 }
 
 function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps): JSX.Element {
-  const badge = COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage];
+  const badge: CoverageBadge = COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage];
   if (isAllUnknown && spread.docs.length === spread.unknown.length) {
     return (
       <p className={sectionStyles.summary}>

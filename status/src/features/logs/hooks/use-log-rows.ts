@@ -7,7 +7,7 @@ import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRo
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { IssueOfPull, LogListItem, LogRow, SummaryState, LogHeader } from "@/features/logs/types";
+import type { IssueOfPull, LogFileResult, LogListDay, LogListItem, LogRow, SummaryState, LogHeader } from "@/features/logs/types";
 import type { WorkflowRun, Issue } from "@/types/github";
 import type { LogFile, Board } from "@/types/shared";
 
@@ -23,7 +23,15 @@ interface LogRowsInput {
   extraReadCount: number;
 }
 
-export function useLogRows(input: LogRowsInput) {
+export interface LogRowsView {
+  hasAnyRow: boolean;
+  rows: LogRow[];
+  days: LogListDay[];
+  checkingCount: number;
+  unreadCount: number;
+}
+
+export function useLogRows(input: LogRowsInput): LogRowsView {
   const { files, targetKey, extraReadCount }: LogRowsInput = input;
   const queryClient: QueryClient = useQueryClient();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
@@ -43,7 +51,7 @@ export function useLogRows(input: LogRowsInput) {
   const rowsToRead: LogRow[] = pickRowsToRead(allRows, targetKey);
   const candidateFiles: LogFile[] = rowsToRead.flatMap((row: LogRow): LogFile[] => row.files);
   const filesToRead: LogFile[] = pickSummaryFiles(candidateFiles, READ_COUNT + extraReadCount, PERIODIC_READ_COUNT + extraReadCount);
-  const textQueries = useQueries({
+  const textQueries: UseQueryResult<string, Error>[] = useQueries({
     queries: filesToRead.map((file: LogFile) => logTextOptions(getLogFilePath(file, "log"))),
   });
   const stateByFile: Map<LogFile, SummaryState> = new Map<LogFile, SummaryState>();
@@ -60,7 +68,7 @@ export function useLogRows(input: LogRowsInput) {
       row,
       issueTitle: issues.find((issue: Issue): boolean => issue.number === row.issue)?.title ?? "",
       periodicIssues: readPeriodicIssues(row, textByFile),
-      results: row.files.map((file: LogFile) => ({ file, summaryState: getSummaryState(file) })),
+      results: row.files.map((file: LogFile): LogFileResult => ({ file, summaryState: getSummaryState(file) })),
     };
   }
 
@@ -72,10 +80,12 @@ export function useLogRows(input: LogRowsInput) {
   return {
     hasAnyRow: allRows.length > 0,
     rows,
-    days: groupRowsByDay(rows).map((day: LogDay) => ({
-      label: day.label,
-      items: day.rows.map(makeItem),
-    })),
+    days: groupRowsByDay(rows).map(
+      (day: LogDay): LogListDay => ({
+        label: day.label,
+        items: day.rows.map(makeItem),
+      }),
+    ),
     checkingCount: targetKey === "" ? 0 : rowsToRead.filter(isChecking).length,
     unreadCount: candidateFiles.length - filesToRead.length,
   };

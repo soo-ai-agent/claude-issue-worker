@@ -1,6 +1,6 @@
 import type { ChangeEvent, JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -18,7 +18,7 @@ const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 const NO_BASELINE: string = "none";
 
 export function SkillEval({ skill }: { skill: string }): JSX.Element {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const historyQuery: UseQueryResult<EvalPoint[], Error> = useQuery(evalHistoryOptions(skill));
   const pullsQuery: UseQueryResult<number[], Error> = useQuery(evalPullsOptions(skill));
 
@@ -113,16 +113,18 @@ const LATEST_OPTION: SourceOption = {
 };
 
 function makeCandidateOptions(pulls: readonly number[]): SourceOption[] {
-  const pullOptions = pulls.map((number: number) => ({ value: `pr-${number}`, label: `PR #${number}` }));
+  const pullOptions: SourceOption[] = pulls.map((number: number): SourceOption => ({ value: `pr-${number}`, label: `PR #${number}` }));
   return [LATEST_OPTION, ...pullOptions];
 }
 
 function makeBaselineOptions(history: readonly EvalPoint[]): SourceOption[] {
   const newestFirst: EvalPoint[] = history.toReversed();
-  const commitOptions = newestFirst.map((point: EvalPoint) => ({
-    value: point.sha,
-    label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}`,
-  }));
+  const commitOptions: SourceOption[] = newestFirst.map(
+    (point: EvalPoint): SourceOption => ({
+      value: point.sha,
+      label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}`,
+    }),
+  );
   return [{ value: NO_BASELINE, label: "견주지 않음" }, LATEST_OPTION, ...commitOptions];
 }
 

@@ -1,6 +1,6 @@
 import { EngineLabel } from "@/config/engine";
 import { isStillWorking } from "@/features/dashboard/utils/stage";
-import type { CheckRun, Issue, PullRequest, Label } from "@/types/github";
+import type { Comment, CheckRun, Issue, PullRequest, Label } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { hasLabel } from "@/utils/claude-label";
 import { hasPersonReply } from "@/utils/comment-kind";
@@ -52,7 +52,7 @@ export function findRemainingWork(detail: IssueDetail): RemainingWork {
 const REVIEW_MARK: RegExp = /^<!-- claude-review sha=([0-9a-f]{40}) -->/m;
 
 // ponytail: 표식을 누가 썼는지 보지 않으므로 경고에만 쓰고 병합을 푸는 데는 쓰지 않는다
-export function findReviewedSha(comments: readonly { body: string }[]): string {
+export function findReviewedSha(comments: readonly Pick<Comment, "body">[]): string {
   for (const comment of comments.toReversed()) {
     const match: RegExpExecArray | null = REVIEW_MARK.exec(comment.body);
     if (match !== null) {
@@ -62,13 +62,13 @@ export function findReviewedSha(comments: readonly { body: string }[]): string {
   return "";
 }
 
-export function findUnreviewedSha(pullRequest: PullRequest | null, comments: readonly { body: string }[]): string {
+export function findUnreviewedSha(pullRequest: PullRequest | null, comments: readonly Pick<Comment, "body">[]): string {
   if (pullRequest === null || pullRequest.state !== "open") {
     return "";
   }
-  const looksPassed: boolean = pullRequest.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
+  const hasPassedLabel: boolean = pullRequest.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
   const headSha: string = pullRequest.head.sha;
   const reviewedSha: string = findReviewedSha(comments);
   const isUnreviewed: boolean = reviewedSha !== "" && reviewedSha !== headSha;
-  return looksPassed && isUnreviewed ? headSha : "";
+  return hasPassedLabel && isUnreviewed ? headSha : "";
 }

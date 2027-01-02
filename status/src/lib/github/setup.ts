@@ -38,8 +38,16 @@ interface Secret {
   name: string;
 }
 
+interface SecretList {
+  secrets: Secret[];
+}
+
+interface WorkflowList {
+  workflows: Workflow[];
+}
+
 async function getSecretState(): Promise<SecretState> {
-  const list = await getOrNull(api.get<{ secrets: Secret[] }>("/actions/secrets?per_page=100"), [403, 404]);
+  const list: SecretList | null = await getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"), [403, 404]);
   if (list === null) {
     return SecretState.UNREADABLE;
   }
@@ -48,8 +56,8 @@ async function getSecretState(): Promise<SecretState> {
 }
 
 async function getInstallCheck(): Promise<InstallCheck> {
-  const [workflowList, settings, label, secret] = await Promise.all([
-    api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100"),
+  const [workflowList, settings, label, secret]: [WorkflowList, TextFile | null, Label | null, SecretState] = await Promise.all([
+    api.get<WorkflowList>("/actions/workflows?per_page=100"),
     getTextFile(SETTINGS_FILE_PATH),
     getOrNull(api.get<Label>("/labels/claude"), [403, 404]),
     getSecretState(),
@@ -68,9 +76,13 @@ export interface GitHubTest {
   limit: number;
 }
 
+interface RateLimit {
+  rate: { remaining: number; limit: number };
+}
+
 async function getGitHubTest(): Promise<GitHubTest> {
   const repository: Repository = await getRepository();
-  const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(`${GITHUB_API}/rate_limit`);
+  const { rate }: RateLimit = await api.get<RateLimit>(`${GITHUB_API}/rate_limit`);
   return { repository, remaining: rate.remaining, limit: rate.limit };
 }
 
@@ -134,17 +146,22 @@ export interface McpServer {
 
 export type McpServers = Record<string, McpServer>;
 
+interface McpSettings {
+  mcpServers?: McpServers;
+}
+
 const NO_MCP_FILE: TextFile = { text: "{}", sha: "" };
 
 async function getMcpServers(): Promise<McpServers> {
   const file: TextFile = (await getTextFile(MCP_PATH)) ?? NO_MCP_FILE;
-  return JSON.parse(file.text).mcpServers ?? {};
+  const saved: McpSettings = JSON.parse(file.text);
+  return saved.mcpServers ?? {};
 }
 
 // 저장 바로 앞에 다시 읽어야 그 사이 남이 더한 서버가 지워지지 않는다
 export async function saveMcpServers(change: (servers: McpServers) => McpServers): Promise<void> {
   const file: TextFile = (await getTextFile(MCP_PATH)) ?? NO_MCP_FILE;
-  const saved: { mcpServers?: McpServers } = JSON.parse(file.text);
+  const saved: McpSettings = JSON.parse(file.text);
   const servers: McpServers = change(saved.mcpServers ?? {});
   await saveTextFile({
     path: MCP_PATH,

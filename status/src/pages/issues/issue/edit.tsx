@@ -1,3 +1,4 @@
+import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 import { Link, useNavigate, useOutletContext, type NavigateFunction } from "react-router";
 
@@ -11,6 +12,7 @@ import { EngineLabel } from "@/config/engine";
 import noteStyles from "@/features/dashboard/components/issue/issue-edit.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
+import type { IssueChange } from "@/lib/github/issue";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
 import type { Issue } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
@@ -23,7 +25,7 @@ export function IssueEditRoute(): JSX.Element {
 
 function EditForm({ issue }: { issue: Issue }): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
-  const { update } = useChangeIssue();
+  const updating: UseMutationResult<Issue, Error, IssueChange> = useChangeIssue().updating;
   const draftKey: string = getWritingKey(REPOSITORY, `issue-edit:${issue.number}`);
   const [start] = useState<EditStart>((): EditStart => readEditStart(issue));
   const [storedDraft] = useState<EditDraft>((): EditDraft => loadEditDraft(draftKey, start));
@@ -47,7 +49,7 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
 
   function save(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    update.mutate(
+    updating.mutate(
       { issueNumber: issue.number, title: title.trim(), body: body + start.optionsLine },
       {
         onSuccess: (): void => {
@@ -98,13 +100,13 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
           <span>본문</span>
           <MarkdownEditor label="본문" value={body} onChange={(nextBody: string): void => changeDraft(title, nextBody)} preview="live" height={420} />
         </div>
-        {update.isError ? <QueryErrorNotice error={update.error} /> : <></>}
+        {updating.isError ? <QueryErrorNotice error={updating.error} /> : <></>}
         <div className={styles.actions}>
           <Link className="button" to={`/issues/${issue.number}/body`} onClick={removeEditDraft}>
             취소
           </Link>
-          <Button type="submit" data-variant="primary" disabled={update.isPending}>
-            {update.isPending ? "저장 중…" : "저장"}
+          <Button type="submit" data-variant="primary" disabled={updating.isPending}>
+            {updating.isPending ? "저장 중…" : "저장"}
           </Button>
         </div>
       </form>
@@ -131,16 +133,12 @@ interface EditDraft {
 }
 
 function loadEditDraft(key: string, start: EditStart): EditDraft {
-  const unedited: EditDraft = { title: start.title, body: start.body, startTitle: start.title, startBody: start.body };
-  const text: string = loadStoredText(key);
-  if (text === "") {
-    return unedited;
-  }
+  const startDraft: EditDraft = { title: start.title, body: start.body, startTitle: start.title, startBody: start.body };
   try {
-    const stored: unknown = JSON.parse(text);
-    return isEditDraft(stored) ? stored : unedited;
+    const storedValue: unknown = JSON.parse(loadStoredText(key));
+    return isEditDraft(storedValue) ? storedValue : startDraft;
   } catch {
-    return unedited;
+    return startDraft;
   }
 }
 

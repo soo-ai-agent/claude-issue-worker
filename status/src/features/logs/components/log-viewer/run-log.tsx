@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { memo, useDeferredValue, useMemo, useState, type ChangeEvent, type JSX } from "react";
+import { memo, useDeferredValue, useMemo, useState, type ChangeEvent, type JSX, type MemoExoticComponent } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -47,7 +47,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
   return (
     <Section
       title="실행 로그"
-      hideTitle
+      isTitleHidden
       card={false}
       actions={
         <>
@@ -141,7 +141,11 @@ function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolea
   );
 }
 
-const LineRow = memo(function LineRow({ line }: { line: LogLine }): JSX.Element {
+interface LineRowProps {
+  line: LogLine;
+}
+
+const LineRow: MemoExoticComponent<(props: LineRowProps) => JSX.Element> = memo(function LineRow({ line }: LineRowProps): JSX.Element {
   const isUrl: boolean = URL_LINE_PATTERN.test(line.text);
   return (
     <div className={styles.line} data-kind={getLineKind(line)}>

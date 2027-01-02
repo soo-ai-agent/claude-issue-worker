@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, type ChangeEvent, type JSX, type RefObject } from "react";
 
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { filterEntriesByPath } from "@/features/editor/utils/file-list";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
 import { buildTree, type TreeNode } from "@/features/editor/utils/file-tree";
@@ -19,7 +19,7 @@ interface FileListProps {
 }
 
 export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAllFilesShown, isFolded, onSelect, onAllFilesShownChange }: FileListProps): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const selectedButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const isOnlyChanged: boolean = changedPaths.size > 0 && !isAllFilesShown;
@@ -62,7 +62,7 @@ export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAl
       ) : (
         <></>
       )}
-      <FileTreeView nodes={nodes} selectedPath={selectedPath} onSelect={selectFile} markedPaths={changedPaths} editedPaths={editedPaths} expandAll={isOnlyChanged} currentRef={selectedButtonRef} />
+      <FileTreeView nodes={nodes} selectedPath={selectedPath} onSelect={selectFile} markedPaths={changedPaths} editedPaths={editedPaths} isAllExpanded={isOnlyChanged} currentRef={selectedButtonRef} />
     </nav>
   );
 }

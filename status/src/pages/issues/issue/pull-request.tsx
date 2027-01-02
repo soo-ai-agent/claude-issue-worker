@@ -13,6 +13,7 @@ import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
+import type { Badge } from "@/features/dashboard/types";
 import { RemainingWork, findRemainingWork, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
@@ -25,32 +26,29 @@ import { getRunStatus, type RunStatus } from "@/utils/run-status";
 type Phase = "open" | "merged" | "closed";
 
 interface PhaseText {
-  badge: { tone: StatusTone; label: string };
-  noCiFix: { title: string };
-  noGate: { title: string; description?: string };
+  badge: Badge;
+  noCiFixTitle: string;
+  noGateTitle: string;
+  noGateDescription?: string;
 }
 
 const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
   open: {
     badge: { tone: StatusTone.WAITING, label: "열림" },
-    noCiFix: { title: "자동 검사 실패로 고친 기록이 없어요." },
-    noGate: {
-      title: "아직 관문을 보지 않았어요.",
-      description: "리뷰를 통과하고 자동 검사가 끝나면 살펴봐요.",
-    },
+    noCiFixTitle: "자동 검사 실패로 고친 기록이 없어요.",
+    noGateTitle: "아직 관문을 보지 않았어요.",
+    noGateDescription: "리뷰를 통과하고 자동 검사가 끝나면 살펴봐요.",
   },
   merged: {
     badge: { tone: StatusTone.DONE, label: "병합됨" },
-    noCiFix: { title: "자동 검사 실패로 고친 기록이 없어요." },
-    noGate: {
-      title: "관문 기록 없이 병합된 PR 이에요.",
-      description: "관문이 꺼져 있었거나 관문을 보기 전에 병합됐어요.",
-    },
+    noCiFixTitle: "자동 검사 실패로 고친 기록이 없어요.",
+    noGateTitle: "관문 기록 없이 병합된 PR 이에요.",
+    noGateDescription: "관문이 꺼져 있었거나 관문을 보기 전에 병합됐어요.",
   },
   closed: {
     badge: { tone: StatusTone.DONE, label: "닫힘" },
-    noCiFix: { title: "자동 검사 실패로 고친 기록 없이 닫힌 PR 이에요." },
-    noGate: { title: "관문 기록 없이 닫힌 PR 이에요." },
+    noCiFixTitle: "자동 검사 실패로 고친 기록 없이 닫힌 PR 이에요.",
+    noGateTitle: "관문 기록 없이 닫힌 PR 이에요.",
   },
 };
 
@@ -71,13 +69,13 @@ export function IssuePullRequestRoute(): JSX.Element {
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
       <Section card={false} divided title="병합 관문" description="병합해도 되는지 마지막으로 살핀 결과예요." actions={isLeftToPerson ? mergeSettingsLink : undefined}>
-        <CommentList comments={gates} compactEmpty emptyTitle={text.noGate.title} emptyDescription={text.noGate.description} />
+        <CommentList comments={gates} isEmptyCompact emptyTitle={text.noGateTitle} emptyDescription={text.noGateDescription} />
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
       <Section card={false} divided title="자동 검사" description="PR 에서 돌린 검사(CI)예요.">
         <div className={styles.stack}>
           <CheckTable sha={headSha} />
-          <CommentList comments={ciFixes} compactEmpty emptyTitle={text.noCiFix.title} />
+          <CommentList comments={ciFixes} isEmptyCompact emptyTitle={text.noCiFixTitle} />
         </div>
       </Section>
     </>
@@ -112,7 +110,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const { badge }: PhaseText = TEXT_BY_PHASE[phase];
   const mergedAt: string = pullRequest.merged_at;
   const unreviewedSha: string = findUnreviewedSha(pullRequest, detail.pullRequestComments);
-  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().closing;
   const remainingWork: RemainingWork = findRemainingWork(detail);
   const isIssueClosedToo: boolean = detail.issue.state === "open" && remainingWork === RemainingWork.NONE;
 

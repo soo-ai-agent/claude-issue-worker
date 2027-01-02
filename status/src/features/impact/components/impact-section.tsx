@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { HopTable } from "@/features/impact/components/hop-table";
 import { type Impact, ImpactCoverage, type ImpactGroup, type ImpactFile, type ImpactUnresolved } from "@/features/impact/types";
-import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
+import { COVERAGE_BADGE, type CoverageBadge } from "@/features/impact/utils/coverage-badge";
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
 import { getTestFile, testQueryKeys } from "@/lib/github/tests";
 import styles from "./impact-section.module.css";
@@ -62,7 +62,7 @@ interface ImpactViewProps {
 }
 
 function ImpactView({ impact, headSha, isOpen }: ImpactViewProps): JSX.Element {
-  const badge = COVERAGE_BADGE[impact.coverage];
+  const badge: CoverageBadge = COVERAGE_BADGE[impact.coverage];
   return (
     <div className={styles.stack}>
       <p className={styles.summary}>

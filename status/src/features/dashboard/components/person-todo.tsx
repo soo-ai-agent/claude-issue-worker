@@ -59,7 +59,7 @@ export function PersonTodo({ guide, issueNumber, head, why, isOnOverview, openPu
         <div className={styles.actions}>
           {links.map(
             (link: PersonLink, index: number): JSX.Element => (
-              <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={{ toComment: link.toComment }}>
+              <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={{ isCommentLink: link.isCommentLink }}>
                 {link.label}
               </Link>
             ),

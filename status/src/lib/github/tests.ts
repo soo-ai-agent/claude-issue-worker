@@ -4,6 +4,7 @@ import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { getTreeAt } from "@/lib/github/branch";
 import { getComments } from "@/lib/github/comments";
 import { NO_FILE, RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile, type TextFile } from "@/lib/github/contents";
 import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
@@ -36,7 +37,7 @@ export const testQueryKeys = {
 };
 
 export async function getRepoSurvey(): Promise<RepoSurvey | null> {
-  const found: CodeTree | null = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
+  const found: CodeTree | null = await getOrNull(getTreeAt("HEAD"), [404, 409]);
   if (found === null || found.truncated) {
     return null;
   }
@@ -124,7 +125,7 @@ async function getTestSources(paths: readonly string[]): Promise<TestSources> {
       sources.texts.push([paths[index], readBase64Text(result.value.content)]);
     }
   });
-  const failures: PromiseRejectedResult[] = results.filter((result: PromiseSettledResult<FileContent>) => result.status === "rejected");
+  const failures: PromiseRejectedResult[] = results.filter((result: PromiseSettledResult<FileContent>): result is PromiseRejectedResult => result.status === "rejected");
   if (sources.texts.length === 0 && failures.length > 0) {
     throw failures[failures.length - 1].reason;
   }
@@ -195,11 +196,10 @@ export function testSourcesOptions(paths: readonly string[]) {
   });
 }
 
-export function testReportOptions(pr: number, isEnabled: boolean) {
+export function testReportOptions(pr: number) {
   return queryOptions({
     queryKey: testQueryKeys.catalogSteps(pr),
     queryFn: (): Promise<string> => getTestFile(pr, "report.md"),
-    enabled: isEnabled,
     staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,
   });

@@ -1,6 +1,6 @@
 import type { ChangeEvent, JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -14,7 +14,7 @@ import { SkillEval } from "@/features/eval/components/skill-eval";
 
 export function EvalRoute(): JSX.Element {
   const skillsQuery: UseQueryResult<string[], Error> = useQuery(evalSkillsOptions());
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
 
   if (skillsQuery.isPending) {
     return <QueryLoading />;

@@ -29,13 +29,7 @@ export function makeRunMap(runs: readonly WorkflowRun[]): Map<number, WorkflowRu
   return runById;
 }
 
-export function makeLogRows(
-  files: readonly LogFile[],
-  runs: Map<number, WorkflowRun>,
-  headerByFile: Map<LogFile, LogHeader>,
-  isPeriodicMerged: boolean,
-  findIssueOfPull: IssueOfPull = (): null => null,
-): LogRow[] {
+export function makeLogRows(files: readonly LogFile[], runs: Map<number, WorkflowRun>, headerByFile: Map<LogFile, LogHeader>, isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull): LogRow[] {
   const latestLogs: Map<number, LogFile> = makeLatestLogMap(files);
   const rows: LogRow[] = [];
   for (const [key, group] of groupFilesByRun(files, isPeriodicMerged)) {
@@ -123,7 +117,7 @@ function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
   });
 }
 
-export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly LogFile[], isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
+export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly LogFile[], isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull): LogRow[] {
   const loggedRunIds: Set<number> = new Set(files.map((file: LogFile): number => file.runId));
   const rows: LogRow[] = [];
   for (const run of runs) {
@@ -213,7 +207,7 @@ export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()):
   return days;
 }
 
-export function getDayLabel(time: string, now: Date = new Date()): string {
+export function getDayLabel(time: string, now: Date): string {
   const date: Date = new Date(time);
   const daysAgo: number = Math.round((getDayStart(now) - getDayStart(date)) / DAY_MS);
   if (daysAgo === 0) {

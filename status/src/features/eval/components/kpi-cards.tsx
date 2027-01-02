@@ -1,10 +1,15 @@
 import type { JSX } from "react";
-import { RATIO_RANGE, getValueRange, makeLinePath, makeLinePoints, type LinePoint, type ValueRange } from "@/features/eval/utils/chart";
+import { RATIO_RANGE, getValueRange, makeLinePath, makeLinePoints, type LineBox, type LinePoint, type ValueRange } from "@/features/eval/utils/chart";
 import { isRatio } from "@/features/eval/utils/eval";
 import styles from "./kpi-cards.module.css";
 import { type Kpi, KpiKey, MetricUnit, Signal, type Trend } from "@/features/eval/types";
 
-const KPI_LABELS: Record<KpiKey, { label: string; hint: string }> = {
+interface KpiText {
+  label: string;
+  hint: string;
+}
+
+const KPI_TEXTS: Record<KpiKey, KpiText> = {
   [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 통과한 사례의 비율" },
   [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "채점 칸 가운데 통과한 비율" },
   [KpiKey.CRITERION_SCORE]: { label: "항목 점수", hint: "세 평가 항목 점수의 평균" },
@@ -37,7 +42,7 @@ export function KpiCards({ kpis, margin }: { kpis: Kpi[]; margin: number }): JSX
 }
 
 function KpiCard({ kpi, marginText }: { kpi: Kpi; marginText: string }): JSX.Element {
-  const { label, hint } = KPI_LABELS[kpi.key];
+  const { label, hint }: KpiText = KPI_TEXTS[kpi.key];
   return (
     <li className={styles.card}>
       <span className={styles.label}>{label}</span>
@@ -75,7 +80,7 @@ function getDeltaTone(kpi: Kpi): "good" | "bad" | "same" {
   return isHigher === kpi.isHigherBetter ? "good" : "bad";
 }
 
-const SPARK_BOX = { width: 120, height: 32, inset: 4 };
+const SPARK_BOX: LineBox = { width: 120, height: 32, inset: 4 };
 
 function Sparkline({ unit, trend }: { unit: MetricUnit; trend: Trend }): JSX.Element {
   if (trend.values.length < 2) {

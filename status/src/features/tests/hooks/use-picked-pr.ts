@@ -1,14 +1,14 @@
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
 export type PrChoice = { kind: "none" } | { kind: "picked"; pr: number } | { kind: "missing"; pr: number };
 
-interface PickedPr {
+export interface PickedPr {
   choice: PrChoice;
   pick: (pr: number) => void;
 }
 
 export function usePickedPr(prs: readonly number[]): PickedPr {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const prInAddress: number = Number(searchParams.get("pr"));
   const isPrNumber: boolean = Number.isInteger(prInAddress) && prInAddress > 0;
 

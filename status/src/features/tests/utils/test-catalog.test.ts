@@ -67,14 +67,15 @@ describe("test-catalog", (): void => {
       paths: ["test/cart.test.js", "e2e/cart.spec.ts", "tests/test_cart.py"],
     });
     expect(pickCatalogPaths(paths, "")).toEqual({ count: 0, paths: [] });
-    expect(pickCatalogPaths(["test/a-helper.js", "test/b.js", "test/z.test.js", "test/conftest.py", "test/test_a.py"], "test/*", 3)).toEqual({
-      count: 5,
-      paths: ["test/z.test.js", "test/test_a.py", "test/a-helper.js"],
+    const helperPaths: string[] = [...Array(30).keys()].map((index: number): string => `test/helper-${index}.js`);
+    expect(pickCatalogPaths([...helperPaths, "test/z.test.js", "test/test_a.py"], "test/*")).toEqual({
+      count: 32,
+      paths: ["test/z.test.js", "test/test_a.py", ...helperPaths.slice(0, 28)],
     });
   });
 
   it("보고를 읽을 PR 은 최근 것부터 겹치지 않게 상한까지 고른다", (): void => {
-    expect(getRecentPrs([{ pr: 7 }, { pr: null }, { pr: 5 }, { pr: 7 }, { pr: 3 }], 2)).toEqual([7, 5]);
+    expect(getRecentPrs([{ pr: 7 }, { pr: null }, { pr: 5 }, { pr: 7 }, { pr: 3 }])).toEqual([7, 5, 3]);
     expect(getRecentPrs([...Array(20).keys()].map((pr: number) => ({ pr })))).toHaveLength(10);
   });
 

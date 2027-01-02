@@ -30,7 +30,7 @@ export function SettingsMcpRoute(): JSX.Element {
 function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
   const [removingName, setRemovingName] = useState<string>("");
-  const save: UseMutationResult<void, Error, (servers: McpServers) => McpServers> = useMutation({
+  const saving: UseMutationResult<void, Error, (servers: McpServers) => McpServers> = useMutation({
     mutationFn: saveMcpServers,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: mcpServersOptions().queryKey }),
   });
@@ -41,7 +41,7 @@ function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
   }
 
   function add(name: string, where: string, onAdded: () => void): void {
-    save.mutate(
+    saving.mutate(
       (latestServers: McpServers): McpServers => {
         const problem: string = checkMcpServerName(name, latestServers);
         if (problem !== "") {
@@ -54,7 +54,7 @@ function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
   }
 
   function remove(name: string): void {
-    save.mutate((latestServers: McpServers): McpServers => removeMcpServer(latestServers, name), {
+    saving.mutate((latestServers: McpServers): McpServers => removeMcpServer(latestServers, name), {
       onSettled: closeConfirm,
     });
   }
@@ -74,24 +74,24 @@ function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
           {rows.length === 0 ? (
             <EmptyState title="아직 등록된 MCP 서버가 없어요." description="없어도 엔진은 잘 돌아요." />
           ) : (
-            <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
+            <ServerTable rows={rows} isSaving={saving.isPending} onRemove={setRemovingName} />
           )}
         </div>
         {/* 알림 자리가 미리 있어야 화면 낭독기가 바뀐 글을 읽는다 */}
         <p role="status" className={styles.done}>
-          {save.isSuccess && "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
+          {saving.isSuccess && "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
         </p>
-        {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+        {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
       </Section>
       {removingName !== "" ? (
-        <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={save.isPending} onConfirm={(): void => remove(removingName)} onClose={closeConfirm}>
+        <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={saving.isPending} onConfirm={(): void => remove(removingName)} onClose={closeConfirm}>
           <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.</p>
         </ConfirmDialog>
       ) : (
         <></>
       )}
       <Section title="서버 추가">
-        <AddForm servers={servers} isSaving={save.isPending} onAdd={add} />
+        <AddForm servers={servers} isSaving={saving.isPending} onAdd={add} />
       </Section>
     </>
   );

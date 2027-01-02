@@ -6,7 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { TimeText } from "@/components/ui/time-text";
 import styles from "@/features/dashboard/components/commit-page.module.css";
-import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
+import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit, type CommitNeighbors } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
 import type { Commit } from "@/types/github";
@@ -33,7 +33,7 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
 
   const issueNumber: number = detail.issue.number;
   const body: string = getBodyWithoutTask(commit.commit.message);
-  const neighbors = getCommitsAround(detail.commits, sha);
+  const neighbors: CommitNeighbors = getCommitsAround(detail.commits, sha);
   return (
     <article ref={articleRef} className={styles.commit} aria-labelledby="commit-page-title">
       <CommitHeader commit={commit} order={detail.commits.indexOf(commit) + 1} titleRef={titleRef} />

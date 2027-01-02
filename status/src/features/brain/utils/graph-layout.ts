@@ -20,7 +20,7 @@ interface MovingNode {
   forceY: number;
 }
 
-interface LinkedPair<Node> {
+export interface LinkedPair<Node> {
   source: Node;
   target: Node;
 }
@@ -81,11 +81,11 @@ function pushNodesApart(nodes: readonly MovingNode[]): void {
         gapX = SMALLEST_GAP * (right - left);
         gapY = SMALLEST_GAP;
       }
-      const push: number = (LINKED_DISTANCE * LINKED_DISTANCE) / (gapX * gapX + gapY * gapY);
-      nodes[left].forceX += gapX * push;
-      nodes[left].forceY += gapY * push;
-      nodes[right].forceX -= gapX * push;
-      nodes[right].forceY -= gapY * push;
+      const pushForce: number = (LINKED_DISTANCE * LINKED_DISTANCE) / (gapX * gapX + gapY * gapY);
+      nodes[left].forceX += gapX * pushForce;
+      nodes[left].forceY += gapY * pushForce;
+      nodes[right].forceX -= gapX * pushForce;
+      nodes[right].forceY -= gapY * pushForce;
     }
   }
 }
@@ -95,11 +95,11 @@ function pullLinkedNodes(linkedPairs: readonly LinkedPair<MovingNode>[]): void {
     const gapX: number = source.x - target.x;
     const gapY: number = source.y - target.y;
     const distance: number = Math.sqrt(gapX * gapX + gapY * gapY) || SMALLEST_GAP;
-    const pull: number = distance / LINKED_DISTANCE;
-    source.forceX -= gapX * pull;
-    source.forceY -= gapY * pull;
-    target.forceX += gapX * pull;
-    target.forceY += gapY * pull;
+    const pullForce: number = distance / LINKED_DISTANCE;
+    source.forceX -= gapX * pullForce;
+    source.forceY -= gapY * pullForce;
+    target.forceX += gapX * pullForce;
+    target.forceY += gapY * pullForce;
   }
 }
 

@@ -3,7 +3,12 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 import { disableAutomation, dispatchWorkflowOptions, enableAutomation } from "@/features/dashboard/api/automation";
 import { installCheckOptions } from "@/lib/github/setup";
 
-export function useChangeAutomation() {
+export interface AutomationMutations {
+  enabling: UseMutationResult<void, Error, void>;
+  disabling: UseMutationResult<void, Error, void>;
+}
+
+export function useChangeAutomation(): AutomationMutations {
   const queryClient: QueryClient = useQueryClient();
 
   async function reloadWorkflow(): Promise<void> {
@@ -11,7 +16,7 @@ export function useChangeAutomation() {
     await queryClient.invalidateQueries({ queryKey: installCheckOptions().queryKey });
   }
 
-  const enable: UseMutationResult<void, Error, void> = useMutation({ mutationFn: enableAutomation, onSettled: reloadWorkflow });
-  const disable: UseMutationResult<void, Error, void> = useMutation({ mutationFn: disableAutomation, onSettled: reloadWorkflow });
-  return { enable, disable };
+  const enabling: UseMutationResult<void, Error, void> = useMutation({ mutationFn: enableAutomation, onSettled: reloadWorkflow });
+  const disabling: UseMutationResult<void, Error, void> = useMutation({ mutationFn: disableAutomation, onSettled: reloadWorkflow });
+  return { enabling, disabling };
 }

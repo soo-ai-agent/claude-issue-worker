@@ -9,20 +9,24 @@ import { getSkillDescription } from "@/lib/github/setup";
 import { findSkillEntries, isRepositoryName, SKILL_BRANCH_PREFIX } from "@/features/skills/utils/shared-skills";
 import type { SharedSkill, SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
+import type { ChangedFile, CodeTree, TreeEntry } from "@/types/shared";
 
-export interface TreeFile {
-  path: string;
-  type: string;
-  sha: string;
+interface BranchHead {
+  commit: { sha: string };
 }
 
-export interface SkillFileChange {
-  filename: string;
-  status: string;
+interface SkillBlob {
+  text: string | null;
 }
+
+type SkillBlobs = Record<string, SkillBlob | null>;
 
 interface SkillTextsAnswer {
-  data?: { repository: Record<string, { text?: string } | null> | null };
+  data?: { repository: SkillBlobs | null };
+}
+
+interface Comparison {
+  files?: ChangedFile[];
 }
 
 export function skillsRepositoryOptions(repo: string) {
@@ -59,7 +63,7 @@ export function skillTextOptions(repo: string, ref: string, path: string) {
 export function skillChangesOptions(repo: string, base: string, head: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "changes", base, head],
-    queryFn: (): Promise<SkillFileChange[]> => getSkillChanges(repo, base, head),
+    queryFn: (): Promise<ChangedFile[]> => getSkillChanges(repo, base, head),
     enabled: base !== "" && head !== "" && base !== head,
   });
 }
@@ -90,22 +94,22 @@ async function getSkillsRepository(repo: string): Promise<SkillsRepository | nul
 
 // 커밋이 하나도 없는 빈 저장소면 GitHub 이 404 로 답한다
 export async function getHeadSha(url: string, branch: string): Promise<string> {
-  const found = await getOrNull(api.get<{ commit: { sha: string } }>(`${url}/branches/${encodePath(branch)}`), [404]);
+  const found: BranchHead | null = await getOrNull(api.get<BranchHead>(`${url}/branches/${encodePath(branch)}`), [404]);
   return found === null ? "" : found.commit.sha;
 }
 
 // 빈 저장소면 GitHub 이 404 나 409 로 답한다
-export async function getTreeFiles(url: string, ref: string): Promise<TreeFile[]> {
-  const tree = await getOrNull(api.get<{ tree: TreeFile[] }>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`), [404, 409]);
-  if (tree === null) {
+export async function getTreeFiles(url: string, ref: string): Promise<TreeEntry[]> {
+  const found: CodeTree | null = await getOrNull(api.get<CodeTree>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`), [404, 409]);
+  if (found === null) {
     return [];
   }
-  return tree.tree.filter((entry: TreeFile): boolean => entry.type === "blob");
+  return found.tree.filter((entry: TreeEntry): boolean => entry.type === "blob");
 }
 
 async function getSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
-  const files: TreeFile[] = await getTreeFiles(makeRepositoryUrl(repo), ref);
-  return findSkillEntries(files.map((file: TreeFile): string => file.path));
+  const files: TreeEntry[] = await getTreeFiles(makeRepositoryUrl(repo), ref);
+  return findSkillEntries(files.map((file: TreeEntry): string => file.path));
 }
 
 async function getSharedSkills(repo: string, ref: string): Promise<SharedSkill[]> {
@@ -114,14 +118,14 @@ async function getSharedSkills(repo: string, ref: string): Promise<SharedSkill[]
     return [];
   }
   const texts: string[] = await getSkillTexts(repo, ref, entries);
-  return entries.map((entry: SharedSkillEntry, index: number) => {
+  return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => {
     const text: string = texts[index];
     return { ...entry, text, description: getSkillDescription(text) };
   });
 }
 
 async function getSkillTexts(repo: string, ref: string, entries: readonly SharedSkillEntry[]): Promise<string[]> {
-  const [owner, name] = repo.split("/");
+  const [owner, name]: string[] = repo.split("/");
   const aliases: string[] = entries.map((_: SharedSkillEntry, index: number): string => `e${index}`);
   const variables: Record<string, string> = { owner, name };
   entries.forEach((entry: SharedSkillEntry, index: number): void => {
@@ -131,8 +135,8 @@ async function getSkillTexts(repo: string, ref: string, entries: readonly Shared
 
   // ponytail: 토큰 권한이나 네트워크로 GraphQL 이 막히면 설명 없이 목록만 보여 준다
   const answer: SkillTextsAnswer = await api.post<SkillTextsAnswer>(`${GITHUB_API}/graphql`, { query, variables }).catch((): SkillTextsAnswer => ({}));
-  const files = answer.data?.repository;
-  return aliases.map((alias: string): string => files?.[alias]?.text ?? "");
+  const blobs: SkillBlobs = answer.data?.repository ?? {};
+  return aliases.map((alias: string): string => blobs[alias]?.text ?? "");
 }
 
 function makeSkillTextsQuery(aliases: readonly string[]): string {
@@ -147,11 +151,11 @@ export function getSkillFile(repo: string, ref: string, path: string): Promise<T
   return getTextFile(path, ref, makeRepositoryUrl(repo));
 }
 
-async function getSkillChanges(repo: string, base: string, head: string): Promise<SkillFileChange[]> {
+async function getSkillChanges(repo: string, base: string, head: string): Promise<ChangedFile[]> {
   const range: string = `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
-  const comparison = await api.get<{ files?: SkillFileChange[] }>(`${makeRepositoryUrl(repo)}/compare/${range}`);
-  const files: SkillFileChange[] = comparison.files ?? [];
-  return files.filter((file: SkillFileChange): boolean => file.filename.startsWith("skills/"));
+  const comparison: Comparison = await api.get<Comparison>(`${makeRepositoryUrl(repo)}/compare/${range}`);
+  const files: ChangedFile[] = comparison.files ?? [];
+  return files.filter((file: ChangedFile): boolean => file.filename.startsWith("skills/"));
 }
 
 async function getSkillPulls(repo: string): Promise<PullRequest[]> {

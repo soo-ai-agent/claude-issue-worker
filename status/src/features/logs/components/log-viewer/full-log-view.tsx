@@ -10,11 +10,11 @@ const VISIBLE_LINES: number = 5;
 interface LogBodyProps {
   text: string;
   limit: number;
-  compact: boolean;
-  wrap: boolean;
+  isCompact: boolean;
+  isWrapped: boolean;
 }
 
-export function LogBody({ text, limit, compact, wrap }: LogBodyProps): JSX.Element {
+export function LogBody({ text, limit, isCompact, isWrapped }: LogBodyProps): JSX.Element {
   const entries: LogEntry[] = useMemo((): LogEntry[] => readLogEntries(removeRunnerFolder(text)), [text]);
   const hiddenCount: number = Math.max(0, entries.length - limit);
   return (
@@ -26,10 +26,10 @@ export function LogBody({ text, limit, compact, wrap }: LogBodyProps): JSX.Eleme
       ) : (
         <></>
       )}
-      <div className={styles.terminal} data-wrap={wrap}>
+      <div className={styles.terminal} data-wrap={isWrapped}>
         {entries.slice(hiddenCount).map(
           (entry: LogEntry, index: number): JSX.Element => (
-            <LogEntryView key={hiddenCount + index} entry={entry} compact={compact} />
+            <LogEntryView key={hiddenCount + index} entry={entry} isCompact={isCompact} />
           ),
         )}
       </div>
@@ -37,11 +37,11 @@ export function LogBody({ text, limit, compact, wrap }: LogBodyProps): JSX.Eleme
   );
 }
 
-function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.Element {
+function LogEntryView({ entry, isCompact }: { entry: LogEntry; isCompact: boolean }): JSX.Element {
   if (entry.kind === LogKind.RESULT) {
-    return <LogOutput entry={entry} compact={compact} />;
+    return <LogOutput entry={entry} isCompact={isCompact} />;
   }
-  const isTitleCut: boolean = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
+  const isTitleCut: boolean = isCompact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
   const title: string = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
   return (
     <div className={styles.entry} data-kind={entry.kind} data-error={entry.isError}>
@@ -51,16 +51,16 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
         </span>
         <span className={styles.title}>{title}</span>
       </div>
-      {entry.body !== "" ? <LogOutput entry={entry} compact={compact} /> : <></>}
+      {entry.body !== "" ? <LogOutput entry={entry} isCompact={isCompact} /> : <></>}
     </div>
   );
 }
 
-function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.Element {
+function LogOutput({ entry, isCompact }: { entry: LogEntry; isCompact: boolean }): JSX.Element {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const lines: string[] = entry.body.split("\n");
-  const visibleCount: number = compact ? 1 : VISIBLE_LINES;
-  const canHide: boolean = !isExpanded && (compact || !entry.isDiff);
+  const visibleCount: number = isCompact ? 1 : VISIBLE_LINES;
+  const canHide: boolean = !isExpanded && (isCompact || !entry.isDiff);
   const hiddenCount: number = canHide ? Math.max(0, lines.length - visibleCount) : 0;
   const shownLines: string[] = lines.slice(0, lines.length - hiddenCount);
   return (

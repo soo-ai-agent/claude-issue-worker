@@ -18,6 +18,10 @@ skills/
 - 대시보드에서 고치면 기본 브랜치에 바로 올리지 않고 skills/ 로 시작하는 브랜치와 PR 로 올려요.
 `;
 
+interface TokenUser {
+  login: string;
+}
+
 export async function createSkillsRepository(repo: string): Promise<void> {
   const url: string = makeRepositoryUrl(repo);
   await createPrivateRepository(repo);
@@ -25,8 +29,8 @@ export async function createSkillsRepository(repo: string): Promise<void> {
 }
 
 async function createPrivateRepository(repo: string): Promise<void> {
-  const [owner, name] = repo.split("/");
-  const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
+  const [owner, name]: string[] = repo.split("/");
+  const user: TokenUser = await api.get<TokenUser>(`${GITHUB_API}/user`);
   const isMine: boolean = user.login.toLowerCase() === owner.toLowerCase();
   const createUrl: string = isMine ? `${GITHUB_API}/user/repos` : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
   await api.post(createUrl, {

@@ -118,11 +118,11 @@ export function makeWatchDoneText(lines: readonly string[]): string {
     return [...sentenceByPull.values()].join(" ");
   }
 
-  const hadNothingToWatch: boolean = lines.some((line: string): boolean => {
+  const hasNothingToWatch: boolean = lines.some((line: string): boolean => {
     const start: RegExpExecArray | null = START_PATTERN.exec(line);
     return start !== null && start[1] === "0" && start[2] === "0";
   });
-  return hadNothingToWatch ? "지켜볼 PR 이 없었어요." : "";
+  return hasNothingToWatch ? "지켜볼 PR 이 없었어요." : "";
 }
 
 function makeActionSentence(line: string, pullNumber: string): string {

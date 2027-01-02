@@ -19,11 +19,11 @@ export function removeActivityMarkdown(line: string): string {
   if (!line.startsWith(SAY_MARK)) {
     return line;
   }
-  let said: string = line.slice(SAY_MARK.length).trimStart();
-  said = said.replace(LEADING_MARKDOWN, "");
-  said = said.replace(MARKDOWN_IN_LINE, " · ");
-  said = said.replace(BOLD, "$2");
-  said = said.replaceAll("`", "");
-  said = said.replace(REPEATED_DOT, " · ");
-  return `${SAY_MARK} ${said.trim()}`;
+  let spokenText: string = line.slice(SAY_MARK.length).trimStart();
+  spokenText = spokenText.replace(LEADING_MARKDOWN, "");
+  spokenText = spokenText.replace(MARKDOWN_IN_LINE, " · ");
+  spokenText = spokenText.replace(BOLD, "$2");
+  spokenText = spokenText.replaceAll("`", "");
+  spokenText = spokenText.replace(REPEATED_DOT, " · ");
+  return `${SAY_MARK} ${spokenText.trim()}`;
 }

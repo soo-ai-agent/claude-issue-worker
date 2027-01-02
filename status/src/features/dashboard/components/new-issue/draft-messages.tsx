@@ -66,7 +66,8 @@ function ClaudeAnswer({ turn }: { turn: Turn }): JSX.Element {
   const jobUrlQuery: UseQueryResult<string, Error> = useQuery({ ...jobUrlOptions(turn.run), enabled: isRunning });
 
   if (isRunning) {
-    const lastActivity: string | undefined = turn.activity.trim().split("\n").at(-1);
+    const activityLines: string[] = turn.activity.trim().split("\n");
+    const lastActivity: string = activityLines[activityLines.length - 1];
     return (
       <ClaudeMessage at="">
         <Typing text="4/4 단계 · Claude 가 코드를 읽고 답을 쓰는 중이에요. 몇 분 걸려요." />

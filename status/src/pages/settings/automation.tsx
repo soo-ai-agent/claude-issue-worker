@@ -1,26 +1,28 @@
 import type { JSX } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router";
 
-import { SubMenu } from "@/components/layouts/sub-menu";
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import styles from "@/features/settings/components/settings.module.css";
 import { AUTOMATION_GROUPS, type AutomationGroup } from "@/pages/settings/automation-groups";
 
 export function SettingsAutomationRoute(): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const openGroup: AutomationGroup | undefined = AUTOMATION_GROUPS.find((group: AutomationGroup): boolean => group.part === searchParams.get("part"));
 
-  const flowTab = { to: "?part=flow", label: "흐름", isActive: (): boolean => openGroup === undefined };
-  const groupTabs = AUTOMATION_GROUPS.map((group: AutomationGroup) => ({
-    to: `?part=${group.part}`,
-    label: group.tab,
-    isActive: (): boolean => group === openGroup,
-  }));
+  const flowTab: SubMenuItem = { to: "?part=flow", label: "흐름", isActive: (): boolean => openGroup === undefined };
+  const groupTabs: SubMenuItem[] = AUTOMATION_GROUPS.map(
+    (group: AutomationGroup): SubMenuItem => ({
+      to: `?part=${group.part}`,
+      label: group.tab,
+      isActive: (): boolean => group === openGroup,
+    }),
+  );
 
   return (
     <>
       <SubMenu items={[flowTab, ...groupTabs]} label="자동화 설정 하위 탭" level={2} />
-      {openGroup === undefined ? <AutomationFlow /> : <SettingsForm key={openGroup.part} title={openGroup.title} description={openGroup.description} fields={openGroup.fields} />}
+      {openGroup === undefined ? <AutomationFlow /> : <SettingsForm key={openGroup.part} groups={[openGroup]} />}
     </>
   );
 }

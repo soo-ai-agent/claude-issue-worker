@@ -26,7 +26,7 @@ function makeEvalCase(name: string, graders: EvalGrader[], criteria: EvalCase["c
     description: "",
     tags: [],
     criteria,
-    allPassed: graders.every((found: EvalGrader): boolean => found.passRate === 1),
+    isAllPassed: graders.every((found: EvalGrader): boolean => found.passRate === 1),
     graders,
     output: "",
     hasFailure: false,
@@ -46,7 +46,7 @@ function makeSummary(cases: EvalCase[], point: Partial<EvalPoint> = {}): EvalSum
     margin: 0.1,
     verdict: Verdict.PASSED,
     problems: [],
-    partial: false,
+    isPartial: false,
     cases,
     ...point,
   };
@@ -157,7 +157,7 @@ test("지표는 기준 결과와 견주고, 기록에 없는 후보는 추이 �
 test("같은 커밋을 다시 돌린 기록은 뒤 줄만 남기고, 기본 기준은 최신과 다르고 끝까지 돈 커밋이다", (): void => {
   const history: EvalPoint[] = removeRepeatedCommits([
     makeSummary([], { sha: "a" }),
-    makeSummary([], { sha: "b", partial: true }),
+    makeSummary([], { sha: "b", isPartial: true }),
     makeSummary([], { sha: "c", overall: 0.5 }),
     makeSummary([], { sha: "c", overall: 0.9 }),
   ]);

@@ -13,7 +13,7 @@ const DEFAULT_WORKFLOW: string = "claude-eval.yml";
 
 export function RunEvalButton(): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
-  const run: UseMutationResult<void, Error, string> = useMutation({ mutationFn: runEval });
+  const running: UseMutationResult<void, Error, string> = useMutation({ mutationFn: runEval });
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   // 설정을 비워 두면 빈 글이 오므로 || 로 기본값을 쓴다
@@ -25,7 +25,7 @@ export function RunEvalButton(): JSX.Element {
 
   return (
     <>
-      {run.isSuccess ? (
+      {running.isSuccess ? (
         <span className={styles.note}>
           Eval 을 띄웠어요. 몇 분 뒤 결과가 쌓이면 새로 고쳐 주세요. <a href={`https://github.com/${REPOSITORY}/actions/workflows/${workflow}`}>GitHub 에서 보기</a>
         </span>
@@ -37,8 +37,8 @@ export function RunEvalButton(): JSX.Element {
         <ConfirmDialog
           title="기본 브랜치에서 Eval 을 돌릴까요?"
           confirmLabel="Eval 돌리기"
-          isPending={run.isPending}
-          onConfirm={(): void => run.mutate(workflow, { onSuccess: close })}
+          isPending={running.isPending}
+          onConfirm={(): void => running.mutate(workflow, { onSuccess: close })}
           onClose={close}
         >
           <p>
@@ -46,7 +46,7 @@ export function RunEvalButton(): JSX.Element {
             채점하고 결과를 기록 브랜치에 쌓아요. 사례가 하나도 없으면 실행은 아무것도 채점하지 않고 끝나요. 사례 수 × 반복 횟수만큼 Claude 를 불러 비용이 들어요. 코드 리뷰 사례 5개를 1번씩 돌리면 약
             $0.6 이었어요.
           </p>
-          {run.isError ? (
+          {running.isError ? (
             <p role="alert">
               Eval 을 띄우지 못했어요. 작업 저장소에 {workflow} 가 있는지는 <Link to="/settings/system">설치 점검</Link>에서, 토큰에 Actions 쓰기 권한이 있는지는 <Link to="/token">토큰</Link> 화면에서
               확인해 주세요.

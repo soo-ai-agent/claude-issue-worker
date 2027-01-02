@@ -14,11 +14,13 @@ export interface RelayRound {
   cards: RelayCard[];
 }
 
+type RelayCardBase = Pick<RelayCard, "role" | "doneLines" | "time">;
+
 export interface RelaySource {
   comments: Comment[];
   commits: Commit[];
   testRuns: WorkflowRun[];
-  running: RoleRun | null;
+  unfinishedRun: RoleRun | null;
   workingLabelTime: string;
   prLabels: string[];
   issueLabels: string[];
@@ -34,7 +36,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
     comments: mergeAllComments(detail),
     commits: detail.commits,
     testRuns: getIssueTestRuns(detail.runs, issue.number, prNumbers),
-    running: findUnfinishedRun(detail.runs, issue.number, prNumbers),
+    unfinishedRun: findUnfinishedRun(detail.runs, issue.number, prNumbers),
     workingLabelTime: workingLabelEvent?.created_at ?? "",
     prLabels: pullRequest?.state === "open" ? getLabelNames(pullRequest.labels) : [],
     issueLabels: getLabelNames(issue.labels),
@@ -49,8 +51,8 @@ export function makeRelayRounds(source: RelaySource): RelayRound[] {
   const cardsWithRunning: RelayCard[][] = addRunningCards(recordedCards, source);
   const cardsWithStops: RelayCard[][] = addStops(cardsWithRunning, source, roundEndTimes);
 
-  const allRounds = cardsWithStops.map((cards: RelayCard[], index: number) => ({ round: index + 1, cards }));
-  const rounds = allRounds.filter((round): boolean => round.cards.length > 0);
+  const allRounds: RelayRound[] = cardsWithStops.map((cards: RelayCard[], index: number): RelayRound => ({ round: index + 1, cards }));
+  const rounds: RelayRound[] = allRounds.filter((round: RelayRound): boolean => round.cards.length > 0);
   return addEndingToLastRound(rounds, source);
 }
 
@@ -118,14 +120,14 @@ function getWorkNextStepText(hasTest: boolean, hasReview: boolean): string {
 
 function addRunningCards(cardsByRound: readonly RelayCard[][], source: RelaySource): RelayCard[][] {
   const lastCards: RelayCard[] = cardsByRound[cardsByRound.length - 1];
-  const cardsWithRunning: RelayCard[] = source.running === null ? lastCards : addRunningRole(lastCards, source.running);
+  const cardsWithRunning: RelayCard[] = source.unfinishedRun === null ? lastCards : addRunningRole(lastCards, source.unfinishedRun);
   return cardsByRound.with(-1, addWaitingCi(cardsWithRunning, source.prLabels));
 }
 
 function addRunningRole(cards: readonly RelayCard[], { role, run }: RoleRun): RelayCard[] {
   const isStarted: boolean = run.status === "in_progress";
   const doneText: string = isStarted ? "실행이 도는 중이에요" : "실행 차례를 기다려요";
-  const newCard = { role, doneLines: [makePlainLine(doneText)], time: run.run_started_at };
+  const newCard: RelayCardBase = { role, doneLines: [makePlainLine(doneText)], time: run.run_started_at };
   const oldCard: RelayCard | undefined = cards.find((card: RelayCard): boolean => card.role === role);
   return putCard(cards, {
     ...(oldCard ?? newCard),
@@ -193,8 +195,8 @@ function addStops(cardsByRound: RelayCard[][], source: RelaySource, roundEndTime
 
 // 일꾼은 멈춤 코멘트 바로 뒤에 같은 실행의 보고를 남긴다
 function isStopResolved(stop: Comment, source: RelaySource): boolean {
-  const { comments, running }: RelaySource = source;
-  if (running !== null && running.run.run_started_at > stop.created_at) {
+  const { comments, unfinishedRun }: RelaySource = source;
+  if (unfinishedRun !== null && unfinishedRun.run.run_started_at > stop.created_at) {
     return true;
   }
   const commentsAfterStop: Comment[] = comments.slice(comments.indexOf(stop) + 1);
@@ -214,7 +216,7 @@ function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment)
 
   const cards: RelayCard[] = cardsByRound[index];
   const oldCard: RelayCard | undefined = cards.find((card: RelayCard): boolean => card.role === role);
-  const newCard = { role, doneLines: [], time: stop.created_at };
+  const newCard: RelayCardBase = { role, doneLines: [], time: stop.created_at };
   const haltedCard: RelayCard = makeHaltedCard(oldCard ?? newCard, stop);
   return cardsByRound.with(index, putCard(cards, haltedCard));
 }
@@ -230,7 +232,7 @@ function addStopToPreviousCard(cardsByRound: RelayCard[][], stop: Comment): Rela
   return cardsByRound.with(index, putCard(cardsByRound[index], haltedCard));
 }
 
-function makeHaltedCard(card: Pick<RelayCard, "role" | "doneLines" | "time">, stop: Comment): RelayCard {
+function makeHaltedCard(card: RelayCardBase, stop: Comment): RelayCard {
   return {
     ...card,
     status: RelayStatus.HALTED,
@@ -269,7 +271,7 @@ function makePersonCards(source: RelaySource, lastCard: RelayCard): RelayCard[] 
   if (source.isClosed) {
     return [makePersonCard(RelayStatus.DONE, "이슈를 닫았어요", "끝")];
   }
-  if (lastCard.role === Stage.QUEUE || source.running !== null) {
+  if (lastCard.role === Stage.QUEUE || source.unfinishedRun !== null) {
     return [];
   }
   if (source.prLabels.includes(EngineLabel.HALTED) || lastCard.status === RelayStatus.HALTED) {

@@ -62,7 +62,7 @@ interface DotProps {
 function Dot({ dot, hasLabel, href }: DotProps): JSX.Element {
   const isStart: boolean = dot.hop === 0;
   const hopText: string = isStart ? "고치는 파일" : `${dot.hop}단계`;
-  const testText: "" | ", 테스트" = dot.test ? ", 테스트" : "";
+  const testText: string = dot.test ? ", 테스트" : "";
   const content: JSX.Element = (
     <>
       <title>{`${dot.path} — ${hopText}${testText}`}</title>

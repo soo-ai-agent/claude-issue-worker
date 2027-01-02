@@ -30,7 +30,7 @@ interface InputField extends FieldBase {
 interface SelectField extends FieldBase {
   kind: FieldKind.SELECT;
   options: SettingOption[];
-  disabled?: boolean;
+  isDisabled?: boolean;
 }
 
 interface CheckboxField extends FieldBase {

@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { AgentPart, type SkillRow, type SharedSkill } from "@/features/skills/types";
+import { AgentPart, type Loaded, type SharedSkill, type SkillRow, type SkillsRepositoryState } from "@/features/skills/types";
 import { mergeSkills, pickSkillsInGroups, splitNames } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS } from "@/features/skills/utils/skill-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
@@ -26,7 +26,6 @@ export function usePromptSkills(part: AgentPart, isListNeeded: boolean): PromptS
   const sharedSkills: SharedSkill[] = shared.status === "success" ? shared.data : [];
   const isRepositoryFound: boolean = repository.status === "success";
   const isSharedPending: boolean = repo !== "" && (repository.status === "pending" || (isRepositoryFound && shared.status === "pending"));
-  const failedLoad = [repository, shared].find((loaded) => loaded.status === "error");
 
   const modelSetting: string = part === AgentPart.WORK ? "CLAUDE_WORK_MODEL" : "CLAUDE_WORKSPACE_MODEL";
   const settingNames: string[] = splitNames(values[AGENT_PARTS[part].setting] ?? "");
@@ -37,6 +36,13 @@ export function usePromptSkills(part: AgentPart, isListNeeded: boolean): PromptS
   const skills: SkillRow[] = mergeSkills(localQuery.data ?? [], pickedSkills);
   const isListPending: boolean = localQuery.isPending || isSharedPending;
   const isPending: boolean = isListNeeded && !settingsQuery.isError && isListPending;
-  const error: Error | null = settingsQuery.error ?? localQuery.error ?? failedLoad?.error ?? null;
+  const error: Error | null = settingsQuery.error ?? localQuery.error ?? getLoadError(repository, shared);
   return { defaultModel, alwaysNames, skills, isPending, error };
+}
+
+function getLoadError(repository: SkillsRepositoryState, shared: Loaded<SharedSkill[]>): Error | null {
+  if (repository.status === "error") {
+    return repository.error;
+  }
+  return shared.status === "error" ? shared.error : null;
 }

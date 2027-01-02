@@ -13,9 +13,9 @@ import type { Issue } from "@/types/github";
 
 export function FixSkillButton({ skill }: { skill: string }): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
-  const createFix: UseMutationResult<Issue, Error, string> = useMutation({ mutationFn: createFixIssue });
+  const fixCreation: UseMutationResult<Issue, Error, string> = useMutation({ mutationFn: createFixIssue });
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const isCreatingOrCreated: boolean = createFix.isPending || createFix.isSuccess;
+  const isCreatingOrCreated: boolean = fixCreation.isPending || fixCreation.isSuccess;
 
   function openIssue(issue: Issue): void {
     if (hasClaudeLabel(issue)) {
@@ -33,16 +33,16 @@ export function FixSkillButton({ skill }: { skill: string }): JSX.Element {
           title={`${skill} 스킬을 고치는 이슈를 만들까요?`}
           confirmLabel="이슈 만들기"
           isPending={isCreatingOrCreated}
-          onConfirm={(): void => createFix.mutate(skill, { onSuccess: openIssue })}
+          onConfirm={(): void => fixCreation.mutate(skill, { onSuccess: openIssue })}
           onClose={(): void => setIsOpen(false)}
         >
           <p>
             기본 브랜치 마지막 결과의 실패 로그를 붙여 claude 라벨 이슈를 만들어요. Claude 는 스킬 파일만 고치고 사례는 건드리지 않아요. PR 이 열리면 claude-eval 이 같은 조건으로 다시 채점해 전후를
             견줘요.
           </p>
-          {createFix.isError ? <p role="alert">{getFailureText(createFix.error)}</p> : <></>}
-          {createFix.isSuccess && !hasClaudeLabel(createFix.data) ? (
-            <p role="alert">#{createFix.data.number} 를 만들었지만 토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 맡지 않아요.</p>
+          {fixCreation.isError ? <p role="alert">{getFailureText(fixCreation.error)}</p> : <></>}
+          {fixCreation.isSuccess && !hasClaudeLabel(fixCreation.data) ? (
+            <p role="alert">#{fixCreation.data.number} 를 만들었지만 토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 맡지 않아요.</p>
           ) : (
             <></>
           )}

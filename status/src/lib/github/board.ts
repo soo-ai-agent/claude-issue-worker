@@ -74,7 +74,7 @@ async function getRepliedIssueNumbers(issues: readonly Issue[], pullRequests: re
 }
 
 export async function getBoard(): Promise<Board> {
-  const [open, closed, pulls, runs] = await Promise.all([
+  const [open, closed, pulls, runs]: [IssueResponse[], IssueResponse[], PullRequestResponse[], WorkflowRun[]] = await Promise.all([
     api.get<IssueResponse[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100"),
     api.get<IssueResponse[]>(`/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`),
     api.get<PullRequestResponse[]>("/pulls?state=open&per_page=100"),

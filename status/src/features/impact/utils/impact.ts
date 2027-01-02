@@ -95,8 +95,10 @@ function isUnresolved(value: unknown): value is ImpactUnresolved {
 }
 
 export function groupByHop(impact: Impact): ImpactGroup[] {
-  return impact.hops.map((hop: ImpactHop) => ({
-    hop,
-    files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
-  }));
+  return impact.hops.map(
+    (hop: ImpactHop): ImpactGroup => ({
+      hop,
+      files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
+    }),
+  );
 }

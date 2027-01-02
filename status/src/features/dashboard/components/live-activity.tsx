@@ -10,7 +10,7 @@ import type { Comment, WorkflowRun } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const NEAR_BOTTOM_PX: number = 24;
-const KIND_BY_FIRST_MARK = { "⚠": "warn", "✅": "done", "❌": "fail", "💬": "say" };
+const KIND_BY_FIRST_MARK: Record<string, string> = { "⚠": "warn", "✅": "done", "❌": "fail", "💬": "say" };
 
 export function EndedActivity({ comment, label }: { comment: Comment; label: string }): JSX.Element {
   return (
@@ -67,11 +67,11 @@ function LiveLogLink({ run }: { run: WorkflowRun }): JSX.Element {
   );
 }
 
-function pickNewerComment(comment: Comment | null, reloaded: Comment | undefined): Comment | null {
-  if (comment === null || reloaded === undefined || reloaded.id !== comment.id) {
+function pickNewerComment(comment: Comment | null, reloadedComment: Comment | undefined): Comment | null {
+  if (comment === null || reloadedComment === undefined) {
     return comment;
   }
-  return reloaded.updated_at > comment.updated_at ? reloaded : comment;
+  return reloadedComment.updated_at > comment.updated_at ? reloadedComment : comment;
 }
 
 function LastChange({ comment, children }: { comment: Comment; children: ReactNode }): JSX.Element {
@@ -112,7 +112,7 @@ function ActivityLog({ comment, label, emptyText }: ActivityLogProps): JSX.Eleme
   }, [comment?.updated_at]);
 
   function saveIsAtBottom(event: UIEvent<HTMLDivElement>): void {
-    const log: EventTarget & HTMLDivElement = event.currentTarget;
+    const log: HTMLDivElement = event.currentTarget;
     const hiddenBelow: number = log.scrollHeight - log.scrollTop - log.clientHeight;
     isAtBottomRef.current = hiddenBelow < NEAR_BOTTOM_PX;
   }

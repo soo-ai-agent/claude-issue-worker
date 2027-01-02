@@ -1,6 +1,6 @@
 import type { Thread, Turn } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type JSX, type RefObject, type UIEvent } from "react";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -58,11 +58,8 @@ export function DraftConversation(props: DraftConversationProps): JSX.Element {
     }
   }, [turnRows.length, lastTurn?.state, lastTurn?.activity, waitingPrompt, progressText, lostRuns.length]);
 
-  function saveIsAtBottom(): void {
-    const scroller: HTMLDivElement | null = scrollRef.current;
-    if (scroller === null) {
-      return;
-    }
+  function saveIsAtBottom(event: UIEvent<HTMLDivElement>): void {
+    const scroller: HTMLDivElement = event.currentTarget;
     const hiddenBelow: number = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
     isAtBottomRef.current = hiddenBelow < NEAR_BOTTOM_PX;
     setIsAtBottom(isAtBottomRef.current);

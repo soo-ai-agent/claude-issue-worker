@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import type { RoleKey } from "@/config/engine";
 import styles from "@/features/logs/components/logs.module.css";
-import { useLogRows } from "@/features/logs/hooks/use-log-rows";
+import { useLogRows, type LogRowsView } from "@/features/logs/hooks/use-log-rows";
 import { getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { makeRunMap } from "@/features/logs/utils/rows";
@@ -37,15 +37,15 @@ interface LogListProps {
 
 export function LogList({ shownRole, isPeriodicShown, targetKey }: LogListProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const logsQuery = useQuery(logFilesOptions());
+  const logsQuery: UseQueryResult<LogFileList, Error> = useQuery(logFilesOptions());
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
-  const rerun: UseMutationResult<void, Error, number> = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
-  const cancel: UseMutationResult<void, Error, number> = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
+  const rerunning: UseMutationResult<void, Error, number> = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
+  const canceling: UseMutationResult<void, Error, number> = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
   const [runChange, setRunChange] = useState<RunChange | null>(null);
   const [extraReadCount, setExtraReadCount] = useState<number>(0);
 
   const { files, isCut }: LogFileList = logsQuery.data ?? NO_FILES;
-  const { hasAnyRow, rows, days, checkingCount, unreadCount } = useLogRows({
+  const { hasAnyRow, rows, days, checkingCount, unreadCount }: LogRowsView = useLogRows({
     files,
     runs: runsQuery.data ?? new Map(),
     shownRole,
@@ -67,11 +67,12 @@ export function LogList({ shownRole, isPeriodicShown, targetKey }: LogListProps)
   }
 
   function confirmRunChange(change: RunChange): void {
-    const mutation: UseMutationResult<void, Error, number> = change.kind === "cancel" ? cancel : rerun;
+    const mutation: UseMutationResult<void, Error, number> = change.kind === "cancel" ? canceling : rerunning;
     mutation.mutate(change.run.id, { onSettled: closeRunChange });
   }
 
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
+  const isChanging: boolean = rerunning.isPending || canceling.isPending;
   const canShowRows: boolean = !isPending && !logsQuery.isLoadingError;
 
   return (
@@ -87,28 +88,16 @@ export function LogList({ shownRole, isPeriodicShown, targetKey }: LogListProps)
       {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : <></>}
       {runsQuery.isLoadingError ? <QueryErrorNotice error={runsQuery.error} /> : <></>}
       <RefetchFailure isRefetchError={logsQuery.isRefetchError || runsQuery.isRefetchError} />
-      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : <></>}
-      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : <></>}
+      {rerunning.isError ? <QueryErrorNotice error={rerunning.error} /> : <></>}
+      {canceling.isError ? <QueryErrorNotice error={canceling.error} /> : <></>}
       {canShowRows && files.length === 0 ? <NoLogs isCompact={hasAnyRow} /> : <></>}
       {canShowRows && rows.length > 0 ? <RunCounts rows={rows} /> : <></>}
       {canShowRows && (hasAnyRow || files.length > 0) ? (
-        <LogTable
-          days={days}
-          isCut={isCut}
-          unreadCount={unreadCount}
-          emptyText={getEmptyText(shownRole, targetKey)}
-          isChanging={rerun.isPending || cancel.isPending}
-          onChangeRun={setRunChange}
-          onReadMore={readMore}
-        />
+        <LogTable days={days} isCut={isCut} unreadCount={unreadCount} emptyText={getEmptyText(shownRole, targetKey)} isChanging={isChanging} onChangeRun={setRunChange} onReadMore={readMore} />
       ) : (
         <></>
       )}
-      {runChange !== null ? (
-        <RunChangeDialog change={runChange} isPending={runChange.kind === "cancel" ? cancel.isPending : rerun.isPending} onConfirm={(): void => confirmRunChange(runChange)} onClose={closeRunChange} />
-      ) : (
-        <></>
-      )}
+      {runChange !== null ? <RunChangeDialog change={runChange} isPending={isChanging} onConfirm={(): void => confirmRunChange(runChange)} onClose={closeRunChange} /> : <></>}
     </>
   );
 }

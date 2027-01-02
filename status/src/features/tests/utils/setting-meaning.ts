@@ -1,3 +1,5 @@
+import { splitPatterns } from "@/features/tests/utils/test-paths";
+
 // ponytail: 흔한 명령만 알아보고 모르는 명령은 「직접 적은 명령」으로 보여 준다
 
 export interface CommandStep {
@@ -48,7 +50,7 @@ const COMMAND_JOINER: RegExp = /&&|;/;
 export function readCommandSteps(command: string): CommandStep[] {
   const parts: string[] = command.split(COMMAND_JOINER).map((part: string): string => part.trim());
   const commands: string[] = parts.filter((part: string): boolean => part !== "");
-  return commands.map((part: string) => ({ part, meaning: findCommandMeaning(part) }));
+  return commands.map((part: string): CommandStep => ({ part, meaning: findCommandMeaning(part) }));
 }
 
 function findCommandMeaning(part: string): string {
@@ -57,8 +59,7 @@ function findCommandMeaning(part: string): string {
 }
 
 export function readPathMeanings(paths: string): PathMeaning[] {
-  const patterns: string[] = paths.split(/\s+/).filter((pattern: string): boolean => pattern !== "");
-  return patterns.map((pattern: string) => ({ pattern, meaning: getPathMeaning(pattern) }));
+  return splitPatterns(paths).map((pattern: string): PathMeaning => ({ pattern, meaning: getPathMeaning(pattern) }));
 }
 
 // 예: tests/*, */__tests__/*
@@ -86,7 +87,7 @@ export function getPathMeaning(pattern: string): string {
   }
   const beginning: RegExpExecArray | null = BEGINNING_PATTERN.exec(pattern);
   if (beginning !== null) {
-    const [, start, end] = beginning;
+    const [, start, end]: RegExpExecArray = beginning;
     if (end === "") {
       return `이름이 ${start} 로 시작하는 파일`;
     }

@@ -69,6 +69,6 @@ export function makeCleanupDoneText(lines: readonly string[]): string {
     const sentences: string[] = targets.map((target: ClosedTarget): string => (target.isIssue ? `일이 끝난 이슈 #${target.number} 를 닫았어요.` : `이슈가 닫힌 PR #${target.number} 을 닫았어요.`));
     return sentences.join(" ");
   }
-  const hadNothingToClose: boolean = lines.some((line: string): boolean => line.startsWith("정리할 것이 없어요"));
-  return hadNothingToClose ? "끝난 일이 없어 정리한 것이 없어요." : "";
+  const hasNothingToClose: boolean = lines.some((line: string): boolean => line.startsWith("정리할 것이 없어요"));
+  return hasNothingToClose ? "끝난 일이 없어 정리한 것이 없어요." : "";
 }

@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import type { Board } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Outlet, useLocation } from "react-router";
+import { Link, Outlet, useLocation, type Location } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import styles from "@/features/dashboard/components/now-bar.module.css";
@@ -18,7 +18,7 @@ const ONE_ISSUE_PATH: RegExp = /^\/issues\/\d+(\/|$)/;
 const ISSUE_TAB_PATHS: string[] = ["/issues", "/issues/flow", "/issues/person", "/issues/drafts"];
 
 export function NowLayout(): JSX.Element {
-  const { pathname } = useLocation();
+  const { pathname }: Location = useLocation();
   const isHome: boolean = pathname === "/";
   const isOneIssue: boolean = ONE_ISSUE_PATH.test(pathname);
   const isIssueTab: boolean = ISSUE_TAB_PATHS.includes(pathname) || pathname.startsWith("/issues/flow/");

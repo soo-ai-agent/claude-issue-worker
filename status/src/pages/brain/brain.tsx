@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useState, type ChangeEvent, type JSX } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -55,7 +55,7 @@ function NoNotes({ branch }: { branch: string }): JSX.Element {
 }
 
 function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const openPath: string = searchParams.get("note") ?? "";
   const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(folder.notes), [folder.notes]);
   const ghostCount: number = graph.nodes.filter((node: GraphNode): boolean => node.isGhost).length;

@@ -2,7 +2,7 @@ import type { Board } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
@@ -13,7 +13,7 @@ import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 export function NewIssueRoute(): JSX.Element {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const [newThreadId, setNewThreadId] = useState<string>((): string => makeDraftThreadId(Date.now()));
   const urlThreadId: string = readDraftThreadId(searchParams.get("thread") ?? "");
   const isThreadInUrl: boolean = urlThreadId !== "";

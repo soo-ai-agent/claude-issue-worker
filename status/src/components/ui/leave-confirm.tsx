@@ -10,7 +10,7 @@ interface LeaveConfirmProps {
 // 라우터는 useBlocker 를 한 번에 하나만 받으므로 한 화면에 하나만 둔다
 export function LeaveConfirm({ unsavedCount }: LeaveConfirmProps): JSX.Element {
   const hasUnsaved: boolean = unsavedCount > 0;
-  const isLeaving: BlockerFunction = ({ currentLocation, nextLocation }): boolean => {
+  const isLeaving: BlockerFunction = ({ currentLocation, nextLocation }: Parameters<BlockerFunction>[0]): boolean => {
     const isSamePath: boolean = currentLocation.pathname === nextLocation.pathname;
     const isSameSearch: boolean = currentLocation.search === nextLocation.search;
     return hasUnsaved && !(isSamePath && isSameSearch);

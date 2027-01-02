@@ -19,7 +19,7 @@ export function IssueTimelineRoute(): JSX.Element {
     state: getDetailStage(detail),
   };
   return (
-    <Section card={false} divided hideTitle title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
+    <Section card={false} divided isTitleHidden title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
       <TimelineList days={days} cards={[card]} />
       <div className={styles.days}>
         {days.map(

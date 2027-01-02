@@ -30,7 +30,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
   const state: SkillsRepositoryState = useSkillsRepository(repo);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
-  const creating: UseMutationResult<void, Error, string> = useMutation({
+  const creation: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: createSkillsRepository,
     onSettled: (_data: void | undefined, _error: Error | null, createdRepo: string): Promise<void> => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
   });
@@ -40,7 +40,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
   }
 
   function createRepository(): void {
-    creating.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
+    creation.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
   }
 
   if (state.status === "pending") {
@@ -53,13 +53,13 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     return (
       <>
         <div className={styles.row}>
-          <Button disabled={creating.isPending} onClick={(): void => setIsConfirming(true)}>
+          <Button disabled={creation.isPending} onClick={(): void => setIsConfirming(true)}>
             이 이름으로 새 스킬 저장소 만들기
           </Button>
         </div>
-        {creating.isError ? <QueryErrorNotice error={creating.error} /> : <></>}
+        {creation.isError ? <QueryErrorNotice error={creation.error} /> : <></>}
         {isConfirming ? (
-          <ConfirmDialog title={`${repo} 를 만들까요?`} confirmLabel="만들기" isPending={creating.isPending} onClose={closeConfirm} onConfirm={createRepository}>
+          <ConfirmDialog title={`${repo} 를 만들까요?`} confirmLabel="만들기" isPending={creation.isPending} onClose={closeConfirm} onConfirm={createRepository}>
             <p>
               비공개 저장소를 만들고, 기본 브랜치에 구조를 설명하는 README.md 와 예시 스킬 skills/common/example 을 올려요. 만든 뒤 이 저장소를 설정에 저장해요. 토큰에 Administration 쓰기 권한이
               있어야 해요.

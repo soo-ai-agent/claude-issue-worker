@@ -32,11 +32,11 @@ test("나중에 생긴 필드가 없는 옛 결과도 읽는다", async (): Prom
     summary: {
       criteria: { detect: 1, fp: 0 },
       metrics: { criterionScore: 0.5, costUsd: 0.6 },
-      partial: false,
+      isPartial: false,
       margin: 0.1,
       verdict: Verdict.UNKNOWN,
       problems: [],
-      cases: [{ name: "detect-bug", tags: [], graders: [], output: "", allPassed: false, hasFailure: true }],
+      cases: [{ name: "detect-bug", tags: [], graders: [], output: "", isAllPassed: false, hasFailure: true }],
     },
   });
 });

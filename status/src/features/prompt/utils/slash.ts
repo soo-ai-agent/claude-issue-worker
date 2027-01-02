@@ -1,4 +1,5 @@
-import { CommandName, type CommandItem, type SlashItem } from "@/features/prompt/types";
+import { CommandName, type Command, type CommandItem, type EditedText, type SlashItem } from "@/features/prompt/types";
+import type { Skill } from "@/lib/github/setup";
 
 const COMMANDS: CommandItem[] = [
   { kind: "command", name: CommandName.MODEL, description: "모델 고르기" },
@@ -12,9 +13,9 @@ const SLASH_BEFORE_CURSOR: RegExp = /(?:^|\n)\/([A-Za-z0-9_.-]*)$/;
 // 「/이름」과 값 하나만 적은 글. 예: "/model opus", "/clear"
 const SLASH_ONLY: RegExp = /^\/([a-z]+)(?:\s+(\S+))?$/;
 
-export function makeSlashItems(skills: readonly { name: string; description: string }[], canClear: boolean): SlashItem[] {
+export function makeSlashItems(skills: readonly Skill[], canClear: boolean): SlashItem[] {
   const commands: CommandItem[] = COMMANDS.filter((item: CommandItem): boolean => canClear || item.name !== CommandName.CLEAR);
-  const skillItems: SlashItem[] = skills.map(({ name, description }): SlashItem => ({ kind: "skill", name, description }));
+  const skillItems: SlashItem[] = skills.map(({ name, description }: Skill): SlashItem => ({ kind: "skill", name, description }));
   return [...commands, ...skillItems];
 }
 
@@ -34,7 +35,7 @@ export function filterSlashItems(items: readonly SlashItem[], word: string): Sla
   return [...starting, ...others];
 }
 
-export function replaceSlashWord(text: string, cursor: number, replacement: string): { text: string; cursor: number } {
+export function replaceSlashWord(text: string, cursor: number, replacement: string): EditedText {
   const word: string = findSlashWord(text, cursor) ?? "";
   const start: number = cursor - word.length - 1;
   return {
@@ -43,8 +44,8 @@ export function replaceSlashWord(text: string, cursor: number, replacement: stri
   };
 }
 
-export function readCommand(text: string): { name: CommandName; value: string } | null {
-  const [, word = "", value = ""] = SLASH_ONLY.exec(text.trim()) ?? [];
+export function readCommand(text: string): Command | null {
+  const [, word = "", value = ""]: string[] = SLASH_ONLY.exec(text.trim()) ?? [];
   const name: CommandName | undefined = Object.values(CommandName).find((command: CommandName): boolean => command === word);
   return name === undefined ? null : { name, value };
 }

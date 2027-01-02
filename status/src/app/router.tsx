@@ -29,7 +29,7 @@ function makeRedirect(path: string): () => Response {
 }
 
 function makeRedirectWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
-  return ({ request }): Response => {
+  return ({ request }: LoaderFunctionArgs): Response => {
     const query: string = new URL(request.url).search;
     return redirect(`${path}${query}`);
   };
@@ -50,7 +50,7 @@ const oneIssueRoutes: RouteObject = {
   children: [
     {
       index: true,
-      loader: ({ params }): Response => redirect(`/issues/${Number(params.issueNumber)}/overview`),
+      loader: ({ params }: LoaderFunctionArgs): Response => redirect(`/issues/${Number(params.issueNumber)}/overview`),
     },
     {
       path: "overview",
@@ -355,7 +355,7 @@ const oldAddressRoutes: RouteObject[] = [
   { path: "board/person", loader: makeRedirect("/issues/person") },
   {
     path: "board/issue/:issueNumber/:tab?",
-    loader: ({ params }): Response => redirect(`/issues/${Number(params.issueNumber)}/${params.tab ?? "overview"}`),
+    loader: ({ params }: LoaderFunctionArgs): Response => redirect(`/issues/${Number(params.issueNumber)}/${params.tab ?? "overview"}`),
   },
   { path: "board/timeline", loader: makeRedirect("/timeline") },
   { path: "control", loader: makeRedirect("/automation") },

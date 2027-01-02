@@ -1,11 +1,13 @@
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import type { PullRequestResponse } from "@/lib/github/branch";
 import { NO_FILE, getTextFile, getContentsPath, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import { getHeadSha, getTreeFiles, makeRepositoryUrl, type TreeFile } from "@/features/skills/api/shared-skills";
+import { getHeadSha, getTreeFiles, makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { findSkillEntries, isGroupName, isLoadedSkillName, isSkillName, isSkillPathPart, makeSkillBranchName } from "@/features/skills/utils/shared-skills";
 import { SkillAction, type SkillChange, type SkillChangeFile, type SharedSkillEntry } from "@/features/skills/types";
 import type { Repository } from "@/types/github";
+import type { TreeEntry } from "@/types/shared";
 
 // 폴더를 벗어나는 / 가 없고 . 으로 시작하지 않는 이름. 예: SKILL.md
 const FILE_NAME_PATTERN: RegExp = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
@@ -25,8 +27,8 @@ export async function openSkillPull(change: SkillChange): Promise<string> {
 
   const baseBranch: string = repository.default_branch;
   const baseSha: string = await getBaseSha(url, baseBranch);
-  const baseFiles: TreeFile[] = await getTreeFiles(url, baseSha);
-  const oldFiles: TreeFile[] = baseFiles.filter((file: TreeFile): boolean => file.path.startsWith(folder));
+  const baseFiles: TreeEntry[] = await getTreeFiles(url, baseSha);
+  const oldFiles: TreeEntry[] = baseFiles.filter((file: TreeEntry): boolean => file.path.startsWith(folder));
   if (change.action === SkillAction.CREATE) {
     checkNameIsFree(change.name, baseFiles);
   }
@@ -51,11 +53,11 @@ async function getBaseSha(url: string, baseBranch: string): Promise<string> {
   return baseSha;
 }
 
-async function commitFiles(change: SkillChange, oldFiles: readonly TreeFile[], url: string, branch: string): Promise<string[]> {
+async function commitFiles(change: SkillChange, oldFiles: readonly TreeEntry[], url: string, branch: string): Promise<string[]> {
   const message: string = `docs:${change.name} 스킬 ${ACTION_LABELS[change.action]}`;
   if (change.action === SkillAction.DELETE) {
     await deleteFiles(oldFiles, url, branch, message);
-    return oldFiles.map((file: TreeFile): string => file.path);
+    return oldFiles.map((file: TreeEntry): string => file.path);
   }
   await saveFiles(change.files, url, branch, message);
   return change.files.map((file: SkillChangeFile): string => file.path);
@@ -64,7 +66,7 @@ async function commitFiles(change: SkillChange, oldFiles: readonly TreeFile[], u
 async function createPull(change: SkillChange, changedPaths: readonly string[], url: string, branch: string, baseBranch: string): Promise<string> {
   const label: string = ACTION_LABELS[change.action];
   const fileLines: string[] = changedPaths.map((path: string): string => `- ${label}: \`${path}\``);
-  const pull = await api.post<{ html_url: string }>(`${url}/pulls`, {
+  const pull: PullRequestResponse = await api.post<PullRequestResponse>(`${url}/pulls`, {
     title: `스킬 ${change.name} ${label}`,
     head: branch,
     base: baseBranch,
@@ -92,24 +94,24 @@ function checkFilePaths(files: readonly SkillChangeFile[], folder: string): void
   }
 }
 
-function checkFilesAreUnchanged(files: readonly SkillChangeFile[], oldFiles: readonly TreeFile[]): void {
+function checkFilesAreUnchanged(files: readonly SkillChangeFile[], oldFiles: readonly TreeEntry[]): void {
   for (const file of files) {
-    const oldFile: TreeFile | undefined = oldFiles.find((found: TreeFile): boolean => found.path === file.path);
+    const oldFile: TreeEntry | undefined = oldFiles.find((found: TreeEntry): boolean => found.path === file.path);
     if (oldFile?.sha !== file.sha) {
       throw new InputError(`고치는 사이 기본 브랜치의 ${file.path} 가 바뀌거나 지워졌어요. 쓴 글을 복사해 두고, 새로고침한 뒤 다시 고쳐 주세요.`);
     }
   }
 }
 
-function checkNameIsFree(name: string, baseFiles: readonly TreeFile[]): void {
-  const entries: SharedSkillEntry[] = findSkillEntries(baseFiles.map((file: TreeFile): string => file.path));
+function checkNameIsFree(name: string, baseFiles: readonly TreeEntry[]): void {
+  const entries: SharedSkillEntry[] = findSkillEntries(baseFiles.map((file: TreeEntry): string => file.path));
   const same: SharedSkillEntry | undefined = entries.find((entry: SharedSkillEntry): boolean => entry.name === name);
   if (same !== undefined) {
     throw new InputError(`기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`);
   }
 }
 
-async function deleteFiles(files: readonly TreeFile[], url: string, branch: string, message: string): Promise<void> {
+async function deleteFiles(files: readonly TreeEntry[], url: string, branch: string, message: string): Promise<void> {
   for (const file of files) {
     await api.delete(getContentsPath(file.path, "", url), { message, sha: file.sha, branch });
   }

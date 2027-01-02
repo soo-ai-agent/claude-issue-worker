@@ -1,4 +1,4 @@
-import { type SetStateAction, useEffect, useRef, useState, type RefObject } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useRef, useState, type RefObject } from "react";
 import { useBeforeUnload } from "react-router";
 
 import { REPOSITORY } from "@/config/dashboard";
@@ -7,7 +7,14 @@ import { isStoredEvent, readStored, readStoredKeys, removeStored, writeStored } 
 
 const SAVE_DELAY_MS: number = 300;
 
-export function useDrafts(branch: string) {
+export interface DraftStore {
+  drafts: DraftSet;
+  setDrafts: Dispatch<SetStateAction<DraftSet>>;
+  finishCommit: (sha: string, uploaded: Record<string, Draft>) => void;
+  isSaveFailed: boolean;
+}
+
+export function useDrafts(branch: string): DraftStore {
   const key: string = getDraftKey(REPOSITORY, branch);
   const [drafts, setDraftsState] = useState<DraftSet>((): DraftSet => loadDrafts(key));
   const [isSaveFailed, setIsSaveFailed] = useState<boolean>(false);

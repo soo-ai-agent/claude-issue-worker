@@ -15,7 +15,7 @@ import { TimeText } from "@/components/ui/time-text";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
-import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
+import { useChangeAutomation, type AutomationMutations } from "@/features/dashboard/hooks/use-change-automation";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
@@ -28,7 +28,7 @@ const DISPATCH_RUN_COUNT: number = 5;
 export function AutomationRoute(): JSX.Element {
   const workflowQuery: UseQueryResult<Workflow, Error> = useQuery(dispatchWorkflowOptions());
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
-  const { enable, disable } = useChangeAutomation();
+  const { enabling, disabling }: AutomationMutations = useChangeAutomation();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   if (workflowQuery.isPending || boardQuery.isPending) {
     return <QueryLoading />;
@@ -45,7 +45,7 @@ export function AutomationRoute(): JSX.Element {
   }
 
   const isAutomationOn: boolean = workflowQuery.data.state === "active";
-  const isChanging: boolean = enable.isPending || disable.isPending;
+  const isChanging: boolean = enabling.isPending || disabling.isPending;
   const dispatchRuns: WorkflowRun[] = boardQuery.data.runs.filter((run: WorkflowRun): boolean => run.path.endsWith(`/${EngineWorkflow.DISPATCH}`));
 
   function closeConfirm(): void {
@@ -53,7 +53,7 @@ export function AutomationRoute(): JSX.Element {
   }
 
   function turnOff(): void {
-    disable.mutate(undefined, { onSettled: closeConfirm });
+    disabling.mutate(undefined, { onSettled: closeConfirm });
   }
 
   return (
@@ -61,20 +61,20 @@ export function AutomationRoute(): JSX.Element {
       <PageHeader title="자동화" description="이슈를 스스로 찾아 맡는 자동화를 켜고 꺼요.">
         {isAutomationOn ? (
           <Button data-variant="danger" disabled={isChanging} onClick={(): void => setIsConfirming(true)}>
-            {disable.isPending ? "끄는 중…" : "자동화 끄기"}
+            {disabling.isPending ? "끄는 중…" : "자동화 끄기"}
           </Button>
         ) : (
-          <Button data-variant="primary" disabled={isChanging} onClick={(): void => enable.mutate()}>
-            {enable.isPending ? "켜는 중…" : "자동화 켜기"}
+          <Button data-variant="primary" disabled={isChanging} onClick={(): void => enabling.mutate()}>
+            {enabling.isPending ? "켜는 중…" : "자동화 켜기"}
           </Button>
         )}
       </PageHeader>
-      {enable.error !== null ? <QueryErrorNotice error={enable.error} /> : <></>}
-      {disable.error !== null ? <QueryErrorNotice error={disable.error} /> : <></>}
+      {enabling.error !== null ? <QueryErrorNotice error={enabling.error} /> : <></>}
+      {disabling.error !== null ? <QueryErrorNotice error={disabling.error} /> : <></>}
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <CurrentState isAutomationOn={isAutomationOn} />
       <DispatchRuns runs={dispatchRuns.slice(0, DISPATCH_RUN_COUNT)} />
-      {isConfirming ? <TurnOffDialog isPending={disable.isPending} onConfirm={turnOff} onClose={closeConfirm} /> : <></>}
+      {isConfirming ? <TurnOffDialog isPending={disabling.isPending} onConfirm={turnOff} onClose={closeConfirm} /> : <></>}
     </section>
   );
 }

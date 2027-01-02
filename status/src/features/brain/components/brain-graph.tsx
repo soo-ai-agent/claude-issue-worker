@@ -1,10 +1,10 @@
-import { type KeyboardEvent, useMemo, useState, type JSX } from "react";
+import { type KeyboardEvent, useMemo, useState, type JSX, type SVGProps } from "react";
 
 import { BRAIN_FOLDER } from "@/config/engine";
 import { GraphCanvas } from "@/features/brain/components/graph-canvas";
 import { findHubId, getLinkedIds } from "@/features/brain/utils/graph";
 import { getLabelY, getNodeRadius, pickLabelledIds } from "@/features/brain/utils/graph-labels";
-import { findLinkedPairs, fitToView, makeGraphLayout } from "@/features/brain/utils/graph-layout";
+import { findLinkedPairs, fitToView, makeGraphLayout, type LinkedPair } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
 import type { BrainGraph, GraphNode, PlacedNode } from "@/features/brain/types";
 import type { Point } from "@/types/shared";
@@ -28,7 +28,7 @@ export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (
       legend={<Legend folders={folders} hasGhosts={graph.nodes.some((node: GraphNode): boolean => node.isGhost)} />}
     >
       {findLinkedPairs(nodes, graph.edges).map(
-        ({ source, target }): JSX.Element => (
+        ({ source, target }: LinkedPair<PlacedNode>): JSX.Element => (
           <GraphLine key={`${source.id}\n${target.id}`} source={source} target={target} activeId={activeId} />
         ),
       )}
@@ -74,7 +74,7 @@ interface GraphDotProps {
 
 function GraphDot({ node, color, isHub, isDimmed, hasLabel, onActiveChange, onOpen }: GraphDotProps): JSX.Element {
   const radius: number = getNodeRadius(node);
-  const linkProps = {
+  const linkProps: SVGProps<SVGGElement> = {
     tabIndex: 0,
     role: "link",
     "aria-label": `${node.name} 노트 열기, 링크 ${node.linkCount}개`,

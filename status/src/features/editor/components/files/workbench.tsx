@@ -12,8 +12,8 @@ import { OpenFile } from "@/features/editor/components/files/open-file";
 import { SentRequests } from "@/features/editor/components/files/sent-requests";
 import { TabBar } from "@/features/editor/components/files/tab-bar";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
-import { useDrafts } from "@/features/editor/hooks/use-drafts";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useDrafts, type DraftStore } from "@/features/editor/hooks/use-drafts";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { findCommitBlock, LOADING_NEW_CODE, type CommitBlock } from "@/features/editor/utils/commit-block";
 import { getDraftPaths, type Draft, type DraftSet } from "@/features/editor/utils/drafts";
@@ -39,8 +39,8 @@ interface WorkbenchProps {
 }
 
 export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
-  const address = useFileAddress();
-  const { drafts, setDrafts, finishCommit, isSaveFailed } = useDrafts(branch);
+  const address: FileAddress = useFileAddress();
+  const { drafts, setDrafts, finishCommit, isSaveFailed }: DraftStore = useDrafts(branch);
   const [isAllFilesShown, setIsAllFilesShown] = useState<boolean>(false);
   const [isHistoryShown, setIsHistoryShown] = useState<boolean>(false);
   const [isListFolded, setIsListFolded] = useState<boolean>((): boolean => loadFolded(LIST_FOLD_KEY));
@@ -48,7 +48,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   const [uploaded, setUploaded] = useState<UploadedCommit>(NOT_UPLOADED);
 
   const isBranchOpen: boolean = detail === null || detail.issue.state === "open";
-  const headQuery: UseQueryResult<string, Error> = useQuery(branchHeadOptions(branch, isBranchOpen));
+  const headQuery: UseQueryResult<string, Error> = useQuery({ ...branchHeadOptions(branch), enabled: isBranchOpen });
   const issueRef: string = detail === null ? "" : getIssueCodeRef(detail);
   const loadedRef: string = detail === null ? (headQuery.data ?? "") : issueRef;
   const codeRef: string = uploaded.previousRef === loadedRef ? uploaded.sha : loadedRef;
@@ -63,7 +63,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
 
   const firstChangedPath: string = [...changedPaths][0] ?? "";
   const selectedPath: string = address.path === "" ? firstChangedPath : address.path;
-  const { openPaths, removeOpenPath } = useOpenPaths(selectedPath);
+  const { openPaths, removeOpenPath }: OpenPaths = useOpenPaths(selectedPath);
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
   const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
 
@@ -188,7 +188,12 @@ function getIssueCodeRef(detail: IssueDetail): string {
   return detail.pullRequest?.head.sha ?? detail.commits.at(-1)?.sha ?? "HEAD";
 }
 
-function useOpenPaths(selectedPath: string) {
+interface OpenPaths {
+  openPaths: string[];
+  removeOpenPath: (path: string) => void;
+}
+
+function useOpenPaths(selectedPath: string): OpenPaths {
   const [openPaths, setOpenPaths] = useState<string[]>([]);
   const [previousPath, setPreviousPath] = useState<string>("");
 

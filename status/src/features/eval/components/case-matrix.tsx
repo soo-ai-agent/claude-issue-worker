@@ -7,7 +7,12 @@ import { filterCases, getColumnKey } from "@/features/eval/utils/compare";
 import styles from "./case-matrix.module.css";
 import { type CaseDiff, CaseFilter, CellChange, ColumnKind, type FilledCell, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
 
-const FILTERS: { filter: CaseFilter; label: string }[] = [
+interface FilterTab {
+  filter: CaseFilter;
+  label: string;
+}
+
+const FILTERS: FilterTab[] = [
   { filter: CaseFilter.ALL, label: "전체" },
   { filter: CaseFilter.REGRESSED, label: "회귀" },
   { filter: CaseFilter.IMPROVED, label: "개선" },
@@ -36,7 +41,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps): JSX.Ele
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
         {FILTERS.map(
-          ({ filter, label }): JSX.Element => (
+          ({ filter, label }: FilterTab): JSX.Element => (
             <Button key={filter} aria-pressed={shownFilter === filter} onClick={(): void => setShownFilter(filter)}>
               {label} <span className={styles.count}>{filterCases(diffs, filter).length}</span>
             </Button>

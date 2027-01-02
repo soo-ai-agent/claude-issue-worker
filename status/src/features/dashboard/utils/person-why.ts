@@ -119,7 +119,7 @@ function readTestSummary(report: string): string {
   return readFirstSentence(getSection(report, "완료 기준별 결과"));
 }
 
-function makeCriterionLine(criterion: { name: string; why: string }): string {
+function makeCriterionLine(criterion: FailedTest): string {
   return criterion.why === "" ? criterion.name : `${criterion.name} — ${criterion.why}`;
 }
 
@@ -130,11 +130,15 @@ function makeReviewReason(sectionTitle: string, itemsTitle: string, stopText: st
   if (report === undefined) {
     return makeShortReason({ tab: STOP_TAB, text: stopText, itemsTitle, items: [] });
   }
-  let items: string[] = getListItems(getSection(report.body, sectionTitle));
-  if (sectionTitle === FINDINGS_TITLE) {
-    items = readReviewFindings(report.body.split("\n")) ?? [];
-  }
+  const items: string[] = readReviewItems(report.body, sectionTitle);
   return makeShortReason({ tab: "review", text: stopText, itemsTitle, items });
+}
+
+function readReviewItems(report: string, sectionTitle: string): string[] {
+  if (sectionTitle === FINDINGS_TITLE) {
+    return readReviewFindings(report.split("\n")) ?? [];
+  }
+  return getListItems(getSection(report, sectionTitle));
 }
 
 function makeCheckReason(text: string, stopComment: Comment): PersonReason {
@@ -151,7 +155,7 @@ function makeFileReason(text: string, stopComment: Comment): PersonReason {
     const items: string[] = readOldFileNames(stopComment);
     return makeShortReason({ tab: STOP_TAB, text, itemsTitle, items });
   }
-  const { sentence, files } = splitFileNames(text);
+  const { sentence, files }: FileReason = splitFileNames(text);
   return makeShortReason({ tab: STOP_TAB, text: sentence, itemsTitle, items: files });
 }
 
@@ -179,7 +183,12 @@ function readCheckNames(whyText: string): string[] {
 const FILES_AFTER_COLON: RegExp = /^(.+?): (.+)$/; // 「설정 파일을 고쳤어요: a.yml b.yml」
 const TESTER_NOTE: RegExp = /\. 테스트는 테스터가 써요\.$/;
 
-function splitFileNames(whyText: string): { sentence: string; files: string[] } {
+interface FileReason {
+  sentence: string;
+  files: string[];
+}
+
+function splitFileNames(whyText: string): FileReason {
   const match: RegExpExecArray | null = FILES_AFTER_COLON.exec(whyText.replace(TESTER_NOTE, ""));
   if (match === null) {
     return { sentence: whyText, files: [] };

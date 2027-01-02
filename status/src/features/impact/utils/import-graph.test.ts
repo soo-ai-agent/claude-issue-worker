@@ -40,7 +40,7 @@ describe("readImportGraph", (): void => {
   });
 
   it("너무 큰 저장소는 표 없이 그 사실만 읽는다", (): void => {
-    expect(readImportGraph({ version: 1, sha: SHA, tooLarge: true, scanned: 30000, edges: 1 })).toMatchObject({ tooLarge: true, files: [], scanned: 30000 });
+    expect(readImportGraph({ version: 1, sha: SHA, tooLarge: true, scanned: 30000, edges: 1 })).toMatchObject({ isTooLarge: true, files: [], scanned: 30000 });
   });
 
   it("형식이 다르거나 번호가 파일 목록 밖을 가리키면 버린다", (): void => {

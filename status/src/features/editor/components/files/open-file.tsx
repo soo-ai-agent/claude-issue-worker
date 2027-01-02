@@ -8,7 +8,7 @@ import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { FileText } from "@/features/editor/components/files/file-text";
 import { ImpactPane } from "@/features/editor/components/files/impact-pane";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { BlockKind, type CommitBlock } from "@/features/editor/utils/commit-block";
 import { type DraftSet, type FileSource, findDraft, findEditBlock, findEditBlockByMode, getDraftPaths, updateDraft, type Draft } from "@/features/editor/utils/drafts";
@@ -65,7 +65,7 @@ interface FileContentProps extends Omit<OpenFileProps, "path" | "entry" | "chang
 }
 
 function FileContent({ detail, codeRef, entry, patch, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const isCommitting: boolean = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
   const { path }: TreeEntry = entry;
   const canShow: boolean = canShowFile(entry);

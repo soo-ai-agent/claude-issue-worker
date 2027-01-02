@@ -32,7 +32,7 @@ function createSource(overrides: Partial<RelaySource>): RelaySource {
     comments: [],
     commits: [],
     testRuns: [],
-    running: null,
+    unfinishedRun: null,
     workingLabelTime: "",
     prLabels: [],
     issueLabels: [],
@@ -117,7 +117,7 @@ test("질문으로 멈춘 착수와 도는 일꾼 실행을 보여 준다", (): 
   const rounds: RelayRound[] = makeRelayRounds(
     createSource({
       comments: [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")],
-      running: { role: Stage.WORK, run },
+      unfinishedRun: { role: Stage.WORK, run },
     }),
   );
   expect(summary(rounds)).toEqual([["queue:done", "work:running"]]);
@@ -233,7 +233,7 @@ test("멈춘 뒤 다시 착수했으면 지난 멈춤을 카드에 남기지 않
   const run: WorkflowRun = { status: "in_progress", run_started_at: "2026-01-01T04:01:00Z" } as WorkflowRun;
   const workingAgain: RelaySource = createSource({
     comments: [START, stop, answer, restart],
-    running: { role: Stage.WORK, run },
+    unfinishedRun: { role: Stage.WORK, run },
     prLabels: ["claude-halted"],
   });
   expect(summary(makeRelayRounds(workingAgain))).toEqual([["queue:done", "work:running"]]);

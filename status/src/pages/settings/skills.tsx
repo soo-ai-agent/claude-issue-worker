@@ -1,8 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams, type SetURLSearchParams } from "react-router";
 
-import { SubMenu } from "@/components/layouts/sub-menu";
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,7 +20,7 @@ import styles from "@/features/skills/components/skills-card.module.css";
 const AGENT_PART_LIST: AgentPart[] = Object.values(AgentPart);
 
 export function SettingsSkillsRoute(): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const part: AgentPart | undefined = AGENT_PART_LIST.find((name: AgentPart): boolean => name === searchParams.get("part"));
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const values: Record<string, string> = settingsQuery.data?.values ?? {};
@@ -52,7 +52,7 @@ export function SettingsSkillsRoute(): JSX.Element {
   const allSkills: SkillRow[] = mergeSkills(localQuery.data, pickSkillsInGroups(sharedSkills, groups));
   const skills: SkillRow[] = allSkills.filter((skill: SkillRow): boolean => !REQUIRED_SKILLS.includes(skill.name));
 
-  const tabs = AGENT_PART_LIST.map((tabPart: AgentPart) => {
+  const tabs: SubMenuItem[] = AGENT_PART_LIST.map((tabPart: AgentPart): SubMenuItem => {
     const { name, setting }: AgentPartInfo = AGENT_PARTS[tabPart];
     const count: number = getChosenNames(values[setting] ?? "").length;
     return {

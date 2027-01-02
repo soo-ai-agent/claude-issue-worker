@@ -1,6 +1,6 @@
 import { FieldKind, type SettingField } from "@/features/settings/types";
 
-type SettingValues = Record<string, string>;
+export type SettingValues = Record<string, string>;
 
 export interface SettingRow {
   field: SettingField;
@@ -22,7 +22,7 @@ export function getChangedSettings(edited: SettingValues, saved: SettingValues):
 }
 
 export function makeSettingRows(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
-  return fields.map((field: SettingField) => {
+  return fields.map((field: SettingField): SettingRow => {
     const savedValue: string = saved[field.name] ?? "";
     const isEdited: boolean = field.name in edited;
     const isChanged: boolean = field.name in changes;

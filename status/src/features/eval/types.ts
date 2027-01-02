@@ -67,7 +67,7 @@ export interface EvalCase {
   description: string;
   tags: string[];
   criteria: CriterionScores;
-  allPassed: boolean;
+  isAllPassed: boolean;
   graders: EvalGrader[];
   output: string;
   hasFailure: boolean;
@@ -97,7 +97,7 @@ export interface EvalPoint {
   overall: number;
   criteria: CriterionScores;
   metrics: EvalMetrics;
-  partial: boolean;
+  isPartial: boolean;
 }
 
 export interface EvalResult {
@@ -106,7 +106,9 @@ export interface EvalResult {
   summary: EvalSummary;
 }
 
-export type EvalScores = Pick<EvalSummary, "cases" | "criteria"> & { metrics: Partial<EvalMetrics> };
+export interface EvalScores extends Pick<EvalSummary, "cases" | "criteria"> {
+  metrics: Partial<EvalMetrics>;
+}
 
 export enum EvalSourceKind {
   LATEST = "latest",

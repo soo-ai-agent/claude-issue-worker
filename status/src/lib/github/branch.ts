@@ -13,8 +13,12 @@ export async function getBranchCommits(baseBranch: string, branch: string): Prom
   return comparison === null ? [] : comparison.commits;
 }
 
+interface BranchResponse {
+  name: string;
+}
+
 export async function hasBranch(branch: string): Promise<boolean> {
-  const found = await getOrNull(api.get<{ name: string }>(`/branches/${encodeURIComponent(branch)}`), [404]);
+  const found: BranchResponse | null = await getOrNull(api.get<BranchResponse>(`/branches/${encodeURIComponent(branch)}`), [404]);
   return found !== null;
 }
 
@@ -22,10 +26,14 @@ export function getTreeAt(ref: string): Promise<CodeTree> {
   return api.get<CodeTree>(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
 }
 
+interface FileComparison {
+  files?: ChangedFile[];
+}
+
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
-export async function getChanges(base: string, branch: string): Promise<ChangedFile[]> {
+export async function getBranchChanges(branch: string): Promise<ChangedFile[]> {
   try {
-    const comparison = await api.get<{ files?: ChangedFile[] }>(`/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`);
+    const comparison: FileComparison = await api.get<FileComparison>(`/compare/HEAD...${encodeURIComponent(branch)}`);
     return comparison.files ?? [];
   } catch (error) {
     const isMissing: boolean = error instanceof ApiError && error.status === 404;

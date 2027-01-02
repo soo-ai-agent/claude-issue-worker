@@ -25,13 +25,6 @@ export function isNoAccess(error: Error): boolean {
   return error.status === 403 || error.status === 404;
 }
 
-export function isRefusal(error: Error): boolean {
-  if (error instanceof InputError) {
-    return true;
-  }
-  return error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
-}
-
 export function canTokenHelp(error: Error): boolean {
   const isTokenRefused: boolean = error instanceof ApiError && error.status === 401;
   return isTokenRefused || isNoAccess(error);
@@ -59,7 +52,7 @@ export function getErrorMessage(error: Error): string {
   if (isNoAccess(error)) {
     return `토큰에 이 일을 할 권한이 없어요 (${error.status}). 토큰 화면의 「토큰에 담는 권한」을 확인해 주세요.`;
   }
-  if (isRefusal(error)) {
+  if (REFUSAL_STATUSES.includes(error.status)) {
     return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;
   }
   return `GitHub 이 요청을 처리하지 못했어요 (${error.status}). 잠시 뒤 다시 해 주세요.`;

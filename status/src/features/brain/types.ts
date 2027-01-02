@@ -1,14 +1,8 @@
-import type { GraphEdge, Point } from "@/types/shared";
-
-export interface BrainEntry {
-  path: string;
-  type: string;
-  sha: string;
-}
+import type { GraphEdge, Point, TreeEntry } from "@/types/shared";
 
 export interface BrainFolder {
   branch: string;
-  entries: BrainEntry[];
+  entries: TreeEntry[];
   notePaths: string[];
   notes: BrainNote[];
 }

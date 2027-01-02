@@ -26,7 +26,7 @@ interface CommitFormProps {
 }
 
 export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blockedReason, onCommitted }: CommitFormProps): JSX.Element {
-  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, finishUpload);
+  const committing: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, finishUpload);
   const [type, setType] = useState<string>("fix");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -37,7 +37,7 @@ export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blocke
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!canSubmit || commit.isPending) {
+    if (!canSubmit || committing.isPending) {
       return;
     }
     if (isDefault) {
@@ -56,7 +56,7 @@ export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blocke
 
   function upload(): void {
     const message: string = makeCommitMessage(type, title, description);
-    commit.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
+    committing.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
   }
 
   function finishUpload(sha: string, uploaded: Record<string, Draft>): void {
@@ -133,13 +133,13 @@ export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blocke
         )}
         <div className={styles.submit}>
           {/* disabled 로 막으면 키보드 포커스가 문서 맨 위로 떨어져서 aria-disabled 로만 알린다 */}
-          <Button type="submit" data-variant="primary" disabled={!canSubmit} aria-disabled={commit.isPending}>
-            {commit.isPending ? "올리는 중…" : `커밋 올리기 (파일 ${fileCount}개)`}
+          <Button type="submit" data-variant="primary" disabled={!canSubmit} aria-disabled={committing.isPending}>
+            {committing.isPending ? "올리는 중…" : `커밋 올리기 (파일 ${fileCount}개)`}
           </Button>
         </div>
-        {commit.error !== null ? <QueryErrorNotice error={commit.error} /> : <></>}
-        {commit.error instanceof BranchRefusedError ? <RefusedNotice reason={commit.error.reason} isDefault={isDefault} /> : <></>}
-        {commit.isError && isNoAccess(commit.error) ? (
+        {committing.error !== null ? <QueryErrorNotice error={committing.error} /> : <></>}
+        {committing.error instanceof BranchRefusedError ? <RefusedNotice reason={committing.error.reason} isDefault={isDefault} /> : <></>}
+        {committing.isError && isNoAccess(committing.error) ? (
           <p className={styles.blocked} role="status">
             커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.
           </p>

@@ -16,6 +16,11 @@ import type { LogHeader, LogRowTarget, IssueOfPull } from "@/features/logs/types
 import type { WorkflowRun, Issue } from "@/types/github";
 import type { LogFile, Board } from "@/types/shared";
 
+interface MetaPart {
+  key: string;
+  node: ReactNode;
+}
+
 export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   const headerQuery: UseQueryResult<LogHeader, Error> = useQuery({ ...logTextOptions(getLogFilePath(file, "log")), select: parseHeader });
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
@@ -26,7 +31,7 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const issueNumber: number | null = findBaseIssue(target, headerQuery.data?.issue ?? null, findIssueOfPull);
 
-  const parts: { key: string; node: ReactNode }[] = [];
+  const parts: MetaPart[] = [];
   if (issueNumber !== null) {
     const issues: Issue[] = boardQuery.data?.issues ?? [];
     const title: string = issues.find((issue: Issue): boolean => issue.number === issueNumber)?.title ?? "";
@@ -59,7 +64,7 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   return (
     <p className={styles.meta}>
       {parts.map(
-        (part, index: number): JSX.Element => (
+        (part: MetaPart, index: number): JSX.Element => (
           <Fragment key={part.key}>
             {index > 0 ? (
               <span className={styles.dot} aria-hidden="true">

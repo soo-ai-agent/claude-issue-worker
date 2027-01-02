@@ -10,13 +10,12 @@ export interface SavedDraft {
 const NO_SAVED_DRAFT: SavedDraft = { message: "", title: "", body: "", runId: 0 };
 
 export function loadSavedDraft(key: string): SavedDraft {
-  let saved: unknown;
   try {
-    saved = JSON.parse(loadStoredText(key) || "null");
+    const storedValue: unknown = JSON.parse(loadStoredText(key));
+    return isSavedDraft(storedValue) ? storedValue : NO_SAVED_DRAFT;
   } catch {
     return NO_SAVED_DRAFT;
   }
-  return isSavedDraft(saved) ? saved : NO_SAVED_DRAFT;
 }
 
 function isSavedDraft(value: unknown): value is SavedDraft {

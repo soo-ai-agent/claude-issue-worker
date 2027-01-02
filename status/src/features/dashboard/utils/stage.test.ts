@@ -61,12 +61,12 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
     labels: labels("claude-reviewing", "claude-limit"),
   };
 
-  expect(getIssueStage(issue, null, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.WORK });
-  expect(getIssueStage({ ...issue, labels: [] }, pullRequest, [])).toEqual({
+  expect(getIssueStage(issue, null, [], false)).toEqual({ progress: Progress.LIMITED, stage: Stage.WORK });
+  expect(getIssueStage({ ...issue, labels: [] }, pullRequest, [], false)).toEqual({
     progress: Progress.LIMITED,
     stage: Stage.REVIEW,
   });
-  expect(getIssueStage({ ...issue, state: "closed" }, null, [])).toEqual({
+  expect(getIssueStage({ ...issue, state: "closed" }, null, [], false)).toEqual({
     progress: Progress.WAITING,
     stage: Stage.CLOSED,
   });
@@ -98,7 +98,7 @@ test("리뷰를 통과한 PR 은 CI 단계다", (): void => {
     labels: labels("claude-ci"),
   };
 
-  expect(getIssueStage(issue, pullRequest, [])).toEqual({
+  expect(getIssueStage(issue, pullRequest, [], false)).toEqual({
     progress: Progress.WAITING,
     stage: Stage.CI,
   });
@@ -118,12 +118,12 @@ test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사�
   };
   const sent: Issue = { ...issue, labels: labels("claude", "claude-sent") };
 
-  expect(getIssueStage(issue, null, []).progress).toBe(Progress.NEEDS_PERSON);
-  expect(getIssueStage({ ...issue, updated_at: new Date().toISOString() }, null, [])).toEqual({
+  expect(getIssueStage(issue, null, [], false).progress).toBe(Progress.NEEDS_PERSON);
+  expect(getIssueStage({ ...issue, updated_at: new Date().toISOString() }, null, [], false)).toEqual({
     progress: Progress.WAITING,
     stage: Stage.WORK,
   });
-  expect(getIssueStage(sent, null, []).progress).toBe(Progress.NEEDS_PERSON);
+  expect(getIssueStage(sent, null, [], false).progress).toBe(Progress.NEEDS_PERSON);
   expect(getIssueStage(sent, null, [], true)).toEqual({
     progress: Progress.WAITING,
     stage: Stage.QUEUE,
@@ -153,9 +153,9 @@ test("차례를 기다리는 실행은 돈다고 적지 않고, 도는 실행이
   const queued: WorkflowRun = { ...work, status: "queued" };
   const working: WorkflowRun = { ...work, status: "in_progress" };
 
-  const queuedStage: StageState = getIssueStage(issue, null, [queued]);
+  const queuedStage: StageState = getIssueStage(issue, null, [queued], false);
   expect(makeStageSentence(queuedStage)).toBe("일꾼 실행이 차례를 기다려요");
-  const workingStage: StageState = getIssueStage(issue, null, [queued, working]);
+  const workingStage: StageState = getIssueStage(issue, null, [queued, working], false);
   expect(makeStageSentence(workingStage)).toContain("일꾼 실행이 도는 중이에요");
 });
 
@@ -238,6 +238,6 @@ test("통과한 PR 이라도 일꾼이 새 요청을 작업하고 있으면 병�
     labels: labels("claude-passed"),
   };
 
-  expect(getIssueStage(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
-  expect(getIssueStage({ ...issue, updated_at: "2026-01-01T00:00:00Z" }, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.MERGE });
+  expect(getIssueStage(issue, pullRequest, [], false)).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
+  expect(getIssueStage({ ...issue, updated_at: "2026-01-01T00:00:00Z" }, pullRequest, [], false)).toEqual({ progress: Progress.WAITING, stage: Stage.MERGE });
 });

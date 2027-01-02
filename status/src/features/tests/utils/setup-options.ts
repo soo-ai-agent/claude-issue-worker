@@ -33,12 +33,12 @@ function getNpmInstall(paths: readonly string[]): string {
 }
 
 export function makeNodeOption(repo: RepoFacts): SetupOption {
-  const needsIgnoreFile: boolean = repo.hasDependencies && !repo.paths.includes(".gitignore");
+  const shouldAddIgnoreFile: boolean = repo.hasDependencies && !repo.paths.includes(".gitignore");
   return {
     id: "node",
     label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
     commandHint: "필요한 것을 설치하고 테스트를 돌려요",
-    caution: needsIgnoreFile ? NO_IGNORE_FILE_CAUTION : "",
+    caution: shouldAddIgnoreFile ? NO_IGNORE_FILE_CAUTION : "",
     values: {
       CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test`,
       CLAUDE_TEST_PATHS: repo.testPaths,

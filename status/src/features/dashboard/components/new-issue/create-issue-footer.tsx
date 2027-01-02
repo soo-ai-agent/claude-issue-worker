@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { PromptChoice } from "@/features/prompt/types";
+import type { PromptChoice, PromptOptions } from "@/features/prompt/types";
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { Link, useNavigate, type NavigateFunction } from "react-router";
 
@@ -68,11 +68,11 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
     });
   }
 
-  const options = { ...choice, skills: [] };
+  const options: PromptOptions = { ...choice, skills: [] };
   const choiceText: string = makeOptionsText(options);
 
   function create(): void {
-    const newIssue = { title: title.trim(), body: addPromptOptions(body, options) };
+    const newIssue: NewIssue = { title: title.trim(), body: addPromptOptions(body, options) };
     creation.mutate(newIssue, { onSuccess: openIssue });
   }
 

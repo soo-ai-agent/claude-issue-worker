@@ -11,7 +11,7 @@ import type { CodeEditorProps } from "@/features/editor/components/code-editor";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView, type LineHistoryView, type LineHistoryRange } from "@/features/editor/types";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
 import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
@@ -48,14 +48,14 @@ interface FileTextProps {
 }
 
 export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draft, readOnlyReason, onEdit, isHistoryShown, onToggleHistory }: FileTextProps): JSX.Element {
-  const { range: linkedRange, jumpKey } = useFileAddress();
+  const { range: linkedRange, jumpKey }: FileAddress = useFileAddress();
   const [askedRange, setAskedRange] = useState<LineRange | null>(null);
   const [askText, setAskText] = useState<string>("");
   const [askFocus, setAskFocus] = useState<FormFocus>("field");
   const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(patch), [patch]);
   const isCurrentText: boolean = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
-  const needsHistory: boolean = isHistoryShown && view === CodeView.CODE && isCurrentText;
-  const historyQuery: UseQueryResult<LineHistoryRange[], Error> = useQuery(lineHistoryOptions(codeRef, path, needsHistory));
+  const shouldReadHistory: boolean = isHistoryShown && view === CodeView.CODE && isCurrentText;
+  const historyQuery: UseQueryResult<LineHistoryRange[], Error> = useQuery(lineHistoryOptions(codeRef, path, shouldReadHistory));
 
   if (sourceQuery.isPending) {
     return <QueryLoading />;
@@ -116,7 +116,7 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
         original={original}
         indent={getIndent(source)}
         onChange={(newText: string): void => onEdit(newText, source)}
-        readOnly={readOnlyReason !== ""}
+        isReadOnly={readOnlyReason !== ""}
         markedLines={markedLines}
         picked={pickedRange}
         jumpKey={jumpKey}

@@ -5,9 +5,9 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { PersonCause, type StageState } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types";
 import { findUnfinishedRun, getPullRequestNumbers, type RoleRun } from "@/features/dashboard/utils/issue-runs";
-import { findGuideWithReason, findPersonGuide, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { findGuideWithReason, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
@@ -31,7 +31,7 @@ export function IssueOverviewRoute(): JSX.Element {
   const isResultOpen: boolean = detail.issue.state === "closed" || cause === PersonCause.NO_CHANGE;
   return (
     <>
-      <NowSection detail={detail} comments={comments} />
+      <NowSection detail={detail} comments={comments} hasPersonTodo={personTodo !== null} />
       {lastResult !== undefined ? <LastResult issueNumber={detail.issue.number} lastResult={lastResult} isOpen={isResultOpen} /> : <></>}
       <CommentForm issue={detail.issue} answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : ""} />
     </>
@@ -41,21 +41,22 @@ export function IssueOverviewRoute(): JSX.Element {
 interface NowSectionProps {
   detail: IssueDetail;
   comments: Comment[];
+  hasPersonTodo: boolean;
 }
 
-function NowSection({ detail, comments }: NowSectionProps): JSX.Element {
+function NowSection({ detail, comments, hasPersonTodo }: NowSectionProps): JSX.Element {
   const isClosed: boolean = detail.issue.state === "closed";
   const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
-  const unfinished: RoleRun | null = findUnfinishedRun(detail.runs, detail.issue.number, prNumbers);
-  if (unfinished !== null) {
+  const unfinishedRun: RoleRun | null = findUnfinishedRun(detail.runs, detail.issue.number, prNumbers);
+  if (unfinishedRun !== null) {
     return (
       <>
         <h3 className="sr-only">지금 하는 일</h3>
-        <LiveActivity comment={findRunActivity(comments, unfinished.run) ?? null} run={unfinished.run} />
+        <LiveActivity comment={findRunActivity(comments, unfinishedRun.run) ?? null} run={unfinishedRun.run} />
       </>
     );
   }
-  const openStop: Comment | undefined = findOpenStop(getDetailStage(detail), comments);
+  const openStop: Comment | undefined = hasPersonTodo ? undefined : findOpenStop(comments);
   if (openStop === undefined) {
     return <></>;
   }
@@ -94,10 +95,7 @@ function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps): JSX.E
   );
 }
 
-function findOpenStop(state: StageState, comments: readonly Comment[]): Comment | undefined {
-  if (findPersonGuide(state) !== null) {
-    return undefined;
-  }
+function findOpenStop(comments: readonly Comment[]): Comment | undefined {
   const lastStopIndex: number = comments.findLastIndex(isStopComment);
   if (lastStopIndex === -1) {
     return undefined;

@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { getSentCodeRequests, type SentCodeRequest } from "@/features/dashboard/utils/code-request";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { getCodeRangePath } from "@/features/editor/utils/code-path";
 import type { Comment } from "@/types/github";
 import { getRangeLabel } from "@/utils/line-range";
@@ -10,7 +10,7 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
 
 export function SentRequests({ comments }: { comments: Comment[] }): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const requests: SentCodeRequest[] = getSentCodeRequests(comments);
   if (requests.length === 0) {
     return <></>;

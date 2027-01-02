@@ -4,7 +4,7 @@ import { Link, useOutletContext, useParams, type Params } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
-import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup } from "@/features/dashboard/utils/commits";
+import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup, type CommitEntry } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
 import type { Commit } from "@/types/github";
@@ -83,7 +83,7 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Ele
               </h4>
               <ol>
                 {group.entries.map(
-                  ({ commit, order }): JSX.Element => (
+                  ({ commit, order }: CommitEntry): JSX.Element => (
                     <CommitLink key={commit.sha} issueNumber={issueNumber} commit={commit} order={order} isBig={bigCommits.includes(commit)} isOpen={commit.sha === openSha} listRef={listRef} />
                   ),
                 )}

@@ -132,7 +132,7 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
       addOutputLine(sections, line, lineKind);
     }
   }
-  return sections.map((section: OpenSection) => ({ title: section.title, lines: section.lines }));
+  return sections.map((section: OpenSection): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
 function makeHeadingSection(line: LogLine): OpenSection {

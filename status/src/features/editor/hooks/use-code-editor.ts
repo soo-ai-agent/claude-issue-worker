@@ -23,14 +23,31 @@ export interface CodeEditorInput {
   original: string;
   indent: string;
   onChange: (value: string) => void;
-  readOnly: boolean;
+  isReadOnly: boolean;
   markedLines: Set<number>;
   picked: LineRange | null;
   jumpKey: string;
   lineHistory: LineHistoryView;
 }
 
-export function useCodeEditor({ label, path, value, original, indent, onChange, readOnly, markedLines, picked, jumpKey, lineHistory }: CodeEditorInput) {
+interface TabLeave {
+  isLeaving: boolean;
+  checkLeaveKey: (event: KeyboardEvent<HTMLDivElement>) => void;
+  stopLeaving: () => void;
+}
+
+export interface CodeEditorControls extends TabLeave {
+  frameRef: RefObject<HTMLDivElement | null>;
+  askRef: RefObject<HTMLButtonElement | null>;
+  hintId: string;
+  keysId: string;
+  selectedRange: LineRange;
+  cursor: Cursor;
+  lineStamp: LineStamp;
+  languageLabel: string;
+}
+
+export function useCodeEditor({ label, path, value, original, indent, onChange, isReadOnly, markedLines, picked, jumpKey, lineHistory }: CodeEditorInput): CodeEditorControls {
   const hintId: string = useId();
   const keysId: string = useId();
   const frameRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
@@ -41,7 +58,7 @@ export function useCodeEditor({ label, path, value, original, indent, onChange, 
   const [lineStamp, setLineStamp] = useState<LineStamp>("no-record");
   const [isColored, setIsColored] = useState<boolean>(false);
   const language: CodeLanguage = findLanguage(path);
-  const tabLeave = useTabLeave(readOnly, viewRef);
+  const tabLeave: TabLeave = useTabLeave(isReadOnly, viewRef);
 
   const onChangeRef: RefObject<(value: string) => void> = useRef(onChange);
   const valueRef: RefObject<string> = useRef(value);
@@ -102,7 +119,7 @@ export function useCodeEditor({ label, path, value, original, indent, onChange, 
               window.setTimeout(updateEditorText, 100);
             },
           }),
-          READ_ONLY_SLOT.of(makeReadOnlyExtension(readOnly)),
+          READ_ONLY_SLOT.of(makeReadOnlyExtension(isReadOnly)),
           LINE_MARKS_SLOT.of(makeLineMarks(markedLines, picked)),
           LANGUAGE_SLOT.of([]),
         ],
@@ -137,13 +154,13 @@ export function useCodeEditor({ label, path, value, original, indent, onChange, 
     // 의존성에 값을 넣으면 편집 칸을 새로 만들어 커서와 되돌리기 기록을 잃는다
   }, []);
 
-  useEffect(updateEditorText, [value, readOnly]);
+  useEffect(updateEditorText, [value, isReadOnly]);
 
   useEffect((): void => {
     viewRef.current?.dispatch({
-      effects: READ_ONLY_SLOT.reconfigure(makeReadOnlyExtension(readOnly)),
+      effects: READ_ONLY_SLOT.reconfigure(makeReadOnlyExtension(isReadOnly)),
     });
-  }, [readOnly]);
+  }, [isReadOnly]);
 
   const pickedParam: string = picked === null ? "" : getRangeParam(picked);
   useEffect((): void => {
@@ -188,7 +205,7 @@ export function useCodeEditor({ label, path, value, original, indent, onChange, 
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS: number = 2000;
 
-function useTabLeave(readOnly: boolean, viewRef: RefObject<EditorView | null>) {
+function useTabLeave(isReadOnly: boolean, viewRef: RefObject<EditorView | null>): TabLeave {
   const [isLeaving, setIsLeaving] = useState<boolean>(false);
   useEffect((): (() => void) => {
     const timer: number = window.setTimeout((): void => setIsLeaving(false), LEAVE_MS);
@@ -198,7 +215,7 @@ function useTabLeave(readOnly: boolean, viewRef: RefObject<EditorView | null>) {
   function checkLeaveKey(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.key === "Escape") {
       const isInText: boolean = viewRef.current?.hasFocus ?? false;
-      setIsLeaving(isInText && !readOnly && !event.defaultPrevented);
+      setIsLeaving(isInText && !isReadOnly && !event.defaultPrevented);
     } else if (event.key !== "Shift") {
       setIsLeaving(false);
     }

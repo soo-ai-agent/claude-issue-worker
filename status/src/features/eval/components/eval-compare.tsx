@@ -1,7 +1,7 @@
 import { useState, type JSX } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
-import { SubMenu } from "@/components/layouts/sub-menu";
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { EMPTY_VALUE } from "@/components/ui/no-value";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CompareCasesTab } from "@/features/eval/components/compare-cases-tab";
@@ -14,7 +14,12 @@ import { type CaseDiff, type Comparison, ComparisonKind, type EvalPoint, type Ev
 
 type CompareTab = "summary" | "cases" | "trend";
 
-const TABS: { name: CompareTab; label: string }[] = [
+interface TabChoice {
+  name: CompareTab;
+  label: string;
+}
+
+const TABS: TabChoice[] = [
   { name: "summary", label: "요약" },
   { name: "cases", label: "사례" },
   { name: "trend", label: "추이" },
@@ -29,10 +34,10 @@ interface EvalCompareProps {
 }
 
 export function EvalCompare({ skill, candidate, comparison, sources, history }: EvalCompareProps): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const [openedCaseName, setOpenedCaseName] = useState<string>("");
 
-  const tab: CompareTab = TABS.find((found): boolean => found.name === searchParams.get("view"))?.name ?? "summary";
+  const tab: CompareTab = TABS.find((found: TabChoice): boolean => found.name === searchParams.get("view"))?.name ?? "summary";
 
   const { summary }: EvalResult = candidate;
   const baseline: EvalScores = comparison.kind === ComparisonKind.COMPARED ? comparison.baseline.summary : NO_SCORES;
@@ -53,11 +58,13 @@ export function EvalCompare({ skill, candidate, comparison, sources, history }: 
       <CompareSummary skill={skill} candidate={candidate} comparison={comparison} diffs={diffs} casesTabTo={tab === "cases" ? "" : getTabLink("cases")} />
 
       <SubMenu
-        items={TABS.map(({ name, label }) => ({
-          to: getTabLink(name),
-          label,
-          isActive: (): boolean => tab === name,
-        }))}
+        items={TABS.map(
+          ({ name, label }: TabChoice): SubMenuItem => ({
+            to: getTabLink(name),
+            label,
+            isActive: (): boolean => tab === name,
+          }),
+        )}
         label="Eval 하위 탭"
         level={2}
       />

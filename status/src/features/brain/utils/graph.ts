@@ -98,7 +98,7 @@ function findShortestPath(notes: readonly BrainNote[], target: string): string {
   const pathEnd: string = `/${target}.md`.toLowerCase();
   const foundNotes: BrainNote[] = notes.filter((note: BrainNote): boolean => `/${note.path}`.toLowerCase().endsWith(pathEnd));
   const foundPaths: string[] = foundNotes.map((note: BrainNote): string => note.path);
-  const [shortest = ""] = foundPaths.toSorted((left: string, right: string): number => left.length - right.length);
+  const [shortest = ""]: string[] = foundPaths.toSorted((left: string, right: string): number => left.length - right.length);
   return shortest;
 }
 

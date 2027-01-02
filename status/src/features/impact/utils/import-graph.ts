@@ -40,7 +40,7 @@ function readImportGraph(value: unknown): ImportGraph | null {
   }
   return {
     sha,
-    tooLarge: false,
+    isTooLarge: false,
     files,
     importers,
     tests: new Set(tests),
@@ -56,7 +56,7 @@ function readImportGraph(value: unknown): ImportGraph | null {
 function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
   return {
     sha,
-    tooLarge: true,
+    isTooLarge: true,
     files: [],
     importers: [],
     tests: new Set(),
@@ -86,15 +86,15 @@ function isIndex(value: unknown, fileCount: number): boolean {
 }
 
 function isIndexList(value: unknown, fileCount: number): value is FileIndex[] {
-  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index): boolean => isIndex(index, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index: unknown): boolean => isIndex(index, fileCount));
 }
 
 function isImporterTable(value: unknown, fileCount: number): value is FileIndex[][] {
-  return Array.isArray(value) && value.length === fileCount && value.every((importers): importers is number[] => isIndexList(importers, fileCount));
+  return Array.isArray(value) && value.length === fileCount && value.every((importers: unknown): importers is FileIndex[] => isIndexList(importers, fileCount));
 }
 
 function isUnresolvedTable(value: unknown, fileCount: number): value is [FileIndex, number][] {
-  return Array.isArray(value) && value.length <= fileCount && value.every((pair): boolean => isUnresolvedPair(pair, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && value.every((pair: unknown): boolean => isUnresolvedPair(pair, fileCount));
 }
 
 function isUnresolvedPair(value: unknown, fileCount: number): boolean {

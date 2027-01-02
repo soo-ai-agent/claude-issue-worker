@@ -59,10 +59,12 @@ const WORKFLOW_INFOS: WorkflowInfo[] = [
 ];
 
 export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowCheck[] {
-  return WORKFLOW_INFOS.map((workflow: WorkflowInfo) => ({
-    workflow,
-    state: getWorkflowState(workflows, workflow.file),
-  }));
+  return WORKFLOW_INFOS.map(
+    (workflow: WorkflowInfo): WorkflowCheck => ({
+      workflow,
+      state: getWorkflowState(workflows, workflow.file),
+    }),
+  );
 }
 
 export function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {

@@ -8,7 +8,7 @@ import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import type { LogFile } from "@/types/shared";
 
 export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
-  const readSummary = useCallback((text: string): LogSummary => readLogSummary(text, file.role), [file.role]);
+  const readSummary: (text: string) => LogSummary = useCallback((text: string): LogSummary => readLogSummary(text, file.role), [file.role]);
   const summaryQuery: UseQueryResult<LogSummary, Error> = useQuery({ ...logTextOptions(getLogFilePath(file, "log")), select: readSummary });
   if (summaryQuery.isPending || summaryQuery.isLoadingError) {
     return <></>;
@@ -53,7 +53,7 @@ export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
 
 // 예: 「claude-passed 를 붙여요 — 걸린 항목이 있어요」
 function FactValue({ value }: { value: string }): string | JSX.Element {
-  const [main, ...reasons] = value.split(" — ");
+  const [main, ...reasons]: string[] = value.split(" — ");
   if (reasons.length === 0) {
     return value;
   }

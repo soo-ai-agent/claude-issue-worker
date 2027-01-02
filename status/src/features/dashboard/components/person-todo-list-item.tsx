@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { PersonCause } from "@/features/dashboard/types";
+import { PersonCause, type Badge } from "@/features/dashboard/types";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import type { PersonTodoItem } from "@/features/dashboard/utils/person-guides";
 import type { Issue } from "@/types/github";
@@ -23,7 +23,7 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }): JSX.Elem
 }
 
 export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }): JSX.Element {
-  const badge = getBadge(guide.cause);
+  const badge: Badge = getBadge(guide.cause);
   return (
     <>
       <StatusBadge tone={badge.tone} label={badge.label} />
@@ -34,7 +34,7 @@ export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonG
   );
 }
 
-function getBadge(cause: PersonCause): { tone: StatusTone; label: string } {
+function getBadge(cause: PersonCause): Badge {
   if (cause === PersonCause.MERGE) {
     return { tone: StatusTone.WAITING, label: "병합 대기" };
   }

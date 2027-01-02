@@ -11,9 +11,14 @@ import { checkBundle } from "@/features/settings/utils/bundle-check";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { type Bundle, getBundle, saveBundle, installCheckOptions, mcpServersOptions } from "@/lib/github/setup";
 
+interface DownloadFile {
+  url: string;
+  name: string;
+}
+
 export function BundleCard(): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const [downloadFile, setDownloadFile] = useState<{ url: string; name: string }>();
+  const [downloadFile, setDownloadFile] = useState<DownloadFile>();
   const downloadLinkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
   const [pickedBundle, setPickedBundle] = useState<Bundle>();
   const [readProblem, setReadProblem] = useState<string>("");

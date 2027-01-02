@@ -39,7 +39,7 @@ export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile
 // 엔진의 shared/save-run-log 는 모든 로그의 첫 줄에 머리말을 적는다
 export function readLogLines(text: string): string[] {
   const plainText: string = text.replace(ANSI_PATTERN, "").replace(/\n$/, "");
-  const [, ...lines] = plainText.split("\n");
+  const [, ...lines]: string[] = plainText.split("\n");
   return lines.map(removeOverwrittenText);
 }
 
@@ -52,10 +52,10 @@ function removeOverwrittenText(line: string): string {
 // 예: 「# claude-log role=work run=42 attempt=1 target=issue#5 issue=5 status=success started=… finished=… did=…」
 // PR 의 이슈를 모르면 issue 가 없고, 한 일을 남기지 않았으면 did 가 없다
 export function parseHeader(text: string): LogHeader {
-  const [firstLine] = text.split("\n", 1);
-  const [fieldText, ...doneTexts] = firstLine.split(DID_START);
+  const [firstLine]: string[] = text.split("\n", 1);
+  const [fieldText, ...doneTexts]: string[] = firstLine.split(DID_START);
   const pairs: [string, string][] = fieldText.split(" ").map((field: string): [string, string] => {
-    const [name, value] = field.split("=");
+    const [name, value]: string[] = field.split("=");
     return [name, value];
   });
   const { target, issue = "", status, started, finished }: Record<string, string> = Object.fromEntries(pairs);
@@ -63,7 +63,7 @@ export function parseHeader(text: string): LogHeader {
 }
 
 export function makeLogLines(lines: readonly string[]): LogLine[] {
-  return lines.map((text: string, index: number) => {
+  return lines.map((text: string, index: number): LogLine => {
     // 「| 사례 | 실패한 채점 |」 같은 표 머리말은 오류가 아니다
     const nextText: string = lines[index + 1] ?? "";
     const isTableHead: boolean = text.startsWith("|") && TABLE_RULE_PATTERN.test(nextText);
@@ -104,7 +104,7 @@ export function parseTarget(value: string): LogTarget | null {
 
 export function readRunId(text: string): number | null {
   // 「바뀐 코드」 아래는 저장소의 글이라 다른 실행 주소가 섞일 수 있어 읽지 않는다
-  const [ownText] = text.split("\n## 바뀐 코드\n");
+  const [ownText]: string[] = text.split("\n## 바뀐 코드\n");
   const match: RegExpExecArray | null = RUN_MARK_PATTERN.exec(ownText) ?? RUN_URL_PATTERN.exec(ownText);
   return match === null ? null : Number(match[1]);
 }

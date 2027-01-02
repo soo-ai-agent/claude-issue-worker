@@ -56,14 +56,14 @@ export function getTimeTextWithClock(time: string): string {
 
 // GitHub 은 마감일을 UTC 시각으로 보내므로, 시간대에 따라 하루 밀리지 않게 날짜 부분만 쓴다
 export function countDaysUntil(dueOn: string, now: Date = new Date()): number {
-  const [year, month, day] = dueOn.slice(0, 10).split("-").map(Number);
+  const [year, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
   const due: number = Date.UTC(year, month - 1, day);
   const today: number = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due - today) / DAY_MS);
 }
 
 export function getDueDayText(dueOn: string): string {
-  const [, month, day] = dueOn.slice(0, 10).split("-").map(Number);
+  const [, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
   return `${month}월 ${day}일`;
 }
 

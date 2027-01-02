@@ -2,7 +2,7 @@ import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
 import { readBase64Text, makeBase64Text } from "@/utils/base64";
-import type { ContentEntry, FileContent } from "@/types/github";
+import type { ContentEntry, FileContent, GitBlob } from "@/types/github";
 
 export interface TextFile {
   text: string;
@@ -61,7 +61,7 @@ async function readTextFile(request: Promise<FileContent>): Promise<TextFile | n
   // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
   const isContentMissing: boolean = file.content === "" && file.size !== 0;
   if (isContentMissing) {
-    const blob = await api.get<{ content: string }>(file.git_url);
+    const blob: GitBlob = await api.get<GitBlob>(file.git_url);
     return { text: readBase64Text(blob.content), sha: file.sha };
   }
   return { text: readBase64Text(file.content), sha: file.sha };

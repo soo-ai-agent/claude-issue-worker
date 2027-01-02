@@ -1,7 +1,7 @@
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import type { PullRequest } from "@/types/github";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { BorrowedImpact, FileImpact, NoPullRequestImpact } from "@/features/impact/components/file-impact";
@@ -18,11 +18,11 @@ interface ImpactPaneProps {
 }
 
 export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canRunTester }: ImpactPaneProps): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const hasOtherDrafts: boolean = draftPaths.some((draftPath: string): boolean => draftPath !== path);
   const paths: string[] = address.isAllEdited && draftPaths.length > 0 ? draftPaths : [path];
   const pullRequest: PullRequest | null = detail?.pullRequest ?? null;
-  const impactProps = {
+  const impactProps: ComponentProps<typeof BorrowedImpact> = {
     codeRef,
     paths,
     hasDraft: paths.some((shownPath: string): boolean => draftPaths.includes(shownPath)),

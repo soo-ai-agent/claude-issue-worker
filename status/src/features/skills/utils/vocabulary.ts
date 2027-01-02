@@ -98,8 +98,8 @@ export interface AppliesTo {
 }
 
 export function readAppliesTo(skillMdText: string): AppliesTo {
-  const [, headText = ""] = FRONTMATTER.exec(skillMdText) ?? [];
-  const head: ParsedYaml = parseYaml(headText);
+  const match: RegExpExecArray | null = FRONTMATTER.exec(skillMdText);
+  const head: ParsedYaml = parseYaml(match?.[1] ?? "");
   if (head.problem !== "") {
     return { termIds: [], problem: `앞머리를 ${head.problem}` };
   }
@@ -115,5 +115,5 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isStringList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item): item is string => typeof item === "string");
+  return Array.isArray(value) && value.every((item: unknown): item is string => typeof item === "string");
 }

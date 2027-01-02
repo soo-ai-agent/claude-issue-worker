@@ -1,9 +1,7 @@
-import { REPOSITORY } from "@/config/dashboard";
-
 // 예: github_pat_11ABC, ghp_abc123
 const GITHUB_TOKEN: RegExp = /^(github_pat_|ghp_)\S+$/;
 
-const GITHUB_PERMISSIONS = {
+const GITHUB_PERMISSIONS: Record<string, string> = {
   actions: "write",
   contents: "write",
   issues: "write",
@@ -11,7 +9,7 @@ const GITHUB_PERMISSIONS = {
   secrets: "read",
 };
 
-export function getGithubTokenUrl(repository: string = REPOSITORY): string {
+export function getGithubTokenUrl(repository: string): string {
   const query: URLSearchParams = new URLSearchParams({
     name: "Claude dashboard",
     description: `${repository} 대시보드에서 쓰는 토큰`,

@@ -4,7 +4,7 @@ import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import { type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
+import { type Badge, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
 import type { WorkflowRun, Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -16,10 +16,8 @@ export interface NowLine {
   path: string;
 }
 
-interface NowBadge {
+interface NowBadge extends Badge {
   order: number;
-  tone: StatusTone;
-  label: string;
 }
 
 const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {

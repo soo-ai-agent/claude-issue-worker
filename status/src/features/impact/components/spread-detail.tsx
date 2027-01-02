@@ -22,7 +22,7 @@ interface SpreadDetailProps {
 export function SpreadDetail({ spread, pathCount, isOldTable, knownPaths, getHref }: SpreadDetailProps): JSX.Element {
   const layout: RingLayout = makeRingLayout(spread, MAX_DOTS);
   const { omittedFiles, isLastHopCut }: RingLayout = layout;
-  const oldTableNote: "" | " 지금 코드와 다를 수 있어요." = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
+  const oldTableNote: string = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return (
     <>
       <Rings

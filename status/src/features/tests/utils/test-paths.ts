@@ -20,7 +20,7 @@ function isTestFile(path: string): boolean {
   return TEST_NAME.test(path) || isPythonTest(path) || `/${path}`.includes("/__tests__/");
 }
 
-function splitPatterns(patterns: string): string[] {
+export function splitPatterns(patterns: string): string[] {
   return patterns.split(/\s+/).filter((pattern: string): boolean => pattern !== "");
 }
 

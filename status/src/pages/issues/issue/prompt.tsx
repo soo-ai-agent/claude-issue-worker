@@ -11,7 +11,7 @@ export function IssuePromptRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const isClosed: boolean = detail.issue.state === "closed";
   return (
-    <Section card={false} divided title="지시문" hideTitle description="일꾼, 테스터, 리뷰어에게 실제로 건넨 지시문이에요.">
+    <Section card={false} divided title="지시문" isTitleHidden description="일꾼, 테스터, 리뷰어에게 실제로 건넨 지시문이에요.">
       <CommentList
         comments={mergeAllComments(detail).filter(isPromptComment)}
         emptyTitle={isClosed ? "남은 지시문이 없어요." : "아직 지시문이 없어요."}

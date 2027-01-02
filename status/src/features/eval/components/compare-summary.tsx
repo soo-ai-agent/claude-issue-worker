@@ -7,7 +7,12 @@ import styles from "./eval-board.module.css";
 import { type CaseDiff, type Comparison, ComparisonKind, type EvalCase, type EvalResult, EvalSourceKind, type EvalSummary, Verdict } from "@/features/eval/types";
 import { StatusTone } from "@/types/shared";
 
-const VERDICT_BADGES: Record<Verdict, { tone: StatusTone; label: string }> = {
+interface VerdictBadge {
+  tone: StatusTone;
+  label: string;
+}
+
+const VERDICT_BADGES: Record<Verdict, VerdictBadge> = {
   [Verdict.PASSED]: { tone: StatusTone.OK, label: "통과" },
   [Verdict.BLOCKED]: { tone: StatusTone.FAILED, label: "막음" },
   [Verdict.UNKNOWN]: { tone: StatusTone.IDLE, label: "판정 기록 없음" },
@@ -64,7 +69,7 @@ export function CompareSummary({ skill, candidate, comparison, diffs, casesTabTo
         )}
       </div>
       <ProblemList problems={summary.problems} />
-      {summary.partial && summary.verdict === Verdict.UNKNOWN ? (
+      {summary.isPartial && summary.verdict === Verdict.UNKNOWN ? (
         <p className={styles.warn}>
           <strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.
         </p>
@@ -106,7 +111,7 @@ function ComparisonNotice({ comparison, diffs, casesTabTo }: ComparisonNoticePro
     case ComparisonKind.PARTIAL:
       return (
         <p className={styles.warn}>
-          <strong>주의</strong>견줄 수 없어요. {comparison.baseline.summary.partial ? "기준" : "후보"} 결과가 일부 사례만 돌았어요.
+          <strong>주의</strong>견줄 수 없어요. {comparison.baseline.summary.isPartial ? "기준" : "후보"} 결과가 일부 사례만 돌았어요.
         </p>
       );
     case ComparisonKind.OTHER_CONDITION:

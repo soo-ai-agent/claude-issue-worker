@@ -7,7 +7,7 @@ import { makeOntologyDrawing, makeOntologyTermRows, type OntologyTermRow, type O
 import { buildOntologyGraph, EdgeKind, type OntologyGraphData } from "@/features/skills/utils/ontology-graph";
 import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
-import type { Recommendation, SkillNode, Vocabulary, RecommendedSkill, TermMatch } from "@/features/skills/types";
+import type { Recommendation, SkillNode, Vocabulary, TermMatch } from "@/features/skills/types";
 import { getSkillPath } from "@/features/skills/utils/skill-source";
 
 const MAX_NODES: number = 300;
@@ -23,8 +23,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
   const [isTermsOnly, setIsTermsOnly] = useState<boolean>(false);
   const projectTermIds: Set<string> = useMemo((): Set<string> => new Set(recommendation.projectTerms.map((match: TermMatch): string => match.termId)), [recommendation]);
   const drawing: OntologyDrawing = useMemo((): OntologyDrawing => {
-    const recommended: RecommendedSkill[] = recommendation.skills;
-    const graph: OntologyGraphData = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
+    const graph: OntologyGraphData = buildOntologyGraph(vocabulary, skills, projectTermIds, recommendation.skills, isTermsOnly);
     return makeOntologyDrawing(graph, makeOntologyLayout(graph));
   }, [vocabulary, skills, projectTermIds, recommendation, isTermsOnly]);
 

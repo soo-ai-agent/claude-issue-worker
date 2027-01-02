@@ -1,6 +1,7 @@
 import type { Label } from "@/types/github";
 import { EngineLabel } from "@/config/engine";
 import { NO_BRANCH_HEAD } from "@/features/editor/api/commit";
+import { hasLabel } from "@/utils/claude-label";
 import type { IssueDetail } from "@/types/shared";
 
 export enum BlockKind {
@@ -82,7 +83,7 @@ function findIssueBlock({ issue, pullRequest }: IssueDetail, branchHead: string 
   if (branchHead === NO_BRANCH_HEAD) {
     return codeRef === "HEAD" ? NO_BRANCH_YET : DELETED_BRANCH;
   }
-  if (issue.labels.some((label: Label): boolean => label.name === EngineLabel.WORKING)) {
+  if (hasLabel(issue, EngineLabel.WORKING)) {
     return CLAUDE_WORKING;
   }
   const pullRequestLabels: Label[] = pullRequest?.labels ?? [];

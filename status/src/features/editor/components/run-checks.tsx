@@ -12,18 +12,18 @@ import styles from "./run-checks.module.css";
 
 export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const start: UseMutationResult<void, Error, number> = useMutation({
+  const starting: UseMutationResult<void, Error, number> = useMutation({
     mutationFn: startTest,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey }),
   });
-  const hasNoTester: boolean = start.isError && isNotFound(start.error);
+  const hasNoTester: boolean = starting.isError && isNotFound(starting.error);
   return (
     <div className={styles.run}>
       <p className={styles.before}>테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.</p>
-      <Button disabled={start.isPending || start.isSuccess} onClick={(): void => start.mutate(pr)}>
-        {start.isPending ? "띄우는 중…" : label}
+      <Button disabled={starting.isPending || starting.isSuccess} onClick={(): void => starting.mutate(pr)}>
+        {starting.isPending ? "띄우는 중…" : label}
       </Button>
-      {start.isSuccess ? <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p> : <></>}
+      {starting.isSuccess ? <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p> : <></>}
       {hasNoTester ? (
         <EngineMissingNotice>
           토큰에 Actions 쓰기 권한이 없을 때도 이렇게 돼요. GitHub 의 Actions 에서 리뷰(
@@ -35,7 +35,7 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
       ) : (
         <></>
       )}
-      {start.isError && !hasNoTester ? <QueryErrorNotice error={start.error} /> : <></>}
+      {starting.isError && !hasNoTester ? <QueryErrorNotice error={starting.error} /> : <></>}
     </div>
   );
 }

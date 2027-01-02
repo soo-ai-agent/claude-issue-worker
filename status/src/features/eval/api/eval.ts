@@ -94,9 +94,11 @@ async function getEvalFile(path: string): Promise<string> {
 }
 
 // 예전에 쌓인 결과에는 나중에 생긴 지표가 없고, 잴 것이 없던 지표는 null 이다
-const LATER_METRICS = [KpiKey.ALL_GATES_PASS, KpiKey.GATE_PASS_RATE, KpiKey.JUDGE_REPRO, KpiKey.LATENCY] as const;
+type LaterMetric = Exclude<KpiKey, KpiKey.CRITERION_SCORE | KpiKey.COST>;
 
-interface RawPoint extends Partial<Record<(typeof LATER_METRICS)[number], number | null>> {
+const LATER_METRICS: LaterMetric[] = [KpiKey.ALL_GATES_PASS, KpiKey.GATE_PASS_RATE, KpiKey.JUDGE_REPRO, KpiKey.LATENCY];
+
+interface RawPoint extends Partial<Record<LaterMetric, number | null>> {
   sha: string;
   at: string;
   model: string;
@@ -117,12 +119,16 @@ interface RawSummary extends RawPoint {
 interface RawCase {
   name: string;
   criteria: Record<string, number>;
-  failures: { grader: string }[];
+  failures: RawFailure[];
   description?: string;
   tags?: string[];
   allPassed?: boolean;
   graders?: EvalGrader[];
   output?: string;
+}
+
+interface RawFailure {
+  grader: string;
 }
 
 function makeEvalPoint(raw: RawPoint): EvalPoint {
@@ -136,7 +142,7 @@ function makeEvalPoint(raw: RawPoint): EvalPoint {
     overall: raw.overall,
     criteria,
     metrics: readMetrics(raw, Object.values(criteria)),
-    partial: raw.partial ?? false,
+    isPartial: raw.partial ?? false,
   };
 }
 
@@ -171,7 +177,7 @@ function makeEvalCase(raw: RawCase): EvalCase {
     description: raw.description ?? "",
     tags: raw.tags ?? [],
     criteria: readCriteria(raw.criteria),
-    allPassed: raw.allPassed ?? !hasFailure,
+    isAllPassed: raw.allPassed ?? !hasFailure,
     graders: raw.graders ?? [],
     output: raw.output ?? "",
     hasFailure,

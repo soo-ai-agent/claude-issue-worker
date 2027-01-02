@@ -26,7 +26,7 @@ export function makeTrend(points: readonly EvalPoint[], getValue: (point: EvalPo
   return { columnCount: points.length, values };
 }
 
-interface LineBox {
+export interface LineBox {
   width: number;
   height: number;
   inset: number;
@@ -49,7 +49,7 @@ export function makeLinePoints({ columnCount, values }: Trend, range: ValueRange
 export function makeLinePath(points: readonly LinePoint[]): string {
   const indexes: number[] = points.map((point: LinePoint): number => point.index);
   const parts: string[] = points.map(({ index, x, y }: LinePoint): string => {
-    const command: "L" | "M" = indexes.includes(index - 1) ? "L" : "M";
+    const command: string = indexes.includes(index - 1) ? "L" : "M";
     return `${command}${round(x)} ${round(y)}`;
   });
   return parts.join(" ");

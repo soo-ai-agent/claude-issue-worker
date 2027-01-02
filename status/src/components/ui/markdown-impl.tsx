@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 
-import { rehypeDiffLines } from "@/utils/diff-lines";
+import { rehypeDiffLines, type HastNode } from "@/utils/diff-lines";
 import { findImageUrl, findLinkUrl } from "@/utils/link-target";
 import styles from "./markdown.module.css";
 
@@ -11,11 +11,8 @@ export interface MarkdownEditorProps {
   value: string;
   onChange: (value: string) => void;
   label: string;
-  id?: string;
-  describedBy?: string;
   placeholder?: string;
-  required?: boolean;
-  height?: number | string;
+  height: number | string;
   preview?: "edit" | "live" | "preview";
   fieldRef?: (field: HTMLTextAreaElement | null) => void;
 }
@@ -41,13 +38,16 @@ const ALLOWED_HTML: SanitizeSchema = {
   },
 };
 
-type PreviewOptions = Pick<ComponentProps<typeof MDEditor.Markdown>, "components" | "pluginsFilter" | "urlTransform">;
+type MarkdownProps = ComponentProps<typeof MDEditor.Markdown>;
+type PreviewOptions = Pick<MarkdownProps, "components" | "pluginsFilter" | "urlTransform">;
+type Plugins = NonNullable<MarkdownProps["rehypePlugins"]>;
+type LinkProps = ComponentProps<"a"> & { node?: HastNode };
 
 const SAFE_PREVIEW: PreviewOptions = {
   components: {
-    a: ({ node, ...props }): JSX.Element => <a {...props} target="_blank" rel="noopener noreferrer" />,
+    a: ({ node, ...props }: LinkProps): JSX.Element => <a {...props} target="_blank" rel="noopener noreferrer" />,
   },
-  pluginsFilter: (type: "rehype" | "remark", plugins) => {
+  pluginsFilter: (type: "rehype" | "remark", plugins: Plugins): Plugins => {
     if (type !== "rehype") {
       return plugins;
     }
@@ -69,23 +69,20 @@ export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): 
   );
 }
 
-export default function MarkdownEditorImpl(props: MarkdownEditorProps): JSX.Element {
+export function MarkdownEditorImpl(props: MarkdownEditorProps): JSX.Element {
   return (
     <div className={styles.editor}>
       <MDEditor
         ref={(editor: RefMDEditor | null): void => props.fieldRef?.(editor?.textarea ?? null)}
         value={props.value}
-        onChange={(value: string): void => props.onChange(value ?? "")}
+        onChange={props.onChange}
         preview={props.preview ?? "edit"}
-        height={props.height ?? 320}
+        height={props.height}
         visibleDragbar={false}
         previewOptions={SAFE_PREVIEW}
         textareaProps={{
-          id: props.id,
           "aria-label": props.label,
-          "aria-describedby": props.describedBy,
           placeholder: props.placeholder,
-          required: props.required,
         }}
       />
     </div>

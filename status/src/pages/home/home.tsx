@@ -169,7 +169,7 @@ function HomeTodo({ item }: { item: PersonTodoItem }): JSX.Element {
         {why.kind === WhyKind.REASON ? <TodoReason reason={why.reason} /> : <></>}
       </div>
       {link !== null ? (
-        <Link className="button" to={link.path} state={{ toComment: link.toComment }}>
+        <Link className="button" to={link.path} state={{ isCommentLink: link.isCommentLink }}>
           {link.label}
         </Link>
       ) : (

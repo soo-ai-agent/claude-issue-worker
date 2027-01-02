@@ -9,13 +9,13 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CatalogView } from "@/features/tests/components/catalog-view";
 import { NoTester } from "@/features/tests/components/no-tester";
-import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { useTestRows, type TestRows } from "@/features/tests/hooks/use-test-rows";
 import { getRecentPrs, hasScreenConfig, makeCatalog, makeReportSteps, pickCatalogPaths, type PickedPaths, type ReportStep } from "@/features/tests/utils/test-catalog";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import { repoSurveyOptions, testReportOptions, testSourcesOptions } from "@/lib/github/tests";
 
 export function TestCatalogRoute(): JSX.Element {
-  const tests = useTestRows();
+  const tests: TestRows = useTestRows();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useQuery(repoSurveyOptions());
 
@@ -59,7 +59,7 @@ interface PickedCatalogProps {
 
 function PickedCatalog({ picked, prs, hasConfig, isRefetchError }: PickedCatalogProps): JSX.Element {
   const sourcesQuery: UseQueryResult<TestSources, Error> = useQuery(testSourcesOptions(picked.paths));
-  const reportQueries = useQueries({ queries: prs.map((pr: number) => testReportOptions(pr, true)) });
+  const reportQueries: UseQueryResult<string, Error>[] = useQueries({ queries: prs.map(testReportOptions) });
 
   if (sourcesQuery.isPending) {
     return <QueryLoading />;
@@ -68,7 +68,7 @@ function PickedCatalog({ picked, prs, hasConfig, isRefetchError }: PickedCatalog
     return <QueryErrorNotice error={sourcesQuery.error} />;
   }
   const { texts, missingPaths }: TestSources = sourcesQuery.data;
-  const reports: string[] = reportQueries.map((query): string => query.data ?? "");
+  const reports: string[] = reportQueries.map((query: UseQueryResult<string, Error>): string => query.data ?? "");
   const steps: ReportStep[] = makeReportSteps(prs, reports);
 
   return (
@@ -79,8 +79,8 @@ function PickedCatalog({ picked, prs, hasConfig, isRefetchError }: PickedCatalog
         fileCount={picked.count}
         triedCount={texts.length + missingPaths.length}
         missingPaths={missingPaths}
-        isStepsPending={reportQueries.some((query): boolean => query.isPending)}
-        isStepsFailed={reportQueries.some((query): boolean => query.isLoadingError)}
+        isStepsPending={reportQueries.some((query: UseQueryResult<string, Error>): boolean => query.isPending)}
+        isStepsFailed={reportQueries.some((query: UseQueryResult<string, Error>): boolean => query.isLoadingError)}
       />
     </>
   );

@@ -1,6 +1,6 @@
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
-import { findLastDraft, removeAttachments, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
+import { findLastDraft, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
 import type { WorkflowRun } from "@/types/github";
 import { type Thread, TurnState, type Turn } from "@/types/shared";
 
@@ -47,14 +47,12 @@ export function makeDraftSummaries(threads: readonly Thread[], runs: readonly Wo
 }
 
 function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
-  const firstTurn: Turn = thread.turns[0];
   const lastTurn: Turn = thread.turns[thread.turns.length - 1];
   const draft: IssueDraft | undefined = findLastDraft(thread.turns)?.draft;
   const checklistCount: number = draft === undefined ? 0 : readChecklist(draft.body).length;
-  const threadTitle: string = thread.title || removeAttachments(firstTurn.prompt);
   return {
     id: thread.id,
-    label: draft?.title ?? threadTitle,
+    label: draft?.title ?? thread.title,
     state: getDraftState(thread, runs, now, checklistCount),
     checklistCount,
     turnCount: thread.turns.length,

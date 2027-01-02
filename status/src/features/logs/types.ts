@@ -78,6 +78,11 @@ export interface LogListItem {
   results: LogFileResult[];
 }
 
+export interface LogListDay {
+  label: string;
+  items: LogListItem[];
+}
+
 export interface LogFileResult {
   file: LogFile;
   summaryState: SummaryState;

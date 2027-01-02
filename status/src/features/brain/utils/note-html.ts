@@ -79,7 +79,7 @@ function changeQuoteToCallout(quote: Element): void {
     return;
   }
   const text: Text = paragraph.firstChild;
-  const parsed = parseCallout(text.data);
+  const parsed: ParsedCallout | null = parseCallout(text.data);
   if (parsed === null) {
     return;
   }
@@ -106,13 +106,21 @@ function makeCalloutTitle(page: Document, callout: Callout): HTMLElement {
   return title;
 }
 
-interface Callout {
+interface CalloutKind {
   label: string;
   tone: CalloutTone;
+}
+
+interface Callout extends CalloutKind {
   title: string;
 }
 
-const CALLOUT_KINDS: Record<string, { label: string; tone: CalloutTone }> = {
+interface ParsedCallout {
+  callout: Callout;
+  rest: string;
+}
+
+const CALLOUT_KINDS: Record<string, CalloutKind> = {
   note: { label: "메모", tone: CalloutTone.INFO },
   info: { label: "정보", tone: CalloutTone.INFO },
   abstract: { label: "요약", tone: CalloutTone.INFO },
@@ -142,13 +150,13 @@ const CALLOUT_KINDS: Record<string, { label: string; tone: CalloutTone }> = {
 // "[!note] 제목\n나머지 글" -> 종류 note, 제목, 나머지 글
 const CALLOUT: RegExp = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
 
-export function parseCallout(text: string): { callout: Callout; rest: string } | null {
+export function parseCallout(text: string): ParsedCallout | null {
   const match: RegExpMatchArray | null = text.match(CALLOUT);
   if (match === null) {
     return null;
   }
   const type: string = match[1].toLowerCase();
-  const kind = Object.hasOwn(CALLOUT_KINDS, type) ? CALLOUT_KINDS[type] : CALLOUT_KINDS.note;
+  const kind: CalloutKind = Object.hasOwn(CALLOUT_KINDS, type) ? CALLOUT_KINDS[type] : CALLOUT_KINDS.note;
   return {
     callout: { label: kind.label, tone: kind.tone, title: match[2].trim() },
     rest: text.slice(match[0].length).replace(/^\r?\n/, ""),

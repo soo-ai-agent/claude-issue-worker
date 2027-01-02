@@ -17,9 +17,9 @@ import pickerStyles from "./source-picker.module.css";
 import type { SharedSkillEntry, SkillConnection, SkillsRepositoryState } from "@/features/skills/types";
 
 export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.Element {
-  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const saving: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const [edited, setEdited] = useState<Partial<SkillConnection>>({});
-  const { repo, ref: gitRef, groups } = { ...saved, ...edited };
+  const { repo, ref: gitRef, groups }: SkillConnection = { ...saved, ...edited };
   const [isFinding, setIsFinding] = useState<boolean>(false);
   const findButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const isOff: boolean = repo === "";
@@ -47,19 +47,19 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
   }
 
   function saveConnection(ref: string, groupNames: readonly string[]): void {
-    save.mutate(makeConnectionSettings(repo, ref, groupNames), {
+    saving.mutate(makeConnectionSettings(repo, ref, groupNames), {
       onSuccess: (): void => setEdited((latest: Partial<SkillConnection>): Partial<SkillConnection> => (latest === edited ? {} : latest)),
     });
   }
 
   function getSaveHint(): string {
-    if (save.isPending) {
+    if (saving.isPending) {
       return "저장하는 중이에요.";
     }
     if (isChanged) {
       return getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0);
     }
-    if (save.isSuccess) {
+    if (saving.isSuccess) {
       return "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
     }
     return saved.repo === "" ? "" : "바뀐 것이 없어요.";
@@ -105,14 +105,14 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
         <></>
       )}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <span className={isChanged && !save.isPending ? pickerStyles.unsaved : styles.description} role="status">
+        <span className={isChanged && !saving.isPending ? pickerStyles.unsaved : styles.description} role="status">
           {getSaveHint()}
         </span>
-        <Button data-variant="primary" disabled={!isChanged || !isReadable || save.isPending} onClick={(): void => saveConnection(gitRef, groups)}>
+        <Button data-variant="primary" disabled={!isChanged || !isReadable || saving.isPending} onClick={(): void => saveConnection(gitRef, groups)}>
           저장
         </Button>
       </div>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
     </section>
   );
 }

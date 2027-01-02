@@ -6,7 +6,7 @@ import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
 import { SkillsPanel } from "@/features/prompt/components/skills-panel";
 import { getItemId, SlashMenu } from "@/features/prompt/components/slash-menu";
 import { usePromptSkills, type PromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
-import { CommandName, type PromptOptions, type SlashItem, type PromptChoice } from "@/features/prompt/types";
+import { CommandName, type Command, type EditedText, type PromptOptions, type SlashItem, type PromptChoice } from "@/features/prompt/types";
 import { FOLLOWS_SETTINGS, findCalledSkills, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
 import { filterSlashItems, findSlashWord, hasSlashLine, makeSlashItems, readCommand, replaceSlashWord } from "@/features/prompt/utils/slash";
 import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
@@ -85,7 +85,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
 
   function pickItem(item: SlashItem): void {
     const replacement: string = item.kind === "skill" ? `/${item.name} ` : "";
-    const changed = replaceSlashWord(value, cursor, replacement);
+    const changed: EditedText = replaceSlashWord(value, cursor, replacement);
     nextCursorRef.current = changed.cursor;
     if (item.kind === "skill") {
       changeText(changed.text, changed.cursor);
@@ -131,7 +131,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
   }
 
   function send(): void {
-    const command = readCommand(value);
+    const command: Command | null = readCommand(value);
     if (command !== null && (command.name !== CommandName.CLEAR || canClear)) {
       // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃어 칸을 떠난 것으로 보인다
       fieldRef.current?.focus();

@@ -1,4 +1,4 @@
-import type { Ring, RingDot, RingLayout, RingLine, Spread, SpreadFile } from "@/features/impact/types";
+import type { ImpactFile, Ring, RingDot, RingLayout, RingLine, Spread, SpreadFile } from "@/features/impact/types";
 
 const FULL_CIRCLE: number = 2 * Math.PI;
 const TOP_ANGLE: number = -Math.PI / 2;
@@ -7,6 +7,8 @@ const RING_STEP: number = 70;
 const DOT_SPACING: number = 16;
 const PADDING: number = 40;
 
+type DotFile = Pick<ImpactFile, "path" | "test">;
+
 export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
   const drawnFiles: SpreadFile[] = spread.files.slice(0, maxDots);
   const omittedFiles: SpreadFile[] = spread.files.slice(maxDots);
@@ -14,8 +16,8 @@ export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
   const rings: Ring[] = [];
   const angleByPath: Map<string, number> = new Map<string, number>();
 
-  function placeDots(files: readonly { path: string; test: boolean }[], ring: Ring, angles: readonly number[]): void {
-    files.forEach(({ path, test }, index: number): void => {
+  function placeDots(files: readonly DotFile[], ring: Ring, angles: readonly number[]): void {
+    files.forEach(({ path, test }: DotFile, index: number): void => {
       const angle: number = angles[index];
       angleByPath.set(path, angle);
       dots.push({
@@ -28,7 +30,7 @@ export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
     });
   }
 
-  const startFiles = spread.starts.map((path: string) => ({ path, test: false }));
+  const startFiles: DotFile[] = spread.starts.map((path: string): DotFile => ({ path, test: false }));
   let radius: number = startFiles.length === 1 ? 0 : getRingRadius(startFiles.length, START_RING_RADIUS);
   placeDots(startFiles, { hop: 0, radius }, makeEvenAngles(startFiles.length));
 
@@ -39,7 +41,7 @@ export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
     }
     const files: SpreadFile[] = sortByViaAngle(hopFiles, angleByPath);
     radius = getRingRadius(files.length, radius + RING_STEP);
-    const ring = { hop, radius };
+    const ring: Ring = { hop, radius };
     rings.push(ring);
     if (hop === 1) {
       placeDots(files, ring, makeEvenAngles(files.length));
@@ -103,7 +105,9 @@ export function moveAnglesApart(wantedAngles: readonly number[], minGap: number)
 
 function makeRingLines(files: readonly SpreadFile[], dots: readonly RingDot[]): RingLine[] {
   const dotByPath: Map<string, RingDot> = new Map<string, RingDot>();
-  dots.forEach((dot: RingDot): Map<string, RingDot> => dotByPath.set(dot.path, dot));
+  for (const dot of dots) {
+    dotByPath.set(dot.path, dot);
+  }
   const lines: RingLine[] = [];
   for (const file of files) {
     const from: RingDot | undefined = dotByPath.get(file.via);

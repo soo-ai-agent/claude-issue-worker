@@ -45,7 +45,7 @@ export function useCommitFiles(branch: string, onCommitted: (sha: string, upload
 
   async function reload(): Promise<void> {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }),
+      queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch).queryKey }),
       queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
       queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
     ]);

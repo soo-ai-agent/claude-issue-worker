@@ -4,6 +4,8 @@ import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
 import { ApiError, getOrNull, InputError } from "@/lib/api-error";
 import { encodePath } from "@/lib/github/contents";
+import type { GitObject } from "@/types/github";
+import type { TreeEntry } from "@/types/shared";
 
 const BRANCH_GONE: string = "작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.";
 const BRANCH_MOVED: string = "그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.";
@@ -34,17 +36,26 @@ interface NewCommit {
   files: CommitFileInput[];
 }
 
-export function branchHeadOptions(branch: string, isEnabled: boolean) {
+interface GitRef {
+  object: GitObject;
+}
+
+interface HeadCommit {
+  tree: GitObject;
+}
+
+type NewTreeEntry = Pick<TreeEntry, "path" | "mode" | "type" | "sha">;
+
+export function branchHeadOptions(branch: string) {
   return queryOptions({
     queryKey: ["branch-head", branch],
     queryFn: (): Promise<string> => getBranchHead(branch),
-    enabled: isEnabled,
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
 async function getBranchHead(branch: string): Promise<string> {
-  const ref = await getOrNull(api.get<{ object: { sha: string } }>(`/git/ref/heads/${encodePath(branch)}`), [404]);
+  const ref: GitRef | null = await getOrNull(api.get<GitRef>(`/git/ref/heads/${encodePath(branch)}`), [404]);
   return ref === null ? NO_BRANCH_HEAD : ref.object.sha;
 }
 
@@ -57,7 +68,7 @@ export async function commitFiles({ branch, baseSha, message, files }: NewCommit
     throw new InputError(BRANCH_MOVED);
   }
   const treeSha: string = await createTree(head, files);
-  const commit = await api.post<{ sha: string }>("/git/commits", {
+  const commit: GitObject = await api.post<GitObject>("/git/commits", {
     message,
     tree: treeSha,
     parents: [head],
@@ -67,17 +78,17 @@ export async function commitFiles({ branch, baseSha, message, files }: NewCommit
 }
 
 async function createTree(head: string, files: readonly CommitFileInput[]): Promise<string> {
-  const headCommit = await api.get<{ tree: { sha: string } }>(`/git/commits/${encodeURIComponent(head)}`);
-  const entries: { path: string; mode: string; type: string; sha: string }[] = [];
+  const headCommit: HeadCommit = await api.get<HeadCommit>(`/git/commits/${encodeURIComponent(head)}`);
+  const entries: NewTreeEntry[] = [];
   // GitHub 은 쓰는 요청을 동시에 여러 개 보내면 막을 수 있어 차례로 보낸다
   for (const file of files) {
-    const blob = await api.post<{ sha: string }>("/git/blobs", {
+    const blob: GitObject = await api.post<GitObject>("/git/blobs", {
       content: file.text,
       encoding: "utf-8",
     });
     entries.push({ path: file.path, mode: file.mode, type: "blob", sha: blob.sha });
   }
-  const tree = await api.post<{ sha: string }>("/git/trees", {
+  const tree: GitObject = await api.post<GitObject>("/git/trees", {
     base_tree: headCommit.tree.sha,
     tree: entries,
   });

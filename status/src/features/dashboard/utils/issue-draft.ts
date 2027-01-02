@@ -43,13 +43,13 @@ export function findDraftInReply(reply: string): IssueDraft | null {
   if (lastMatch === undefined) {
     return null;
   }
-  const [, title, body] = lastMatch;
+  const [, title, body]: RegExpExecArray = lastMatch;
   return { title: title.trim(), body: body.trim() };
 }
 
 export function removeDraftFromReply(reply: string): string {
-  const said: string = reply.replace(DRAFT_BLOCK, "");
-  return said.replace(THREE_OR_MORE_NEWLINES, "\n\n").trim();
+  const textWithoutDraft: string = reply.replace(DRAFT_BLOCK, "");
+  return textWithoutDraft.replace(THREE_OR_MORE_NEWLINES, "\n\n").trim();
 }
 
 export function addCurrentDraft(message: string, draft: IssueDraft): string {
@@ -89,7 +89,7 @@ export function addIssueList(message: string, issueList: string): string {
 }
 
 export function removeAttachments(prompt: string): string {
-  const { text } = readPromptOptions(prompt);
+  const text: string = readPromptOptions(prompt).text;
   const beforeDraft: string = text.split(CURRENT_DRAFT_START)[0];
   return beforeDraft.split(ISSUE_LIST_START)[0];
 }

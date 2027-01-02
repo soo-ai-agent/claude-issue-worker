@@ -97,7 +97,7 @@ function findOldCommentByTime(run: WorkflowRun, comments: readonly Comment[]): C
 }
 
 export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
-  return runs.map((run: WorkflowRun) => {
+  return runs.map((run: WorkflowRun): TestRow => {
     const pr: number | null = findRunPr(run);
     const comments: Comment[] = pr === null ? [] : (commentsByPr.get(pr) ?? []);
     const report: string = findRunReport(run, comments);
@@ -112,7 +112,7 @@ export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: Map<num
 }
 
 export function countVerdicts(rows: readonly TestRow[]): Record<TestVerdict, number> {
-  const counts = {
+  const counts: Record<TestVerdict, number> = {
     [TestVerdict.PASSED]: 0,
     [TestVerdict.FAILED]: 0,
     [TestVerdict.BLOCKED]: 0,

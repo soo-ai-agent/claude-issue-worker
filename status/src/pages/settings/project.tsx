@@ -4,7 +4,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
+import { SettingsForm, type SettingGroup } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { repositoryOptions } from "@/lib/github/repository";
 
@@ -16,12 +16,12 @@ export function SettingsProjectRoute(): JSX.Element {
   if (repositoryQuery.isLoadingError) {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
-  const branchGroup = {
+  const branchGroup: SettingGroup = {
     title: "브랜치와 병합",
     fields: makeBranchFields(repositoryQuery.data.default_branch),
   };
-  const devGroup = { title: "일꾼이 일하는 순서", fields: DEV_FIELDS };
-  return <SettingsGroupsForm groups={[branchGroup, devGroup]} />;
+  const devGroup: SettingGroup = { title: "일꾼이 일하는 순서", fields: DEV_FIELDS };
+  return <SettingsForm groups={[branchGroup, devGroup]} />;
 }
 
 const DEV_FIELDS: SettingField[] = [

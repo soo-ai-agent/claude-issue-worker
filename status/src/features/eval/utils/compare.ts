@@ -48,7 +48,7 @@ export function makeComparison(candidate: EvalSummary, baseline: EvalResult | nu
   if (baseline === null) {
     return { kind: ComparisonKind.NO_BASELINE };
   }
-  if (candidate.partial || baseline.summary.partial) {
+  if (candidate.isPartial || baseline.summary.isPartial) {
     return { kind: ComparisonKind.PARTIAL, baseline };
   }
   const isComparable: boolean = isSameCondition(candidate, baseline.summary);
@@ -132,7 +132,12 @@ function readCellScores({ graders, criteria }: CaseScores): Map<string, CellScor
   return scores;
 }
 
-export function getColumnKey({ kind, name }: { kind: ColumnKind; name: string }): string {
+interface ColumnIdentity {
+  kind: ColumnKind;
+  name: string;
+}
+
+export function getColumnKey({ kind, name }: ColumnIdentity): string {
   return `${kind}:${name}`;
 }
 
@@ -154,7 +159,7 @@ export function filterCases(diffs: CaseDiff[], filter: CaseFilter): CaseDiff[] {
     case CaseFilter.IMPROVED:
       return diffs.filter((diff: CaseDiff): boolean => diff.improvedCount > 0);
     case CaseFilter.FAILED:
-      return diffs.filter((diff: CaseDiff): boolean => !diff.evalCase.allPassed);
+      return diffs.filter((diff: CaseDiff): boolean => !diff.evalCase.isAllPassed);
   }
 }
 

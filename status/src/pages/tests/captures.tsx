@@ -14,8 +14,8 @@ import { CaptureList } from "@/features/tests/components/capture-list";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
-import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { useTestRows, type TestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow, TestVerdict } from "@/features/tests/types";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
@@ -24,7 +24,7 @@ import type { TestResult, Board } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestCapturesRoute(): JSX.Element {
-  const tests = useTestRows();
+  const tests: TestRows = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
   }
@@ -43,7 +43,7 @@ function getTestedPrs(rows: readonly TestRow[]): number[] {
 }
 
 function Captures({ prs }: { prs: number[] }): JSX.Element {
-  const { choice, pick } = usePickedPr(prs);
+  const { choice, pick }: PickedPr = usePickedPr(prs);
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const picker: JSX.Element = <PrPicker prs={prs} choice={choice} findIssueOfPull={findIssueOfPull} onPick={pick} />;

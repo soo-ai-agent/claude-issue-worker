@@ -41,7 +41,7 @@ export function findRunTarget(run: WorkflowRun): RunTarget | null {
   if (match === null) {
     return null;
   }
-  const [, kind, number] = match;
+  const [, kind, number]: RegExpExecArray = match;
   return { number: Number(number), isPullRequest: kind.toLowerCase() === "pr" };
 }
 

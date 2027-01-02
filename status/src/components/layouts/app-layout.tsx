@@ -1,5 +1,5 @@
 import { type MouseEvent, useRef, type JSX, type Ref, type RefObject } from "react";
-import { matchPath, NavLink, Outlet, useLocation } from "react-router";
+import { matchPath, NavLink, Outlet, useLocation, type Location } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
@@ -8,7 +8,7 @@ import { ThemeMode } from "@/lib/theme";
 import { useMenuFold, type MenuFold } from "@/stores/menu-fold";
 import { useTheme, type Theme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
-import { useCurrentLinkInView } from "./use-current-link-in-view";
+import { useCurrentLinkInView, type ScrollMenuRefs } from "./use-current-link-in-view";
 
 // index.html 의 <title> 과 같은 글이어야 한다
 const PRODUCT_NAME: string = "Claude 대시보드";
@@ -65,10 +65,10 @@ interface AppLayoutProps {
 
 export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
   const { isFolded, toggle }: MenuFold = useMenuFold();
-  const { pathname } = useLocation();
-  const foldLabel: "메뉴 펴기" | "메뉴 접기" = isFolded ? "메뉴 펴기" : "메뉴 접기";
+  const { pathname }: Location = useLocation();
+  const foldLabel: string = isFolded ? "메뉴 펴기" : "메뉴 접기";
   const currentItem: MenuItem | undefined = findMenuItem(pathname);
-  const { menuRef, currentLinkRef } = useCurrentLinkInView(currentItem?.to ?? "");
+  const { menuRef, currentLinkRef }: ScrollMenuRefs = useCurrentLinkInView(currentItem?.to ?? "");
   const mainRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
 
   // 주소가 # 뒤에 있어서 #main 으로 옮기면 화면 주소가 바뀐다
@@ -154,7 +154,12 @@ function MenuLink({ ref, to, label, icon, isEnd = false, todoCount = 0 }: MenuLi
   );
 }
 
-const THEME_OPTIONS = [
+interface ThemeOption {
+  mode: ThemeMode;
+  label: string;
+}
+
+const THEME_OPTIONS: ThemeOption[] = [
   { mode: ThemeMode.SYSTEM, label: "시스템" },
   { mode: ThemeMode.LIGHT, label: "밝게" },
   { mode: ThemeMode.DARK, label: "어둡게" },
@@ -167,7 +172,7 @@ function ThemeSwitch(): JSX.Element {
       <legend className={styles.themeLabel}>화면 테마</legend>
       <div className={styles.themeOptions}>
         {THEME_OPTIONS.map(
-          (option): JSX.Element => (
+          (option: ThemeOption): JSX.Element => (
             <label key={option.mode} className={styles.themeOption}>
               <input type="radio" name="theme" value={option.mode} checked={mode === option.mode} onChange={(): void => setMode(option.mode)} />
               {option.label}

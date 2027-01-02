@@ -35,9 +35,8 @@ function FileGroup({ title, description, hasCaptureLink = false, files }: FileGr
   if (files.length === 0) {
     return <></>;
   }
-  const captureLink: JSX.Element = <Link to="/tests/captures">캡처 보기</Link>;
   return (
-    <Section title={title} description={description} card={false} actions={hasCaptureLink ? captureLink : undefined}>
+    <Section title={title} description={description} card={false} actions={hasCaptureLink ? <Link to="/tests/captures">캡처 보기</Link> : undefined}>
       <div className={styles.files}>
         {files.map(
           (file: CatalogFile): JSX.Element => (

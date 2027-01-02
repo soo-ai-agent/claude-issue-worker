@@ -44,6 +44,14 @@ export interface FileContent {
   readonly git_url: string;
 }
 
+export interface GitBlob {
+  readonly content: string;
+}
+
+export interface GitObject {
+  readonly sha: string;
+}
+
 interface HeadRef extends BranchRef {
   readonly sha: string;
   readonly repo: { readonly full_name: string };

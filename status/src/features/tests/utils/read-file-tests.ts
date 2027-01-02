@@ -61,7 +61,7 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
   if (match === null) {
     return null;
   }
-  const [, indent, skipMark, caller, tail, quote, name] = match;
+  const [, indent, skipMark, caller, tail, quote, name]: RegExpExecArray = match;
   if (quote === "`" && name.includes("${")) {
     return null;
   }
@@ -91,7 +91,7 @@ function findPythonTest(lines: readonly string[], index: number): FoundLine | nu
   if (match === null) {
     return null;
   }
-  const [, indent, keyword, name] = match;
+  const [, indent, keyword, name]: RegExpExecArray = match;
   const isGroup: boolean = keyword === "class";
   const isTest: boolean = name.startsWith("test");
   if (!isGroup && !isTest) {

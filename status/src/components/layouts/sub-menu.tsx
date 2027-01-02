@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import { Link, matchPath, useLocation } from "react-router";
+import { Link, matchPath, useLocation, type Location } from "react-router";
 
 import styles from "./sub-menu.module.css";
-import { useCurrentLinkInView } from "./use-current-link-in-view";
+import { useCurrentLinkInView, type ScrollMenuRefs } from "./use-current-link-in-view";
 
 export interface SubMenuItem {
   to: string;
@@ -17,10 +17,10 @@ interface SubMenuProps {
 }
 
 export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuProps): JSX.Element {
-  const { pathname } = useLocation();
+  const { pathname }: Location = useLocation();
   const currentItem: SubMenuItem | undefined = items.find((item: SubMenuItem): boolean => isActiveAt(item, pathname));
   const menuText: string = items.map((item: SubMenuItem): string => item.label).join(" ");
-  const { menuRef, currentLinkRef } = useCurrentLinkInView(currentItem?.to ?? "", menuText);
+  const { menuRef, currentLinkRef }: ScrollMenuRefs = useCurrentLinkInView(currentItem?.to ?? "", menuText);
 
   return (
     <nav ref={menuRef} className={styles.subMenu} aria-label={label} data-level={level}>

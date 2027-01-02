@@ -30,7 +30,7 @@ test("목록에서는 이유 보기를, 이슈 화면에서는 이유가 없을 
 });
 
 test("코멘트 링크만 코멘트 칸으로 간다는 표시를 넘긴다", (): void => {
-  expect(makePersonLinks(ACTIONS, 7).map((link: PersonLink): boolean => link.toComment)).toEqual([false, true]);
+  expect(makePersonLinks(ACTIONS, 7).map((link: PersonLink): boolean => link.isCommentLink)).toEqual([false, true]);
 });
 
 function firstLink(cause: PersonCause): PersonLink | null {
@@ -45,17 +45,17 @@ test("목록의 버튼은 첫 행동 하나이고, 그 자리에서 누르는 �
   expect(firstLink(PersonCause.TEST_ROUNDS)).toEqual({
     label: "테스트 결과 보기",
     path: "/issues/7/test",
-    toComment: false,
+    isCommentLink: false,
   });
   expect(firstLink(PersonCause.QUESTION)).toEqual({
     label: "코멘트 남기기",
     path: "/issues/7/overview",
-    toComment: true,
+    isCommentLink: true,
   });
   expect(firstLink(PersonCause.NEXT_FAILED)).toEqual({
     label: "할 일 보기",
     path: "/issues/7/overview",
-    toComment: false,
+    isCommentLink: false,
   });
   expect(firstLink(PersonCause.REPLIED)).toBeNull();
 });

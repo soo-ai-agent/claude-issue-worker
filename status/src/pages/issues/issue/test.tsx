@@ -24,7 +24,7 @@ export function IssueTestRoute(): JSX.Element {
   const earlierComments: Comment[] = newestFirst.slice(1);
   return (
     <>
-      <Section card={false} divided title="테스트 결과" hideTitle description="테스터가 완료 기준마다 확인한 결과예요.">
+      <Section card={false} divided title="테스트 결과" isTitleHidden description="테스터가 완료 기준마다 확인한 결과예요.">
         <div className={styles.results}>
           {latestComments.map(
             (comment: Comment): JSX.Element => (

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import type { LogFile, LogList } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useParams, useSearchParams, type Params } from "react-router";
+import { Link, useParams, useSearchParams, type Params, type SetURLSearchParams } from "react-router";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -20,7 +20,7 @@ import { getRunKey } from "@/utils/log-file";
 
 export function LogViewerRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const logsQuery: UseQueryResult<LogList, Error> = useQuery(logFilesOptions());
 
   if (logsQuery.isPending) {

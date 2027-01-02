@@ -9,14 +9,16 @@ const DOCUMENT_FILE: RegExp = /\.(md|txt)$/i;
 const CONFIG_FILE: RegExp = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread {
-  const indexByPath: Map<string, number> = new Map<string, FileIndex>();
-  graph.files.forEach((path: string, index: number): Map<string, number> => indexByPath.set(path, index));
+  const indexByPath: Map<string, FileIndex> = new Map<string, FileIndex>();
+  for (const [index, path] of graph.files.entries()) {
+    indexByPath.set(path, index);
+  }
 
   const startPaths: string[] = [];
   const startIndexes: FileIndex[] = [];
   const unknownPaths: string[] = [];
   for (const path of new Set(paths)) {
-    const index: number | undefined = indexByPath.get(path);
+    const index: FileIndex | undefined = indexByPath.get(path);
     if (index === undefined) {
       unknownPaths.push(path);
     } else {
@@ -44,12 +46,12 @@ export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread
 
 function findFilesByHop(graph: ImportGraph, startIndexes: readonly FileIndex[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
-  const seen: Set<number> = new Set(startIndexes);
-  let viaByIndex: Map<number, number> = findImporters(graph, startIndexes, seen);
+  const seen: Set<FileIndex> = new Set(startIndexes);
+  let viaByIndex: Map<FileIndex, FileIndex> = findImporters(graph, startIndexes, seen);
   while (viaByIndex.size > 0) {
     const hop: number = filesByHop.length + 1;
     const hopFiles: SpreadFile[] = [];
-    const found: [number, number][] = [...viaByIndex].sort(([left]: [number, number], [right]: [number, number]): number => left - right);
+    const found: [FileIndex, FileIndex][] = [...viaByIndex].sort(([left]: [FileIndex, FileIndex], [right]: [FileIndex, FileIndex]): number => left - right);
     for (const [index, via] of found) {
       seen.add(index);
       hopFiles.push({
@@ -60,14 +62,14 @@ function findFilesByHop(graph: ImportGraph, startIndexes: readonly FileIndex[]):
       });
     }
     filesByHop.push(hopFiles);
-    const foundIndexes: number[] = found.map(([index]: [number, number]): number => index);
+    const foundIndexes: FileIndex[] = found.map(([index]: [FileIndex, FileIndex]): FileIndex => index);
     viaByIndex = findImporters(graph, foundIndexes, seen);
   }
   return filesByHop;
 }
 
-function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: Set<FileIndex>): Map<number, number> {
-  const viaByIndex: Map<number, number> = new Map<FileIndex, FileIndex>();
+function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: Set<FileIndex>): Map<FileIndex, FileIndex> {
+  const viaByIndex: Map<FileIndex, FileIndex> = new Map<FileIndex, FileIndex>();
   for (const index of indexes) {
     for (const importer of graph.importers[index]) {
       if (!seen.has(importer) && !viaByIndex.has(importer)) {
@@ -80,7 +82,7 @@ function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: 
 
 function makeHops(filesByHop: readonly SpreadFile[][]): ImpactHop[] {
   let total: number = 0;
-  return filesByHop.map((files: readonly SpreadFile[], index: number) => {
+  return filesByHop.map((files: readonly SpreadFile[], index: number): ImpactHop => {
     total += files.length;
     return { hop: index + 1, files: files.length, tests: countTests(files), total };
   });
@@ -91,7 +93,7 @@ function countTests(files: readonly SpreadFile[]): number {
 }
 
 function findPathReasons(graph: ImportGraph, startPaths: readonly string[], unknownPaths: readonly string[]): string[] {
-  const globalPaths: Set<string> = new Set([...graph.ambient].map((index: number): string => graph.files[index]));
+  const globalPaths: Set<string> = new Set([...graph.ambient].map((index: FileIndex): string => graph.files[index]));
   const unknownCode: string[] = unknownPaths.filter((path: string): boolean => CODE_FILE.test(path));
   const unknownOthers: string[] = unknownPaths.filter((path: string): boolean => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path));
   const notCode: string[] = startPaths.filter((path: string): boolean => !CODE_FILE.test(path));

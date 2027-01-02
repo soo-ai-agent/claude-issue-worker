@@ -163,7 +163,7 @@ function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   const role: Stage | null = findRunRole(run);
   const target: RunTarget | null = findRunTarget(run);
-  const event = { time: run.updated_at, actor: Actor.ENGINE, url: run.html_url };
+  const event: Pick<TimelineEvent, "time" | "actor" | "url"> = { time: run.updated_at, actor: Actor.ENGINE, url: run.html_url };
   if (role === null || target === null) {
     return { ...event, numberText: "", isPullRequest: false, text: `실행 실패: ${run.display_title}` };
   }

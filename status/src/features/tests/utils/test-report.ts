@@ -20,8 +20,8 @@ const OUTER_BACKTICKS: RegExp = /^`|`$/g;
 const CELL_BORDER: RegExp = /(?<!\\)\|/;
 
 function readTableRows(report: string, heading: RegExp): string[][] {
-  const [, afterHeading = ""] = report.split(heading);
-  const [section] = afterHeading.split(NEXT_HEADING);
+  const [, afterHeading = ""]: string[] = report.split(heading);
+  const [section]: string[] = afterHeading.split(NEXT_HEADING);
   const tableLines: string[] = section.split("\n").filter((line: string): boolean => line.startsWith("|"));
   return tableLines.map(splitTableRow);
 }
@@ -37,7 +37,7 @@ function readTestTable(report: string): TestTableRow[] {
     if (cells.length < 2) {
       continue;
     }
-    const [nameCell, steps, result = ""] = cells;
+    const [nameCell, steps, result = ""]: string[] = cells;
     const name: string = nameCell.replace(OUTER_BACKTICKS, "");
     const isTableHead: boolean = name === "테스트 이름" || TABLE_LINE.test(name);
     if (!isTableHead) {
@@ -48,7 +48,7 @@ function readTestTable(report: string): TestTableRow[] {
 }
 
 export function readTestSteps(report: string): TestStep[] {
-  return readTestTable(report).map(({ name, steps }: TestTableRow) => ({ name, steps }));
+  return readTestTable(report).map(({ name, steps }: TestTableRow): TestStep => ({ name, steps }));
 }
 
 const FAILED_MARK: string = "❌";
@@ -71,7 +71,7 @@ export function readFailedTests(report: string): FailedTest[] {
 export function readCriteriaWithMark(report: string, mark: string): FailedTest[] {
   const criteria: FailedTest[] = [];
   for (const cells of readTableRows(report, CRITERIA_HEADING)) {
-    const [name = "", result = "", why = ""] = cells;
+    const [name = "", result = "", why = ""]: string[] = cells;
     if (result.includes(mark)) {
       criteria.push({ name, why });
     }

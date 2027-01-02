@@ -138,7 +138,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
   const [token, setToken] = useState<string>("");
   const isWrongShape: boolean = token.trim() !== "" && !hasGithubTokenShape(token);
 
-  const save: UseMutationResult<void, Error, string> = useMutation({
+  const saving: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: saveTokenIfValid,
     onSuccess: (): void => {
       void queryClient.resetQueries();
@@ -150,7 +150,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    save.mutate(token.trim());
+    saving.mutate(token.trim());
   }
 
   function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
@@ -158,7 +158,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
     if (hasGithubTokenShape(pasted)) {
       event.preventDefault();
       setToken(pasted.trim());
-      save.mutate(pasted.trim());
+      saving.mutate(pasted.trim());
     }
   }
 
@@ -197,13 +197,13 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
           <></>
         )}
         <div className={styles.actions}>
-          <Button type="submit" data-variant="primary" disabled={save.isPending}>
-            {save.isPending ? "확인하는 중…" : "확인하고 저장"}
+          <Button type="submit" data-variant="primary" disabled={saving.isPending}>
+            {saving.isPending ? "확인하는 중…" : "확인하고 저장"}
           </Button>
         </div>
       </form>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
-      {save.isError && isNoAccess(save.error) ? (
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
+      {saving.isError && isNoAccess(saving.error) ? (
         <p className={noticeStyles.warning} role="status">
           이 토큰은 저장하지 않았어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
         </p>
@@ -219,7 +219,7 @@ function TokenSteps(): JSX.Element {
     <ol className={styles.steps}>
       <li>
         <span className={styles.stepText}>필요한 권한이 미리 채워진 GitHub 화면을 열어요.</span>
-        <a className="button" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
+        <a className="button" href={getGithubTokenUrl(REPOSITORY)} target="_blank" rel="noreferrer">
           GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
         </a>
       </li>

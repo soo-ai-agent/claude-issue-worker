@@ -17,7 +17,7 @@ const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $pa
   }
 }`;
 
-export type BlameAnswer = { errors: { message: string }[] } | { data: { repository: { object: { blame: { ranges: BlameRange[] } } | null } } };
+type BlameAnswer = { errors: { message: string }[] } | { data: { repository: { object: { blame: { ranges: BlameRange[] } } | null } } };
 
 interface BlameRange {
   startingLine: number;
@@ -42,7 +42,7 @@ export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean
 }
 
 async function getLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
-  const [owner, name] = REPOSITORY.split("/");
+  const [owner, name]: string[] = REPOSITORY.split("/");
   const answer: BlameAnswer = await api.post<BlameAnswer>(`${GITHUB_API}/graphql`, {
     query: QUERY,
     variables: { owner, name, ref, path },

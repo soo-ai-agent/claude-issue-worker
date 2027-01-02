@@ -16,7 +16,7 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps): JSX.El
   const hasNotes: boolean = field.help !== "" || row.hasDefaultNote || row.problem !== "";
   const isCheckbox: boolean = field.kind === FieldKind.CHECKBOX;
 
-  const input: JSX.Element = <SettingInput field={field} id={inputId} value={row.value} describedBy={hasNotes ? notesId : ""} onChange={(value: string): void => onChange(field.name, value)} />;
+  const input: JSX.Element = <SettingInput field={field} id={inputId} value={row.value} describedBy={hasNotes ? notesId : undefined} onChange={(value: string): void => onChange(field.name, value)} />;
   const content: JSX.Element = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
@@ -72,7 +72,7 @@ interface SettingInputProps {
   field: SettingField;
   id: string;
   value: string;
-  describedBy: string;
+  describedBy?: string;
   onChange: (value: string) => void;
 }
 
@@ -96,7 +96,7 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
         className={styles.select}
         id={id}
         aria-describedby={describedBy}
-        disabled={field.disabled}
+        disabled={field.isDisabled}
         value={value}
         onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onChange(event.target.value)}
       >

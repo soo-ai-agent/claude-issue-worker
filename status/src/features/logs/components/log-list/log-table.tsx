@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, type Location } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -15,15 +15,10 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
-import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
+import type { LogListDay, LogListItem, LogRow, RunChange } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
 const COLUMN_COUNT: number = 6;
-
-interface LogListDay {
-  label: string;
-  items: LogListItem[];
-}
 
 interface LogTableProps {
   days: LogListDay[];
@@ -151,7 +146,7 @@ function RoleText({ row }: { row: LogRow }): JSX.Element {
 }
 
 function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
-  const { search } = useLocation();
+  const { search }: Location = useLocation();
   if (row.files.length === 0) {
     return (
       <a href={getRunUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${getRoleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>
@@ -200,7 +195,7 @@ function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps)
 }
 
 function UnreadRows({ rows }: { rows: LogRow[] }): JSX.Element {
-  const { search } = useLocation();
+  const { search }: Location = useLocation();
   const files: LogFile[] = rows.flatMap((row: LogRow): LogFile[] => row.files);
   return (
     <tr>

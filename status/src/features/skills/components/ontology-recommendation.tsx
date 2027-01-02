@@ -22,7 +22,7 @@ interface OntologyRecommendationProps {
 
 export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps): JSX.Element {
   const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
-  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const saving: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const { projectTerms, groups }: Recommendation = recommendation;
   const isSame: boolean = hasSameNames(currentGroups, groups);
@@ -34,10 +34,10 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
   }
 
   function applyGroups(): void {
-    save.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
+    saving.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
   }
 
-  const applyAction: JSX.Element = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={save.isPending} onClick={(): void => setIsConfirming(true)} />;
+  const applyAction: JSX.Element = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={saving.isPending} onClick={(): void => setIsConfirming(true)} />;
 
   return (
     <Section title="추천" description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요." actions={hasChange ? applyAction : undefined}>
@@ -73,11 +73,11 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
         <span>
           추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬 <span className="data">{recommendation.unclassified.length}개</span>
         </span>
-        {save.isSuccess ? <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span> : <></>}
+        {saving.isSuccess ? <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span> : <></>}
       </p>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
       {isConfirming ? (
-        <ConfirmDialog title="추천 그룹으로 바꿀까요?" confirmLabel="추천 그룹으로 바꾸기" isPending={save.isPending} onConfirm={applyGroups} onClose={closeConfirm}>
+        <ConfirmDialog title="추천 그룹으로 바꿀까요?" confirmLabel="추천 그룹으로 바꾸기" isPending={saving.isPending} onConfirm={applyGroups} onClose={closeConfirm}>
           <p>
             엔진이 싣는 스킬 그룹을 <span className="data">{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서 <span className="data">{groups.join(", ")}</span> 로
             바꿔요. .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.

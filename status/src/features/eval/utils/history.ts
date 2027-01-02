@@ -9,7 +9,7 @@ export function removeRepeatedCommits(history: readonly EvalPoint[]): EvalPoint[
 }
 
 export function findPreviousPoint(history: readonly EvalPoint[]): EvalPoint | undefined {
-  return history.slice(0, -1).findLast((point: EvalPoint): boolean => !point.partial);
+  return history.slice(0, -1).findLast((point: EvalPoint): boolean => !point.isPartial);
 }
 
 export function makeTrendPoints(history: EvalPoint[], candidate: EvalPoint): EvalPoint[] {

@@ -8,13 +8,17 @@ interface WorkflowRunResponse extends Omit<WorkflowRun, "conclusion"> {
   conclusion: string | null;
 }
 
+interface WorkflowRunList {
+  workflow_runs: WorkflowRunResponse[];
+}
+
 function readWorkflowRun(response: WorkflowRunResponse): WorkflowRun {
   return { ...response, conclusion: response.conclusion ?? "" };
 }
 
 export async function findWorkflowRuns(workflow: EngineWorkflow, count: number): Promise<WorkflowRun[] | null> {
   const runsPath: string = `/actions/workflows/${workflow}/runs?per_page=${count}`;
-  const list = await getOrNull(api.getLive<{ workflow_runs: WorkflowRunResponse[] }>(runsPath), [404]);
+  const list: WorkflowRunList | null = await getOrNull(api.getLive<WorkflowRunList>(runsPath), [404]);
   return list === null ? null : list.workflow_runs.map(readWorkflowRun);
 }
 

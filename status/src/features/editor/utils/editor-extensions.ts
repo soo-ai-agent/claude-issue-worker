@@ -2,8 +2,19 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { search, searchKeymap } from "@codemirror/search";
-import { Annotation, Compartment, EditorState, RangeSet, Transaction } from "@codemirror/state";
-import type { ChangeSpec, Extension, Range, AnnotationType, SelectionRange, StateEffect } from "@codemirror/state";
+import {
+  Annotation,
+  Compartment,
+  EditorState,
+  RangeSet,
+  Transaction,
+  type AnnotationType,
+  type ChangeSpec,
+  type Extension,
+  type Range,
+  type SelectionRange,
+  type StateEffect,
+} from "@codemirror/state";
 import { drawSelection, EditorView, GutterMarker, highlightActiveLine, highlightActiveLineGutter, type KeyBinding, keymap, lineNumberMarkers, lineNumbers, type ViewUpdate } from "@codemirror/view";
 
 import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
@@ -74,13 +85,13 @@ export function makeLineMarks(markedLines: Set<number>, picked: LineRange | null
   });
 }
 
-export function makeReadOnlyExtension(readOnly: boolean): Extension {
-  const attributes: Record<string, string> = { "aria-readonly": String(readOnly) };
-  if (readOnly) {
+export function makeReadOnlyExtension(isReadOnly: boolean): Extension {
+  const attributes: Record<string, string> = { "aria-readonly": String(isReadOnly) };
+  if (isReadOnly) {
     // 휴대폰에서 읽기만 할 때는 자판을 띄우지 않는다
     attributes.inputmode = "none";
   }
-  return [EditorState.readOnly.of(readOnly), EditorView.contentAttributes.of(attributes)];
+  return [EditorState.readOnly.of(isReadOnly), EditorView.contentAttributes.of(attributes)];
 }
 
 const fromOutside: AnnotationType<boolean> = Annotation.define<boolean>();

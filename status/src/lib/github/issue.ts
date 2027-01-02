@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions, type Query } from "@tanstack/react-query";
 
 import { getRoleRuns, readIssue, type IssueResponse } from "@/lib/github/board";
-import { getBranchCommits, getChanges, getTreeAt, readPullRequest, type PullRequestResponse } from "@/lib/github/branch";
+import { getBranchChanges, getBranchCommits, getTreeAt, readPullRequest, type PullRequestResponse } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
 import { getAllPages, getComments, readComment, type CommentResponse } from "@/lib/github/comments";
 import { getRepository } from "@/lib/github/repository";
@@ -9,7 +9,7 @@ import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile, IssueDetail, NewIssue, PersonComments, CodeTree } from "@/types/shared";
-import type { Comment, Commit, Issue, IssueEvent } from "@/types/github";
+import type { Comment, Commit, Issue, IssueEvent, WorkflowRun, Repository } from "@/types/github";
 
 export interface IssueChange {
   issueNumber: number;
@@ -32,13 +32,17 @@ async function getComment(id: number): Promise<Comment> {
   return readComment(await api.getLive<CommentResponse>(`/issues/comments/${id}`));
 }
 
+interface JobList {
+  jobs: { html_url: string | null }[];
+}
+
 async function getJobUrl(runId: number): Promise<string> {
-  const list = await api.get<{ jobs: { html_url: string }[] }>(`/actions/runs/${runId}/jobs`);
+  const list: JobList = await api.get<JobList>(`/actions/runs/${runId}/jobs`);
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
 async function getPersonComments(issueNumber: number, pullRequestNumber: number | null): Promise<PersonComments> {
-  const [comments, pullRequestComments] = await Promise.all([getComments(issueNumber), pullRequestNumber === null ? [] : getComments(pullRequestNumber)]);
+  const [comments, pullRequestComments]: [Comment[], Comment[]] = await Promise.all([getComments(issueNumber), pullRequestNumber === null ? [] : getComments(pullRequestNumber)]);
   return { comments, pullRequestComments };
 }
 
@@ -50,7 +54,7 @@ type IssueParts = Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs
 type PullRequestParts = Pick<IssueDetail, "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits">;
 
 async function getPullRequestParts(pullRequestNumber: number): Promise<PullRequestParts> {
-  const [pullRequest, comments, events, commits] = await Promise.all([
+  const [pullRequest, comments, events, commits]: [PullRequestResponse, Comment[], IssueEvent[], Commit[]] = await Promise.all([
     // PR 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
     api.get<PullRequestResponse>(`/pulls/${pullRequestNumber}`),
     getComments(pullRequestNumber),
@@ -64,7 +68,7 @@ async function getPullRequestParts(pullRequestNumber: number): Promise<PullReque
 async function getIssueDetail(issueNumber: number): Promise<IssueDetail> {
   const owner: string = REPOSITORY.split("/")[0];
   const branch: string = getIssueBranch(issueNumber);
-  const [issue, comments, issueEvents, pullRequests, runs, repository] = await Promise.all([
+  const [issue, comments, issueEvents, pullRequests, runs, repository]: [IssueResponse, Comment[], IssueEvent[], PullRequestResponse[], WorkflowRun[], Repository] = await Promise.all([
     api.get<IssueResponse>(`/issues/${issueNumber}`),
     getComments(issueNumber),
     getEvents(issueNumber),
@@ -87,8 +91,12 @@ async function getIssueDetail(issueNumber: number): Promise<IssueDetail> {
   return { ...issueParts, ...pullRequestParts };
 }
 
+interface CommitDetail {
+  files: ChangedFile[];
+}
+
 async function getCommitFiles(sha: string): Promise<ChangedFile[]> {
-  const commit = await api.get<{ files: ChangedFile[] }>(`/commits/${encodeURIComponent(sha)}`);
+  const commit: CommitDetail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
   return commit.files;
 }
 
@@ -101,7 +109,7 @@ async function getIssueChangedFiles(detail: IssueDetail): Promise<ChangedFile[]>
   if (detail.commits.length === 0) {
     return [];
   }
-  return getChanges("HEAD", getIssueBranch(detail.issue.number));
+  return getBranchChanges(getIssueBranch(detail.issue.number));
 }
 
 export async function createIssue(newIssue: NewIssue): Promise<Issue> {
@@ -176,7 +184,7 @@ export function codeTreeOptions(ref: string) {
 export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string) {
   return queryOptions({
     queryKey: issueQueryKeys.changedFiles(detail?.issue.number ?? 0, ref),
-    queryFn: (): never[] | Promise<ChangedFile[]> => (detail === null ? [] : getIssueChangedFiles(detail)),
+    queryFn: (): ChangedFile[] | Promise<ChangedFile[]> => (detail === null ? [] : getIssueChangedFiles(detail)),
     staleTime: Infinity,
   });
 }

@@ -12,7 +12,7 @@ interface FileTreeViewProps {
   onSelect: (path: string) => void;
   markedPaths?: Set<string>;
   editedPaths?: Set<string>;
-  expandAll?: boolean;
+  isAllExpanded?: boolean;
   currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
@@ -25,7 +25,7 @@ function FolderList(props: FileTreeViewProps): JSX.Element {
         (node: TreeNode): JSX.Element => (
           <li key={node.path}>
             {node.isFolder ? (
-              <details open={props.expandAll || props.selectedPath.startsWith(`${node.path}/`)}>
+              <details open={props.isAllExpanded || props.selectedPath.startsWith(`${node.path}/`)}>
                 <summary className={styles.folder}>{node.name}</summary>
                 <FolderList {...props} nodes={node.children} />
               </details>

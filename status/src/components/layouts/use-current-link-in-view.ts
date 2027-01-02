@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-interface ScrollMenuRefs {
+export interface ScrollMenuRefs {
   menuRef: RefObject<HTMLElement | null>;
   currentLinkRef: RefObject<HTMLAnchorElement | null>;
 }

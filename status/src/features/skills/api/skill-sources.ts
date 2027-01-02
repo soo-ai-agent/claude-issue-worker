@@ -19,6 +19,19 @@ interface RepositoryRow {
   updated_at: string;
 }
 
+interface RepositorySearch {
+  items: RepositoryRow[];
+}
+
+interface BranchRow {
+  name: string;
+}
+
+interface TagRow {
+  name: string;
+  commit: { sha: string };
+}
+
 // ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
 export interface SkillsVersions {
   branches: string[];
@@ -53,7 +66,7 @@ export function skillsVersionsOptions(repo: string) {
 
 async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
   const listQuery: string = `sort=pushed&per_page=${CANDIDATE_PAGE_SIZE}`;
-  const [mine, owners] = await Promise.allSettled([
+  const [mine, owners]: [PromiseSettledResult<RepositoryRow[]>, PromiseSettledResult<RepositoryRow[]>] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?${listQuery}`),
   ]);
@@ -75,25 +88,27 @@ function encodeOwner(owner: string): string {
 
 async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
   const query: string = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
-  const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
+  const found: RepositorySearch = await api.get<RepositorySearch>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
   return makeCandidates(found.items);
 }
 
 function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
   const usableRows: RepositoryRow[] = rows.filter((row: RepositoryRow): boolean => isRepositoryName(row.full_name));
-  return usableRows.map((row: RepositoryRow) => ({
-    fullName: row.full_name,
-    description: row.description ?? "",
-    isPrivate: row.private,
-    updatedAt: row.pushed_at ?? row.updated_at,
-  }));
+  return usableRows.map(
+    (row: RepositoryRow): RepoCandidate => ({
+      fullName: row.full_name,
+      description: row.description ?? "",
+      isPrivate: row.private,
+      updatedAt: row.pushed_at ?? row.updated_at,
+    }),
+  );
 }
 
 async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
   const url: string = makeRepositoryUrl(repo);
-  const [branches, tags] = await Promise.all([api.get<{ name: string }[]>(`${url}/branches?per_page=100`), api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`)]);
+  const [branches, tags]: [BranchRow[], TagRow[]] = await Promise.all([api.get<BranchRow[]>(`${url}/branches?per_page=100`), api.get<TagRow[]>(`${url}/tags?per_page=100`)]);
   return {
-    branches: branches.map((branch): string => branch.name),
-    tags: tags.map((tag) => ({ name: tag.name, sha: tag.commit.sha })),
+    branches: branches.map((branch: BranchRow): string => branch.name),
+    tags: tags.map((tag: TagRow): VersionTag => ({ name: tag.name, sha: tag.commit.sha })),
   };
 }

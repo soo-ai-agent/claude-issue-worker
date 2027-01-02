@@ -1,7 +1,7 @@
 import type { StageState } from "@/features/dashboard/types";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, Outlet, useLocation, useParams } from "react-router";
+import { Link, Outlet, useLocation, useParams, type Location } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -29,7 +29,7 @@ import type { IssueDetail } from "@/types/shared";
 
 export function IssueLayout(): JSX.Element {
   const issueNumber: number = Number(useParams().issueNumber);
-  const { pathname } = useLocation();
+  const { pathname }: Location = useLocation();
   const tab: string = pathname.split("/")[3];
   const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
@@ -77,7 +77,7 @@ export function IssueLayout(): JSX.Element {
 }
 
 function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
-  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().closing;
   const [isAsking, setIsAsking] = useState<boolean>(false);
 
   function closeDialog(): void {

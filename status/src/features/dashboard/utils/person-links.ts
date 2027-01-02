@@ -4,7 +4,7 @@ import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/perso
 export interface PersonLink {
   label: string;
   path: string;
-  toComment: boolean;
+  isCommentLink: boolean;
 }
 
 export function makePersonLinks(actions: readonly PersonAction[], issueNumber: number): PersonLink[] {
@@ -18,7 +18,7 @@ export function makeIssuePersonLinks(actions: readonly PersonAction[], issueNumb
   if (!actions.includes(PersonAction.REASON) || why.kind !== WhyKind.NONE) {
     return links;
   }
-  return [{ label: "역할별 기록 보기", path: `/issues/${issueNumber}/relay`, toComment: false }, ...links];
+  return [{ label: "역할별 기록 보기", path: `/issues/${issueNumber}/relay`, isCommentLink: false }, ...links];
 }
 
 export function findFirstPersonLink(guide: PersonGuide, issueNumber: number): PersonLink | null {
@@ -29,9 +29,9 @@ export function findFirstPersonLink(guide: PersonGuide, issueNumber: number): Pe
   if (isLinkAction(firstAction)) {
     return makePersonLink(firstAction, issueNumber);
   }
-  return { label: "할 일 보기", path: `/issues/${issueNumber}/overview`, toComment: false };
+  return { label: "할 일 보기", path: `/issues/${issueNumber}/overview`, isCommentLink: false };
 }
 
 function makePersonLink(action: LinkAction, issueNumber: number): PersonLink {
-  return { label: PERSON_ACTION_TEXT[action], path: getPersonActionPath(action, issueNumber), toComment: action === PersonAction.COMMENT };
+  return { label: PERSON_ACTION_TEXT[action], path: getPersonActionPath(action, issueNumber), isCommentLink: action === PersonAction.COMMENT };
 }

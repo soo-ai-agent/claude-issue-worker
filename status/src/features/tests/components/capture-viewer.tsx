@@ -32,7 +32,7 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   const [zoom, setZoom] = useState<number | null>(null);
   const image: ViewerImage = images[index];
   const url: string = useObjectUrl(image.blob);
-  const fit: "width" | "all" = image.height > image.width * LONG_RATIO ? "width" : "all";
+  const fit: string = image.height > image.width * LONG_RATIO ? "width" : "all";
   const isSmallest: boolean = zoom !== null && zoom <= ZOOM_MIN;
   const isLargest: boolean = zoom !== null && zoom >= ZOOM_MAX;
 

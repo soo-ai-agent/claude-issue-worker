@@ -25,15 +25,13 @@ export function makeClaudeSummary(lines: readonly string[]): RoleSummary {
     { label: "Claude 호출", value: `${callCount}번`, tone: StatusTone.IDLE },
     { label: "도구 호출", value: `${toolCount}번`, tone: StatusTone.IDLE },
   ];
+  const results: string[] = [];
   if (commitTitles.length > 0) {
     facts.push(makeCommitFact(commitTitles));
+    results.push(`커밋 ${commitTitles.length}개`);
   }
   facts.push(makeToolErrorFact(lines));
 
-  const results: string[] = [];
-  if (commitTitles.length > 0) {
-    results.push(`커밋 ${commitTitles.length}개`);
-  }
   const lastSaidText: string = makeShortText(findLastValue(lines, SAID_PATTERN));
   if (lastSaidText !== "") {
     results.push(lastSaidText);

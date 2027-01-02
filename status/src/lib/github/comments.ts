@@ -23,7 +23,7 @@ interface Collaborator {
 }
 
 const WRITERS_KEEP_MS: number = 60_000;
-const writersByToken = new Map<string, Promise<string[] | null>>();
+const writersByToken: Map<string, Promise<string[] | null>> = new Map<string, Promise<string[] | null>>();
 
 function getWriterLogins(): Promise<string[] | null> {
   const token: string = loadToken();
@@ -63,7 +63,7 @@ export function readComment({ author_association, user, ...comment }: CommentRes
 }
 
 export async function getComments(number: number): Promise<Comment[]> {
-  const [responses, writerLogins] = await Promise.all([getAllPages<CommentResponse>(`/issues/${number}/comments`), getWriterLogins()]);
+  const [responses, writerLogins]: [CommentResponse[], string[] | null] = await Promise.all([getAllPages<CommentResponse>(`/issues/${number}/comments`), getWriterLogins()]);
   const comments: Comment[] = responses.map(readComment);
   if (writerLogins === null) {
     return comments;

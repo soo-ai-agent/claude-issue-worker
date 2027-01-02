@@ -15,6 +15,14 @@ interface CommitStatus {
   target_url: string | null;
 }
 
+interface CheckRunList {
+  check_runs: CheckRunResponse[];
+}
+
+interface CommitStatusList {
+  statuses: CommitStatus[];
+}
+
 export function checksOptions(sha: string) {
   return queryOptions({
     queryKey: ["checks", sha],
@@ -26,11 +34,11 @@ export function checksOptions(sha: string) {
 // GitHub 은 검사 결과를 새 방식(check-runs)과 옛 방식(status) 두 곳에 나눠 둔다
 async function getChecks(sha: string): Promise<CheckRun[]> {
   const commitPath: string = `/commits/${encodeURIComponent(sha)}`;
-  const [list, combined] = await Promise.all([
-    api.get<{ check_runs: CheckRunResponse[] }>(`${commitPath}/check-runs?per_page=100`),
-    api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`),
+  const [checkRunList, statusList]: [CheckRunList, CommitStatusList] = await Promise.all([
+    api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`),
+    api.get<CommitStatusList>(`${commitPath}/status?per_page=100`),
   ]);
-  return [...list.check_runs.map(readCheckRun), ...combined.statuses.map(makeCheckFromStatus)];
+  return [...checkRunList.check_runs.map(readCheckRun), ...statusList.statuses.map(makeCheckFromStatus)];
 }
 
 function readCheckRun(response: CheckRunResponse): CheckRun {

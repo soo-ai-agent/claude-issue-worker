@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { LogRowTarget } from "@/features/logs/types";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
@@ -12,7 +12,7 @@ import { getTargetKey, getTargetLabel, parseTargetKey } from "@/features/logs/ut
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 
 export function LogListRoute(): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const role: Role | undefined = ROLES.find((found: Role): boolean => found.key === searchParams.get("role"));
   const isPeriodicShown: boolean = searchParams.get("periodic") === "1";
   const target: LogRowTarget | null = parseTargetKey(searchParams.get("target") ?? "");
@@ -22,11 +22,13 @@ export function LogListRoute(): JSX.Element {
     label: "전체",
     isActive: (): boolean => role === undefined,
   };
-  const roleMenus = ROLES.map((item: Role) => ({
-    to: makeNextSearch(searchParams, "role", item.key),
-    label: item.name,
-    isActive: (): boolean => role === item,
-  }));
+  const roleMenus: SubMenuItem[] = ROLES.map(
+    (item: Role): SubMenuItem => ({
+      to: makeNextSearch(searchParams, "role", item.key),
+      label: item.name,
+      isActive: (): boolean => role === item,
+    }),
+  );
 
   return (
     <section>

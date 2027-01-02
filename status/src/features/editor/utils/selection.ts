@@ -20,8 +20,8 @@ export function isSameCursor(left: Cursor, right: Cursor): boolean {
 export function getSelectedRange(doc: Text, from: number, to: number): LineRange {
   const hasEmptyLastLine: boolean = doc.lines > 1 && doc.line(doc.lines).length === 0;
   const lastLine: number = hasEmptyLastLine ? doc.lines - 1 : doc.lines;
-  const endsAtLineStart: boolean = to > from && doc.lineAt(to).from === to;
-  const lastPosition: number = endsAtLineStart ? to - 1 : to;
+  const isEndAtLineStart: boolean = to > from && doc.lineAt(to).from === to;
+  const lastPosition: number = isEndAtLineStart ? to - 1 : to;
   const start: number = Math.min(doc.lineAt(from).number, lastLine);
   const end: number = Math.min(doc.lineAt(lastPosition).number, lastLine);
   return { start, end: Math.max(start, end) };

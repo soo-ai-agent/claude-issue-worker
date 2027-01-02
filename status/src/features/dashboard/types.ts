@@ -1,5 +1,5 @@
 import type { Commit, Issue, PullRequest } from "@/types/github";
-import type { Turn } from "@/types/shared";
+import type { StatusTone, Turn } from "@/types/shared";
 
 export enum Stage {
   QUEUE = "queue",
@@ -71,6 +71,11 @@ export enum TaskState {
   DONE = "done",
   DOING = "doing",
   TODO = "todo",
+}
+
+export interface Badge {
+  tone: StatusTone;
+  label: string;
 }
 
 export enum Actor {

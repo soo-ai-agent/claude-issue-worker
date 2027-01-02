@@ -2,7 +2,7 @@ import type { ChangeEvent, JSX } from "react";
 import type { Repository } from "@/types/github";
 import type { Board, IssueDetail } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router";
+import { Link, useNavigate, useSearchParams, type NavigateFunction, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -27,7 +27,7 @@ export function FilesRoute(): JSX.Element {
 }
 
 function Files(): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;

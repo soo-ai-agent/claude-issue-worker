@@ -29,7 +29,7 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps): JSX.
   const hasMouse: boolean = window.matchMedia("(pointer: fine)").matches;
 
   // React 의 onWheel 은 passive 라 화면 스크롤을 막지 못해 휠 이벤트를 직접 단다
-  const listenToWheel = useCallback((svg: SVGSVGElement): (() => void) => {
+  const listenToWheel: (svg: SVGSVGElement) => () => void = useCallback((svg: SVGSVGElement): (() => void) => {
     const zoom = (event: WheelEvent): void => {
       const screenToGraph: DOMMatrix | undefined = svg.getScreenCTM()?.inverse();
       if (screenToGraph === undefined) {

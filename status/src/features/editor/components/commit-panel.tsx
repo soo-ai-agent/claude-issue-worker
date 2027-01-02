@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CommitForm } from "@/features/editor/components/commit-panel/commit-form";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { BlockKind, type CommitBlock } from "@/features/editor/utils/commit-block";
@@ -28,7 +28,7 @@ interface CommitPanelProps {
 }
 
 export function CommitPanel({ branch, isDefault, codeRef, entries, drafts, setDrafts, commitBlock, selectedPath, onCommitted, onLastDraftRemoved }: CommitPanelProps): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const [revertPath, setRevertPath] = useState<string>("");
   const panelRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const titleId: string = useId();

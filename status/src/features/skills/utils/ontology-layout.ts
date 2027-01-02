@@ -31,6 +31,11 @@ interface TermRing {
   radius: number;
 }
 
+interface WantedPlace {
+  ring: TermRing;
+  wantedX: number;
+}
+
 interface TermPlaces {
   points: Map<string, Point>;
   width: number;
@@ -69,7 +74,7 @@ function makeTermRings(graph: OntologyGraphData): TermRing[] {
   const placedSkillIds: string[] = [...termIdBySkillId.keys()];
   const parentEdges: OntologyGraphEdge[] = graph.edges.filter((edge: OntologyGraphEdge): boolean => edge.kind === EdgeKind.IS_A);
   const terms: OntologyGraphNode[] = graph.nodes.filter((node: OntologyGraphNode): boolean => node.kind === NodeKind.TERM);
-  return terms.map(({ id }: OntologyGraphNode) => {
+  return terms.map(({ id }: OntologyGraphNode): TermRing => {
     const myParentEdges: OntologyGraphEdge[] = parentEdges.filter((edge: OntologyGraphEdge): boolean => edge.source === id);
     const skillIds: string[] = placedSkillIds.filter((skillId: string): boolean => termIdBySkillId.get(skillId) === id);
     return {
@@ -120,8 +125,8 @@ function placeTerms(rows: readonly TermRing[][]): TermPlaces {
   for (const row of rows) {
     const rowRadius: number = Math.max(...row.map((ring: TermRing): number => ring.radius));
     y += rowRadius;
-    const places = row.map((ring: TermRing) => ({ ring, wantedX: getParentCenterX(ring, points) }));
-    places.sort((left, right): number => left.wantedX - right.wantedX);
+    const places: WantedPlace[] = row.map((ring: TermRing): WantedPlace => ({ ring, wantedX: getParentCenterX(ring, points) }));
+    places.sort((left: WantedPlace, right: WantedPlace): number => left.wantedX - right.wantedX);
     let leftEdge: number = PADDING;
     for (const { ring, wantedX } of places) {
       const x: number = Math.max(leftEdge + ring.radius, wantedX);

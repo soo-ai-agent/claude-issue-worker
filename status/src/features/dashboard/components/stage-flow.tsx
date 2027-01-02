@@ -49,8 +49,8 @@ interface StageFlowProps {
 }
 
 export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.Element {
-  const currentStage: Stage = findCurrentStage(state, cause);
-  const progress: Progress = findShownProgress(state, cause);
+  const currentStage: Stage = getCurrentStage(state, cause);
+  const progress: Progress = getShownProgress(state, cause);
   return (
     <nav className={`${stepStyles.band} ${styles.flow}`} aria-label="진행 상황">
       <ol className={stepStyles.steps}>
@@ -77,14 +77,14 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.El
   );
 }
 
-function findShownProgress(state: StageState, cause: PersonCause | undefined): Progress {
+function getShownProgress(state: StageState, cause: PersonCause | undefined): Progress {
   if (cause === PersonCause.REPLIED) {
     return Progress.WAITING;
   }
   return isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
 }
 
-function findCurrentStage(state: StageState, cause: PersonCause | undefined): Stage {
+function getCurrentStage(state: StageState, cause: PersonCause | undefined): Stage {
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }

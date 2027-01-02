@@ -79,8 +79,8 @@ function cutLongLine(line: string): string {
 const HALF_EMOJI_AT_END: RegExp = /[\uD800-\uDBFF]$/;
 
 function cutText(text: string, max: number): string {
-  const cut: string = text.slice(0, max);
-  return HALF_EMOJI_AT_END.test(cut) ? cut.slice(0, -1) : cut;
+  const shortText: string = text.slice(0, max);
+  return HALF_EMOJI_AT_END.test(shortText) ? shortText.slice(0, -1) : shortText;
 }
 
 const BACKTICKS: RegExp = /`+/g;
@@ -145,23 +145,23 @@ interface ParsedCodeRequest {
 }
 
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
-  const { text } = readPromptOptions(body.replaceAll("\r\n", "\n"));
+  const text: string = readPromptOptions(body.replaceAll("\r\n", "\n")).text;
   const lines: string[] = text.split("\n");
-  const [title, , pathLine = "", rangeLine = ""] = lines;
-  const path: RegExpExecArray | null = PATH_LINE.exec(pathLine);
-  const range: RegExpExecArray | null = RANGE_LINE.exec(rangeLine);
+  const [title, , pathLine = "", rangeLine = ""]: string[] = lines;
+  const pathMatch: RegExpExecArray | null = PATH_LINE.exec(pathLine);
+  const rangeMatch: RegExpExecArray | null = RANGE_LINE.exec(rangeLine);
   const headingIndex: number = findHeadingAfterFence(lines);
-  if (title !== CODE_REQUEST_TITLE || path === null || range === null || headingIndex === -1) {
+  if (title !== CODE_REQUEST_TITLE || pathMatch === null || rangeMatch === null || headingIndex === -1) {
     return null;
   }
-  const [, startText, endText = startText] = range;
+  const [, startText, endText = startText]: RegExpExecArray = rangeMatch;
   const start: number = Number(startText);
   const end: number = Number(endText);
   if (start < 1 || start > end) {
     return null;
   }
   const textLines: string[] = lines.slice(headingIndex + 1);
-  return { path: path[2], range: { start, end }, text: textLines.join("\n").trim() };
+  return { path: pathMatch[2], range: { start, end }, text: textLines.join("\n").trim() };
 }
 
 function findHeadingAfterFence(lines: readonly string[]): number {

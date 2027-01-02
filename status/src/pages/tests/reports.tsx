@@ -15,15 +15,15 @@ import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
-import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { useTestRows, type TestRows } from "@/features/tests/hooks/use-test-rows";
 import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestReportsRoute(): JSX.Element {
-  const tests = useTestRows();
+  const tests: TestRows = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
   }
@@ -38,7 +38,7 @@ export function TestReportsRoute(): JSX.Element {
 
 function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JSX.Element {
   const prs: number[] = getReportedPrs(commentsByPr);
-  const { choice, pick } = usePickedPr(prs);
+  const { choice, pick }: PickedPr = usePickedPr(prs);
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const picker: JSX.Element = <PrPicker prs={prs} choice={choice} findIssueOfPull={findIssueOfPull} onPick={pick} />;
@@ -60,7 +60,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JS
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
   const comments: Comment[] = commentsByPr.get(choice.pr) ?? [];
-  const [latest, ...earlier] = comments.toReversed();
+  const [latest, ...earlier]: Comment[] = comments.toReversed();
   const issue: number | null = findIssueOfPull(choice.pr);
 
   return (
@@ -136,7 +136,7 @@ function CommandOutput({ pr, uploadedAt }: { pr: number; uploadedAt: string }): 
 }
 
 function ReportCard({ comment }: { comment: Comment }): JSX.Element {
-  const [firstLine, ...restLines] = comment.body.trim().split("\n");
+  const [firstLine, ...restLines]: string[] = comment.body.trim().split("\n");
   const body: string = restLines.join("\n").trim();
   return (
     <article className={styles.reportCard}>

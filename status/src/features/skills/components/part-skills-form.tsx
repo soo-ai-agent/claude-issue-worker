@@ -21,7 +21,7 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): J
   const { setting, name: partName }: AgentPartInfo = AGENT_PARTS[part];
   const savedNames: string[] = getChosenNames(values[setting] ?? "");
   const [edited, setEdited] = useState<string[] | null>(null);
-  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const saving: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const names: string[] = edited ?? savedNames;
   const hasChanges: boolean = !hasSameNames(names, savedNames);
 
@@ -31,14 +31,14 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): J
   }
 
   function saveChanges(): void {
-    save.mutate({ [setting]: names.join(",") }, { onSuccess: (): void => setEdited((latest: string[] | null): string[] | null => (latest === edited ? null : latest)) });
+    saving.mutate({ [setting]: names.join(",") }, { onSuccess: (): void => setEdited((latest: string[] | null): string[] | null => (latest === edited ? null : latest)) });
   }
 
   function getStatusText(): string {
     if (hasChanges) {
       return "바뀐 것이 있어요 · 저장해야 적용돼요";
     }
-    if (save.isSuccess) {
+    if (saving.isSuccess) {
       return ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.";
     }
     return "바뀐 것이 없어요.";
@@ -70,17 +70,17 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): J
       </ul>
       <SkillPicker part={part} skills={skills} names={names} onToggle={changeSkill} />
       <div className={styles.saveBar}>
-        <span className={styles.saveStatus} data-saved={save.isSuccess && !hasChanges} role="status">
+        <span className={styles.saveStatus} data-saved={saving.isSuccess && !hasChanges} role="status">
           {getStatusText()}
         </span>
         <Button disabled={!hasChanges} onClick={(): void => setEdited(null)}>
           되돌리기
         </Button>
-        <Button data-variant="primary" disabled={!hasChanges || save.isPending} onClick={saveChanges}>
+        <Button data-variant="primary" disabled={!hasChanges || saving.isPending} onClick={saveChanges}>
           저장
         </Button>
       </div>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
       <LeaveConfirm unsavedCount={hasChanges ? 1 : 0} />
     </>
   );

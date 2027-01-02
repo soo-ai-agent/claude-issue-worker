@@ -1,7 +1,7 @@
 import type { ReactNode, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
-import { type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
+import { type CodeEditorControls, type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
 import type { LineHistoryView } from "@/features/editor/types";
 import type { LineStamp } from "@/features/editor/utils/line-history";
 import { getErrorMessage } from "@/lib/error-message";
@@ -18,7 +18,7 @@ export interface CodeEditorProps extends CodeEditorInput {
 }
 
 export function CodeEditor({ canAsk, onAsk, onToggleHistory, children, ...input }: CodeEditorProps): JSX.Element {
-  const editor = useCodeEditor(input);
+  const editor: CodeEditorControls = useCodeEditor(input);
   return (
     <div>
       <div id={editor.hintId} className={styles.notes}>
@@ -27,7 +27,7 @@ export function CodeEditor({ canAsk, onAsk, onToggleHistory, children, ...input 
       <details className={styles.keys}>
         <summary>키보드로 쓰는 법</summary>
         <p id={editor.keysId} className={styles.hint}>
-          {!input.readOnly ? (
+          {!input.isReadOnly ? (
             <>
               <kbd>Tab</kbd> 키는 들여쓰기예요. 이 칸에서 나가려면 <kbd>Esc</kbd> 를 누르고 2초 안에 <kbd>Tab</kbd> 을 눌러 주세요. 글을 골랐거나 찾기 칸이 열려 있으면 <kbd>Esc</kbd> 를 한 번 더
               눌러요.{" "}
@@ -62,7 +62,7 @@ export function CodeEditor({ canAsk, onAsk, onToggleHistory, children, ...input 
           줄 <span className="data">{editor.cursor.line}</span>, 칸 <span className="data">{editor.cursor.column}</span>
         </span>
         <span>{editor.languageLabel}</span>
-        {input.readOnly ? <span>읽기 전용</span> : <></>}
+        {input.isReadOnly ? <span>읽기 전용</span> : <></>}
       </p>
     </div>
   );

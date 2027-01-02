@@ -89,16 +89,16 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
       setSentPrompt(null);
     }
   }
-  const received: ReceivedDraft | null = findLastDraft(turns);
-  if (received !== null && received.runId !== draftRunId) {
-    setDraftRunId(received.runId);
-    setTitle(received.draft.title);
-    setBody(received.draft.body);
+  const receivedDraft: ReceivedDraft | null = findLastDraft(turns);
+  if (receivedDraft !== null && receivedDraft.runId !== draftRunId) {
+    setDraftRunId(receivedDraft.runId);
+    setTitle(receivedDraft.draft.title);
+    setBody(receivedDraft.draft.body);
     setBodyMode(BodyMode.PREVIEW);
   }
 
-  const hasOwnTitle: boolean = title !== (received?.draft.title ?? "");
-  const hasOwnBody: boolean = body !== (received?.draft.body ?? "");
+  const hasOwnTitle: boolean = title !== (receivedDraft?.draft.title ?? "");
+  const hasOwnBody: boolean = body !== (receivedDraft?.draft.body ?? "");
   // 넣어 준 추천 요청 글을 저장하면 다음 새 대화에 되살아난다
   const ownMessage: string = message === RECOMMEND_REQUEST ? "" : message;
   const hasOwnText: boolean = ownMessage !== "" || hasOwnTitle || hasOwnBody;
@@ -113,8 +113,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
     }
   }, [draftKey, isDraftKeyUnknown, hasOwnText, ownMessage, title, body, draftRunId]);
 
-  const unfinishedRun: WorkflowRun | null = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
-  const hasUnfinishedRun: boolean = unfinishedRun !== null;
+  const hasUnfinishedRun: boolean = !isWaiting && findUnfinishedDraftRun(runs, threadId) !== null;
   const isBusy: boolean = isWaiting || hasUnfinishedRun || isAnsweringDraft(turns, runs, now);
   const isThreadUnknown: boolean = isThreadInUrl && threadQuery.data === undefined;
   let progressText: string = "";
@@ -215,7 +214,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
         onChangeBody={setBody}
         bodyMode={bodyMode}
         onChangeBodyMode={setBodyMode}
-        receivedAt={received?.receivedAt ?? ""}
+        receivedAt={receivedDraft?.receivedAt ?? ""}
         isLoading={isLoadingThread}
         isBusy={isBusy}
         onRemoveSavedDraft={removeSavedDraft}

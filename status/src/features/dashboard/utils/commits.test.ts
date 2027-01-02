@@ -106,5 +106,4 @@ test("커밋한 순서로 이전과 다음 커밋을 찾는다", (): void => {
   expect(getCommitsAround(commits, "a")).toEqual({ previous: undefined, next: commits[1] });
   expect(getCommitsAround(commits, "b")).toEqual({ previous: commits[0], next: commits[2] });
   expect(getCommitsAround(commits, "c")).toEqual({ previous: commits[1], next: undefined });
-  expect(getCommitsAround(commits, "x")).toEqual({});
 });

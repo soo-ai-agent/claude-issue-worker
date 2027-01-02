@@ -126,18 +126,22 @@ function readRepoFacts({ paths: allPaths, manifest }: RepoSurvey): RepoFacts {
   };
 }
 
+interface PackageScripts {
+  test?: string;
+}
+
 interface PackageFile {
-  scripts?: { test?: string };
+  scripts?: PackageScripts;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 }
 
 function readPackageFacts(manifest: string): Pick<RepoFacts, "hasTestScript" | "hasDependencies"> {
   try {
-    const packageFile: PackageFile | null = JSON.parse(manifest);
-    const packages: Record<string, string> = { ...packageFile?.dependencies, ...packageFile?.devDependencies };
+    const packageFile: PackageFile = JSON.parse(manifest);
+    const packages: Record<string, string> = { ...packageFile.dependencies, ...packageFile.devDependencies };
     return {
-      hasTestScript: isRealTestScript(packageFile?.scripts?.test ?? ""),
+      hasTestScript: isRealTestScript(packageFile.scripts?.test ?? ""),
       hasDependencies: Object.keys(packages).length > 0,
     };
   } catch {

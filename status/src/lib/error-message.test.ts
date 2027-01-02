@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { canTokenHelp, getErrorMessage, isNoAccess, isNotFound, isRefusal } from "./error-message";
+import { canTokenHelp, getErrorMessage, isNoAccess, isNotFound } from "./error-message";
 
 import { ApiError, InputError } from "@/lib/api-error";
 
@@ -12,7 +12,6 @@ test("GitHub 이 거절한 요청은 GitHub 이 보낸 이유를 보여 준다",
 test("보내기 전에 멈춘 값 오류는 그 문장을 그대로 보이고 토큰 탓으로 돌리지 않는다", (): void => {
   const error: InputError = new InputError("스킬 저장소 이름이 잘못됐어요: a/b/c.");
   expect(getErrorMessage(error)).toBe("스킬 저장소 이름이 잘못됐어요: a/b/c.");
-  expect(isRefusal(error)).toBe(true);
   expect(canTokenHelp(error)).toBe(false);
 });
 

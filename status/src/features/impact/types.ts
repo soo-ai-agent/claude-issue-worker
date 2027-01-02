@@ -45,7 +45,7 @@ export type FileIndex = number;
 
 export interface ImportGraph {
   sha: string;
-  tooLarge: boolean;
+  isTooLarge: boolean;
   files: string[];
   importers: FileIndex[][];
   tests: Set<FileIndex>;

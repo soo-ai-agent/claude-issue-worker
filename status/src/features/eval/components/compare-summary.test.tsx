@@ -17,7 +17,7 @@ function renderSummary(verdict: Verdict, problems: string[] = [], diffs: CaseDif
     overall: 1,
     criteria: {},
     metrics: { costUsd: 0.6 },
-    partial: false,
+    isPartial: false,
     margin: 0.1,
     verdict,
     problems,

@@ -2,7 +2,6 @@ import { expect, test, vi, type Mock } from "vitest";
 
 import {
   getNewNameProblem,
-  getRefProblem,
   getRepositoryProblem,
   filterSkills,
   findSkill,
@@ -12,6 +11,7 @@ import {
   findSkillEntries,
   pickSkillsInGroups,
   makeSkillTemplate,
+  isRefName,
 } from "./shared-skills";
 import { openSkillPull } from "@/features/skills/api/save-skill-change";
 import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
@@ -19,11 +19,11 @@ import { api } from "@/lib/api-client";
 import { getSkillDescription } from "@/lib/github/setup";
 import { splitFrontmatter } from "@/utils/frontmatter";
 
-test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", (): void => {
-  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem)).toEqual(["", "", "", ""]);
+test("스킬 저장소는 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", (): void => {
+  expect(["soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem)).toEqual(["", "", ""]);
   expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value: string): boolean => getRepositoryProblem(value) !== "")).toBe(true);
-  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual(["", "", "", "", ""]);
-  expect(["a..b", "/main", "main/", "a b", "-x"].every((value: string): boolean => getRefProblem(value) !== "")).toBe(true);
+  expect(["main", "v1.2", "release/2026", "0123abcd"].every(isRefName)).toBe(true);
+  expect(["a..b", "/main", "main/", "a b", "-x"].some(isRefName)).toBe(false);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", (): void => {

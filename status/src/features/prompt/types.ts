@@ -21,3 +21,13 @@ export interface CommandItem {
   name: CommandName;
   description: string;
 }
+
+export interface EditedText {
+  text: string;
+  cursor: number;
+}
+
+export interface Command {
+  name: CommandName;
+  value: string;
+}

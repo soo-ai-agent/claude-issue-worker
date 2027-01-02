@@ -31,7 +31,7 @@ import type { Issue, PullRequest } from "@/types/github";
 export function IssueListRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
-  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().closing;
   const [askedIssue, setAskedIssue] = useState<Issue | null>(null);
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -156,7 +156,7 @@ function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumb
     return <></>;
   }
   return (
-    <Link to={link.path} state={{ toComment: link.toComment }}>
+    <Link to={link.path} state={{ isCommentLink: link.isCommentLink }}>
       {link.label}
     </Link>
   );
