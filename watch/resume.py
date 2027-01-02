@@ -52,12 +52,14 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo) -> None:
 
 def stop_resume(item: dict, run_id: int, error_code: int) -> None:
     number = item["number"]
+    is_pr = "pull_request" in item
+    # 착수는 이슈의 코멘트만 읽는다
+    place = "이 PR 의 이슈에(PR 말고)" if is_pr else "이 이슈에"
     print(f"⚠ #{number}: run {run_id} 을 다시 돌리지 못했어요({error_code}) — 사람에게 넘겨요", file=sys.stderr)
     write_stop_comment(number, "사용량 한도가 풀렸지만 멈췄던 실행을 다시 돌리지 못했어요.",
                        why=f"GitHub 이 실행 {run_id} 을 다시 돌리기를 거절했어요({error_code}).",
-                       what_person_should_do="이슈에 「다시 해 주세요」라고 코멘트를 남기거나, PR 이 있으면 대시보드의 이 이슈 "
-                                             "화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요.")
-    if "pull_request" in item:
+                       what_person_should_do=f"멈춘 일이 다시 시작하도록 {place} 「다시 해 주세요」라고 코멘트를 남겨 주세요.")
+    if is_pr:
         set_step_label(number, "claude-halted")
     else:
         halt_open_pr(number)
