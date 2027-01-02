@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from role_case import BOT, FAKES, HAS_TYPESCRIPT, REVIEW_COMMENT, TS_CHANGE, TS_FILES, RoleCase
@@ -96,6 +97,27 @@ class ReviewTest(RoleCase):
 
         self.assertEqual(len(run.started("claude-work.yml")), 1)
         self.assertTrue(run.labeled("claude-fixing"))
+
+    def approve_skill_change(self, workflow="claude-eval.yml", **options):
+        return self.run_role("review", "--pr", "17", files={f".github/workflows/{workflow}": ""},
+                             feat_files={".claude/skills/a/SKILL.md": "스킬\n"}, CLAUDE_SAYS="VERDICT: APPROVED", **options)
+
+    def test_통과한_PR_이_스킬을_바꾸면_PR_브랜치에서_Eval_을_띄운다(self):
+        run = self.approve_skill_change(PR_BRANCH="claude/issue-5")
+
+        started = run.started("claude-eval.yml")
+        self.assertEqual(len(started), 1)
+        self.assertEqual(json.loads(started[0].split(" ", 2)[2]),
+                         {"ref": "claude/issue-5", "inputs": {"pr_number": "17"}})
+
+    def test_Eval_워크플로_이름을_바꾸면_그_이름으로_띄운다(self):
+        run = self.approve_skill_change(workflow="my-eval.yml", PR_BRANCH="claude/issue-5",
+                                        settings='CLAUDE_EVAL_WORKFLOW: "my-eval.yml"\n')
+
+        self.assertEqual(len(run.started("my-eval.yml")), 1)
+
+    def test_사람의_브랜치는_Eval_이_스스로_떠서_띄우지_않는다(self):
+        self.assertEqual(self.approve_skill_change().started("claude-eval.yml"), [])
 
     def test_재작업_회차는_코멘트가_100개를_넘어도_끝까지_센다(self):
         chatter = [{"body": "잡담"}] * 100

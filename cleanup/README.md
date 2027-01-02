@@ -18,7 +18,10 @@ Claude 를 쓰지 않는다.
 
 아래는 건드리지 않는다.
 
-- 작업 중인 이슈(`claude-working` 라벨이 붙은 지 2시간 안)
+- 작업 중인 이슈(`claude-working` 라벨이 붙은 지 2시간 안)와 그 PR
+- 사용량 한도로 멈춘 이슈(`claude-limit`)와, 마지막 착수 뒤에 쓰기 권한자가 남긴 글에 아직 답하지 않은 이슈
+- PR 이 병합된 뒤에 다시 착수한 이슈.  
+  새 PR 이 병합되면 닫는다
 - 머지된 적 없는 PR 의 이슈.  
   사람이 판단한다
 - 포크에서 온 PR 과 `claude/issue-` 로 시작하지 않는 브랜치의 PR
@@ -31,7 +34,8 @@ Claude 를 쓰지 않는다.
 |------------------------------------|-------------------------------------------|
 | `cleanup`                          | 정리 프로그램(`main()` 이 하는 일 전부다) |
 | `../shared/github.py`              | GitHub 에 요청을 보낸다                   |
-| `tests/test_cleanup.py`            | 작업 중 판정 검사                         |
+| `../shared/issues.py`              | 이슈에 남은 일이 있는지 본다              |
+| `tests/test_cleanup.py`            | 닫을 것과 남길 것을 가르는 검사           |
 | `../.github/workflows/cleanup.yml` | 프로그램을 GitHub Actions 에서 돌린다     |
 
 ## 작업 저장소에서 부르기
@@ -50,8 +54,8 @@ jobs:
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main
 ```
 
-착수 뒤에 두는 이유가 있다.  
-머지된 이슈에 사람이 추가 요청을 남겼으면, 착수가 먼저 작업 중으로 표시해야 정리가 그 이슈를 닫지 않는다.
+착수 뒤에 두어 같은 실행에서 차례대로 본다.  
+머지된 이슈에 답하지 않은 추가 요청이 있으면, 착수가 아직 시작하지 못했어도 닫지 않는다.
 
 ## 직접 실행하기
 

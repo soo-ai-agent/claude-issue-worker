@@ -1,13 +1,17 @@
-WORK_WORKFLOW="${CLAUDE_WORK_WORKFLOW:-claude-work.yml}"
-TEST_WORKFLOW="${CLAUDE_TEST_WORKFLOW:-claude-test.yml}"
-REVIEW_WORKFLOW="${CLAUDE_REVIEW_WORKFLOW:-claude-review.yml}"
-EVAL_WORKFLOW="${CLAUDE_EVAL_WORKFLOW:-claude-eval.yml}"
+# 역할이 이 이름으로 서로를 띄우므로 바꾸지 못한다. 파이썬 역할의 이름은 shared/github.py 에 있다
+WORK_WORKFLOW=claude-work.yml
+TEST_WORKFLOW=claude-test.yml
+REVIEW_WORKFLOW=claude-review.yml
 
 # 회차를 셀 때도, 대시보드도 이 제목으로 코멘트를 찾는다
 REVIEW_TITLE="${REVIEW_TITLE:-🔍 Claude 코드 리뷰}"
+REVIEW_FAILED_TEXT="❌ 수정 필요"
+REVIEW_FAILED_TITLE="${REVIEW_TITLE} — ${REVIEW_FAILED_TEXT}"
 TEST_TITLE="${TEST_TITLE:-🧪 Claude 테스트}"
 TEST_FAILED_TEXT="❌ 실패"
 TEST_FAILED_TITLE="${TEST_TITLE} — ${TEST_FAILED_TEXT}"
+# watch/ci.py 의 CI_FIX_TITLE 과 같아야 한다
+CI_FAILED_TITLE="🛠 CI 실패"
 
 start_workflow() {
   local workflow_file="$1"
@@ -20,6 +24,7 @@ has_tester() {
   [ -f ".github/workflows/${TEST_WORKFLOW}" ]
 }
 
+# 띄운 역할이 스스로 라벨을 붙이기 전에 바꾼다. 앞선 claude-ci 가 남아 있으면 watch 가 새 커밋을 확인받은 것으로 본다
 start_next_role_after_work() {
   local pr_number="$1"
   if has_tester; then
@@ -28,27 +33,15 @@ start_next_role_after_work() {
     if ! start_workflow "$TEST_WORKFLOW" "pr_number=${pr_number}"; then
       return 1
     fi
+    set_step_label "$pr_number" claude-testing
     echo "테스터를 띄웠어요 — 통과하면 테스터가 리뷰어를 띄워요"
   else
     NEXT_ROLE_ERROR="일꾼이 리뷰를 시작하지 못해 멈췄어요."
     NEXT_ROLE_ERROR_WHY="리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요."
-    start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
-  fi
-}
-
-# github.token 으로 올린 push 와 연 PR 은 claude-eval 의 pull_request 를 띄우지 않는다
-start_eval_if_skills_changed() {
-  local pr_number="$1" branch="$2" since_commit="$3"
-  if [ ! -f ".github/workflows/${EVAL_WORKFLOW}" ]; then
-    return 0
-  fi
-  if [ -z "$(git diff --name-only "$since_commit" HEAD -- .claude/skills .claude/evals)" ]; then
-    return 0
-  fi
-  if WORKFLOW_REF="$branch" start_workflow "$EVAL_WORKFLOW" "pr_number=${pr_number}"; then
-    echo "스킬이 바뀌어 Eval(${EVAL_WORKFLOW})을 띄웠어요"
-  else
-    echo "⚠ Eval(${EVAL_WORKFLOW})을 띄우지 못했어요. Actions 탭에서 ${branch} 로 직접 띄워 주세요." >&2
+    if ! start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"; then
+      return 1
+    fi
+    set_step_label "$pr_number" claude-reviewing
   fi
 }
 
@@ -117,7 +110,7 @@ print_earlier_fix_requests() {
   if ! read_pr_comments "$pr_number"; then
     return 0
   fi
-  node "$SHARED_DIR/print-earlier-fix-requests.js" "$REVIEW_TITLE" "$TEST_FAILED_TITLE"
+  node "$SHARED_DIR/print-earlier-fix-requests.js" "$REVIEW_FAILED_TITLE" "$TEST_FAILED_TITLE" "$CI_FAILED_TITLE"
 }
 
 read_pr_comments() {

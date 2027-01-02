@@ -110,7 +110,7 @@ write_prompt() {
     specs_note="${line_break}$(cat "$REVIEW_DIR/specs-prompt.md")"
   fi
   if has_tester; then
-    tester_note="${line_break}$(cat "$REVIEW_DIR/tester-prompt.md")"
+    tester_note="${line_break}$(fill_prompt "$REVIEW_DIR/tester-prompt.md" "TEST_PATHS=$CLAUDE_TEST_PATHS")"
   fi
   if [ -s /tmp/impact.md ]; then
     impact_note="${line_break}$(cat "$REVIEW_DIR/impact-prompt.md")"
@@ -164,7 +164,7 @@ get_verdict_text() {
   case "$VERDICT" in
     APPROVED)          echo "✅ 통과" ;;
     BLOCKED)           echo "⚠️ 판정 불가" ;;
-    CHANGES_REQUESTED) echo "❌ 수정 필요" ;;
+    CHANGES_REQUESTED) echo "$REVIEW_FAILED_TEXT" ;;
     *)                 echo "⚠️ 판정 없음" ;;
   esac
 }
@@ -186,6 +186,7 @@ make_did_sentence() {
 act_on_verdict() {
   case "$VERDICT" in
     APPROVED)
+      start_eval_if_skills_changed
       # CI 확인과 병합 관문은 착수 워크플로의 watch 가 이어받아요
       set_step_label "$PR_NUMBER" claude-ci
       ;;
@@ -204,6 +205,27 @@ act_on_verdict() {
       echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
       ;;
   esac
+}
+
+# 통과한 마지막 커밋을 채점한다. 앞선 커밋에 돌린 Eval 은 커밋이 더 올라오면 CI 로 보이지 않는다.
+# github.token 으로 올린 커밋은 claude-eval 의 pull_request 를 띄우지 않고, 사람이 올린 커밋은 스스로 띄운다
+start_eval_if_skills_changed() {
+  local eval_workflow="${CLAUDE_EVAL_WORKFLOW:-claude-eval.yml}"
+  case "$SOURCE_BRANCH" in
+    claude/*) ;;
+    *) return 0 ;;
+  esac
+  if [ ! -f ".github/workflows/${eval_workflow}" ]; then
+    return 0
+  fi
+  if [ -z "$(git diff --name-only "origin/${TARGET_BRANCH}...HEAD" -- .claude/skills .claude/evals)" ]; then
+    return 0
+  fi
+  if WORKFLOW_REF="$SOURCE_BRANCH" start_workflow "$eval_workflow" "pr_number=${PR_NUMBER}"; then
+    echo "스킬이 바뀌어 Eval(${eval_workflow})을 띄웠어요"
+  else
+    echo "⚠ Eval(${eval_workflow})을 띄우지 못했어요. Actions 탭에서 ${SOURCE_BRANCH} 로 직접 띄워 주세요." >&2
+  fi
 }
 
 ask_fix_after_review() {

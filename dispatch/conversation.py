@@ -1,13 +1,11 @@
 import re
 
-from issues import Comment, Issue
-
-START_MARK = "🤖 착수했어요"
-QUESTION_MARK = "❓ 착수 전에 확인할게요"
+from issues import Comment, Issue, get_comments_after_start
 
 ANY_TITLE = re.compile(r"\s*#{1,6}\s")  # 예: "## 할 일"
 DONE_TITLE = re.compile(r"\s*#{1,6}\s*완료\s*기준\s*")  # 예: "## 완료 기준"
-LIST_ITEM = re.compile(r"\s*[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다"
+# 대시보드(features/dashboard/utils/checklist.ts)와 같아야 한다. "---" 와 "**굵게**" 는 항목이 아니다
+LIST_ITEM = re.compile(r"\s*(?!--|\*\*)[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다"
 
 # 대시보드와 일꾼의 shared/request-options.sh 가 같은 형식을 쓴다. 글의 맨 끝에만 온다
 # 예: "<!-- claude-options model=opus effort=high skills=review -->"
@@ -17,19 +15,6 @@ MAX_COMMENTS_IN_PROMPT = 10
 # 워크플로 입력은 6만 5천 자까지다
 MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20
 MAX_COMMENT_LENGTH = 2000
-
-
-# 결과나 실패 코멘트는 기준점이 아니다. 작업 중에 단 코멘트도 놓치지 않기 위해서다
-def get_comments_after_start(comments: tuple[Comment, ...]) -> tuple[Comment, ...]:
-    comments_after_mark = comments
-    for index, comment in enumerate(comments):
-        if comment.from_agent and comment.body.startswith((START_MARK, QUESTION_MARK)):
-            comments_after_mark = comments[index + 1:]
-    return comments_after_mark
-
-
-def has_human_reply(comments: tuple[Comment, ...]) -> bool:
-    return any(not comment.from_agent for comment in get_comments_after_start(comments))
 
 
 def has_done_checklist(issue: Issue) -> bool:

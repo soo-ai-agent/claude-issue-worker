@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 import github
 from ci import watch_ci
 from gate import Mode, read_merge_mode
-from github import get_all_pages
-from notes import CI_LABEL, DID, LIMIT_LABEL, set_step_label
+from github import LIMIT_LABEL, get_all_pages
+from notes import CI_LABEL, DID, set_step_label
 from resume import resume_if_reset
 from settings import read_settings, read_time_zone_setting
 
@@ -33,7 +33,7 @@ def main() -> int:
         for item in limited_items:
             try:
                 resume_if_reset(item, now, time_zone)
-            except urllib.error.HTTPError as error:
+            except urllib.error.URLError as error:
                 tell_skipped(item["number"], error)
 
     for item in ci_items:
@@ -48,7 +48,7 @@ def main() -> int:
                 DID.append(f"PR #{number} 을 사람이 병합하도록 넘겼어요.")
             else:
                 watch_ci(number, settings, now)
-        except urllib.error.HTTPError as error:
+        except urllib.error.URLError as error:
             tell_skipped(number, error)
 
     did = " ".join(DID) if DID else "지켜볼 PR 이 없었어요."
@@ -56,9 +56,9 @@ def main() -> int:
     return 0
 
 
-def tell_skipped(number: int, error: urllib.error.HTTPError):
-    print(f"⚠ #{number}: GitHub 요청이 실패해({error.code}) 건너뛰어요", file=sys.stderr)
-    DID.append(f"#{number} 은 GitHub 요청이 실패해({error.code}) 끝까지 보지 못했어요.")
+def tell_skipped(number: int, error: urllib.error.URLError):
+    print(f"⚠ #{number}: GitHub 요청이 실패해({error}) 건너뛰어요", file=sys.stderr)
+    DID.append(f"#{number} 은 GitHub 요청이 실패해({error}) 끝까지 보지 못했어요.")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,13 +6,13 @@ from pathlib import Path
 # 아래 import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
-from conversation import QUESTION_MARK, START_MARK, has_done_checklist, has_human_reply, make_issue_prompt
-from github import WORKING_LABEL, add_labels, call_github_api, check_env, get_all_pages, write_comment
-from issues import CLAUDE_LABEL, Issue, can_write, download_issue, is_working, read_issue
+from conversation import has_done_checklist, make_issue_prompt
+from github import (LIMIT_LABEL, WORK_WORKFLOW, add_labels, call_github_api, check_env, get_all_pages, mark_working,
+                    write_comment)
+from issues import (CLAUDE_LABEL, QUESTION_MARK, START_MARK, Issue, can_write, download_issue, has_human_reply, is_working,
+                    read_issue)
 
-WORK_WORKFLOW = os.environ.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
 SENT_LABEL = "claude-sent"
-LIMIT_LABEL = "claude-limit"
 
 QUESTION_COMMENT = f"""{QUESTION_MARK}. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.
 아래를 채워 이 이슈에 **코멘트로** 답해 주세요. 답이 달리면 다음 확인 때 착수해요.
@@ -107,7 +106,8 @@ def start_work(issue: Issue):
     default_branch = call_github_api("")["default_branch"]
     call_github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
                     data={"ref": default_branch, "inputs": inputs})
-    add_labels(issue.number, [SENT_LABEL, WORKING_LABEL])
+    add_labels(issue.number, [SENT_LABEL])
+    mark_working(issue.number)
     write_comment(issue.number, START_COMMENT)
 
 

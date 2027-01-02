@@ -23,6 +23,7 @@ main() {
   stop_if_no_claude
   read_options "$@"
   remember_task_tag_and_issue_number
+  add_working_label
   trap remove_working_label EXIT
 
   print_stage "1/4 준비 — 작업 브랜치와 지시문"
@@ -124,6 +125,16 @@ remember_task_tag_and_issue_number() {
   ISSUE_NUMBER=""
   if [ "$CLAUDE_CONTEXT_TYPE" = "issue" ]; then
     ISSUE_NUMBER="$CLAUDE_CONTEXT_NUMBER"
+  fi
+}
+
+# 대시보드에서 다시 돌린 실행은 착수를 거치지 않는다. 그때도 착수가 다른 이슈를 시작하지 않게 한다
+add_working_label() {
+  if [ -z "$ISSUE_NUMBER" ]; then
+    return 0
+  fi
+  if ! call_github_api POST "issues/${ISSUE_NUMBER}/labels" --data '{"labels":["claude-working"]}' >/dev/null; then
+    echo "⚠ 작업 중 라벨을 붙이지 못했어요 — 작업은 계속" >&2
   fi
 }
 

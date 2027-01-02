@@ -4,7 +4,6 @@ import os
 import sys
 import unittest
 from unittest import mock
-from datetime import datetime, timezone
 from pathlib import Path
 
 os.environ.setdefault("GITHUB_REPOSITORY", "owner/repo")
@@ -18,33 +17,30 @@ loader = importlib.machinery.SourceFileLoader("cleanup", str(CLEANUP))
 cleanup = importlib.util.module_from_spec(importlib.util.spec_from_loader("cleanup", loader))
 loader.exec_module(cleanup)
 
-NOW = datetime(2026, 12, 16, 3, 0, tzinfo=timezone.utc)
 
+class CloseMergedIssueTest(unittest.TestCase):
+    def close_with(self, remaining_work, comments=()):
+        pages = {"issues?labels=claude,claude-sent&state=open": [{"number": 4}], "issues/4/comments": list(comments)}
+        prs = {"open": [], "closed": [{"number": 7, "merged_at": "2026-12-16T00:00:00Z"}]}
+        with mock.patch.object(cleanup, "get_all_pages", side_effect=pages.get), \
+                mock.patch.object(cleanup, "get_branch_prs", side_effect=lambda branch, state: prs[state]), \
+                mock.patch.object(cleanup, "find_remaining_work", return_value=remaining_work), \
+                mock.patch.object(cleanup, "close_issue") as close:
+            cleanup.close_merged_issues()
+        return close.called
 
-def labeled(label, created_at):
-    return {"createdAt": created_at, "label": {"name": label}}
+    def test_병합된_이슈를_닫는다(self):
+        self.assertTrue(self.close_with(""))
 
+    def test_병합_뒤에_다시_착수한_일이_있으면_닫지_않는다(self):
+        start = {"user": {"login": "github-actions[bot]"}, "body": "🤖 착수했어요."}
+        before, after = "2026-12-15T00:00:00Z", "2026-12-17T00:00:00Z"
+        self.assertTrue(self.close_with("", [{**start, "created_at": before}]))
+        self.assertFalse(self.close_with("", [{**start, "created_at": after}]))
+        self.assertTrue(self.close_with("", [{**start, "created_at": after, "user": {"login": "someone"}}]))
 
-class FreshWorkingLabelTest(unittest.TestCase):
-    def test_recent_label_is_working(self):
-        events = [labeled("claude-working", "2026-12-16T01:01:00Z")]
-        self.assertTrue(cleanup.has_fresh_working_label(["claude", "claude-working"], events, NOW))
-
-    def test_label_older_than_limit_is_not_working(self):
-        events = [labeled("claude-working", "2026-12-16T00:59:00Z")]
-        self.assertFalse(cleanup.has_fresh_working_label(["claude", "claude-working"], events, NOW))
-
-    def test_last_labeling_decides(self):
-        events = [labeled("claude-working", "2026-12-15T00:00:00Z"), labeled("claude", "2026-12-16T02:59:00Z"),
-                  labeled("claude-working", "2026-12-16T02:00:00Z")]
-        self.assertTrue(cleanup.has_fresh_working_label(["claude-working"], events, NOW))
-
-    def test_removed_label_is_not_working(self):
-        events = [labeled("claude-working", "2026-12-16T02:59:00Z")]
-        self.assertFalse(cleanup.has_fresh_working_label(["claude"], events, NOW))
-
-    def test_label_without_record_is_not_working(self):
-        self.assertFalse(cleanup.has_fresh_working_label(["claude-working"], [labeled("claude", "2026-12-16T02:59:00Z")], NOW))
+    def test_차례를_기다리는_요청이_있으면_닫지_않는다(self):
+        self.assertFalse(self.close_with("새 요청이 차례를 기다려요"))
 
 
 class AllPagesTest(unittest.TestCase):
@@ -60,13 +56,13 @@ class DecisionLogTest(unittest.TestCase):
     def test_정리할_것이_없으면_확인한_수를_남긴다(self):
         import contextlib
         import io
-        issue = {"number": 4, "labels": [{"name": "claude-working"}]}
+        issue = {"number": 4}
         pages = {"issues?labels=claude,claude-sent&state=open": [issue], "pulls?state=open": []}
         out = io.StringIO()
         with mock.patch.object(cleanup, "get_all_pages", side_effect=pages.get), \
-                mock.patch.object(cleanup, "is_issue_working", return_value=True), contextlib.redirect_stdout(out):
+                mock.patch.object(cleanup, "find_remaining_work", return_value="작업 중이에요"), contextlib.redirect_stdout(out):
             cleanup.main()
-        self.assertIn("issue #4: 작업 중이라 건너뜀", out.getvalue())
+        self.assertIn("issue #4: 건너뜀 — 작업 중이에요", out.getvalue())
         self.assertIn("정리할 것이 없어요 (이슈 1개, PR 0개 확인)", out.getvalue())
         self.assertIn("한 일: 끝난 일이 없어 정리한 것이 없어요.", out.getvalue())
 

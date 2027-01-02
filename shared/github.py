@@ -11,6 +11,10 @@ REPOSITORY_URL = f"{API}/repos/{REPOSITORY}"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 BOT_LOGIN = os.environ.get("CLAUDE_BOT_LOGIN", "github-actions")
 
+# 역할이 이 이름으로 서로를 띄우므로 바꾸지 못한다. 셸 역할의 이름은 shared/next-role.sh 에 있다
+WORK_WORKFLOW = "claude-work.yml"
+
+LIMIT_LABEL = "claude-limit"
 WORKING_LABEL = "claude-working"
 # 일꾼이 시간 초과로 죽으면 라벨을 떼지 못한다. 그 라벨이 다음 일을 영영 막지 않게 시간으로 끊는다
 WORKING_MAX_TIME = timedelta(hours=2)
@@ -75,6 +79,20 @@ def add_labels(number: int, labels: list[str]):
     call_github_api(f"issues/{number}/labels", method="POST", data={"labels": labels})
 
 
+# 이미 붙은 라벨을 또 붙이면 GitHub 이 붙인 시각을 새로 적지 않는다. 죽은 일꾼이 남긴 라벨이면 도는 일을 멈춘 일로 본다
+def mark_working(number: int):
+    try:
+        call_github_api(f"issues/{number}/labels/{WORKING_LABEL}", method="DELETE")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+    add_labels(number, [WORKING_LABEL])
+
+
+class MissingIssueError(urllib.error.URLError):
+    pass
+
+
 def read_issue_by_graphql(query: str, number: int) -> dict:
     owner, repo = REPOSITORY.split("/")
     variables = {"owner": owner, "repo": repo, "number": number}
@@ -84,6 +102,8 @@ def read_issue_by_graphql(query: str, number: int) -> dict:
     answer = json.loads(OPENER.open(request).read())
     # GraphQL 은 실패해도 HTTP 200 으로 답한다
     if answer.get("errors"):
+        if all(error.get("type") == "NOT_FOUND" for error in answer["errors"]):
+            raise MissingIssueError(f"이슈 #{number} 가 없어요")
         raise urllib.error.URLError(f"GraphQL 오류: {answer['errors']}")
     return answer["data"]["repository"]["issue"]
 

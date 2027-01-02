@@ -183,7 +183,7 @@ class DecisionLogTest(unittest.TestCase):
 
 
 class WatchTest(unittest.TestCase):
-    def run_watch(self, answers):
+    def run_watch(self, answers, remaining_work=""):
         posted = []
 
         def answer(url, data=None, method="GET", accept=""):
@@ -200,7 +200,9 @@ class WatchTest(unittest.TestCase):
         err = io.StringIO()
         with mock.patch.object(github, "send_request", side_effect=answer), \
                 mock.patch.object(watch, "read_settings", return_value={}), \
+                mock.patch.object(ci, "find_remaining_work", return_value=remaining_work), \
                 mock.patch.object(watch, "DID", []) as did, mock.patch.object(gate, "DID", did), \
+                mock.patch.object(ci, "DID", did), \
                 mock.patch.object(resume, "DID", did), contextlib.redirect_stderr(err):
             self.assertEqual(watch.main(), 0)
         return posted, err.getvalue().splitlines()[-1]
@@ -214,7 +216,7 @@ class WatchTest(unittest.TestCase):
         mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
         posted, did = self.run_watch({
             **self.CI_PR, "issues?labels=claude-limit": [{"number": 5}, {"number": 6}],
-            "issues/5/comments?": [mark], "issues/6/comments?": refused, "actions/runs/2/rerun": refused})
+            "pulls?head=": [], "issues/5/comments?": [mark], "issues/6/comments?": refused, "actions/runs/2/rerun": refused})
 
         self.assertIn("⚠️", next(data["body"] for _, path, data in posted if path == "issues/5/comments"))
         self.assertIn(("DELETE", "issues/5/labels/claude-limit", None), posted)
@@ -233,6 +235,65 @@ class WatchTest(unittest.TestCase):
         _, did = self.run_watch({**self.CI_PR, "issues?labels=claude-limit": []})
 
         self.assertIn("PR #17 ", did)
+
+    def test_이슈에_남은_일이_있으면_병합하지도_고치지도_않고_기다린다(self):
+        failed = {"id": 1, "name": "build", "status": "completed", "conclusion": "failure"}
+        posted, did = self.run_watch({**self.CI_PR, f"commits/{SHA}/check-runs": {"check_runs": [failed]},
+                                      "issues?labels=claude-limit": []}, remaining_work="작업 중이에요")
+
+        self.assertEqual(posted, [])
+        self.assertIn("PR #17 ", did)
+
+    def test_한도가_풀린_이슈는_한도_라벨을_떼기_전에_작업_중으로_표시한다(self):
+        mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
+        posted, _ = self.run_watch({"issues?labels=claude-limit": [{"number": 5}], "issues?labels=claude-ci": [],
+                                    "issues/5/comments?": [mark]})
+
+        working = ("POST", "issues/5/labels", {"labels": ["claude-working"]})
+        self.assertLess(posted.index(working), posted.index(("DELETE", "issues/5/labels/claude-limit", None)))
+
+    def test_한도로_멈춘_이슈를_다시_돌리지_못하면_열린_PR_도_멈춘다(self):
+        mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
+        posted, _ = self.run_watch({"issues?labels=claude-limit": [{"number": 5}], "issues?labels=claude-ci": [],
+                                    "issues/5/comments?": [mark], "pulls?head=": [{"number": 17}],
+                                    "actions/runs/2/rerun": urllib.error.HTTPError("", 403, "", {}, None)})
+
+        self.assertIn(("POST", "issues/17/labels", {"labels": ["claude-halted"]}), posted)
+
+    def test_로그는_실패한_줄까지만_싣는다(self):
+        lines = ["점수가 떨어졌어요", "##[error]Process completed with exit code 1.", "보관", "정리"]
+        self.assertEqual(ci.drop_lines_after_error(lines), lines[:2])
+        self.assertEqual(ci.drop_lines_after_error(["오류 없음"]), ["오류 없음"])
+
+    FAILED_PR = {**CI_PR, "issues?labels=claude-limit": [], "issues/17/comments?": [],
+                 "https://": {"default_branch": "main"},
+                 f"commits/{SHA}/check-runs": {"check_runs": [
+                     {"id": None, "name": "build", "status": "completed", "conclusion": "failure"}]}}
+
+    def test_CI_가_실패하면_일꾼을_띄운_뒤에_횟수로_셀_코멘트를_쓴다(self):
+        posted, _ = self.run_watch({**self.FAILED_PR, "actions/workflows/": {}})
+        paths = [path for _, path, _ in posted]
+
+        self.assertLess(paths.index("actions/workflows/claude-work.yml/dispatches"), paths.index("issues/17/comments"))
+        self.assertIn(("POST", "issues/17/labels", {"labels": ["claude-fixing"]}), posted)
+
+    def test_일꾼을_띄우지_못하면_고친_횟수로_세지_않고_사람에게_넘긴다(self):
+        refused = urllib.error.HTTPError("", 503, "", {}, None)
+        posted, _ = self.run_watch({**self.FAILED_PR, "actions/workflows/": refused})
+        comments = [data["body"] for _, path, data in posted if path == "issues/17/comments"]
+
+        self.assertEqual(len(comments), 1)
+        self.assertTrue(comments[0].startswith("⚠️ CI"))
+        self.assertIn(("POST", "issues/17/labels", {"labels": ["claude-halted"]}), posted)
+
+    def test_엔진_실행의_검사는_빼고_Eval_은_CI_로_본다(self):
+        # 3 은 2 가 뜨면서 취소된 앞선 Eval 이다
+        runs = {"workflow_runs": [{"id": 1, "name": "claude-test"}, {"id": 2, "name": "claude-eval"},
+                                  {"id": 3, "name": "claude-eval"}]}
+        checks = {"check_runs": [{"name": name, "details_url": f"https://x/actions/runs/{run_id}/job/9"}
+                                 for run_id, name in ((1, "test"), (2, "eval"), (3, "old-eval"))]}
+        with mock.patch.object(ci, "call_github_api", side_effect=[runs, checks]):
+            self.assertEqual([check["name"] for check in ci.read_ci_checks(SHA)], ["eval"])
 
 
 if __name__ == "__main__":

@@ -23,6 +23,12 @@ class NotifyFailureTest(RoleCase):
         self.assertIn("이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요.", comment)
         self.assertFalse(any(call.startswith("POST issues/5/labels") for call in calls))
 
+    def test_새_요청을_하던_일꾼이_끊기면_열린_PR_도_멈춘다(self):
+        calls = self.notify_failure("work", CLAUDE_CONTEXT_TYPE="issue", CLAUDE_CONTEXT_NUMBER="5",
+                                    CLAUDE_BRANCH="claude/issue-5", OPEN_PR="17")
+
+        self.assertTrue(any(call.startswith("POST issues/17/labels") and "claude-halted" in call for call in calls))
+
     def test_리뷰어_실패_알림은_PR_에_남기고_멈춤_라벨을_붙인다(self):
         calls = self.notify_failure("review", CLAUDE_PR_NUMBER="17")
 

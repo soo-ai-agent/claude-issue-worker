@@ -3,11 +3,14 @@ import urllib.error
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 
-from github import WORKING_LABEL, call_github_api, is_bot_login, is_still_working, read_issue_by_graphql, read_time
+from github import (LIMIT_LABEL, WORKING_LABEL, MissingIssueError, call_github_api, is_bot_login, is_still_working, read_issue_by_graphql,
+                    read_time)
 
 CLAUDE_LABEL = "claude"
+START_MARK = "🤖 착수했어요"
+QUESTION_MARK = "❓ 착수 전에 확인할게요"
 WRITE_PERMISSIONS = ("admin", "write")
 
 # 글을 고친 사람(editor)은 REST 가 알려 주지 않아 GraphQL 로 읽는다
@@ -58,7 +61,7 @@ def download_issue(number: int) -> dict:
 # 그래서 글마다 마지막으로 쓴 사람의 권한을 본다
 def read_issue(raw: dict, can_write: Callable[[str], bool]) -> Issue | None:
     events = raw["timelineItems"]["nodes"]
-    labels = tuple(label["name"] for label in raw["labels"]["nodes"])
+    labels = get_label_names(raw)
 
     if not is_writer(get_last_labeler(events, CLAUDE_LABEL), can_write):
         return None
@@ -73,13 +76,21 @@ def read_issue(raw: dict, can_write: Callable[[str], bool]) -> Issue | None:
 
     comments = pick_trusted_comments(raw, can_write)
 
-    working_since = None
-    working_labeler = get_last_labeler(events, WORKING_LABEL)
-    labeler_is_trusted = is_agent(working_labeler) or is_writer(working_labeler, can_write)
-    if labeler_is_trusted and WORKING_LABEL in labels:
-        working_since = get_last_labeled_at(events, WORKING_LABEL)
+    return Issue(raw["number"], title, body, labels, tuple(comments), read_working_since(raw, can_write))
 
-    return Issue(raw["number"], title, body, labels, tuple(comments), working_since)
+
+def read_working_since(raw: dict, can_write: Callable[[str], bool]) -> datetime | None:
+    if WORKING_LABEL not in get_label_names(raw):
+        return None
+    events = raw["timelineItems"]["nodes"]
+    labeler = get_last_labeler(events, WORKING_LABEL)
+    if not is_agent(labeler) and not is_writer(labeler, can_write):
+        return None
+    return get_last_labeled_at(events, WORKING_LABEL)
+
+
+def get_label_names(raw: dict) -> tuple[str, ...]:
+    return tuple(label["name"] for label in raw["labels"]["nodes"])
 
 
 def pick_trusted_comments(raw: dict, can_write: Callable[[str], bool]) -> list[Comment]:
@@ -161,3 +172,42 @@ def find_last_label_event(events: list[dict], label: str) -> dict | None:
 
 def is_working(issue: Issue, now: datetime) -> bool:
     return is_still_working(issue.working_since, now)
+
+
+# 결과나 실패 코멘트는 기준점이 아니다. 작업 중에 단 코멘트도 놓치지 않기 위해서다
+def get_comments_after_start(comments: tuple[Comment, ...]) -> tuple[Comment, ...]:
+    comments_after_mark = comments
+    for index, comment in enumerate(comments):
+        if comment.from_agent and comment.body.startswith((START_MARK, QUESTION_MARK)):
+            comments_after_mark = comments[index + 1:]
+    return comments_after_mark
+
+
+def has_human_reply(comments: tuple[Comment, ...]) -> bool:
+    return any(not comment.from_agent for comment in get_comments_after_start(comments))
+
+
+# 이슈를 닫거나 PR 을 병합하기 전에 부른다. 남은 일이 없으면 빈 글을 돌려준다
+def find_remaining_work(number: int) -> str:
+    try:
+        raw = download_issue(number)
+    except MissingIssueError:
+        return ""
+    if is_still_working(read_working_since(raw, can_write), datetime.now(timezone.utc)):
+        return "작업 중이에요"
+    # 착수와 watch 는 닫힌 이슈를 이어받지 않는다
+    if raw["state"] != "OPEN":
+        return ""
+    if LIMIT_LABEL in get_label_names(raw):
+        return "사용량 한도가 풀리기를 기다려요"
+    if is_request_waiting(raw):
+        return "새 요청이 차례를 기다려요"
+    return ""
+
+
+# 착수가 이어받지 않을 이슈의 글까지 세면 이슈와 PR 이 영영 멈춘다
+def is_request_waiting(raw: dict) -> bool:
+    if CLAUDE_LABEL not in get_label_names(raw):
+        return False
+    issue = read_issue(raw, can_write)
+    return issue is not None and has_human_reply(issue.comments)

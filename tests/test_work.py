@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from role_case import HAS_TYPESCRIPT, TESTER_SETTINGS, TS_FILES, RoleCase, run_git
+from role_case import BOT, HAS_TYPESCRIPT, TESTER_SETTINGS, TS_FILES, RoleCase, run_git
 
 
 class WorkTest(RoleCase):
@@ -89,14 +89,82 @@ class WorkTest(RoleCase):
 
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
-    def test_일꾼이_스킬을_고치면_PR_브랜치에서_Eval_을_띄운다(self):
-        run = self.work_on_issue(files={".github/workflows/claude-eval.yml": ""},
-                                 CLAUDE_WRITES=".claude/skills/a/SKILL.md")
+    def test_일꾼은_도는_동안_이슈를_작업_중으로_표시한다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
 
-        started = run.started("claude-eval.yml")
-        self.assertEqual(len(started), 1)
-        self.assertEqual(json.loads(started[0].split(" ", 2)[2]),
-                         {"ref": "claude/issue-5", "inputs": {"pr_number": "17"}})
+        added = run.calls.index('POST issues/5/labels {"labels":["claude-working"]}')
+        removed = next(index for index, call in enumerate(run.calls)
+                       if call.startswith("DELETE issues/5/labels/claude-working"))
+        self.assertLess(added, removed)
+
+    def fix_pr(self, **options):
+        return self.run_role("work", "--pr", "17", "--branch", "feat", "--node", "fix", "--prompt", "지적", **options)
+
+    def test_재작업에서_바꾼_것이_없으면_멈추고_사람에게_알린다(self):
+        run = self.fix_pr()
+
+        self.assertEqual(run.status, 0)
+        self.assertTrue(run.labeled("claude-halted"))
+        self.assertTrue(any(call.startswith("POST issues/17/comments") and "⚠️ 일꾼이" in call for call in run.calls))
+        self.assertEqual(run.started("claude-test.yml"), [])
+
+    def test_한도로_쉬었다_다시_돈_재작업은_바꾼_것이_없어도_테스터에게_넘긴다(self):
+        run = self.fix_pr(GITHUB_RUN_ATTEMPT="2", OPEN_PR="17")
+
+        self.assertFalse(run.labeled("claude-halted"))
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+
+    def test_재작업에서_기준_브랜치를_들인_것만_있어도_테스터에게_넘긴다(self):
+        path = self.replace_command("claude", "#!/bin/bash\ncat > /dev/null\necho '{\"type\":\"result\",\"result\":\"끝\"}'\n")
+        self.move_base = True
+        run = self.fix_pr(OPEN_PR="17", PATH=path)
+
+        self.assertFalse(run.labeled("claude-halted"))
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+        self.assertIn("base.txt", run.remote_files["feat"])
+
+    def make_repo(self, *args):
+        super().make_repo(*args)
+        if getattr(self, "move_base", False):
+            run_git(self.repo, "checkout", "-q", "main")
+            (self.repo / "base.txt").write_text("base\n")
+            self.commit_and_push("base moved", "main")
+            run_git(self.repo, "checkout", "-q", "feat")
+
+    def answer_on_issue(self, **options):
+        return self.run_role("work", "--issue", "5", "--branch", "feat", "--prompt", "질문", OPEN_PR="17", **options)
+
+    def test_멈춘_PR_에_다시_해_달라고_하면_바꾼_것이_없어도_다시_확인받는다(self):
+        run = self.answer_on_issue(OPEN_PR_LABEL="claude-halted")
+
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+        self.assertTrue(run.labeled("claude-testing"))
+
+    def test_통과한_PR_에_질문만_하면_PR_의_단계를_바꾸지_않는다(self):
+        run = self.answer_on_issue(OPEN_PR_LABEL="claude-passed")
+
+        self.assertEqual(run.started("claude-test.yml"), [])
+        self.assertFalse(any("issues/17/labels" in call for call in run.calls))
+
+    def test_새_요청을_하다_멈추면_열린_PR_도_멈춰_그대로_병합되지_않게_한다(self):
+        run = self.answer_on_issue(OPEN_PR_LABEL="claude-ci", CLAUDE_WRITES=".github/claude.yml")
+
+        self.assertTrue(run.labeled("claude-halted"))
+
+    def test_재작업에서_고치면_멈추지_않고_테스터를_띄운다(self):
+        run = self.fix_pr(CLAUDE_WRITES="src/a.ts", OPEN_PR="17")
+
+        self.assertFalse(run.labeled("claude-halted"))
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+
+    def test_재작업_지시에_앞선_CI_실패는_싣고_통과한_리뷰는_싣지_않는다(self):
+        bodies = ["## 🔍 Claude 코드 리뷰 — ✅ 통과 (1/3)", "## 🛠 CI 실패 (1/2)\n\n첫 실패",
+                  "## 🔍 Claude 코드 리뷰 — ✅ 통과 (2/3)", "## 🛠 CI 실패 (2/2)\n\n이번 실패"]
+        run = self.fix_pr(comments=[{"user": BOT, "body": body} for body in bodies])
+
+        self.assertIn("첫 실패", run.claude_stdin)
+        self.assertNotIn("이번 실패", run.claude_stdin)
+        self.assertNotIn("✅ 통과", run.claude_stdin)
 
     def test_일꾼이_설정_파일을_고치면_올리지_않는다(self):
         run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml")

@@ -2,27 +2,14 @@
 import sys
 import urllib.error
 import urllib.parse
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
-from github import (REPOSITORY, WORKING_LABEL, call_github_api, check_env, get_all_pages, is_still_working,
-                    read_issue_by_graphql, read_time, write_comment)
+from github import REPOSITORY, call_github_api, check_env, get_all_pages, is_bot_login, write_comment
+from issues import START_MARK, find_remaining_work
 
 ISSUE_BRANCH_START = "claude/issue-"
-
-LABEL_HISTORY_QUERY = """
-query($owner: String!, $repo: String!, $number: Int!) {
-  repository(owner: $owner, name: $repo) {
-    issue(number: $number) {
-      timelineItems(last: 100, itemTypes: [LABELED_EVENT]) {
-        nodes { ... on LabeledEvent { createdAt label { name } } }
-      }
-    }
-  }
-}
-"""
 
 DID = []
 
@@ -49,8 +36,9 @@ def close_merged_issues() -> int:
         branch = f"{ISSUE_BRANCH_START}{number}"
 
         # 작업 중에는 열린 PR 이 없어 끝난 작업과 구별되지 않는다
-        if is_issue_working(issue):
-            print(f"issue #{number}: 작업 중이라 건너뜀")
+        remaining_work = find_remaining_work(number)
+        if remaining_work:
+            print(f"issue #{number}: 건너뜀 — {remaining_work}")
             continue
 
         if get_branch_prs(branch, "open"):
@@ -58,13 +46,24 @@ def close_merged_issues() -> int:
             continue
 
         closed_prs = get_branch_prs(branch, "closed")
-        merged_numbers = [pr["number"] for pr in closed_prs if pr["merged_at"] is not None]
-        if not merged_numbers:
+        merged_prs = [pr for pr in closed_prs if pr["merged_at"] is not None]
+        if not merged_prs:
             print(f"issue #{number}: 병합된 PR 이 없어 그대로 둬요")
             continue
 
-        close_issue(number, merged_numbers[0])
+        # 병합 뒤에 온 요청을 맡은 일꾼이 PR 없이 끝났으면 그 요청은 아직 남아 있다
+        if has_started_after(number, max(pr["merged_at"] for pr in merged_prs)):
+            print(f"issue #{number}: 병합 뒤에 다시 착수한 일이 있어 그대로 둬요")
+            continue
+
+        close_issue(number, merged_prs[0]["number"])
     return len(issues)
+
+
+def has_started_after(issue_number: int, time: str) -> bool:
+    return any(is_bot_login(comment["user"]["login"]) and comment["body"].startswith(START_MARK)
+               and comment["created_at"] > time
+               for comment in get_all_pages(f"issues/{issue_number}/comments") if comment["user"])
 
 
 def close_issue(number: int, merged_pr_number: int):
@@ -94,8 +93,9 @@ def close_prs_of_closed_issues() -> int:
             print(f"PR #{number}: 이슈 #{issue_number} 가 열려 있어 그대로 둬요")
             continue
 
-        if is_issue_working(issue):
-            print(f"PR #{number}: 이슈 #{issue_number} 가 작업 중이라 건너뜀")
+        remaining_work = find_remaining_work(int(issue_number))
+        if remaining_work:
+            print(f"PR #{number}: 건너뜀 — 이슈 #{issue_number} 가 {remaining_work}")
             continue
 
         branch = pr["head"]["ref"]
@@ -133,25 +133,6 @@ def get_branch_prs(branch: str, state: str) -> list[dict]:
     owner = REPOSITORY.split("/")[0]
     head = urllib.parse.quote(f"{owner}:{branch}", safe="")
     return call_github_api(f"pulls?head={head}&state={state}&per_page=100")
-
-
-def is_issue_working(issue: dict) -> bool:
-    label_names = [label["name"] for label in issue["labels"]]
-    return has_fresh_working_label(label_names, get_label_history(issue["number"]), datetime.now(timezone.utc))
-
-
-def get_label_history(number: int) -> list[dict]:
-    return read_issue_by_graphql(LABEL_HISTORY_QUERY, number)["timelineItems"]["nodes"]
-
-
-def has_fresh_working_label(label_names: list[str], events: list[dict], now: datetime) -> bool:
-    if WORKING_LABEL not in label_names:
-        return False
-    labeled_at = None
-    for event in events:
-        if event["label"]["name"] == WORKING_LABEL:
-            labeled_at = read_time(event["createdAt"])
-    return is_still_working(labeled_at, now)
 
 
 if __name__ == "__main__":

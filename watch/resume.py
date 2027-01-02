@@ -4,8 +4,8 @@ import urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from github import call_github_api, get_all_pages, write_comment
-from notes import DID, LIMIT_LABEL, is_bot, set_step_label, write_stop_comment
+from github import LIMIT_LABEL, REPOSITORY, call_github_api, get_all_pages, mark_working, write_comment
+from notes import DID, is_bot, set_step_label, write_stop_comment
 
 # 예: <!-- claude-resume at=1797000000 run=123 -->
 # 줄 머리에서만 읽는다. 일꾼 보고에 붙는 diff 의 줄은 +, -, 빈칸으로 시작해 표시가 되지 못한다
@@ -36,6 +36,9 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo):
             raise
         stop_resume(item, run_id, error.code)
         return
+    # 다시 도는 일꾼이 뜨기 전에 착수가 다른 이슈를 시작하지 않게 한도 라벨보다 먼저 붙인다
+    if "pull_request" not in item:
+        mark_working(number)
     call_github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
     write_comment(number, f"▶️ 사용량 한도가 풀려 멈췄던 실행을 다시 돌려요 — 실행 {run_id}")
     print(f"#{number}: 한도 리셋 시각이 지나 다시 돌렸어요 — run {run_id}", file=sys.stderr)
@@ -51,8 +54,17 @@ def stop_resume(item: dict, run_id: int, error_code: int):
                                              "화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요.")
     if "pull_request" in item:
         set_step_label(number, "claude-halted")
+    else:
+        halt_open_pr(number)
     call_github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
     DID.append(f"#{number} 의 멈춘 일을 다시 돌리지 못해 사람에게 넘겼어요.")
+
+
+# 멈춘 일이 올리다 만 커밋이 PR 에 있을 수 있다. 그대로 두면 확인받지 않은 채 통과로 넘어간다
+def halt_open_pr(issue_number: int):
+    owner = REPOSITORY.split("/")[0]
+    for pr in call_github_api(f"pulls?head={owner}:claude/issue-{issue_number}&state=open"):
+        set_step_label(pr["number"], "claude-halted")
 
 
 # 사람이 쓴 표시는 믿지 않는다

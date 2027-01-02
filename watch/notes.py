@@ -2,7 +2,6 @@ import urllib.error
 
 from github import add_labels, call_github_api, is_bot_login, write_comment
 
-LIMIT_LABEL = "claude-limit"
 CI_LABEL = "claude-ci"
 STEP_LABELS = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL, "claude-passed", "claude-halted")
 

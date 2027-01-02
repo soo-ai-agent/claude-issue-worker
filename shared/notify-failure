@@ -31,6 +31,7 @@ tell_work_failed() {
   else
     ask="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
     call_github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
+    halt_open_pr "$CLAUDE_BRANCH"
   fi
   write_failure_comment "$number" "작업이 끝까지 가지 못했어요." "$ask"
   echo "실패 알림 남김: #${number}" >&2
