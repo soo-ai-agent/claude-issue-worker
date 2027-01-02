@@ -93,7 +93,7 @@
   line-height: 22px;
 }
 
-.chip[data-tag] {
+.chip[data-tag="true"] {
   border-color: transparent;
   background: var(--brand-soft);
   color: var(--brand-ink);

@@ -126,7 +126,7 @@ export function DraftConversation(props: DraftConversationProps): JSX.Element {
           value={props.message}
           onChange={props.onChangeMessage}
           placeholder={turnRows.length === 0 ? "하고 싶은 일을 적어 주세요" : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"}
-          hint={props.isBusy ? "이번 답이 끝나면 다음 말을 보낼 수 있어요." : undefined}
+          hint={props.isBusy ? "이번 답이 끝나면 다음 말을 보낼 수 있어요." : "/ 로 명령과 스킬 · Ctrl+Enter 로 보내기"}
           canSend={props.canSend}
           onSend={send}
           onClear={isEmpty ? doNothing : props.onStartThread}

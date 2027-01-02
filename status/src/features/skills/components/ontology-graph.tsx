@@ -11,6 +11,7 @@ import type { Recommendation, SkillNode, Vocabulary, TermMatch } from "@/feature
 import { getSkillPath } from "@/features/skills/utils/skill-source";
 
 const MAX_NODES: number = 300;
+const NO_SKILLS: SkillNode[] = [];
 
 interface OntologyGraphProps {
   vocabulary: Vocabulary;
@@ -22,13 +23,13 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
   const navigate: NavigateFunction = useNavigate();
   const [isTermsOnly, setIsTermsOnly] = useState<boolean>(false);
   const projectTermIds: Set<string> = useMemo((): Set<string> => new Set(recommendation.projectTerms.map((match: TermMatch): string => match.termId)), [recommendation]);
+  const shownSkills: SkillNode[] = isTermsOnly ? NO_SKILLS : skills;
   const drawing: OntologyDrawing = useMemo((): OntologyDrawing => {
-    const graph: OntologyGraphData = buildOntologyGraph(vocabulary, skills, projectTermIds, recommendation.skills, isTermsOnly);
+    const graph: OntologyGraphData = buildOntologyGraph(vocabulary, shownSkills, projectTermIds, recommendation.skills);
     return makeOntologyDrawing(graph, makeOntologyLayout(graph));
-  }, [vocabulary, skills, projectTermIds, recommendation, isTermsOnly]);
+  }, [vocabulary, shownSkills, projectTermIds, recommendation]);
 
-  const skillCount: number = isTermsOnly ? 0 : skills.length;
-  const nodeCount: number = vocabulary.terms.length + skillCount;
+  const nodeCount: number = vocabulary.terms.length + shownSkills.length;
   const summary: string =
     `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` + `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
 

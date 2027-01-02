@@ -11,7 +11,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, action, compact }: EmptyStateProps): JSX.Element {
   return (
-    <div className={styles.empty} data-compact={compact ? "" : undefined}>
+    <div className={styles.empty} data-compact={compact}>
       <p className={styles.title}>{title}</p>
       {description !== undefined ? <p className={styles.description}>{description}</p> : <></>}
       {action !== undefined ? <div className={styles.action}>{action}</div> : <></>}

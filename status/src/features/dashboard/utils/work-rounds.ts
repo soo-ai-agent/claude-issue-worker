@@ -118,12 +118,12 @@ interface ActivityMark {
 // 예: 「<!-- claude-run:123 lines:41 -->」 는 실행 123 의 기록이고 모두 41줄이다
 const ACTIVITY_MARK: RegExp = /<!-- claude-run:(\d+) lines:(\d+) -->/;
 
-export function findActivityMark(comment: Comment): ActivityMark | null {
+export function findActivityMark(comment: Pick<Comment, "body">): ActivityMark | null {
   const match: RegExpExecArray | null = ACTIVITY_MARK.exec(comment.body);
   return match === null ? null : { run: Number(match[1]), total: Number(match[2]) };
 }
 
-export function getActivityLines(comment: Comment): string[] {
+export function getActivityLines(comment: Pick<Comment, "body">): string[] {
   const lines: string[] = comment.body.split("\n").filter((line: string): boolean => {
     const isCodeFence: boolean = line.startsWith("````");
     const isHiddenMark: boolean = line.startsWith("<!--");

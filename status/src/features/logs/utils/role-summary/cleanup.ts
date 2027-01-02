@@ -15,7 +15,7 @@ interface ClosedTarget {
 export function makeCleanupSummary(lines: readonly string[]): RoleSummary {
   const closedCount: number = lines.filter((line: string): boolean => line.includes("닫았어요") || line.includes("지웠어요")).length;
   const keptCount: number = lines.filter((line: string): boolean => line.includes("그대로 둬요") || line.includes("건너뜀")).length;
-  const handoff: string = getCleanupHandoff(lines, closedCount);
+  const handoff: string = getCleanupHandoff(lines);
   if (lines.length === 0) {
     return { facts: [], handoff };
   }
@@ -32,7 +32,7 @@ export function makeCleanupSummary(lines: readonly string[]): RoleSummary {
   };
 }
 
-function getCleanupHandoff(lines: readonly string[], closedCount: number): string {
+function getCleanupHandoff(lines: readonly string[]): string {
   const targets: ClosedTarget[] = readClosedTargets(lines);
   if (targets.length > MAX_LISTED_TARGETS) {
     return `${targets.length}개 정리함`;
@@ -40,9 +40,6 @@ function getCleanupHandoff(lines: readonly string[], closedCount: number): strin
   if (targets.length > 0) {
     const texts: string[] = targets.map((target: ClosedTarget): string => `${target.isIssue ? "이슈" : "PR"} #${target.number} ${target.resultName}`);
     return texts.join(" · ");
-  }
-  if (closedCount > 0) {
-    return `${closedCount}개 정리함`;
   }
   const hasWarning: boolean = lines.some((line: string): boolean => line.startsWith("⚠"));
   return hasWarning ? getLastLine(lines) : "정리할 것 없음";

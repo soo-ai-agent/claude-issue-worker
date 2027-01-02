@@ -37,11 +37,11 @@ function OntologyLoader({ repo, readRef, sharedSkills }: OntologyLoaderProps): J
   if (inputsQuery.isLoadingError) {
     return <QueryErrorNotice error={inputsQuery.error} />;
   }
-  const { vocabularyText, signals }: OntologyInputs = inputsQuery.data;
-  if (vocabularyText === null) {
+  const { vocabularyFile, signals }: OntologyInputs = inputsQuery.data;
+  if (vocabularyFile === null) {
     return <NoVocabulary repo={repo} />;
   }
-  return <OntologyView vocabularyText={vocabularyText} signals={signals} sharedSkills={sharedSkills} />;
+  return <OntologyView vocabularyText={vocabularyFile.text} signals={signals} sharedSkills={sharedSkills} />;
 }
 
 interface OntologyViewProps {

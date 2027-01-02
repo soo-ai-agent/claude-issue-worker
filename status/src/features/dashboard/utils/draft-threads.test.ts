@@ -12,8 +12,8 @@ function turn(run: number, state: TurnState, reply: string = "", at: string = "2
   return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "" };
 }
 
-function thread(id: string, turns: Turn[], issue?: number): Thread {
-  return { id, title: "배송비 넣어 주세요", turns, ...(issue === undefined ? {} : { issue }) };
+function thread(id: string, turns: Turn[], issue: number = 0): Thread {
+  return { id, title: "배송비 넣어 주세요", turns, issue };
 }
 
 test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순으로 둔다", (): void => {

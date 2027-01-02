@@ -59,7 +59,7 @@ function placeNodes(graph: BrainGraph): PlacedNode[] {
 function GraphLine({ source, target, activeId }: { source: PlacedNode; target: PlacedNode; activeId: string }): JSX.Element {
   const isActive: boolean = source.id === activeId || target.id === activeId;
   const isDimmed: boolean = activeId !== "" && !isActive;
-  return <line className={styles.edge} data-active={isActive ? "true" : undefined} data-dimmed={isDimmed ? "true" : undefined} x1={source.x} y1={source.y} x2={target.x} y2={target.y} />;
+  return <line className={styles.edge} data-active={isActive} data-dimmed={isDimmed} x1={source.x} y1={source.y} x2={target.x} y2={target.y} />;
 }
 
 interface GraphDotProps {
@@ -88,8 +88,8 @@ function GraphDot({ node, color, isHub, isDimmed, hasLabel, onActiveChange, onOp
   return (
     <g
       className={styles.node}
-      data-dimmed={isDimmed ? "true" : undefined}
-      data-hub={isHub ? "true" : undefined}
+      data-dimmed={isDimmed}
+      data-hub={isHub}
       {...(node.isGhost ? {} : linkProps)}
       onMouseEnter={(): void => onActiveChange(node.id)}
       onMouseLeave={(): void => onActiveChange("")}
@@ -98,7 +98,7 @@ function GraphDot({ node, color, isHub, isDimmed, hasLabel, onActiveChange, onOp
     >
       <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
       <circle className={styles.hit} cx={node.x} cy={node.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />
-      <circle className={styles.dot} data-color={color} data-ghost={node.isGhost ? "true" : undefined} cx={node.x} cy={node.y} r={radius} />
+      <circle className={styles.dot} data-color={color} data-ghost={node.isGhost} cx={node.x} cy={node.y} r={radius} />
       {hasLabel ? (
         <text className={styles.label} x={node.x} y={getLabelY(node)}>
           {node.name}

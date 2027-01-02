@@ -42,7 +42,7 @@ function FolderList(props: FileTreeViewProps): JSX.Element {
 function FileButton({ node, selectedPath, onSelect, markedPaths = NO_PATHS, editedPaths = NO_PATHS, currentRef }: FileTreeViewProps & { node: TreeNode }): JSX.Element {
   const isSelected: boolean = node.path === selectedPath;
   return (
-    <Button ref={isSelected ? currentRef : undefined} className={styles.file} aria-current={isSelected ? "true" : undefined} onClick={(): void => onSelect(node.path)}>
+    <Button ref={isSelected ? currentRef : undefined} className={styles.file} aria-current={isSelected} onClick={(): void => onSelect(node.path)}>
       {node.name}
       {markedPaths.has(node.path) ? <span className={styles.mark}>바뀜</span> : <></>}
       {editedPaths.has(node.path) ? (

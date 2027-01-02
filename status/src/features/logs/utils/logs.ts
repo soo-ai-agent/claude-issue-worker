@@ -25,15 +25,9 @@ const ERROR_PATTERNS: RegExp[] = [
   /\bfatal\b/i,
 ];
 
+// 로그 목록은 나중 시도부터 오므로, 거꾸로 넣어야 가장 나중 시도가 남는다
 export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile> {
-  const latestLogs: Map<number, LogFile> = new Map<number, LogFile>();
-  for (const file of files) {
-    const old: LogFile | undefined = latestLogs.get(file.runId);
-    if (old === undefined || old.attempt < file.attempt) {
-      latestLogs.set(file.runId, file);
-    }
-  }
-  return latestLogs;
+  return new Map(files.toReversed().map((file: LogFile): [number, LogFile] => [file.runId, file]));
 }
 
 // 엔진의 shared/save-run-log 는 모든 로그의 첫 줄에 머리말을 적는다

@@ -18,7 +18,6 @@ export function useFileAddress(): FileAddress {
   const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const location: Location = useLocation();
   const branch: string = searchParams.get("branch") ?? "";
-  const viewParam: string = searchParams.get("view") ?? "";
 
   function open(path: string, view: CodeView, isAllEdited: boolean): void {
     setSearchParams(makeFileParams(branch, path, view, isAllEdited));
@@ -27,7 +26,7 @@ export function useFileAddress(): FileAddress {
   return {
     branch,
     path: searchParams.get("path") ?? "",
-    view: Object.values(CodeView).find((view: CodeView): boolean => view === viewParam) ?? CodeView.CODE,
+    view: Object.values(CodeView).find((view: CodeView): boolean => view === searchParams.get("view")) ?? CodeView.CODE,
     isAllEdited: searchParams.get("scope") === "all",
     range: parseRangeParam(searchParams.get("lines") ?? ""),
     jumpKey: location.state?.jump === true ? location.key : "",

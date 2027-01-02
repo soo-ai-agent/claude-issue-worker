@@ -12,8 +12,7 @@ function candidate(fullName: string): RepoCandidate {
 test("연결된 저장소, 이름에 skill 이 든 저장소, 나머지 차례로 두고 겹친 것은 한 번만 남긴다", (): void => {
   const ranked: RankedCandidate[] = sortCandidates(["me/app", "me/Agent-Skills", "org/docs", "Me/App", "skillful/web", "org/Connected"].map(candidate), "org/connected");
   expect(ranked.map((row: RankedCandidate): string => row.fullName)).toEqual(["org/Connected", "me/Agent-Skills", "me/app", "org/docs", "skillful/web"]);
-  expect(ranked.map((row: RankedCandidate): boolean => row.isLikelySkillRepo)).toEqual([true, true, false, false, false]);
-  expect(ranked[0].isConnected).toBe(true);
+  expect(ranked.map((row: RankedCandidate): string => row.tag)).toEqual(["지금 연결됨", "스킬 저장소로 보여요", "", "", ""]);
 });
 
 test("찾는 글은 대소문자를 가리지 않고 이름의 일부로 거른다", (): void => {

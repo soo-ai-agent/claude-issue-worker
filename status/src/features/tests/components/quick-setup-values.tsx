@@ -13,6 +13,11 @@ interface QuickSetupValuesProps {
 
 export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps): JSX.Element {
   const filledSettings: TesterSetting[] = TESTER_SETTINGS.filter(({ name }: TesterSetting): boolean => option.values[name] !== "");
+  const hints: Record<keyof TesterValues, string> = {
+    CLAUDE_TEST_COMMAND: option.commandHint,
+    CLAUDE_TEST_PATHS: "테스터는 여기에 맞는 파일만 새로 쓰거나 고쳐요",
+    CLAUDE_TEST_CAPTURE_DIR: "테스트가 찍은 화면 사진을 이 폴더에서 모아요",
+  };
   return (
     <dl className={styles.values}>
       {filledSettings.map(({ name, label }: TesterSetting): JSX.Element => {
@@ -22,7 +27,7 @@ export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSet
             <dt>{label}</dt>
             <dd>
               <code>{next}</code>
-              <span className={styles.hint}>{getHint(option, name)}</span>
+              <span className={styles.hint}>{hints[name]}</span>
               {name === "CLAUDE_TEST_PATHS" ? <MatchedFiles files={matchedFiles} /> : <></>}
               <SavedValue name={name} next={next} saved={savedValues[name] ?? ""} />
             </dd>
@@ -31,16 +36,6 @@ export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSet
       })}
     </dl>
   );
-}
-
-function getHint(option: SetupOption, name: keyof TesterValues): string {
-  if (name === "CLAUDE_TEST_COMMAND") {
-    return option.commandHint;
-  }
-  if (name === "CLAUDE_TEST_PATHS") {
-    return "테스터는 여기에 맞는 파일만 새로 쓰거나 고쳐요";
-  }
-  return "테스트가 찍은 화면 사진을 이 폴더에서 모아요";
 }
 
 function MatchedFiles({ files }: { files: string[] }): JSX.Element {

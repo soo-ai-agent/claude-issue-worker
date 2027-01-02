@@ -12,7 +12,7 @@ import styles from "@/features/logs/components/logs.module.css";
 import { useLogRows, type LogRowsView } from "@/features/logs/hooks/use-log-rows";
 import { getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
 import { getRoleName } from "@/features/logs/utils/role-name";
-import { makeRunMap } from "@/features/logs/utils/rows";
+import { isUnreadRow, makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { logFilesOptions, logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
@@ -110,7 +110,8 @@ function getEmptyText(shownRole: RoleKey | "all", targetKey: string): string {
 }
 
 function RunCounts({ rows }: { rows: LogRow[] }): JSX.Element {
-  const statuses: RunStatus[] = rows.flatMap((row: LogRow): RunStatus | [] => (row.state === null ? [] : getRunStatus(row.state)));
+  const readRows: LogRow[] = rows.filter((row: LogRow): boolean => !isUnreadRow(row));
+  const statuses: RunStatus[] = readRows.map((row: LogRow): RunStatus => getRunStatus(row.state));
   const runningCount: number = statuses.filter((status: RunStatus): boolean => !status.isFinished).length;
   const failedCount: number = statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length;
   return (

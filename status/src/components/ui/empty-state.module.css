@@ -10,7 +10,7 @@
   text-align: center;
 }
 
-.empty[data-compact] {
+.empty[data-compact="true"] {
   align-items: flex-start;
   padding: 12px var(--space-3);
   background: var(--surface-sunken);
@@ -28,7 +28,7 @@
   font-weight: 600;
 }
 
-.empty[data-compact] .title {
+.empty[data-compact="true"] .title {
   color: var(--ink-2);
   font-weight: 500;
 }
@@ -49,11 +49,11 @@
   font-size: 12px;
 }
 
-.empty[data-compact] .description code {
+.empty[data-compact="true"] .description code {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
-.empty[data-compact] .description {
+.empty[data-compact="true"] .description {
   color: var(--ink-3);
 }
 
@@ -65,6 +65,6 @@
   margin-top: var(--space-2);
 }
 
-.empty[data-compact] .action {
+.empty[data-compact="true"] .action {
   justify-content: flex-start;
 }

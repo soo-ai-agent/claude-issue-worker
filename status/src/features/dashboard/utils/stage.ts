@@ -127,7 +127,7 @@ export function getLabelNames(labels: readonly Label[]): string[] {
   return labels.map((label: Label): string => label.name);
 }
 
-function getPullRequestLabels(pullRequest: PullRequest | null): string[] {
+export function getPullRequestLabels(pullRequest: PullRequest | null): string[] {
   return pullRequest === null ? [] : getLabelNames(pullRequest.labels);
 }
 
@@ -136,6 +136,12 @@ export function getDetailStage(detail: IssueDetail): StageState {
   const hasReply: boolean = hasPersonReply(detail.comments);
   return getIssueStage(detail.issue, openPullRequest, detail.runs, hasReply);
 }
+
+const WAITING_SENTENCE: Partial<Record<Stage, string>> = {
+  [Stage.CI]: "리뷰를 통과했어요. 자동 검사와 병합 관문을 기다려요",
+  [Stage.CLOSED]: "닫혔어요",
+  [Stage.QUEUE]: "착수를 기다려요",
+};
 
 export function makeStageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
@@ -148,16 +154,7 @@ export function makeStageSentence(state: StageState): string {
   if (guide !== null) {
     return guide.whatHappened;
   }
-  if (state.stage === Stage.CI) {
-    return "리뷰를 통과했어요. 자동 검사와 병합 관문을 기다려요";
-  }
-  if (state.stage === Stage.CLOSED) {
-    return "닫혔어요";
-  }
-  if (state.stage === Stage.QUEUE) {
-    return "착수를 기다려요";
-  }
-  return `${STAGE_TEXT[state.stage]} 단계에서 다음 실행을 기다려요`;
+  return WAITING_SENTENCE[state.stage] ?? `${STAGE_TEXT[state.stage]} 단계에서 다음 실행을 기다려요`;
 }
 
 export function makeIssueCards(board: Board): IssueCard[] {
@@ -174,9 +171,8 @@ export function isPersonTurn(state: StageState): boolean {
 }
 
 export function getPersonTodoCandidates(cards: readonly IssueCard[]): IssueCard[] {
-  const candidates: IssueCard[] = cards.filter((card: IssueCard): boolean => isPersonTurn(card.state));
-  const stoppedCards: IssueCard[] = candidates.filter((card: IssueCard): boolean => !isWaitingForMerge(card.state));
-  const mergeCards: IssueCard[] = candidates.filter((card: IssueCard): boolean => isWaitingForMerge(card.state));
+  const stoppedCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.progress === Progress.NEEDS_PERSON);
+  const mergeCards: IssueCard[] = cards.filter((card: IssueCard): boolean => isWaitingForMerge(card.state));
   return [...stoppedCards, ...mergeCards];
 }
 

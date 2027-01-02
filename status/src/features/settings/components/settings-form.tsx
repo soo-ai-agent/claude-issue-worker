@@ -98,13 +98,13 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
 
   return (
     <form onSubmit={submit} aria-label={formLabel}>
-      {groups.map((group: SettingGroup, index: number): JSX.Element => {
+      {groups.map((group: SettingGroup): JSX.Element => {
         const groupRows: SettingRow[] = rows.filter((row: SettingRow): boolean => group.fields.includes(row.field));
         return (
           <Section key={group.title} title={group.title} description={group.description}>
             <div className={styles.fields}>
               {group.notice}
-              {index === 0 && hasQuickSetup ? (
+              {hasQuickSetup ? (
                 <QuickSetup
                   form={{
                     savedValues,

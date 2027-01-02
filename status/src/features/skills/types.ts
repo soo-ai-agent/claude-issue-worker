@@ -1,3 +1,4 @@
+import type { TextFile } from "@/lib/github/contents";
 import type { Repository } from "@/types/github";
 
 export type Loaded<T> = { status: "pending" } | { status: "error"; error: Error } | { status: "success"; data: T };
@@ -75,8 +76,7 @@ export interface RepoCandidate {
 }
 
 export interface RankedCandidate extends RepoCandidate {
-  isLikelySkillRepo: boolean;
-  isConnected: boolean;
+  tag: string;
 }
 
 export enum VersionKind {
@@ -99,7 +99,7 @@ export interface VersionChoice {
 }
 
 export interface OntologyInputs {
-  vocabularyText: string | null;
+  vocabularyFile: TextFile | null;
   signals: ProjectSignals;
 }
 

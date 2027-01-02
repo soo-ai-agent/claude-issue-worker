@@ -65,19 +65,14 @@ function findCardByNumber(cards: readonly IssueCard[], numberText: string): Issu
 
 export function makeTimelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
   const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number => left.time.localeCompare(right.time));
-  const lanes: Map<string, TimelineLane> = new Map<string, TimelineLane>();
-  for (const event of oldestFirst) {
-    const numberText: string = event.numberText === "" ? Actor.ENGINE : event.numberText;
-    const card: IssueCard | null = findCardByNumber(cards, numberText);
-    const key: string = card === null ? numberText : `#${card.issue.number}`;
-    const lane: TimelineLane | undefined = lanes.get(key);
-    if (lane === undefined) {
-      lanes.set(key, { key, card, events: [event] });
-    } else {
-      lane.events.push(event);
-    }
-  }
-  return [...lanes.values()];
+  const eventsByKey: Map<string, TimelineEvent[]> = Map.groupBy(oldestFirst, (event: TimelineEvent): string => getLaneKey(event, cards));
+  return [...eventsByKey].map(([key, laneEvents]: [string, TimelineEvent[]]): TimelineLane => ({ key, card: findCardByNumber(cards, key), events: laneEvents }));
+}
+
+function getLaneKey(event: TimelineEvent, cards: readonly IssueCard[]): string {
+  const numberText: string = event.numberText === "" ? Actor.ENGINE : event.numberText;
+  const card: IssueCard | null = findCardByNumber(cards, numberText);
+  return card === null ? numberText : `#${card.issue.number}`;
 }
 
 export function getLaneName(lane: TimelineLane): string {

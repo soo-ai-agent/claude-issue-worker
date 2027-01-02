@@ -12,15 +12,15 @@ interface DraftDiffProps {
 
 export function DraftDiff({ path, original, text }: DraftDiffProps): JSX.Element {
   const diff: LineDiff = makeLineDiff(original, text);
-  if (diff.rows.length === 0 && text !== original) {
-    return <p className={styles.summary}>파일 끝의 줄바꿈만 바뀌었어요.</p>;
-  }
-  if (diff.rows.length === 0) {
+  if (text === original) {
     return (
       <div className={styles.blank}>
         <EmptyState compact title="아직 바뀐 곳이 없어요." description="「코드」에서 고치면 여기에 보여요." />
       </div>
     );
+  }
+  if (diff.rows.length === 0) {
+    return <p className={styles.summary}>파일 끝의 줄바꿈만 바뀌었어요.</p>;
   }
   return (
     <>

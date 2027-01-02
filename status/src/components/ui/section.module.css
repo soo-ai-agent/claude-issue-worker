@@ -7,7 +7,7 @@
   scroll-margin-top: var(--space-4);
 }
 
-.section[data-card] {
+.section[data-card="true"] {
   padding: 20px var(--space-4) var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -15,7 +15,7 @@
   box-shadow: var(--shadow-xs);
 }
 
-.section[data-divided] + .section[data-divided] {
+.section[data-divided="true"] + .section[data-divided="true"] {
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
 }
@@ -65,7 +65,7 @@
 }
 
 @media (max-width: 600px) {
-  .section[data-card] {
+  .section[data-card="true"] {
     padding: var(--space-3);
   }
 

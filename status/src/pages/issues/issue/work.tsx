@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link, useOutletContext } from "react-router";
 
-import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import commitStyles from "@/features/dashboard/components/commit-item.module.css";
@@ -24,15 +23,9 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
 
 export function IssueWorkRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
-  const isClosed: boolean = detail.issue.state === "closed";
   const rounds: WorkRound[] = getWorkRounds(detail);
   return (
     <Section card={false} divided title="할 일과 커밋">
-      {rounds.length === 0 ? (
-        <EmptyState title={isClosed ? "작업 기록 없이 닫힌 이슈예요." : "아직 작업 기록이 없어요."} description={isClosed ? undefined : "일꾼이 첫 커밋을 올리면 쌓여요."} />
-      ) : (
-        <></>
-      )}
       {rounds.map(
         (round: WorkRound): JSX.Element => (
           <RoundSection key={round.round} round={round} issueNumber={detail.issue.number} />

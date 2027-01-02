@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type KeyboardEvent, type ReactNode, useId, useState, type ChangeEvent, type JSX } from "react";
 
 import { Button } from "@/components/ui/button";
-import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
+import { NO_VERSIONS, skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { isRefName } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import styles from "./source-picker.module.css";
@@ -25,8 +25,8 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const [typed, setTyped] = useState<string>("");
   const [problem, setProblem] = useState<string>("");
   const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
-  const branches: string[] = versionsQuery.data?.branches ?? [];
-  const tags: string[] = (versionsQuery.data?.tags ?? []).map((tag: VersionTag): string => tag.name);
+  const { branches, tags: versionTags }: SkillsVersions = versionsQuery.data ?? NO_VERSIONS;
+  const tags: string[] = versionTags.map((tag: VersionTag): string => tag.name);
   const unusableNames: string[] = [...branches, ...tags].filter((name: string): boolean => !isRefName(name));
 
   const choices: VersionChoice[] = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });

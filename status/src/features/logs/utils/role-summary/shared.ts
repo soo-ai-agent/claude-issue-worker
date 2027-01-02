@@ -18,13 +18,12 @@ const PUSHED_COMMIT_PATTERN: RegExp = /^커밋을 올렸어요: (.+)$/;
 const CLAUDE_COMMIT_PATTERN: RegExp = /^→ Bash .*git commit .*-m "([^"]+)/;
 
 export function findLastMatch(lines: readonly string[], pattern: RegExp): RegExpExecArray | null {
-  const lastLine: string | undefined = lines.findLast((line: string): boolean => pattern.test(line));
-  return lastLine === undefined ? null : pattern.exec(lastLine);
+  const lastLine: string = lines.findLast((line: string): boolean => pattern.test(line)) ?? "";
+  return pattern.exec(lastLine);
 }
 
 export function findLastValue(lines: readonly string[], pattern: RegExp): string {
-  const match: RegExpExecArray | null = findLastMatch(lines, pattern);
-  return match === null ? "" : match[1];
+  return readValues(lines, pattern).at(-1) ?? "";
 }
 
 export function readValues(lines: readonly string[], pattern: RegExp): string[] {

@@ -122,7 +122,7 @@ function ShotCard({ shot, onOpen }: { shot: Shot; onOpen: (name: string) => void
         {isCutInFrame(shot.width, shot.height) ? <span className={styles.cut}>아래로 더 있어요</span> : <></>}
       </Button>
       <figcaption>
-        {hasTitle ? <span className={styles.captureTitle}>{shot.title}</span> : <></>}
+        <span className={hasTitle ? styles.captureTitle : ""}>{shot.title}</span>
         {shot.steps !== "" ? (
           <span className={styles.captureSteps}>
             <span className={styles.captureLabel}>하는 일</span> {shot.steps}
@@ -130,7 +130,6 @@ function ShotCard({ shot, onOpen }: { shot: Shot; onOpen: (name: string) => void
         ) : (
           <></>
         )}
-        {!hasTitle ? <span>{shot.name}</span> : <></>}
       </figcaption>
     </figure>
   );

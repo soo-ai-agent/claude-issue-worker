@@ -101,7 +101,7 @@ export interface Thread {
   id: string;
   title: string;
   turns: Turn[];
-  issue?: number;
+  issue: number;
 }
 
 export interface TimelineSource {

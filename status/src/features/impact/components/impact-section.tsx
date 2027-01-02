@@ -51,8 +51,7 @@ function ImpactBody({ pr, headSha, isOpen }: ImpactSectionProps): JSX.Element {
 }
 
 async function getImpact(pr: number): Promise<Impact | null> {
-  const text: string = await getTestFile(pr, "impact.json");
-  return text === "" ? null : parseImpact(text);
+  return parseImpact(await getTestFile(pr, "impact.json"));
 }
 
 interface ImpactViewProps {

@@ -16,13 +16,12 @@ export function ontologyInputsOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "ontology", ref],
     queryFn: (): Promise<OntologyInputs> => getOntologyInputs(repo, ref),
-    enabled: repo !== "" && ref !== "",
   });
 }
 
 async function getOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
   const [vocabularyFile, signals]: [TextFile | null, ProjectSignals] = await Promise.all([getSkillFile(repo, ref, "vocabulary.yml"), getProjectSignals()]);
-  return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
+  return { vocabularyFile, signals };
 }
 
 async function getProjectSignals(): Promise<ProjectSignals> {
@@ -70,19 +69,15 @@ function getFileTexts(paths: readonly string[], branch: string): Promise<string[
 }
 
 interface PackageManifest {
-  dependencies?: unknown;
-  devDependencies?: unknown;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
 }
 
 function readDependencyNames(packageJson: string): string[] {
   try {
     const manifest: PackageManifest = JSON.parse(packageJson);
-    return [...getKeys(manifest.dependencies), ...getKeys(manifest.devDependencies)];
+    return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
   } catch {
     return [];
   }
-}
-
-function getKeys(value: unknown): string[] {
-  return typeof value === "object" && value !== null ? Object.keys(value) : [];
 }

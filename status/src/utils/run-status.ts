@@ -7,6 +7,12 @@ export interface RunStatus {
   isFinished: boolean;
 }
 
+const FINISHED_STATUS: Partial<Record<string, RunStatus>> = {
+  success: { tone: StatusTone.OK, label: "성공", isFinished: true },
+  failure: { tone: StatusTone.FAILED, label: "실패", isFinished: true },
+  cancelled: { tone: StatusTone.DONE, label: "취소됨", isFinished: true },
+};
+
 export function getRunStatus(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {
   if (run.status === "in_progress") {
     return { tone: StatusTone.RUNNING, label: "도는 중", isFinished: false };
@@ -14,14 +20,5 @@ export function getRunStatus(run: Pick<WorkflowRun, "status" | "conclusion">): R
   if (run.status !== "completed") {
     return { tone: StatusTone.WAITING, label: "기다리는 중", isFinished: false };
   }
-  if (run.conclusion === "success") {
-    return { tone: StatusTone.OK, label: "성공", isFinished: true };
-  }
-  if (run.conclusion === "failure") {
-    return { tone: StatusTone.FAILED, label: "실패", isFinished: true };
-  }
-  if (run.conclusion === "cancelled") {
-    return { tone: StatusTone.DONE, label: "취소됨", isFinished: true };
-  }
-  return { tone: StatusTone.DONE, label: "끝남", isFinished: true };
+  return FINISHED_STATUS[run.conclusion] ?? { tone: StatusTone.DONE, label: "끝남", isFinished: true };
 }

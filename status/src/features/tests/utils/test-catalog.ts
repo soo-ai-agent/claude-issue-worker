@@ -116,12 +116,11 @@ function getUniqueNames(tests: readonly ParsedTest[]): Set<string> {
   return uniqueNames;
 }
 
+const NO_STEP: ReportStep = { name: "", steps: "", pr: 0 };
+
 function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueNames: Set<string>): CatalogTest {
   const names: string[] = getPossibleNames(test).filter((name: string): boolean => uniqueNames.has(name));
-  const found: ReportStep | undefined = steps.find((step: ReportStep): boolean => hasStepName(step, new Set(names)));
-  if (found === undefined) {
-    return { ...test, steps: [], pr: 0 };
-  }
+  const found: ReportStep = steps.find((step: ReportStep): boolean => hasStepName(step, new Set(names))) ?? NO_STEP;
   return { ...test, steps: splitSteps(found), pr: found.pr };
 }
 

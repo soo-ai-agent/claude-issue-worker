@@ -61,14 +61,14 @@ details[open] > .folder::before {
   background: var(--surface-sunken);
 }
 
-.file[aria-current] {
+.file[aria-current="true"] {
   background: var(--brand-soft);
   color: var(--brand-ink);
   font-weight: 500;
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-.file[aria-current]:focus-visible {
+.file[aria-current="true"]:focus-visible {
   box-shadow:
     inset 3px 0 0 var(--brand),
     var(--shadow-focus);

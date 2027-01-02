@@ -62,36 +62,25 @@ export function readPathMeanings(paths: string): PathMeaning[] {
   return splitPatterns(paths).map((pattern: string): PathMeaning => ({ pattern, meaning: getPathMeaning(pattern) }));
 }
 
-// 예: tests/*, */__tests__/*
-const FOLDER_PATTERN: RegExp = /^(?:\*\/)?([^*]+)\/\*+$/;
-// 예: *.test.ts
-const ENDING_PATTERN: RegExp = /^\*([^*/]+)$/;
-// 예: *.test.*
-const MIDDLE_PATTERN: RegExp = /^\*([^*/]+)\*$/;
-// 예: test_*, test_*.py
-const BEGINNING_PATTERN: RegExp = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
+// 앞에서부터 견준다
+const PATH_MEANINGS: [RegExp, string][] = [
+  // 예: */__tests__/*
+  [/^\*\/([^*]+)\/\*+$/, "어디에 있든 $1 폴더 안의 파일"],
+  // 예: tests/*
+  [/^([^*]+)\/\*+$/, "$1 폴더 안의 파일"],
+  // 예: *.test.ts
+  [/^\*([^*/]+)$/, "이름이 $1 로 끝나는 파일"],
+  // 예: *.test.*
+  [/^\*([^*/]+)\*$/, "이름에 $1 이 든 파일"],
+  // 예: test_*
+  [/^(?:\*\/)?([^*/]+)\*$/, "이름이 $1 로 시작하는 파일"],
+  // 예: test_*.py
+  [/^(?:\*\/)?([^*/]+)\*([^*/]+)$/, "이름이 $1 로 시작하고 $2 로 끝나는 파일"],
+  // 예: a/*/b*c
+  [/^.*\*.*$/, "$& 무늬에 맞는 파일"],
+];
 
 export function getPathMeaning(pattern: string): string {
-  const folder: RegExpExecArray | null = FOLDER_PATTERN.exec(pattern);
-  if (folder !== null) {
-    const isAnywhere: boolean = pattern.startsWith("*/");
-    return `${isAnywhere ? "어디에 있든 " : ""}${folder[1]} 폴더 안의 파일`;
-  }
-  const ending: RegExpExecArray | null = ENDING_PATTERN.exec(pattern);
-  if (ending !== null) {
-    return `이름이 ${ending[1]} 로 끝나는 파일`;
-  }
-  const middle: RegExpExecArray | null = MIDDLE_PATTERN.exec(pattern);
-  if (middle !== null) {
-    return `이름에 ${middle[1]} 이 든 파일`;
-  }
-  const beginning: RegExpExecArray | null = BEGINNING_PATTERN.exec(pattern);
-  if (beginning !== null) {
-    const [, start, end]: RegExpExecArray = beginning;
-    if (end === "") {
-      return `이름이 ${start} 로 시작하는 파일`;
-    }
-    return `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
-  }
-  return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
+  const found: [RegExp, string] | undefined = PATH_MEANINGS.find(([shape]: [RegExp, string]): boolean => shape.test(pattern));
+  return found === undefined ? `${pattern} 파일` : pattern.replace(...found);
 }

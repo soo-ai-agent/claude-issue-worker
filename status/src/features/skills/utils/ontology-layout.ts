@@ -36,32 +36,10 @@ interface WantedPlace {
   wantedX: number;
 }
 
-interface TermPlaces {
-  points: Map<string, Point>;
-  width: number;
-  height: number;
-}
-
 // ponytail: 층 안 순서를 한 번만 정렬해 용어가 수십 개를 넘으면 선이 많이 엇갈릴 수 있다
 export function makeOntologyLayout(graph: OntologyGraphData): OntologyLayout {
   const rings: TermRing[] = makeTermRings(graph);
-  const { points, width, height }: TermPlaces = placeTerms(groupByDepth(rings));
-  const labelY: Map<string, number> = new Map<string, number>();
-  for (const ring of rings) {
-    const center: Point | undefined = points.get(ring.id);
-    if (center === undefined) {
-      continue;
-    }
-    labelY.set(ring.id, getLabelY(ring, center));
-    ring.skillIds.forEach((skillId: string, index: number): void => {
-      const angle: number = getSkillAngle(ring, index);
-      points.set(skillId, {
-        x: center.x + ring.radius * Math.cos(angle),
-        y: center.y + ring.radius * Math.sin(angle),
-      });
-    });
-  }
-  return { points, labelY, width, height };
+  return placeRings(groupByDepth(rings));
 }
 
 function makeTermRings(graph: OntologyGraphData): TermRing[] {
@@ -95,7 +73,7 @@ function getRingRadius(skillCount: number): number {
 }
 
 function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
-  const ringById: Map<string, TermRing> = new Map(rings.map((ring: TermRing): [string, TermRing] => [ring.id, ring]));
+  const parentIdsById: Map<string, string[]> = new Map(rings.map((ring: TermRing): [string, string[]] => [ring.id, ring.parentIds]));
   const depthById: Map<string, number> = new Map<string, number>();
 
   function getDepth(id: string): number {
@@ -106,7 +84,7 @@ function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
     // 남이 올린 용어집은 상위 용어가 돌고 돌 수 있어, 지나는 중인 용어를 0 층으로 보고 멈춘다
     depthById.set(id, 0);
     let depth: number = 0;
-    for (const parentId of ringById.get(id)?.parentIds ?? []) {
+    for (const parentId of parentIdsById.get(id) ?? []) {
       depth = Math.max(depth, getDepth(parentId) + 1);
     }
     depthById.set(id, depth);
@@ -118,8 +96,9 @@ function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
   return uniqueDepths.map((depth: number): TermRing[] => rings.filter((_: TermRing, index: number): boolean => depths[index] === depth));
 }
 
-function placeTerms(rows: readonly TermRing[][]): TermPlaces {
+function placeRings(rows: readonly TermRing[][]): OntologyLayout {
   const points: Map<string, Point> = new Map<string, Point>();
+  const labelY: Map<string, number> = new Map<string, number>();
   let width: number = 2 * PADDING;
   let y: number = PADDING;
   for (const row of rows) {
@@ -131,12 +110,24 @@ function placeTerms(rows: readonly TermRing[][]): TermPlaces {
     for (const { ring, wantedX } of places) {
       const x: number = Math.max(leftEdge + ring.radius, wantedX);
       points.set(ring.id, { x, y });
+      labelY.set(ring.id, getLabelY(ring, y));
+      placeSkills(ring, { x, y }, points);
       leftEdge = x + ring.radius + COLUMN_GAP;
     }
     width = Math.max(width, leftEdge - COLUMN_GAP + PADDING);
     y += rowRadius + ROW_GAP;
   }
-  return { points, width, height: y - ROW_GAP + PADDING };
+  return { points, labelY, width, height: y - ROW_GAP + PADDING };
+}
+
+function placeSkills(ring: TermRing, center: Point, points: Map<string, Point>): void {
+  ring.skillIds.forEach((skillId: string, index: number): void => {
+    const angle: number = getSkillAngle(ring, index);
+    points.set(skillId, {
+      x: center.x + ring.radius * Math.cos(angle),
+      y: center.y + ring.radius * Math.sin(angle),
+    });
+  });
 }
 
 function getParentCenterX(ring: TermRing, points: Map<string, Point>): number {
@@ -162,7 +153,7 @@ function getSkillAngle(ring: TermRing, index: number): number {
   return RING_BOTTOM_ANGLE + gap + 2 * (turn - 0.5) * halfRing;
 }
 
-function getLabelY(ring: TermRing, center: Point): number {
+function getLabelY(ring: TermRing, centerY: number): number {
   const outerRadius: number = ring.skillIds.length === 0 ? TERM_RADIUS : ring.radius + SKILL_RADIUS;
-  return center.y + outerRadius + LABEL_GAP;
+  return centerY + outerRadius + LABEL_GAP;
 }

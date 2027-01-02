@@ -78,7 +78,7 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
   }
 
   return (
-    <div className={styles.shell} data-folded={isFolded ? "" : undefined}>
+    <div className={styles.shell} data-folded={isFolded}>
       {/* React 가 <head> 의 index.html 제목 앞에 넣어서 이 제목이 보인다 */}
       <title>{makeTabTitle(currentItem, findIssueNumberInPath(pathname), todoCount)}</title>
       <a className={styles.skipLink} href="#main" onClick={focusMain}>
@@ -103,7 +103,7 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
                 {group.items.map((item: MenuItem): JSX.Element => {
                   const isHome: boolean = item.to === "/";
                   const linkRef: Ref<HTMLAnchorElement> = item === currentItem ? currentLinkRef : null;
-                  return <MenuLink key={item.to} ref={linkRef} to={item.to} label={item.label} icon={item.icon} isEnd={isHome} todoCount={isHome ? todoCount : 0} />;
+                  return <MenuLink key={item.to} ref={linkRef} to={item.to} label={item.label} icon={item.icon} todoCount={isHome ? todoCount : 0} />;
                 })}
               </div>
             ),
@@ -129,15 +129,14 @@ interface MenuLinkProps {
   to: string;
   label: string;
   icon: IconName;
-  isEnd?: boolean;
   todoCount?: number;
   ref?: Ref<HTMLAnchorElement>;
 }
 
-function MenuLink({ ref, to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkProps): JSX.Element {
+function MenuLink({ ref, to, label, icon, todoCount = 0 }: MenuLinkProps): JSX.Element {
   const { isFolded }: MenuFold = useMenuFold();
   return (
-    <NavLink ref={ref} className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
+    <NavLink ref={ref} className={styles.menuLink} to={to} title={isFolded ? label : undefined}>
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
       {todoCount > 0 ? (

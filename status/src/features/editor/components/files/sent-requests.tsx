@@ -29,7 +29,7 @@ export function SentRequests({ comments }: { comments: Comment[] }): JSX.Element
                   <code className="data">{request.path}</code> <span className="data">{getRangeLabel(request.range)}</span>
                 </span>
                 <span className={styles.whatText}>{request.text}</span>
-                <span className={styles.state} data-started={request.hasStartAfter ? "" : undefined}>
+                <span className={styles.state} data-started={request.hasStartAfter}>
                   {request.hasStartAfter ? "Claude 가 다시 시작함" : "아직 시작 전"}
                 </span>
                 <time className="data" dateTime={request.createdAt} title={getFullTimeText(request.createdAt)}>

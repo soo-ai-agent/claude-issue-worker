@@ -45,7 +45,7 @@ function getThreadPath(name: string, id: string): string {
 }
 
 function readThread(file: TextFile, id: string): Thread {
-  return { ...JSON.parse(file.text), id };
+  return { issue: 0, ...JSON.parse(file.text), id };
 }
 
 interface CachedThread {

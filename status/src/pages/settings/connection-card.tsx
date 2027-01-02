@@ -13,7 +13,7 @@ import { StatusTone } from "@/types/shared";
 export function ConnectionCard(): JSX.Element {
   const testQuery: UseQueryResult<GitHubTest, Error> = useQuery(githubTestOptions());
   // 오프라인이면 요청이 멈춰 isFetching 이 false 라서 fetchStatus 로 본다
-  const isChecking: boolean = testQuery.isPending || testQuery.fetchStatus !== "idle";
+  const isChecking: boolean = testQuery.fetchStatus !== "idle";
 
   return (
     <Section title="연결 확인">

@@ -25,6 +25,8 @@ interface SentPrompt {
   lostRunCount: number;
 }
 
+const NO_SENT_PROMPT: SentPrompt = { prompt: "", turnCount: 0, lostRunCount: 0 };
+
 interface DraftChatProps {
   threadId: string;
   isThreadInUrl: boolean;
@@ -36,8 +38,8 @@ interface DraftChatProps {
 }
 
 export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueList, onStarted, onOpenThread, onStartThread }: DraftChatProps): JSX.Element {
-  const [sentPrompt, setSentPrompt] = useState<SentPrompt | null>(null);
-  const isWaiting: boolean = sentPrompt !== null;
+  const [sentPrompt, setSentPrompt] = useState<SentPrompt>(NO_SENT_PROMPT);
+  const isWaiting: boolean = sentPrompt.prompt !== "";
   const queryClient: QueryClient = useQueryClient();
   const newDraftKey: string = getNewIssueDraftKey(REPOSITORY);
   const sending: UseMutationResult<void, Error, Message, string> = useMutation({
@@ -82,12 +84,10 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   const lostRuns: WorkflowRun[] = getRunsWithoutReply(runs, threadId, turns, now);
 
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
-  if (sentPrompt !== null) {
-    const hasNewTurn: boolean = turns.length > sentPrompt.turnCount;
-    const hasNewLostRun: boolean = lostRuns.length > sentPrompt.lostRunCount;
-    if (hasNewTurn || hasNewLostRun) {
-      setSentPrompt(null);
-    }
+  const hasNewTurn: boolean = turns.length > sentPrompt.turnCount;
+  const hasNewLostRun: boolean = lostRuns.length > sentPrompt.lostRunCount;
+  if (isWaiting && (hasNewTurn || hasNewLostRun)) {
+    setSentPrompt(NO_SENT_PROMPT);
   }
   const receivedDraft: ReceivedDraft | null = findLastDraft(turns);
   if (receivedDraft !== null && receivedDraft.runId !== draftRunId) {
@@ -113,7 +113,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
     }
   }, [draftKey, isDraftKeyUnknown, hasOwnText, ownMessage, title, body, draftRunId]);
 
-  const hasUnfinishedRun: boolean = !isWaiting && findUnfinishedDraftRun(runs, threadId) !== null;
+  const hasUnfinishedRun: boolean = findUnfinishedDraftRun(runs, threadId) !== null;
   const isBusy: boolean = isWaiting || hasUnfinishedRun || isAnsweringDraft(turns, runs, now);
   const isThreadUnknown: boolean = isThreadInUrl && threadQuery.data === undefined;
   let progressText: string = "";
@@ -127,9 +127,9 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
       isWaiting,
     });
   }
-  const canSend: boolean = message.trim() !== "" && !isBusy && !sending.isPending;
+  const canSend: boolean = !isBusy && !sending.isPending;
   const isLoadingThread: boolean = isThreadInUrl && threadQuery.isPending;
-  const hasMessages: boolean = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0 || progressText !== "";
+  const hasMessages: boolean = turns.length > 0 || isBusy || lostRuns.length > 0 || progressText !== "";
 
   // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
   function takeNewDraftText(): string {
@@ -142,8 +142,8 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   }
 
   // 화면을 떠난 뒤에도 불린다. 그 사이 새로 쓴 글이 있으면 덮지 않는다
-  function restoreNewDraftText(_error: Error, _message: Message, sentText: string | undefined): void {
-    if (sentText !== undefined && loadStoredText(newDraftKey) === "") {
+  function restoreNewDraftText(_error: Error, _message: Message, sentText: string = ""): void {
+    if (loadStoredText(newDraftKey) === "") {
       saveStoredText(newDraftKey, sentText);
     }
   }
@@ -172,7 +172,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
           }
         },
         onError: (): void => {
-          setSentPrompt(null);
+          setSentPrompt(NO_SENT_PROMPT);
           setMessage((typedText: string): string => addUnsentText(typedText, prompt));
         },
       },
@@ -190,7 +190,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
       <DraftConversation
         threadId={threadId}
         turnRows={turns.map((turn: Turn): DraftTurnRow => ({ turn, isStopped: isStoppedDraftTurn(turn, runs, now) }))}
-        waitingPrompt={sentPrompt?.prompt ?? ""}
+        waitingPrompt={sentPrompt.prompt}
         progressText={progressText}
         lostRuns={lostRuns}
         isEmpty={!hasMessages && !isLoadingThread}

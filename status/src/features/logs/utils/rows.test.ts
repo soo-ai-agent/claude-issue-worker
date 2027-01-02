@@ -46,7 +46,7 @@ test("로그를 실행과 잇고, 머리말이 있으면 머리말이 먼저다"
   expect(rows).toMatchObject([
     { target: { kind: "workspace", name: "demo", thread: "t1" }, started: "2026-12-20T01:00:00Z", state: { conclusion: "" } },
     { target: { kind: "issue", number: 5 }, started: "2026-12-21T00:59:00Z", state: { conclusion: "failure" } },
-    { target: null, started: "", state: null },
+    { target: null, started: "", state: { status: "", conclusion: "" } },
   ]);
   expect(filterRowsByTarget(rows, "workspace:demo").length).toBe(1);
   expect(filterRowsByTarget(rows, "").length).toBe(3);
@@ -59,7 +59,7 @@ test("주기 점검은 같은 실행이면 한 줄로 묶고, 묶지 않으면 �
   expect(merged.length).toBe(2);
   expect(merged[0].isPeriodic).toBe(true);
   expect(merged[0].files.map((found: LogFile): RoleKey => found.role)).toEqual([RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP]);
-  expect(merged[0].state?.conclusion).toBe("success");
+  expect(merged[0].state.conclusion).toBe("success");
   expect(makeLogRows(files, runs, new Map(), false, findNoIssue).length).toBe(4);
 });
 
@@ -78,12 +78,12 @@ test("로컬 날짜로 오늘·어제·날짜를 쓰고, 시각 모르는 줄은
     isLatestAttempt: true,
     isPeriodic: false,
     started,
-    state: null,
+    state: { status: "", conclusion: "" },
     target: null,
     issue: null,
   });
   const days: LogDay[] = groupRowsByDay(
-    [row("a", new Date(2026, 11, 21, 9).toISOString()), row("b", ""), row("c", new Date(2026, 11, 20, 9).toISOString()), row("d", new Date(2026, 11, 21, 8).toISOString())],
+    [row("a", new Date(2026, 11, 21, 9).toISOString()), row("d", new Date(2026, 11, 21, 8).toISOString()), row("c", new Date(2026, 11, 20, 9).toISOString()), row("b", "")],
     now,
   );
   expect(days.map((day: LogDay): (string | string[])[] => [day.label, day.rows.map((found: LogRow): string => found.key)])).toEqual([

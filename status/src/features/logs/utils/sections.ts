@@ -14,50 +14,38 @@ export enum LineKind {
 }
 
 const SECTION_START: string = "── ";
-const GIT_LINE_STARTS: string[] = ["To ", "From ", "remote:", "Switched to ", "Already up to date", "branch '", " * branch", " * [new"];
+// 예: 「To https://github.com/…」, 「 * [new branch]      claude/issue-7 -> claude/issue-7」
+const GIT_LINE_PATTERN: RegExp = /^(To |From |remote:|Switched to |Already up to date|branch '| \* branch| \* \[new)/;
 // 예: 「   0c8f190..d35ca74  claude/issue-7 -> claude/issue-7」
 export const COMMIT_RANGE_PATTERN: RegExp = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
-const TEST_LINE_STARTS: string[] = ["✔", "ℹ", "> ", "테스트 명령 종료 코드"];
+// 예: 「✔ 합계를 더한다 (0.1ms)」, 「ℹ pass 11」, 「> node --test」
+const TEST_LINE_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
 // 예: 「2/4 계획 — 무엇을 어떻게 고칠지 정해요」
 const STAGE_PATTERN: RegExp = /^(\d+)\/(\d+)\s/;
 // 예: 「remote: Create a pull request for …」
 const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
 export const URL_LINE_PATTERN: RegExp = /^https?:\/\/\S+$/;
 
-export function getLineKind(line: LogLine): LineKind {
-  const text: string = line.text;
-  if (line.isError || text.startsWith("✖")) {
+// 앞에서부터 견준다
+const LINE_KIND_PATTERNS: [LineKind, RegExp][] = [
+  [LineKind.ERROR, /^✖/],
+  [LineKind.TOOL, /^→ /],
+  [LineKind.SAID, /^💬/],
+  [LineKind.DONE, /^✅/],
+  [LineKind.SECTION, new RegExp(`^${SECTION_START}`)],
+  [LineKind.GIT, GIT_LINE_PATTERN],
+  [LineKind.GIT, URL_LINE_PATTERN],
+  [LineKind.GIT, COMMIT_RANGE_PATTERN],
+  [LineKind.TEST, TEST_LINE_PATTERN],
+  [LineKind.DECISION, /[✓✗]/],
+];
+
+export function getLineKind({ text, isError }: LogLine): LineKind {
+  if (isError) {
     return LineKind.ERROR;
   }
-  if (text.startsWith("→ ")) {
-    return LineKind.TOOL;
-  }
-  if (text.startsWith("💬")) {
-    return LineKind.SAID;
-  }
-  if (text.startsWith("✅")) {
-    return LineKind.DONE;
-  }
-  if (text.startsWith(SECTION_START)) {
-    return LineKind.SECTION;
-  }
-  if (isGitLine(text)) {
-    return LineKind.GIT;
-  }
-  if (TEST_LINE_STARTS.some((start: string): boolean => text.startsWith(start))) {
-    return LineKind.TEST;
-  }
-  if (text.includes("✓") || text.includes("✗")) {
-    return LineKind.DECISION;
-  }
-  return LineKind.PLAIN;
-}
-
-function isGitLine(text: string): boolean {
-  if (GIT_LINE_STARTS.some((start: string): boolean => text.startsWith(start))) {
-    return true;
-  }
-  return URL_LINE_PATTERN.test(text) || COMMIT_RANGE_PATTERN.test(text);
+  const found: [LineKind, RegExp] | undefined = LINE_KIND_PATTERNS.find(([, pattern]: [LineKind, RegExp]): boolean => pattern.test(text));
+  return found === undefined ? LineKind.PLAIN : found[0];
 }
 
 export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {

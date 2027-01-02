@@ -45,19 +45,16 @@ function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
   if (!repo.hasTestScript) {
     notes.push("package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.");
   }
-  const playwrightConfig: string | undefined = repo.paths.find((path: string): boolean => PLAYWRIGHT_CONFIG.test(path));
-  const options: SetupOption[] = pickNodeOptions(repo, playwrightConfig !== undefined);
+  const playwrightConfigs: string[] = repo.paths.filter((path: string): boolean => PLAYWRIGHT_CONFIG.test(path)).slice(0, 1);
+  const options: SetupOption[] = pickNodeOptions(repo, playwrightConfigs.length > 0);
   if (options.length === 0) {
     return makeUnknownAdvice(repo, notes);
   }
 
-  const evidence: string[] = NODE_FILES.filter((name: string): boolean => repo.paths.includes(name));
-  if (playwrightConfig !== undefined) {
-    evidence.push(playwrightConfig);
-  }
+  const nodeFiles: string[] = NODE_FILES.filter((name: string): boolean => repo.paths.includes(name));
   return {
     project: "JavaScript(Node)",
-    evidence,
+    evidence: [...nodeFiles, ...playwrightConfigs],
     notes: [...notes, ...repo.noTestsNotes],
     options,
     matchedFiles: repo.matchedFiles,

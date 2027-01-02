@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { skillChangesOptions } from "@/features/skills/api/shared-skills";
-import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
+import { NO_VERSIONS, skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
+import { getVersionKind, isPinnedToCommit, shortenRef } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import { type SkillsRepository, VersionKind, type VersionTag } from "@/features/skills/types";
 import { StatusTone, type ChangedFile } from "@/types/shared";
@@ -42,8 +42,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const { repository, headSha }: SkillsRepository = skillsRepository;
   const defaultBranch: string = repository.default_branch;
-  const branches: string[] = versionsQuery.data?.branches ?? [];
-  const tags: VersionTag[] = versionsQuery.data?.tags ?? [];
+  const { branches, tags }: SkillsVersions = versionsQuery.data ?? NO_VERSIONS;
   const tagNames: string[] = tags.map((tag: VersionTag): string => tag.name);
   const kind: VersionKind = getVersionKind(pinnedRef, defaultBranch, branches, tagNames);
   const isFollowingDefault: boolean = kind === VersionKind.DEFAULT;
@@ -69,7 +68,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
-        <dd title={pinnedRef}>{getVersionText(kind, pinnedRef, defaultBranch)}</dd>
+        <dd title={pinnedRef}>{getVersionText(pinnedRef, defaultBranch)}</dd>
         <dt>
           <span className="data">{defaultBranch}</span> 최신
         </dt>
@@ -124,11 +123,11 @@ function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeP
   return <StatusBadge tone={StatusTone.WAITING} label="새 버전 있음" />;
 }
 
-function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: string): string {
+function getVersionText(pinnedRef: string, defaultBranch: string): string {
   if (pinnedRef === "") {
     return `기본 브랜치(${defaultBranch})`;
   }
-  return kind === VersionKind.COMMIT ? pinnedRef.slice(0, 7) : pinnedRef;
+  return shortenRef(pinnedRef);
 }
 
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {

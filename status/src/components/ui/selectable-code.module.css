@@ -87,12 +87,12 @@ button.number:focus-visible {
   font-size: 13px;
 }
 
-.row[data-picked] {
+.row[data-picked="true"] {
   background: var(--brand-soft);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-.row[data-picked] .number {
+.row[data-picked="true"] .number {
   color: var(--brand-ink);
   font-weight: 700;
 }

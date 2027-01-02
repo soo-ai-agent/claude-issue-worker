@@ -35,18 +35,15 @@ export function addPromptOptions(text: string, options: PromptOptions): string {
 }
 
 export function readPromptOptions(sent: string): SentPrompt {
-  const match: RegExpExecArray | null = OPTIONS_AT_END.exec(sent);
-  if (match === null) {
-    return { text: sent, options: { ...NO_CHOICE, skills: [] } };
-  }
-  const pairs: [string, string][] = match[1].split(" ").map((part: string): [string, string] => {
+  const [optionsText = "", pairsText = ""]: string[] = OPTIONS_AT_END.exec(sent) ?? [];
+  const pairs: [string, string][] = pairsText.split(" ").map((part: string): [string, string] => {
     const [name, value = ""]: string[] = part.split("=");
     return [name, value === FOLLOWS_SETTINGS ? "" : value];
   });
   const values: Map<string, string> = new Map(pairs);
   const skills: string = values.get("skills") ?? "";
   return {
-    text: sent.slice(0, match.index),
+    text: sent.slice(0, sent.length - optionsText.length),
     options: {
       model: values.get("model") ?? "",
       effort: values.get("effort") ?? "",

@@ -48,8 +48,8 @@ export function IssueRelayRoute(): JSX.Element {
             <h4>{round}회차</h4>
             <ol className={styles.relay}>
               {cards.map((card: RelayCard): JSX.Element => {
-                const runId: number | null = findRunId(card, source.comments, detail.runs);
-                const logPath: string = runId === null ? "" : makeLogPath(logByRunId, runId);
+                const runId: number = findRunId(card, source.comments, detail.runs);
+                const logPath: string = makeLogPath(logByRunId, runId);
                 return <RoleCard key={card.role} card={card} round={round} logPath={logPath} />;
               })}
             </ol>
@@ -60,13 +60,10 @@ export function IssueRelayRoute(): JSX.Element {
   );
 }
 
-function findRunId(card: RelayCard, comments: readonly Comment[], runs: readonly WorkflowRun[]): number | null {
+function findRunId(card: RelayCard, comments: readonly Comment[], runs: readonly WorkflowRun[]): number {
   const comment: Comment | undefined = comments.find((candidate: Comment): boolean => candidate.html_url === card.url);
   const runIdInText: number | null = readRunId(comment?.body ?? "") ?? readRunId(card.url);
-  if (runIdInText !== null) {
-    return runIdInText;
-  }
-  return findCardRun(runs, card.role, card.time)?.id ?? null;
+  return runIdInText ?? findCardRun(runs, card.role, card.time)?.id ?? 0;
 }
 
 function makeLogPath(logByRunId: Map<number, LogFile>, runId: number): string {

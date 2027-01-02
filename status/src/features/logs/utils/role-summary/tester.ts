@@ -47,20 +47,17 @@ export function makeTesterSummary(lines: readonly string[]): RoleSummary {
   return { facts, handoff: getTesterHandoff(lines) };
 }
 
+// 앞에서부터 견준다
+const HANDOFF_TEXTS: [RegExp, string][] = [
+  [/리뷰어를 띄웠어요/, "리뷰어에게 넘겼어요"],
+  [/^재작업 트리거됨/, "일꾼에게 다시 맡겼어요"],
+  [/^diff 없음/, "diff 가 없어 넘기지 않았어요"],
+  [/^⚠️|재작업을 띄우지 않아요/, "멈췄어요 — 사람이 봐야 해요"],
+];
+
 function getTesterHandoff(lines: readonly string[]): string {
-  if (lines.some((line: string): boolean => line.includes("리뷰어를 띄웠어요"))) {
-    return "리뷰어에게 넘겼어요";
-  }
-  if (lines.some((line: string): boolean => line.startsWith("재작업 트리거됨"))) {
-    return "일꾼에게 다시 맡겼어요";
-  }
-  if (lines.some((line: string): boolean => line.startsWith("diff 없음"))) {
-    return "diff 가 없어 넘기지 않았어요";
-  }
-  if (lines.some((line: string): boolean => line.startsWith("⚠️") || line.includes("재작업을 띄우지 않아요"))) {
-    return "멈췄어요 — 사람이 봐야 해요";
-  }
-  return getLastLine(lines);
+  const found: [RegExp, string] | undefined = HANDOFF_TEXTS.find(([pattern]: [RegExp, string]): boolean => lines.some((line: string): boolean => pattern.test(line)));
+  return found === undefined ? getLastLine(lines) : found[1];
 }
 
 export function makeTesterDoneText(lines: readonly string[]): string {

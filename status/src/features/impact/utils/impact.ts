@@ -24,10 +24,7 @@ function readImpact(value: unknown): Impact | null {
   if (!isSha(sha) || !isCoverage(coverage)) {
     return null;
   }
-  if (!isCount(changed) || !isCount(tracked) || !isCount(total) || !isCount(tests)) {
-    return null;
-  }
-  if (!isCount(unresolvedCount)) {
+  if (!isCount(changed) || !isCount(tracked) || !isCount(total) || !isCount(tests) || !isCount(unresolvedCount)) {
     return null;
   }
   if (!isList(reasons, MAX_REASONS) || !reasons.every(isText)) {
