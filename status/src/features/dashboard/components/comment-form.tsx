@@ -17,10 +17,10 @@ import styles from "./comment-form.module.css";
 
 interface CommentFormProps {
   issue: Issue;
-  answerTemplate?: string;
+  answerTemplate: string;
 }
 
-export function CommentForm({ issue, answerTemplate = "" }: CommentFormProps): JSX.Element {
+export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.Element {
   const [typedText, setTypedText] = useState<string | null>(null);
   const body: string = typedText ?? answerTemplate;
   const hasTemplate: boolean = answerTemplate !== "";

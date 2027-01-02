@@ -8,7 +8,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createSkillsRepository } from "@/features/skills/api/create-skills-repository";
 import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
 import { VersionPicker } from "@/features/skills/components/version-picker";
-import { useSkillsRepository } from "@/features/skills/hooks/use-skills-connection";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
@@ -17,7 +16,9 @@ const PRIVATE_NOTICE: string =
 
 interface SkillsRepositoryCheckProps {
   repo: string;
+  state: SkillsRepositoryState;
   gitRef: string;
+  readRef: string;
   savedRef: string;
   onRefChange: (ref: string) => void;
   groups: string[];
@@ -25,9 +26,8 @@ interface SkillsRepositoryCheckProps {
   onCreated: () => void;
 }
 
-export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
+export function SkillsRepositoryCheck({ repo, state, gitRef, readRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const state: SkillsRepositoryState = useSkillsRepository(repo);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
   const creation: UseMutationResult<void, Error, string> = useMutation({
@@ -84,7 +84,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
       {hasCommits ? (
         <>
           <VersionPicker repo={repo} defaultBranch={defaultBranch} saved={savedRef} value={gitRef} onChange={onRefChange} />
-          <GroupPicker repo={repo} gitRef={gitRef === "" ? defaultBranch : gitRef} selected={groups} onChange={onGroupsChange} />
+          <GroupPicker repo={repo} gitRef={readRef} selected={groups} onChange={onGroupsChange} />
         </>
       ) : (
         <></>

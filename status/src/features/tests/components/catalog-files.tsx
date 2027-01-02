@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
@@ -14,7 +14,12 @@ export function FileGroups({ files }: { files: CatalogFile[] }): JSX.Element {
   }
   return (
     <>
-      <FileGroup title={`화면 테스트 ${countTests(screenFiles)}개`} description="실제 브라우저로 화면을 눌러 보며 확인해요." hasCaptureLink files={screenFiles} />
+      <FileGroup
+        title={`화면 테스트 ${countTests(screenFiles)}개`}
+        description="실제 브라우저로 화면을 눌러 보며 확인해요."
+        actions={<Link to="/tests/captures">캡처 보기</Link>}
+        files={screenFiles}
+      />
       <FileGroup title={`기본 테스트 ${countTests(basicFiles)}개`} description="화면 없이 계산과 규칙이 맞는지 확인해요." files={basicFiles} />
     </>
   );
@@ -27,16 +32,16 @@ function countTests(files: readonly CatalogFile[]): number {
 interface FileGroupProps {
   title: string;
   description?: string;
-  hasCaptureLink?: boolean;
+  actions?: ReactNode;
   files: CatalogFile[];
 }
 
-function FileGroup({ title, description, hasCaptureLink = false, files }: FileGroupProps): JSX.Element {
+function FileGroup({ title, description, actions, files }: FileGroupProps): JSX.Element {
   if (files.length === 0) {
     return <></>;
   }
   return (
-    <Section title={title} description={description} card={false} actions={hasCaptureLink ? <Link to="/tests/captures">캡처 보기</Link> : undefined}>
+    <Section title={title} description={description} card={false} actions={actions}>
       <div className={styles.files}>
         {files.map(
           (file: CatalogFile): JSX.Element => (

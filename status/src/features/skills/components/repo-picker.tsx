@@ -29,6 +29,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
   const listedCount: number = filterCandidates(listed, term).length;
   const isSearchNeeded: boolean = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
   const searchTerm: string = isSearchNeeded ? cleanSearchTerm(term) : "";
+  const isSearchOn: boolean = searchTerm !== "";
   const [delayedTerm, setDelayedTerm] = useState<string>("");
   useEffect((): (() => void) => {
     const timer: number = window.setTimeout((): void => setDelayedTerm(searchTerm), SEARCH_DELAY_MS);
@@ -36,9 +37,9 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
   }, [searchTerm]);
   const isTypingDone: boolean = delayedTerm !== "" && delayedTerm === searchTerm;
   const searchQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
-  const searched: RepoCandidate[] = searchTerm === "" ? [] : (searchQuery.data ?? []);
-  const isSearchFailed: boolean = searchTerm !== "" && searchQuery.isLoadingError;
-  const isSearching: boolean = searchTerm !== "" && searchQuery.isPending;
+  const searched: RepoCandidate[] = isSearchOn ? (searchQuery.data ?? []) : [];
+  const isSearchFailed: boolean = isSearchOn && searchQuery.isLoadingError;
+  const isSearching: boolean = isSearchOn && searchQuery.isPending;
 
   const rows: RankedCandidate[] = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
   const isNothingFound: boolean = !listQuery.isPending && !isSearching && rows.length === 0;
@@ -71,6 +72,8 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     }
   }
 
+  const repoList: JSX.Element = rows.length > 0 ? <RepoList rows={rows} onPick={onPick} /> : <></>;
+
   return (
     <div className={styles.picker} onKeyDown={closeOnEscape}>
       {listQuery.isLoadingError ? (
@@ -86,7 +89,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
           <p className={styles.status} role="status" aria-live="polite">
             {getStatusText()}
           </p>
-          {rows.length > 0 ? <RepoList rows={rows} onPick={onPick} /> : <></>}
+          {repoList}
         </>
       )}
       <AddressForm isListFailed={listQuery.isLoadingError} isOpen={listQuery.isLoadingError || isNothingFound} onPick={onPick} />

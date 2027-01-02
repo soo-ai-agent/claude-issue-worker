@@ -24,7 +24,7 @@ interface NowAndNextProps {
 
 export function NowAndNext({ detail, state, pathname }: NowAndNextProps): JSX.Element {
   const now: NowSentence = getNowSentence(state, detail);
-  const nextText: string = NEXT_TEXT[state.stage] ?? "";
+  const nextText: string = NEXT_TEXT[state.stage];
   const isLeftOut: boolean = state.stage === Stage.QUEUE && !hasClaudeLabel(detail.issue);
   if (now.text === "" && nextText === "") {
     return <></>;

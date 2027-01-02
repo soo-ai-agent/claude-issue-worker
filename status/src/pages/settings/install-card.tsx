@@ -232,8 +232,14 @@ function CheckRow({ name, path, detail, isOptional = false, tone, label }: Check
       <span className={styles.checkName}>
         <strong>{name}</strong>
         {isOptional ? <span className={styles.optional}>선택</span> : <></>}
-        {!isOk && path !== undefined ? <span className={styles.code}>{path}</span> : <></>}
-        {!isOk ? <span className={styles.checkDetail}>{detail}</span> : <></>}
+        {!isOk ? (
+          <>
+            {path !== undefined ? <span className={styles.code}>{path}</span> : <></>}
+            <span className={styles.checkDetail}>{detail}</span>
+          </>
+        ) : (
+          <></>
+        )}
       </span>
       <StatusBadge tone={tone} label={label} />
     </li>

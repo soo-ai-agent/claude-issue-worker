@@ -56,20 +56,19 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
   const firstFocusRef: RefObject<FormFocus> = useRef(focus);
 
   useEffect((): void => {
-    let growButton: HTMLButtonElement | null = null;
-    if (firstFocusRef.current === "up") {
-      growButton = upRef.current;
-    }
-    if (firstFocusRef.current === "down") {
-      growButton = downRef.current;
-    }
+    const refByFocus: Record<FormFocus, RefObject<HTMLButtonElement | HTMLTextAreaElement | null>> = {
+      field: fieldRef,
+      up: upRef,
+      down: downRef,
+    };
+    const target: HTMLButtonElement | HTMLTextAreaElement | null = refByFocus[firstFocusRef.current].current;
 
     if (noticeRef.current !== null) {
       noticeRef.current.focus();
-    } else if (growButton === null || growButton.disabled) {
+    } else if (target === null || target.disabled) {
       fieldRef.current?.focus();
     } else {
-      growButton.focus();
+      target.focus();
     }
   }, [isSent]);
 
@@ -152,6 +151,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           isInsideClippingBox
           fieldRef={fieldRef}
           label="어떻게 고치면 좋을까요?"
+          rows={3}
           maxLength={REQUEST_TEXT_MAX}
           value={text}
           onChange={onTextChange}

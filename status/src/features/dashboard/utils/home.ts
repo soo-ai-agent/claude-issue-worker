@@ -16,15 +16,9 @@ export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonl
   const openCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED);
   const queuedCount: number = openCards.filter((card: IssueCard): boolean => card.state.stage === Stage.QUEUE).length;
 
-  if (isAutomationOff && queuedCount === 0) {
-    return { tone: StatusTone.IDLE, label: "꺼짐", text: "자동화가 꺼져 있어요." };
-  }
   if (isAutomationOff) {
-    return {
-      tone: StatusTone.IDLE,
-      label: "꺼짐",
-      text: `자동화가 꺼져 있어 대기 중인 이슈 ${queuedCount}개를 맡지 않아요.`,
-    };
+    const text: string = queuedCount === 0 ? "자동화가 꺼져 있어요." : `자동화가 꺼져 있어 대기 중인 이슈 ${queuedCount}개를 맡지 않아요.`;
+    return { tone: StatusTone.IDLE, label: "꺼짐", text };
   }
 
   if (todoCards.length > 0) {
@@ -36,16 +30,15 @@ export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonl
     };
   }
 
-  const runningCard: IssueCard | undefined = openCards.find((card: IssueCard): boolean => card.state.progress === Progress.RUNNING);
-  if (runningCard !== undefined) {
-    const { state }: IssueCard = runningCard;
-    const isInLine: boolean = state.progress === Progress.RUNNING && state.isInLine;
-    const runText: string = isInLine ? "차례를 기다려요" : "돌고 있어요";
-    return {
-      tone: StatusTone.RUNNING,
-      label: "도는 중",
-      text: `#${runningCard.issue.number} 이슈에서 ${ROLE_TEXT[state.stage]} 실행이 ${runText}.`,
-    };
+  for (const { issue, state } of openCards) {
+    if (state.progress === Progress.RUNNING) {
+      const runText: string = state.isInLine ? "차례를 기다려요" : "돌고 있어요";
+      return {
+        tone: StatusTone.RUNNING,
+        label: "도는 중",
+        text: `#${issue.number} 이슈에서 ${ROLE_TEXT[state.stage]} 실행이 ${runText}.`,
+      };
+    }
   }
 
   const isLimited: boolean = openCards.some((card: IssueCard): boolean => card.state.progress === Progress.LIMITED);

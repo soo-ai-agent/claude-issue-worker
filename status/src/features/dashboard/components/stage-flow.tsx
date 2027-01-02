@@ -13,7 +13,7 @@ const PROGRESS_TEXT: Record<Progress, string> = {
   [Progress.LIMITED]: "한도로 쉼",
 };
 
-const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
+const STAGE_BY_CAUSE: Record<PersonCause, Stage> = {
   [PersonCause.NOT_STARTED]: Stage.QUEUE,
   [PersonCause.QUESTION]: Stage.QUEUE,
   [PersonCause.WORKING_TOO_LONG]: Stage.WORK,
@@ -29,6 +29,11 @@ const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
   [PersonCause.CI_ROUNDS]: Stage.CI,
   [PersonCause.MERGE_FAILED]: Stage.MERGE,
   [PersonCause.REPLIED]: Stage.WORK,
+  [PersonCause.HALTED]: Stage.PERSON,
+  [PersonCause.MERGE]: Stage.PERSON,
+  [PersonCause.LIMIT]: Stage.PERSON,
+  [PersonCause.NEXT_FAILED]: Stage.PERSON,
+  [PersonCause.CHECK_FAILED]: Stage.PERSON,
 };
 
 const TAB_BY_STAGE: Record<Stage, string> = {
@@ -88,5 +93,5 @@ function getCurrentStage(state: StageState, cause: PersonCause | undefined): Sta
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }
-  return STAGE_BY_CAUSE[cause ?? state.cause] ?? state.stage;
+  return STAGE_BY_CAUSE[cause ?? state.cause];
 }

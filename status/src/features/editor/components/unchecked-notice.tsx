@@ -11,11 +11,11 @@ interface UncheckedNoticeProps {
   detail: IssueDetail;
   sha: string;
   isMine: boolean;
-  isFocusedOnShow?: boolean;
+  isFocusedOnShow: boolean;
   onDismiss?: () => void;
 }
 
-export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow = false, onDismiss }: UncheckedNoticeProps): JSX.Element {
+export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow, onDismiss }: UncheckedNoticeProps): JSX.Element {
   const sectionRef: RefObject<HTMLElement | null> = useFocusOnShow(isFocusedOnShow);
   const pullRequestLabels: Label[] = detail.pullRequest?.labels ?? [];
   const hasPassedLabel: boolean = pullRequestLabels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);

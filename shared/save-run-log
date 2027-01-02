@@ -9,7 +9,9 @@ CLAUDE_LOG="${CLAUDE_LOG_JSONL:-/tmp/claude-log-all.jsonl}"
 STARTED_FILE="${ROLE_STARTED_FILE:-/tmp/role-started}"
 RUN_LOG_BRANCH=claude-logs
 MAX_BYTES=$((5 * 1024 * 1024))
-RUN_NAME="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
+RUN_ID="${GITHUB_RUN_ID:-local}"
+RUN_ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
+RUN_NAME="${RUN_ID}-${RUN_ATTEMPT}"
 OUT_DIR=$(mktemp -d)
 # 같은 러너에서 다음 잡의 로그와 섞이지 않게 끝나면 지운다
 trap 'rm -rf "$OUT_DIR" "$ROLE_LOG" "$CLAUDE_LOG"' EXIT
@@ -51,7 +53,7 @@ print_role_log() {
   started=$(cat "$STARTED_FILE" 2>/dev/null || echo "$finished")
   target=$(print_target)
   last_field=$(print_did_field)
-  echo "# claude-log role=${ROLE} run=${GITHUB_RUN_ID:-local} attempt=${GITHUB_RUN_ATTEMPT:-1}" \
+  echo "# claude-log role=${ROLE} run=${RUN_ID} attempt=${RUN_ATTEMPT}" \
     "target=${target}$(print_issue_field "$target")" \
     "status=${CLAUDE_JOB_STATUS} started=${started} finished=${finished}${last_field}"
   print_cut_note "$ROLE_LOG" "출력"

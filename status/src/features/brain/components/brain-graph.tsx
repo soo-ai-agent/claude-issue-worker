@@ -16,12 +16,13 @@ const SMALLEST_HIT_RADIUS: number = 18;
 
 export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (path: string) => void }): JSX.Element {
   const [activeId, setActiveId] = useState<string>("");
+  const hasActive: boolean = activeId !== "";
   const nodes: PlacedNode[] = useMemo((): PlacedNode[] => placeNodes(graph), [graph]);
 
   const hubId: string = findHubId(graph.nodes);
   const folders: string[] = getFolders(graph.nodes);
   const activeIds: Set<string> = getLinkedIds(graph.edges, activeId);
-  const labelledIds: Set<string> = activeId === "" ? pickLabelledIds(nodes, hubId) : activeIds;
+  const labelledIds: Set<string> = hasActive ? activeIds : pickLabelledIds(nodes, hubId);
 
   return (
     <GraphCanvas
@@ -40,7 +41,7 @@ export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (
             node={node}
             color={getFolderColor(folders, node.folder)}
             isHub={node.id === hubId}
-            isDimmed={activeId !== "" && !activeIds.has(node.id)}
+            isDimmed={hasActive && !activeIds.has(node.id)}
             hasLabel={labelledIds.has(node.id)}
             onActiveChange={setActiveId}
             onOpen={onOpen}

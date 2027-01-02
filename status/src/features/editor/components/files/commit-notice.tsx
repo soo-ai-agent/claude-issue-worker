@@ -25,7 +25,7 @@ export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnSh
     return <UncheckedNotice detail={detail} sha={committed} isMine isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} />;
   }
   if (findUnreviewedSha(detail.pullRequest, detail.pullRequestComments) === codeRef) {
-    return <UncheckedNotice detail={detail} sha={codeRef} isMine={false} />;
+    return <UncheckedNotice detail={detail} sha={codeRef} isMine={false} isFocusedOnShow={false} />;
   }
   return <></>;
 }

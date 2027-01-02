@@ -25,7 +25,7 @@ export function CompareCasesTab({ candidate, baseline, columns, diffs, onOpen }:
         <RegressionHotspots diffs={diffs} />
       </Section>
       <Section title="항목별 채점 일관성" description="낮으면 채점 기준이 모호한 거예요.">
-        <RateBars rows={makeJudgeRateRows(candidate, baseline)} unit={MetricUnit.PERCENT} />
+        <RateBars rows={makeJudgeRateRows(candidate, baseline)} unit={MetricUnit.PERCENT} isCodeName={false} />
       </Section>
     </>
   );

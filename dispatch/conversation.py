@@ -34,7 +34,7 @@ def has_done_checklist_in_text(text: str) -> bool:
         if not is_in_done_section:
             continue
         item = LIST_ITEM.fullmatch(line)
-        if item is not None and item.group(2).strip() != "":
+        if item is not None and item.group(2) != "":
             return True
     return False
 

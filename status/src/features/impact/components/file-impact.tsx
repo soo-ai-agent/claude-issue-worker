@@ -13,7 +13,7 @@ import styles from "./file-impact.module.css";
 
 interface FileImpactProps {
   pr: number;
-  isBorrowed?: boolean;
+  isBorrowed: boolean;
   codeRef: string;
   paths: string[];
   hasDraft: boolean;
@@ -44,7 +44,7 @@ export function NoPullRequestImpact(): JSX.Element {
   return <NoGraph description="테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요." />;
 }
 
-export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, knownPaths, getHref, emptyAction }: FileImpactProps): JSX.Element {
+export function FileImpact({ pr, isBorrowed, codeRef, paths, hasDraft, knownPaths, getHref, emptyAction }: FileImpactProps): JSX.Element {
   const graphQuery: UseQueryResult<ImportGraph | null, Error> = useQuery({
     queryKey: testQueryKeys.graph(pr),
     queryFn: (): Promise<ImportGraph | null> => getImportGraph(pr),

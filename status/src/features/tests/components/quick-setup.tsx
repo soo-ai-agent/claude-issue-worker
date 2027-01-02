@@ -75,11 +75,8 @@ function Advice({ advice, isReadFailed, form, groupName }: AdviceProps): JSX.Ele
     if (isDone) {
       return "이미 추천대로 설정돼 있어요.";
     }
-    if (canFill && isTesterWorking(form.savedValues)) {
-      return "지금 설정으로도 테스터가 돌아요. 추천 값으로 바꾸고 싶을 때만 눌러요.";
-    }
     if (canFill) {
-      return "채운 다음 저장해야 적용돼요.";
+      return isTesterWorking(form.savedValues) ? "지금 설정으로도 테스터가 돌아요. 추천 값으로 바꾸고 싶을 때만 눌러요." : "채운 다음 저장해야 적용돼요.";
     }
     if (form.isSaving) {
       return "저장하는 중이에요…";

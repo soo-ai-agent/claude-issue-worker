@@ -18,6 +18,7 @@ interface Arguments {
   paths: string[];
   cursor: number;
   hasStdin: boolean;
+  hasNoPaths: boolean;
 }
 
 function printError(title: string, error: unknown): void {
@@ -37,7 +38,8 @@ function readArguments(argv: string[]): Arguments {
   if (!ONLY_DIGITS.test(values.cursor)) {
     throw new Error("--cursor 는 숫자여야 해요");
   }
-  return { paths: positionals, cursor: Number(values.cursor), hasStdin: values.stdin0 };
+  const hasNoPaths: boolean = !values.stdin0 && positionals.length === 0;
+  return { paths: positionals, cursor: Number(values.cursor), hasStdin: values.stdin0, hasNoPaths };
 }
 
 function readStdinPaths(): string[] {
@@ -61,7 +63,7 @@ function writeImpactJson(impact: Impact, file: string): void {
 function printImpact(input: Arguments, jsonFile: string): void {
   const paths: string[] = input.hasStdin ? [...input.paths, ...readStdinPaths()] : input.paths;
   const impact: Impact = findImpact(process.cwd(), paths, { cursor: input.cursor });
-  if (!input.hasStdin && paths.length === 0) {
+  if (input.hasNoPaths) {
     return;
   }
   process.stdout.write(formatImpact(impact));
@@ -80,7 +82,7 @@ function main(argv: string[]): number {
   }
 
   const { IMPACT_GRAPH_FILE = "", IMPACT_JSON_FILE = "" }: NodeJS.ProcessEnv = process.env;
-  const isGraphAsked: boolean = IMPACT_GRAPH_FILE !== "" && !input.hasStdin && input.paths.length === 0;
+  const isGraphAsked: boolean = IMPACT_GRAPH_FILE !== "" && input.hasNoPaths;
   try {
     if (isGraphAsked) {
       writeGraph(IMPACT_GRAPH_FILE);

@@ -159,7 +159,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
       )}
       {unreviewedSha !== "" ? (
         <div className={styles.unchecked}>
-          <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />
+          <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} isFocusedOnShow={false} />
         </div>
       ) : (
         <></>

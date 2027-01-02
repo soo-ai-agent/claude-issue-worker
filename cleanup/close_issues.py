@@ -39,10 +39,8 @@ def find_reason_to_keep(number: int) -> str:
 
 
 def has_started_after(number: int, time: str) -> bool:
-    for comment in get_all_pages(f"issues/{number}/comments"):
-        if is_start_comment(comment) and comment["created_at"] > time:
-            return True
-    return False
+    comments = get_all_pages(f"issues/{number}/comments")
+    return any(is_start_comment(comment) and comment["created_at"] > time for comment in comments)
 
 
 def is_start_comment(comment: dict) -> bool:

@@ -54,7 +54,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
           <a className="button" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">
             GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
-          <LogDownloadButton name={`${file.role}-${getRunKey(file)}.log`} text={text} />
+          <LogDownloadButton name={`${file.role}-${getRunKey(file)}.log`} text={text} isTool={false} />
         </>
       }
     >

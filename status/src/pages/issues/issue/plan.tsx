@@ -20,7 +20,7 @@ export function IssuePlanRoute(): JSX.Element {
           emptyDescription={isClosed ? undefined : "Claude 가 이슈를 맡으면 먼저 계획을 적어요."}
         />
       </Section>
-      <CommentForm issue={detail.issue} />
+      <CommentForm issue={detail.issue} answerTemplate="" />
     </>
   );
 }

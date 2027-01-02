@@ -25,11 +25,12 @@ write_prompt() {
     if should_tester_write_tests; then
       print_prompt_part no-test-code-prompt.md
     fi
-    if [ "$CLAUDE_DEV_MODE" = "tdd" ] && should_tester_write_tests; then
-      print_prompt_part tdd-with-tester-prompt.md
-    fi
-    if [ "$CLAUDE_DEV_MODE" = "tdd" ] && ! has_tester && ! is_test_issue; then
-      print_prompt_part tdd-prompt.md
+    if [ "$CLAUDE_DEV_MODE" = "tdd" ] && ! is_test_issue; then
+      if has_tester; then
+        print_prompt_part tdd-with-tester-prompt.md
+      else
+        print_prompt_part tdd-prompt.md
+      fi
     fi
     if [ -f brain/Main.md ]; then
       print_prompt_part brain-prompt.md
