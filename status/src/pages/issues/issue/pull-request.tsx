@@ -14,13 +14,13 @@ import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
+import { type RemainingWork, findRemainingWork, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
 import type { PullRequest, CheckRun, Comment, Issue } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
-import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
+import { isCiFailedComment, isGateComment } from "@/utils/comment-kind";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 
 type Phase = "open" | "merged" | "closed";
@@ -114,8 +114,8 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const mergedAt: string | null = pullRequest.merged_at;
   const unreviewedSha: string | null = findUnreviewedSha(pullRequest, detail.pullRequestComments);
   const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
-  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
-  const isIssueClosedToo: boolean = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+  const remainingWork: RemainingWork | null = findRemainingWork(detail);
+  const isIssueClosedToo: boolean = detail.issue.state === "open" && remainingWork === null;
 
   // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
   function closeMergedIssue(): void {
@@ -146,7 +146,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         {phase === "open" ? (
           <div className={styles.action}>
             <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
-            <MergeButton pullRequest={pullRequest} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
+            <MergeButton pullRequest={pullRequest} remainingWork={remainingWork} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
           </div>
         ) : (
           <></>

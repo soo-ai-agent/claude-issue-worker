@@ -84,6 +84,7 @@ export type EvalSource = { kind: EvalSourceKind.LATEST } | { kind: EvalSourceKin
 
 export interface EvalSummary extends EvalPoint {
   margin: number;
+  problems: string[] | null;
   cases: EvalCase[];
 }
 

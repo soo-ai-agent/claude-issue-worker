@@ -204,3 +204,31 @@ test("내가 할 일은 멈춘 이슈를 앞에, 병합만 남은 이슈를 뒤�
 
   expect(getPersonTodoCandidates(cards).map((item: IssueCard): number => item.issue.number)).toEqual([3, 1]);
 });
+
+test("통과한 PR 이라도 일꾼이 새 요청을 작업하고 있으면 병합이 아니라 작업 단계로 본다", (): void => {
+  const issue: Issue = {
+    number: 7,
+    title: "",
+    state: "open",
+    created_at: "",
+    updated_at: new Date().toISOString(),
+    html_url: "",
+    body: "",
+    labels: labels("claude", "claude-sent", "claude-working"),
+  };
+  const pullRequest: PullRequest = {
+    number: 10,
+    title: "",
+    state: "open",
+    html_url: "",
+    updated_at: "",
+    merged_at: null,
+    draft: false,
+    head: { ref: "", sha: "" },
+    base: { ref: "" },
+    labels: labels("claude-passed"),
+  };
+
+  expect(getIssueStage(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
+  expect(getIssueStage({ ...issue, updated_at: "2026-01-01T00:00:00Z" }, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.MERGE });
+});

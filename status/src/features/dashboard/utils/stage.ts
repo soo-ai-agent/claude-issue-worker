@@ -94,19 +94,19 @@ function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasRepl
   if (prLabels.includes(EngineLabel.HALTED)) {
     return makePersonState(PersonCause.HALTED);
   }
+  const issueLabels: string[] = getLabelNames(issue.labels);
+  const hasWorkingLabel: boolean = issueLabels.includes(EngineLabel.WORKING);
+  // 통과한 PR 에 새 요청이 오면 PR 의 라벨이 남은 채 일꾼이 다시 고친다. 그때 병합하라고 하지 않는다
+  if (isStillWorking(issue)) {
+    return { progress: Progress.WAITING, stage: Stage.WORK };
+  }
   for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
     if (prLabels.includes(label)) {
       return { progress: Progress.WAITING, stage };
     }
   }
-
-  const issueLabels: string[] = getLabelNames(issue.labels);
-  if (issueLabels.includes(EngineLabel.WORKING)) {
-    // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
-    if (countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES) {
-      return makePersonState(PersonCause.WORKING_TOO_LONG);
-    }
-    return { progress: Progress.WAITING, stage: Stage.WORK };
+  if (hasWorkingLabel) {
+    return makePersonState(PersonCause.WORKING_TOO_LONG);
   }
   if (pullRequest !== null) {
     return { progress: Progress.WAITING, stage: Stage.TEST };
@@ -115,6 +115,13 @@ function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasRepl
     return makePersonState(PersonCause.NOT_STARTED);
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };
+}
+
+// 죽은 일꾼이 남긴 라벨은 작업 중으로 보지 않는다
+export function isStillWorking(issue: Issue): boolean {
+  // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
+  const isWorkingTooLong: boolean = countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
+  return getLabelNames(issue.labels).includes(EngineLabel.WORKING) && !isWorkingTooLong;
 }
 
 function makePersonState(cause: PersonCause): StageState {

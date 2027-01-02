@@ -33,7 +33,8 @@ function renderIssue(labels: readonly string[], bodies: readonly string[]): stri
       updated_at: time,
       html_url: "",
       issue_url: "",
-      author_association: "OWNER",
+      author_association: "NONE",
+      user: { login: "github-actions[bot]" },
     };
   });
   const detail: IssueDetail = {

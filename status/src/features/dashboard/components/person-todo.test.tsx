@@ -16,7 +16,11 @@ const HALTED: StageState = {
 const NOT_STARTED: StageState = { ...HALTED, cause: PersonCause.NOT_STARTED };
 
 function comment(body: string, createdAt: string): Comment {
-  return { body, created_at: createdAt, author_association: "OWNER" } as Comment;
+  return { body, created_at: createdAt, author_association: "NONE", user: { login: "github-actions[bot]" } } as Comment;
+}
+
+function reply(body: string, createdAt: string): Comment {
+  return { body, created_at: createdAt, author_association: "OWNER", user: { login: "soo" } } as Comment;
 }
 
 function findTodo(state: StageState, comments: Comment[]): PersonGuideWithReason {
@@ -66,7 +70,7 @@ test("다른 탭으로 가는 「전체 보기」는 이슈의 개요 탭에서�
 
 test("답을 남겨 기다리는 이슈의 카드에는 「사람 확인」을 적지 않는다", (): void => {
   const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
-  const reply: Comment = comment("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
+  const answer: Comment = reply("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
   const issue: Issue = { number: 7, title: "장바구니" } as Issue;
   const card = { issue, pullRequest: null, state: HALTED };
 
@@ -78,7 +82,7 @@ test("답을 남겨 기다리는 이슈의 카드에는 「사람 확인」을 �
     );
   }
 
-  const replied: string = renderCard([stop, reply]);
+  const replied: string = renderCard([stop, answer]);
   expect(replied).toContain('data-progress="waiting"');
   expect(replied).not.toContain("사람 확인");
   expect(renderCard([stop])).toContain("사람 확인");

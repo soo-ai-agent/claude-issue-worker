@@ -18,7 +18,7 @@ export function makeTrendPoints(history: EvalPoint[], candidate: EvalPoint): Eva
   return isInHistory ? history : [...history, candidate];
 }
 
-// 엔진의 eval/compare.js 와 규칙이 다르면 화면과 PR 의 판정이 어긋난다
+// 엔진(eval/compare/report.js)과 규칙이 다르면 PR 에서 견주지 않은 결과를 화면만 견준다
 export function isSameCondition(candidate: EvalPoint, baseline: EvalPoint): boolean {
   return candidate.model === baseline.model && candidate.judgeModel === baseline.judgeModel && candidate.runs === baseline.runs;
 }

@@ -92,6 +92,7 @@ test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄�
     html_url: "https://github.com/o/r/pull/12#issuecomment-1",
     issue_url: "https://api.github.com/repos/o/r/issues/12",
     author_association: "NONE",
+    user: { login: "github-actions[bot]" },
   };
   const events: TimelineEvent[] = makeRepositoryTimelineEvents({
     board: { issues: [], pullRequests: [], runs: [failedRun], repliedIssueNumbers: [] },

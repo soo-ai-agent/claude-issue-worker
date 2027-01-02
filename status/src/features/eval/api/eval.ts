@@ -118,6 +118,7 @@ function makeEvalSummary(raw: RawSummary): EvalSummary {
   return {
     ...makeEvalPoint(raw),
     margin: raw.margin ?? DEFAULT_MARGIN,
+    problems: raw.problems ?? null,
     cases: raw.cases.map(makeEvalCase),
   };
 }

@@ -1,6 +1,6 @@
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { Comment } from "@/types/github";
-import { CommentStart, isReply } from "@/utils/comment-kind";
+import { CommentStart, isPersonComment, isReply } from "@/utils/comment-kind";
 import type { LineRange } from "@/utils/line-range";
 
 // 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
@@ -117,7 +117,7 @@ export interface SentCodeRequest {
 }
 
 export function getSentCodeRequests(comments: readonly Comment[]): SentCodeRequest[] {
-  const lastStartIndex: number = comments.findLastIndex((comment: Comment): boolean => comment.body.startsWith(CommentStart.DISPATCH));
+  const lastStartIndex: number = comments.findLastIndex((comment: Comment): boolean => !isPersonComment(comment) && comment.body.startsWith(CommentStart.DISPATCH));
   const requests: SentCodeRequest[] = [];
   for (const [index, comment] of comments.entries()) {
     const request: ParsedCodeRequest | null = parseCodeRequest(comment.body);

@@ -21,8 +21,6 @@ interface CompareSummaryProps {
 }
 
 export function CompareSummary({ skill, candidate, candidateSource, candidateLabel, baseline, baselineSource, baselineLabel, canCompare, diffs, casesTabTo }: CompareSummaryProps): JSX.Element {
-  const regressionCount: number = countRegressions(diffs);
-  const isReviewNeeded: boolean = regressionCount > 0 || candidate.partial;
   // 실패 로그는 기본 브랜치의 최신 결과에만 있다
   const isLatest: boolean = candidateSource.kind === EvalSourceKind.LATEST;
   const hasFailure: boolean = candidate.cases.some((evalCase: EvalCase): boolean => evalCase.failures.length > 0);
@@ -50,7 +48,7 @@ export function CompareSummary({ skill, candidate, candidateSource, candidateLab
             )}
           </h3>
           <div className={styles.summaryMeta}>
-            <StatusBadge tone={isReviewNeeded ? StatusTone.FAILED : StatusTone.OK} label={isReviewNeeded ? `검토 필요 · 회귀 ${regressionCount}` : "통과"} />
+            <VerdictBadge problems={candidate.problems} />
             <span className={styles.condition}>
               {candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회
             </span>
@@ -64,8 +62,9 @@ export function CompareSummary({ skill, candidate, candidateSource, candidateLab
           <></>
         )}
       </div>
-      {canCompare ? <Verdict diffs={diffs} baselineLabel={baselineLabel} casesTabTo={casesTabTo} /> : <></>}
-      {candidate.partial ? (
+      <ProblemList problems={candidate.problems ?? []} />
+      {canCompare ? <BaselineChange diffs={diffs} baselineLabel={baselineLabel} casesTabTo={casesTabTo} /> : <></>}
+      {candidate.partial && candidate.problems === null ? (
         <p className={styles.warn}>
           <strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.
         </p>
@@ -77,28 +76,53 @@ export function CompareSummary({ skill, candidate, candidateSource, candidateLab
   );
 }
 
+function VerdictBadge({ problems }: { problems: string[] | null }): JSX.Element {
+  if (problems === null) {
+    return <StatusBadge tone={StatusTone.IDLE} label="판정 기록 없음" />;
+  }
+  if (problems.length > 0) {
+    return <StatusBadge tone={StatusTone.FAILED} label="막음" />;
+  }
+  return <StatusBadge tone={StatusTone.OK} label="통과" />;
+}
+
+function ProblemList({ problems }: { problems: string[] }): JSX.Element {
+  if (problems.length === 0) {
+    return <></>;
+  }
+  return (
+    <ul className={styles.problems} aria-label="막은 까닭">
+      {problems.map(
+        (problem: string): JSX.Element => (
+          <li key={problem}>{problem}</li>
+        ),
+      )}
+    </ul>
+  );
+}
+
 function countRegressions(diffs: readonly CaseDiff[]): number {
   return diffs.reduce((sum: number, diff: CaseDiff): number => sum + diff.regressedCount, 0);
 }
 
-interface VerdictProps {
+interface BaselineChangeProps {
   diffs: CaseDiff[];
   baselineLabel: string;
   casesTabTo: string | null;
 }
 
-function Verdict({ diffs, baselineLabel, casesTabTo }: VerdictProps): JSX.Element {
+function BaselineChange({ diffs, baselineLabel, casesTabTo }: BaselineChangeProps): JSX.Element {
   const regressedDiffs: CaseDiff[] = diffs.filter((diff: CaseDiff): boolean => diff.regressedCount > 0);
   if (regressedDiffs.length === 0) {
     return (
-      <p className={styles.verdictLine}>
+      <p className={styles.baselineChange}>
         기준 <code>{baselineLabel}</code> 결과와 견줘 떨어진 칸이 없어요.
       </p>
     );
   }
   const caseNames: string = regressedDiffs.map((diff: CaseDiff): string => diff.evalCase.name).join(", ");
   return (
-    <p className={styles.verdictLine}>
+    <p className={styles.baselineChange}>
       기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{countRegressions(diffs)}</span>칸 떨어졌어요: <span className="data">{caseNames}</span>.
       {casesTabTo !== null ? (
         <>
@@ -124,7 +148,7 @@ function CannotCompareNotice({ candidate, baseline }: CannotCompareNoticeProps):
   if (candidate.partial || baseline.partial) {
     return (
       <p className={styles.warn}>
-        <strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.
+        <strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 일부 사례만 돌았어요.
       </p>
     );
   }

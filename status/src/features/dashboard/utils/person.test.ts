@@ -10,7 +10,11 @@ import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
-  return { body, created_at: createdAt, author_association: "OWNER" } as Comment;
+  return { body, created_at: createdAt, author_association: "NONE", user: { login: "github-actions[bot]" } } as Comment;
+}
+
+function reply(body: string, createdAt: string): Comment {
+  return { body, created_at: createdAt, author_association: "OWNER", user: { login: "soo" } } as Comment;
 }
 
 function onIssue(comments: Comment[]): PersonComments {
@@ -175,8 +179,8 @@ test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 �
 
 test("멈춘 뒤 이슈에 사람이 답을 남겼으면 할 일 없이 기다린다고 알린다", (): void => {
   const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
-  const reply: Comment = comment("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
-  const replied: PersonGuideWithReason | null = findGuideWithReason(HALTED, { comments: [reply], pullRequestComments: [stop] });
+  const answer: Comment = reply("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
+  const replied: PersonGuideWithReason | null = findGuideWithReason(HALTED, { comments: [answer], pullRequestComments: [stop] });
   expect(replied).toEqual({
     guide: {
       cause: PersonCause.REPLIED,
@@ -189,10 +193,16 @@ test("멈춘 뒤 이슈에 사람이 답을 남겼으면 할 일 없이 기다�
   });
 });
 
+test("사람의 답은 엔진의 표식으로 시작해도 멈춘 까닭이 아니라 답으로 읽는다", (): void => {
+  const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
+  const answer: Comment = reply("⚠️ 2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
+  expect(findGuideWithReason(HALTED, onIssue([stop, answer]))?.guide.cause).toBe(PersonCause.REPLIED);
+});
+
 test("저장소를 고칠 수 없는 사람이 단 글은 엔진이 읽지 않으므로 답으로 세지 않는다", (): void => {
   const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
   const outsiderReply = {
-    ...comment("저도 같은 문제가 있어요", "2026-01-01T03:00:00Z"),
+    ...reply("저도 같은 문제가 있어요", "2026-01-01T03:00:00Z"),
     author_association: "NONE",
   };
   const guide: PersonGuide | undefined = findGuideWithReason(HALTED, onIssue([stop, outsiderReply]))?.guide;
@@ -204,10 +214,10 @@ test("PR 에 단 글과 멈추기 전에 남긴 글은 답으로 세지 않는�
   const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
   const onPullRequest: PersonGuideWithReason | null = findGuideWithReason(HALTED, {
     comments: [stop],
-    pullRequestComments: [comment("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z")],
+    pullRequestComments: [reply("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z")],
   });
   expect(onPullRequest?.guide.cause).toBe(PersonCause.TEST_ROUNDS);
-  const beforeStop: PersonGuideWithReason | null = findGuideWithReason(HALTED, onIssue([comment("2번 할 일은 빼 주세요", "2026-01-01T01:00:00Z"), stop]));
+  const beforeStop: PersonGuideWithReason | null = findGuideWithReason(HALTED, onIssue([reply("2번 할 일은 빼 주세요", "2026-01-01T01:00:00Z"), stop]));
   expect(beforeStop?.guide.cause).toBe(PersonCause.TEST_ROUNDS);
 });
 

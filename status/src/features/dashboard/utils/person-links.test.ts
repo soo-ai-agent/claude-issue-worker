@@ -15,7 +15,8 @@ const WHY: Comment = {
   updated_at: "",
   html_url: "",
   issue_url: "",
-  author_association: "OWNER",
+  author_association: "NONE",
+  user: { login: "github-actions[bot]" },
 };
 
 function labels(links: readonly PersonLink[]): string[] {

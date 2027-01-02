@@ -145,12 +145,15 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
 }
 
 function getCommentActor(comment: Comment): Actor {
+  if (isPersonComment(comment)) {
+    return Actor.PERSON;
+  }
   for (const [start, actor] of ACTOR_BY_COMMENT_START) {
     if (comment.body.startsWith(start)) {
       return actor;
     }
   }
-  return isPersonComment(comment) ? Actor.PERSON : Actor.ENGINE;
+  return Actor.ENGINE;
 }
 
 function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {

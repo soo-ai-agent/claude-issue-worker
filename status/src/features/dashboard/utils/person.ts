@@ -5,7 +5,7 @@ import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
-import { CommentStart, isReply, isStopComment } from "@/utils/comment-kind";
+import { CommentStart, isPersonComment, isReply, isStopComment } from "@/utils/comment-kind";
 
 export interface PersonGuideWithReason {
   guide: PersonGuide;
@@ -76,7 +76,8 @@ export function makeGuideOnly(guide: PersonGuide): PersonGuideWithReason {
 }
 
 function findCauseComment(comments: readonly Comment[]): Comment | undefined {
-  return comments.findLast((comment: Comment): boolean => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
+  const engineComments: Comment[] = comments.filter((comment: Comment): boolean => !isPersonComment(comment));
+  return engineComments.findLast((comment: Comment): boolean => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
 }
 
 // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.

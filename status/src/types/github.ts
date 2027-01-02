@@ -18,6 +18,9 @@ export interface Comment {
   readonly html_url: string;
   readonly issue_url: string;
   readonly author_association: string;
+  readonly user: { login: string } | null;
+  // GitHub 이 주는 값이 아니다. getComments 가 채우고, 쓰기 권한 목록을 받지 못했으면 없다
+  readonly isFromWriter?: boolean;
 }
 
 export interface Commit {

@@ -99,17 +99,17 @@ test("다른 이슈의 PR 을 테스트하는 동안 올라온 커밋은 일꾼�
   expect(actors).toEqual([Actor.TESTER, Actor.WORKER]);
 });
 
-test("엔진이 이슈나 PR 을 닫으며 남긴 코멘트는 엔진이 한 일이고, ✅ 로 시작하는 답은 사람의 것이다", (): void => {
-  const bodies: string[] = [
-    "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요.",
-    "✅ PR #7 을 `develop` 브랜치에 병합해 이 이슈를 닫아요.",
-    "🧹 연결된 이슈 #5 가 닫혀 있어 PR 도 닫아요.",
-    "⚠️ 작업이 끝까지 가지 못했어요.",
-    "✅ PR #7 확인했어요",
+test("코멘트는 첫머리가 아니라 쓴 계정으로 엔진이 한 일과 사람의 답을 가린다", (): void => {
+  const written: [string, string][] = [
+    ["github-actions[bot]", "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요."],
+    ["github-actions[bot]", "⚠️ 작업이 끝까지 가지 못했어요."],
+    ["github-actions[bot]", "🤖 착수했어요"],
+    ["soo", "✅ PR #7 확인했어요"],
+    ["soo", "🤖 착수 다시 해 주세요"],
   ];
   const source: TimelineSource = createSource([]);
-  source.comments = bodies.map((body: string): Comment => ({ body, created_at: "", html_url: "", issue_url: "" }) as Comment);
+  source.comments = written.map(([login, body]: [string, string]): Comment => ({ body, created_at: "", html_url: "", issue_url: "", user: { login } }) as Comment);
 
   const actors: Actor[] = makeRepositoryTimelineEvents(source).map((event: TimelineEvent): Actor => event.actor);
-  expect(actors).toEqual([Actor.ENGINE, Actor.ENGINE, Actor.ENGINE, Actor.ENGINE, Actor.PERSON]);
+  expect(actors).toEqual([Actor.ENGINE, Actor.ENGINE, Actor.DISPATCH, Actor.PERSON, Actor.PERSON]);
 });

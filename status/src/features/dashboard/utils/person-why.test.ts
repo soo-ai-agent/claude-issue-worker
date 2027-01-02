@@ -18,6 +18,7 @@ function comment(body: string): Comment {
   return {
     body,
     created_at: `2026-12-24T08:${String(minute).padStart(2, "0")}:00Z`,
+    user: { login: "github-actions[bot]" },
   } as Comment;
 }
 

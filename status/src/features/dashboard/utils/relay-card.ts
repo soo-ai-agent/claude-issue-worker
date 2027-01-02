@@ -2,7 +2,7 @@ import { Stage } from "@/features/dashboard/types";
 import { HEADING_MARK, getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import type { Comment, Commit } from "@/types/github";
-import { CommentStart, isCiFailedComment } from "@/utils/comment-kind";
+import { CommentStart, isCiFailedComment, isStartOrQuestion } from "@/utils/comment-kind";
 import { readReviewFindings } from "@/utils/review-findings";
 
 export enum RelayStatus {
@@ -50,7 +50,7 @@ export function makePlainLine(text: string): RelayLine {
 }
 
 export function findQueueCard(comments: readonly Comment[], workingLabelTime: string | null): RelayCard | null {
-  const startComment: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
+  const startComment: Comment | undefined = comments.findLast(isStartOrQuestion);
   if (startComment === undefined && workingLabelTime === null) {
     return null;
   }

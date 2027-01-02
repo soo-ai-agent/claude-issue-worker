@@ -37,10 +37,10 @@ test("토큰이 없으면 보드를 읽지 않고, 토큰을 넣은 뒤 조회�
 
 test("코멘트가 100개를 넘는 이슈도 마지막 질문 뒤의 답을 찾는다", async (): Promise<void> => {
   const issue = { number: 1, state: "open", labels: [{ name: "claude" }, { name: "claude-sent" }] };
-  const oldComments = Array(100).fill({ body: "🤖", author_association: "NONE" });
+  const oldComments = Array(100).fill({ body: "🤖", author_association: "NONE", user: { login: "github-actions[bot]" } });
   const newComments = [
-    { body: "❓ 무엇을 쓸까요?", author_association: "NONE" },
-    { body: "A 로 해 주세요", author_association: "OWNER" },
+    { body: "❓ 무엇을 쓸까요?", author_association: "NONE", user: { login: "github-actions[bot]" } },
+    { body: "A 로 해 주세요", author_association: "OWNER", user: { login: "soo" } },
   ];
   vi.stubGlobal("fetch", (url: string): Promise<Response> => {
     if (url.includes("/issues?labels=claude&state=open")) {
@@ -48,6 +48,9 @@ test("코멘트가 100개를 넘는 이슈도 마지막 질문 뒤의 답을 찾
     }
     if (url.includes("/issues/1/comments")) {
       return Promise.resolve(Response.json(url.includes("page=2") ? newComments : oldComments));
+    }
+    if (url.includes("/collaborators")) {
+      return Promise.resolve(Response.json([{ login: "soo", permissions: { push: true } }]));
     }
     return answerEmpty(url);
   });

@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 
-import { findMergeBlock, findReviewedSha, findUnreviewedSha } from "./merge-block";
+import { RemainingWork, findMergeBlock, findRemainingWork, findReviewedSha, findUnreviewedSha } from "./merge-block";
 
 import { makeCheckFromStatus } from "@/features/dashboard/api/pull-request";
 import type { CheckRun, PullRequest } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 
 function createPullRequest(change: Partial<PullRequest>): PullRequest {
   return {
@@ -86,4 +87,20 @@ test("통과로 보이는 열린 PR 의 머리가 리뷰한 커밋과 다르면 
   expect(findUnreviewedSha(passed({ labels: [{ name: "claude-testing" } as PullRequest["labels"][number]] }), [review(OLD)])).toBeNull();
   expect(findUnreviewedSha(passed({ state: "closed" }), [review(OLD)])).toBeNull();
   expect(findUnreviewedSha(null, [review(OLD)])).toBeNull();
+});
+
+test("작업 중이거나 한도로 쉬거나 새 요청이 있는 이슈에는 남은 일이 있다", (): void => {
+  const now: string = new Date().toISOString();
+  const makeDetail = (labels: string[], bodies: string[] = [], updatedAt: string = now): IssueDetail =>
+    ({
+      issue: { state: "open", updated_at: updatedAt, labels: labels.map((name: string) => ({ name })) },
+      comments: bodies.map((body: string) => ({ body, author_association: "OWNER", user: { login: "soo" } })),
+    }) as IssueDetail;
+  expect(findRemainingWork(makeDetail(["claude", "claude-sent"]))).toBeNull();
+  expect(findRemainingWork(makeDetail(["claude", "claude-working"]))).toBe(RemainingWork.WORKING);
+  expect(findRemainingWork(makeDetail(["claude", "claude-limit"]))).toBe(RemainingWork.WORKING);
+  expect(findRemainingWork(makeDetail(["claude"], ["이것도 고쳐 주세요"]))).toBe(RemainingWork.WAITING_REQUEST);
+
+  // 죽은 일꾼이 남긴 라벨이다
+  expect(findRemainingWork(makeDetail(["claude", "claude-working"], [], "2026-01-01T00:00:00Z"))).toBeNull();
 });

@@ -20,7 +20,8 @@ function createComment(body: string, createdAt: string): Comment {
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "https://example.invalid/issues/10",
-    author_association: "OWNER",
+    author_association: "NONE",
+    user: { login: "github-actions[bot]" },
   };
 }
 

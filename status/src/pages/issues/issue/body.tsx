@@ -8,7 +8,7 @@ import styles from "@/features/dashboard/components/issue/issue-body.module.css"
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
-import { isPersonComment } from "@/utils/comment-kind";
+import { isReply } from "@/utils/comment-kind";
 
 export function IssueBodyRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -60,7 +60,7 @@ function ChecklistSection({ comments, isClosed }: { comments: Comment[]; isClose
 }
 
 function findChecklistInComments(comments: readonly Comment[]): string[] {
-  const newestFirst: Comment[] = comments.filter(isPersonComment).toReversed();
+  const newestFirst: Comment[] = comments.filter(isReply).toReversed();
   for (const comment of newestFirst) {
     const items: string[] = readChecklist(comment.body);
     if (items.length > 0) {
