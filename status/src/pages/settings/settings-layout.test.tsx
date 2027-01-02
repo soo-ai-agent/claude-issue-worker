@@ -7,7 +7,7 @@ import { settingsFileOptions } from "@/lib/github/settings";
 import { SettingsLayout } from "@/pages/settings/settings-layout";
 
 const FILE_LINK: string = 'href="/files?path=.github/claude.yml"';
-const SAMPLE_LINK: string = "/blob/main/template/.github/claude.yml";
+const SAMPLE_LINK: string = "/blob/main/shared/template/.github/claude.yml";
 
 function renderHtml(text?: string): string {
   const client: QueryClient = new QueryClient();

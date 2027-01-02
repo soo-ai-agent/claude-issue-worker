@@ -41,10 +41,6 @@ class SkillsTest(RoleCase):
         self.assertEqual(Path("/tmp/agent-skills.md").read_text().count("로컬 마크다운 규칙"), 1)
         self.assertNotIn("name: markdown-style", Path("/tmp/agent-skills.md").read_text())
 
-    def test_엔진의_마크다운_스타일은_템플릿_사본과_같다(self):
-        self.assertEqual((ENGINE / "shared/skills/markdown-style/SKILL.md").read_text(),
-                         (ENGINE / "template/.claude/skills/markdown-style/SKILL.md").read_text())
-
 
 if __name__ == "__main__":
     unittest.main()

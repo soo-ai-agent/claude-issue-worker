@@ -156,9 +156,12 @@ function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps): JSX.Elemen
 function WorkflowFix({ check }: { check: WorkflowCheck }): string | JSX.Element {
   const { file }: WorkflowInfo = check.workflow;
   if (check.state === WorkflowState.MISSING) {
+    // claude-work.yml 은 엔진의 work/template 에 있다
+    const engineModule: string = file.slice("claude-".length, -".yml".length);
+    const templateUrl: string = `${ENGINE_REPOSITORY_URL}/blob/main/${engineModule}/template/.github/workflows/${file}`;
     return (
       <>
-        이 경로에 파일을 넣으면 돼요. <NewTabLink href={`${ENGINE_REPOSITORY_URL}/blob/main/template/.github/workflows/${file}`}>넣을 파일 보기</NewTabLink>
+        이 경로에 파일을 넣으면 돼요. <NewTabLink href={templateUrl}>넣을 파일 보기</NewTabLink>
       </>
     );
   }

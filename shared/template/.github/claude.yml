@@ -50,7 +50,7 @@
 # 테스터 역할(.claude/agents/<이름>.md). 비우면 역할 없이 테스트해요.
 # CLAUDE_TEST_AGENT: "tester"
 
-# 테스터에게 늘 싣는 스킬 이름. 쉼표로 나눠요. minimal-tests 는 template/.claude/skills/ 에서 함께 복사돼요.
+# 테스터에게 늘 싣는 스킬 이름. 쉼표로 나눠요. minimal-tests 는 엔진의 test/template 에서 함께 복사돼요.
 CLAUDE_TEST_SKILLS: "minimal-tests"
 
 # 테스터가 끝난 뒤 엔진이 돌리는 명령. 종료 코드가 0 이 아니면 테스터의 판정과 관계없이 실패예요.
@@ -71,7 +71,7 @@ CLAUDE_TEST_SKILLS: "minimal-tests"
 # 리뷰어 역할(.claude/agents/<이름>.md). 비우면 역할 없이 리뷰해요. 어느 쪽이든 코드를 고치는 도구는 빠져요.
 # CLAUDE_REVIEW_AGENT: "reviewer"
 
-# 리뷰어에게 늘 싣는 스킬 이름. 쉼표로 나눠요. code-reviewer 는 template/.claude/skills/ 에서 함께 복사돼요.
+# 리뷰어에게 늘 싣는 스킬 이름. 쉼표로 나눠요. code-reviewer 는 엔진의 review/template 에서 함께 복사돼요.
 CLAUDE_REVIEW_SKILLS: "code-reviewer"
 
 # 리뷰 규칙 문서(*.md)가 든 폴더. 비우면 CLAUDE.md 와 저장소 스킬만으로 리뷰해요.

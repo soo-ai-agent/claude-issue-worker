@@ -2,7 +2,7 @@ SHARED_SKILLS_DIR=/tmp/claude-skills
 SHARED_SKILLS_SOURCE_DIR=/tmp/claude-skills-repo
 
 REQUIRED_SKILLS="markdown-style"
-ENGINE_SKILLS_DIR="$(cd "$SHARED_DIR" && pwd)/skills"
+ENGINE_SKILLS_DIR="$(cd "$SHARED_DIR" && pwd)/template/.claude/skills"
 
 # 맞는 이름: soo-ai-agent/agent-skills
 REPOSITORY_PATTERN='^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'

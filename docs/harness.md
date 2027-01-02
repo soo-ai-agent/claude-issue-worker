@@ -5,15 +5,15 @@ Claude 가 작업 저장소에서 안전하고 싸게 일하도록 둘러싸는 
 
 ## 한눈에 보기
 
-| 기법                          | 이 저장소에서                                                                                  | 켜는 법                                        |
-|-------------------------------|------------------------------------------------------------------------------------------------|------------------------------------------------|
-| 프로덕션 규모의 `CLAUDE.md`   | [template/CLAUDE.md](../template/CLAUDE.md)                                                    | 복사하고 `<채우기>` 를 고친다                  |
-| 늘 되돌릴 수 있는 안전망 훅   | [template/.claude/settings.json](../template/.claude/settings.json), `template/.claude/hooks/` | 복사한다                                       |
-| 토큰을 줄이는 `/compact` 전략 | `SessionStart`(`compact`) 훅 `after-compact.sh`                                                | 훅과 함께 켜진다                               |
-| 프로젝트마다 고르는 TDD, SDD  | 일꾼 프롬프트                                                                                  | `.github/claude.yml` 의 `CLAUDE_DEV_MODE`      |
-| AI 코드 리뷰                  | 리뷰어 역할, `code-reviewer` 스킬, Eval                                                        | `claude-review.yml`, `claude-eval.yml` 을 복사 |
-| 코드베이스 두 번째 뇌         | `brain/Main.md` 와 개발일지, ADR                                                               | `brain/Main.md` 가 있으면 일꾼이 읽고 쓴다     |
-| 코드 영향 범위                | `shared/impact.ts` 가 바뀐 파일을 import 하는 파일을 센다                                      | JS/TS 저장소면 켜진다(설정은 없다)             |
+| 기법                          | 이 저장소에서                                                                                    | 켜는 법                                        |
+|-------------------------------|--------------------------------------------------------------------------------------------------|------------------------------------------------|
+| 프로덕션 규모의 `CLAUDE.md`   | [shared/template/CLAUDE.md](../shared/template/CLAUDE.md)                                        | 복사하고 `<채우기>` 를 고친다                  |
+| 늘 되돌릴 수 있는 안전망 훅   | [settings.json](../shared/template/.claude/settings.json)과 `hooks/`(`shared/template/.claude/`) | 복사한다                                       |
+| 토큰을 줄이는 `/compact` 전략 | `SessionStart`(`compact`) 훅 `after-compact.sh`                                                  | 훅과 함께 켜진다                               |
+| 프로젝트마다 고르는 TDD, SDD  | 일꾼 프롬프트                                                                                    | `.github/claude.yml` 의 `CLAUDE_DEV_MODE`      |
+| AI 코드 리뷰                  | 리뷰어 역할, `code-reviewer` 스킬, Eval                                                          | `claude-review.yml`, `claude-eval.yml` 을 복사 |
+| 코드베이스 두 번째 뇌         | `brain/Main.md` 와 개발일지, ADR                                                                 | `brain/Main.md` 가 있으면 일꾼이 읽고 쓴다     |
+| 코드 영향 범위                | `shared/impact.ts` 가 바뀐 파일을 import 하는 파일을 센다                                        | JS/TS 저장소면 켜진다(설정은 없다)             |
 
 ## CLAUDE.md
 
@@ -29,7 +29,7 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 
 ## 안전망 훅
 
-`template/.claude/settings.json` 은 훅 세 개를 건다.  
+`shared/template/.claude/settings.json` 은 훅 세 개를 건다.  
 로컬 Claude Code 와 엔진이 CI 에서 돌리는 Claude 모두에 걸린다.
 
 | 훅 이벤트                              | 스크립트           | 하는 일                                                               |
@@ -126,7 +126,7 @@ bash .claude/hooks/restore.sh restore 1766100000-001   # 그 시점의 변경을
 
 - 리뷰어 역할 [review](../review/README.md): PR 을 읽고 판정만 한다.  
   파일을 고치는 도구 없이 돈다.
-- [code-reviewer](../template/.claude/skills/code-reviewer/SKILL.md) 스킬: 리뷰어가 무엇을 보는지 정한다.
+- [code-reviewer](../review/template/.claude/skills/code-reviewer/SKILL.md) 스킬: 리뷰어가 무엇을 보는지 정한다.
 - [eval](../eval/README.md): 스킬을 고칠 때마다 정해 둔 사례로 리뷰 품질을 재고, 점수가 떨어지면 PR 을 막는다.
 
 ## 코드베이스 두 번째 뇌

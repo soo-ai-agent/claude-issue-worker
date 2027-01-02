@@ -42,11 +42,11 @@ function NoNotes({ branch }: { branch: string }): JSX.Element {
       title={`아직 ${branch} 브랜치에 ${BRAIN_FOLDER}/ 노트가 없어요.`}
       description={
         <>
-          엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요. 복사해 두면 일꾼이 작업 기록을 여기에 남겨요.
+          엔진의 <code>work/template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요. 복사해 두면 일꾼이 작업 기록을 여기에 남겨요.
         </>
       }
       action={
-        <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`} target="_blank" rel="noreferrer">
+        <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/work/template/brain`} target="_blank" rel="noreferrer">
           복사할 폴더 보기(새 탭)
         </a>
       }

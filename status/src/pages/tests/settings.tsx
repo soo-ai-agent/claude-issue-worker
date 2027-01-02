@@ -29,7 +29,7 @@ export function TestSettingsRoute(): JSX.Element {
 }
 
 const TEST_WORKFLOW_FILE: string = ".github/workflows/claude-test.yml";
-const TEST_WORKFLOW_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/template/${TEST_WORKFLOW_FILE}`;
+const TEST_WORKFLOW_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/test/template/${TEST_WORKFLOW_FILE}`;
 
 function TesterStatus(): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());

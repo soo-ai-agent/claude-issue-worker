@@ -47,18 +47,19 @@ flowchart TD
 
 ## 파일
 
-| 파일                                | 하는 일                                                  |
-|-------------------------------------|----------------------------------------------------------|
-| `dispatch`                          | 착수 프로그램(`main()` 이 위 그림의 순서 그대로다)       |
-| `conversation.py`                   | 완료 기준이 있는지 보고, 일꾼에게 줄 글을 만든다         |
-| `../shared/issues.py`               | 읽어도 되는 글만 골라 내고, 이슈에 남은 일이 있는지 본다 |
-| `../shared/github.py`               | GitHub 에 요청을 보낸다                                  |
-| `tests/test_issues.py`              | 읽는 규칙 검사                                           |
-| `../.github/workflows/dispatch.yml` | 프로그램을 GitHub Actions 에서 돌린다                    |
+| 파일                                | 하는 일                                                          |
+|-------------------------------------|------------------------------------------------------------------|
+| `dispatch`                          | 착수 프로그램(`main()` 이 위 그림의 순서 그대로다)               |
+| `conversation.py`                   | 완료 기준이 있는지 보고, 일꾼에게 줄 글을 만든다                 |
+| `../shared/issues.py`               | 읽어도 되는 글만 골라 내고, 이슈에 남은 일이 있는지 본다         |
+| `../shared/github.py`               | GitHub 에 요청을 보낸다                                          |
+| `tests/test_issues.py`              | 읽는 규칙 검사                                                   |
+| `template/`                         | 작업 저장소에 복사할 파일: 워크플로, 이슈 양식, 이슈를 쓰는 스킬 |
+| `../.github/workflows/dispatch.yml` | 프로그램을 GitHub Actions 에서 돌린다                            |
 
 ## 작업 저장소에서 부르기
 
-`template/.github/workflows/claude-dispatch.yml` 을 복사하면 된다.  
+`template/` 의 파일을 작업 저장소에 복사하면 된다.  
 핵심은 이 부분이다.
 
 ```yaml
