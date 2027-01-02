@@ -132,6 +132,7 @@ write_prompt() {
     "SPECS_NOTE=$specs_note" \
     "IMPACT_NOTE=$impact_note" \
     "COMMIT_RULE=$COMMIT_RULE" \
+    "TEST_PATHS=$CLAUDE_TEST_PATHS" \
     "TEST_COMMAND=$CLAUDE_TEST_COMMAND" > /tmp/prompt.txt
 }
 
