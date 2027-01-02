@@ -297,6 +297,16 @@ class WatchTest(unittest.TestCase):
 
         self.assertIn(("POST", "issues/17/labels", {"labels": ["claude-halted"]}), posted)
 
+    def test_한도로_멈춘_PR_을_다시_돌리지_못하면_이슈에_코멘트를_달라고_한다(self):
+        mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
+        posted, _ = self.run_watch({"issues?labels=claude-limit": [{"number": 17, "pull_request": {}}],
+                                    "issues?labels=claude-ci": [], "issues/17/comments?": [mark],
+                                    "actions/runs/2/rerun": urllib.error.HTTPError("", 403, "", {}, None)})
+
+        body = next(data["body"] for _, path, data in posted if path == "issues/17/comments")
+        self.assertIn("이 PR 의 이슈에(PR 말고) 「다시 해 주세요」라고 코멘트를", body)
+        self.assertNotIn("대시보드", body)
+
     def test_로그는_실패한_줄까지만_싣는다(self):
         lines = ["점수가 떨어졌어요", "##[error]Process completed with exit code 1.", "보관", "정리"]
         self.assertEqual(ci.drop_lines_after_error(lines), lines[:2])
