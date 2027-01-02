@@ -13,7 +13,7 @@ Claude 가 작업 저장소에서 안전하고 싸게 일하도록 둘러싸는 
 | 프로젝트마다 고르는 TDD, SDD  | 일꾼 프롬프트                                                                                  | `.github/claude.yml` 의 `CLAUDE_DEV_MODE`      |
 | AI 코드 리뷰                  | 리뷰어 역할, `code-reviewer` 스킬, Eval                                                        | `claude-review.yml`, `claude-eval.yml` 을 복사 |
 | 코드베이스 두 번째 뇌         | `brain/Main.md` 와 개발일지, ADR                                                               | `brain/Main.md` 가 있으면 일꾼이 읽고 쓴다     |
-| 코드 영향 범위                | `shared/impact.js` 가 바뀐 파일을 import 하는 파일을 센다                                      | JS/TS 저장소면 켜진다(설정은 없다)             |
+| 코드 영향 범위                | `shared/impact.ts` 가 바뀐 파일을 import 하는 파일을 센다                                      | JS/TS 저장소면 켜진다(설정은 없다)             |
 
 ## CLAUDE.md
 
@@ -148,7 +148,7 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
 
 - 리뷰어와 테스터는 stdin 의 `## 영향 범위` 절로 받는다.  
   리뷰 코멘트 끝에 요약 한 줄이 남는다.
-- 일꾼은 고치기 전에 `node /tmp/agent-run/shared/impact.js -- <경로>...` 로 직접 확인한다.
+- 일꾼은 고치기 전에 `node /tmp/agent-run/shared/impact.ts -- <경로>...` 로 직접 확인한다.
 - 상태는 셋이다.  
   `complete` 는 정적 import 로는 빠진 것이 없다는 뜻이고, `truncated` 는 목록이 잘렸다는 뜻이다.  
   `partial` 은 풀지 못한 import 나 추적하지 못한 파일이 있어 빠진 파일이 있을 수 있다는 뜻이다.
@@ -166,7 +166,7 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
   사람이 push 한 변경이라 테스트 명령만 돌릴 때도 계산해 올린다.  
   숫자(`total`, `tests`, `hops`)는 전체 기준이고 `files` 만 잘린다.  
   `sha` 는 올릴 때의 머리 커밋이다.
-- 테스터는 저장소 전체의 「누가 누구를 import 하나」 표도 `tests/pr-번호/graph.json` 으로 올린다 (`IMPACT_GRAPH_FILE` 을 준 `shared/impact.js`).  
+- 테스터는 저장소 전체의 「누가 누구를 import 하나」 표도 `tests/pr-번호/graph.json` 으로 올린다 (`IMPACT_GRAPH_FILE` 을 준 `shared/impact.ts`).  
   대시보드 「파일」 메뉴가 이 표로 고른 파일의 영향 범위를 그래프로 그린다.  
   파일은 번호로 가리키고(`importers[i]` 는 `files[i]` 를 import 하는 파일), 파일 20000개나 간선 200000개를 넘으면 표 없이 `tooLarge` 만 싣는다.  
   계산하지 않았으면 파일이 없다.  

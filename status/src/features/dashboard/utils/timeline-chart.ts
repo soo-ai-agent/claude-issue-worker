@@ -14,7 +14,7 @@ export interface TimeAxis {
 export function makeTimeAxis(firstTime: number, now: number, unit: TimeUnit): TimeAxis {
   const startTime: number = getColumnStart(firstTime, unit);
   const unitLength: number = unit === TimeUnit.DAY ? DAY_MS : HOUR_MS;
-  // TODO: 칸 수에 상한이 없다. 기록이 길어 표가 너무 넓어지면 읽는 기간을 자른다
+  // ponytail: 칸 수에 상한이 없다. 기록이 길어 표가 너무 넓어지면 읽는 기간을 자른다
   const columnCount: number = Math.floor((now - startTime) / unitLength) + 1;
   return { startTime, unitLength, columnCount };
 }
@@ -80,7 +80,6 @@ export function makeTimelineLanes(events: readonly TimelineEvent[], cards: reado
   return [...lanes.values()];
 }
 
-// 카드가 없는 번호는 병합됐거나 닫힌 PR 일 수 있다
 export function getLaneName(lane: TimelineLane): string {
   const isPullRequest: boolean = lane.card === null && lane.events.some((event: TimelineEvent): boolean => event.isPullRequest);
   return isPullRequest ? `PR ${lane.key}` : lane.key;

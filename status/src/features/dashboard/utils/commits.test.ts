@@ -47,14 +47,14 @@ test("엔진이 정한 종류 순서로 묶고 묶음 안은 커밋한 순서를
 test("본문의 할 일 줄을 읽는다", (): void => {
   expect(findTaskNumberText("feat: 제목\n\n본문\n\n할 일: 2/3")).toBe("2/3");
   expect(findTaskNumberText("feat: 제목\n\n할 일:  1/4 ")).toBe("1/4");
-  expect(findTaskNumberText("feat: 할 일: 2/3 은 제목이 아니다")).toBeNull();
-  expect(findTaskNumberText("feat: 제목")).toBeNull();
+  expect(findTaskNumberText("feat: 할 일: 2/3 은 제목이 아니다")).toBe("");
+  expect(findTaskNumberText("feat: 제목")).toBe("");
 });
 
 test("할 일 줄은 엔진과 같이 본문의 한 줄에서만 읽는다", (): void => {
-  expect(findTaskNumberText("할 일: 1/2")).toBeNull();
-  expect(findTaskNumberText("feat: 제목\n\n할 일:\n2/3")).toBeNull();
-  expect(findTaskNumberText("feat: 제목\n\n할 일: 1 / 4")).toBeNull();
+  expect(findTaskNumberText("할 일: 1/2")).toBe("");
+  expect(findTaskNumberText("feat: 제목\n\n할 일:\n2/3")).toBe("");
+  expect(findTaskNumberText("feat: 제목\n\n할 일: 1 / 4")).toBe("");
 });
 
 test("본문에서는 머리에 보인 할 일 줄만 빼고 다른 글은 남긴다", (): void => {
@@ -106,5 +106,4 @@ test("커밋한 순서로 이전과 다음 커밋을 찾는다", (): void => {
   expect(getCommitsAround(commits, "a")).toEqual({ previous: undefined, next: commits[1] });
   expect(getCommitsAround(commits, "b")).toEqual({ previous: commits[0], next: commits[2] });
   expect(getCommitsAround(commits, "c")).toEqual({ previous: commits[1], next: undefined });
-  expect(getCommitsAround(commits, "x")).toEqual({});
 });

@@ -6,19 +6,20 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { checksOptions, mergePullRequest, type Merge } from "@/features/dashboard/api/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
-import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
+import { RemainingWork, findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { issueQueryKeys } from "@/lib/github/issue";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import type { PullRequest, CheckRun } from "@/types/github";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;
+  remainingWork: RemainingWork;
   isUnreviewed: boolean;
   isIssueClosedToo: boolean;
   onMerged: () => void;
 }
 
-export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMerged }: MergeButtonProps): JSX.Element {
+export function MergeButton({ pullRequest, remainingWork, isUnreviewed, isIssueClosedToo, onMerged }: MergeButtonProps): JSX.Element {
   const { head, base }: PullRequest = pullRequest;
   const queryClient: QueryClient = useQueryClient();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
@@ -26,12 +27,12 @@ export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMer
   const merging: UseMutationResult<void, Error, Merge> = useMutation({
     mutationFn: mergePullRequest,
     // 병합되면 이 버튼이 화면에서 빠져, mutate 에 넘긴 onSuccess 는 불리지 않는다
-    onSuccess: (): void => onMerged(),
+    onSuccess: onMerged,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
   });
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const method: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
-  const blockReason: string | null = findMergeBlock(pullRequest, checksQuery.data);
+  const blockReason: string = findMergeBlock(pullRequest, checksQuery.data);
 
   function merge(): void {
     merging.mutate({ number: pullRequest.number, sha: head.sha, method }, { onSettled: (): void => setIsConfirming(false) });
@@ -39,8 +40,8 @@ export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMer
 
   return (
     <>
-      {blockReason !== null ? <span className={styles.block}>{blockReason}</span> : <></>}
-      <Button data-variant="primary" disabled={blockReason !== null} onClick={(): void => setIsConfirming(true)}>
+      {blockReason !== "" ? <span className={styles.block}>{blockReason}</span> : <></>}
+      <Button data-variant="primary" disabled={blockReason !== ""} onClick={(): void => setIsConfirming(true)}>
         병합
       </Button>
       {merging.isError ? <QueryErrorNotice error={merging.error} /> : <></>}
@@ -49,6 +50,20 @@ export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMer
           <p>
             {head.ref} 의 {head.sha.slice(0, 7)} 를 {base.ref} 에 {method} 방식으로 넣어요. 그사이 새 커밋이 들어왔으면 GitHub 이 거절해요.
           </p>
+          {remainingWork === RemainingWork.WAITING_REQUEST ? (
+            <p>
+              <strong>이슈에 아직 시작하지 않은 새 요청이 있어요.</strong> 지금 병합하면 이슈가 닫혀 그 요청을 하지 못할 수 있어요. 요청이 끝난 뒤에 병합해 주세요.
+            </p>
+          ) : (
+            <></>
+          )}
+          {remainingWork === RemainingWork.WORKING ? (
+            <p>
+              <strong>Claude 가 아직 이 이슈를 작업하고 있어요.</strong> 지금 병합하면 고치고 있는 내용이 빠져요. 작업이 끝난 뒤에 병합해 주세요.
+            </p>
+          ) : (
+            <></>
+          )}
           {isIssueClosedToo ? <p>병합하면 이 이슈도 닫아요.</p> : <></>}
           {isUnreviewed ? (
             <p>

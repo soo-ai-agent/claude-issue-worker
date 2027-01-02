@@ -5,8 +5,7 @@ import { Link } from "react-router";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import { SETTINGS_SYSTEM_PATH } from "@/config/paths";
-import { SettingsForm } from "@/features/settings/components/settings-form";
+import { SettingsForm, type SettingGroup } from "@/features/settings/components/settings-form";
 import { TEST_CAPTURE_FIELD, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import meaningStyles from "@/features/tests/components/tester-settings-meaning.module.css";
 import styles from "@/features/tests/components/tests.module.css";
@@ -16,11 +15,13 @@ import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import { repoSurveyOptions } from "@/lib/github/tests";
 import { StatusTone, type RepoSurvey } from "@/types/shared";
 
+const TESTER_GROUP: SettingGroup = { title: "테스터", description: "아래 칸은 직접 고치고 싶을 때만 써요.", fields: [...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD] };
+
 export function TestSettingsRoute(): JSX.Element {
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
       <TesterStatus />
-      <SettingsForm title="테스터" description="아래 칸은 직접 고치고 싶을 때만 써요." fields={[...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD]} hasQuickSetup />
+      <SettingsForm groups={[TESTER_GROUP]} hasQuickSetup />
       <SavedMeaning />
       <PlaywrightGuide />
     </div>
@@ -37,8 +38,7 @@ function TesterStatus(): JSX.Element {
     return <></>;
   }
   const missingLabels: string[] = getMissingLabels(settingsQuery.data.values);
-  const paths: string[] | undefined = surveyQuery.data?.paths;
-  const isWorkflowMissing: boolean = paths !== undefined && !paths.includes(TEST_WORKFLOW_FILE);
+  const isWorkflowMissing: boolean = surveyQuery.data?.paths.includes(TEST_WORKFLOW_FILE) === false;
   const isOn: boolean = missingLabels.length === 0 && !isWorkflowMissing;
   return (
     <p className={`${styles.headline} ${styles.body}`} role="status">
@@ -52,7 +52,7 @@ function getStatusText(missingLabels: readonly string[]): string {
   if (missingLabels.length === 0) {
     return "PR 이 올라오면 리뷰 전에 테스터가 먼저 확인해요.";
   }
-  const particle: "가" | "이" = missingLabels.at(-1) === "테스트 경로" ? "가" : "이";
+  const particle: string = missingLabels.at(-1) === "테스트 경로" ? "가" : "이";
   return `${missingLabels.join("과 ")}${particle} 비어 있어요. 아래 「빠른 설정」으로 채울 수 있어요.`;
 }
 
@@ -65,7 +65,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }): JSX.E
         넣을 파일 보기(새 탭)
       </a>
       {" · "}
-      <Link to={SETTINGS_SYSTEM_PATH}>무엇이 빠졌는지 점검하기</Link>
+      <Link to="/settings/system">무엇이 빠졌는지 점검하기</Link>
     </>
   );
 }
@@ -125,7 +125,7 @@ function CommandMeaning({ command }: { command: string }): JSX.Element {
         {readCommandSteps(command).map(
           (step: CommandStep, index: number): JSX.Element => (
             <li key={`${index}-${step.part}`}>
-              {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
+              {step.meaning} <code className="data">{step.part}</code>
             </li>
           ),
         )}

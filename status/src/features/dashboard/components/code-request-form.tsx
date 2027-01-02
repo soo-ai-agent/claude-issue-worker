@@ -7,7 +7,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { buildCodeRequest, makeShortCode, REQUEST_TEXT_MAX, type ShortCode } from "@/features/dashboard/utils/code-request";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
@@ -36,16 +35,18 @@ interface CodeRequestFormProps {
   text: string;
   onTextChange: Dispatch<SetStateAction<string>>;
   focus: FormFocus;
-  onGrowUp: (() => void) | null;
-  onGrowDown: (() => void) | null;
+  canGrowUp: boolean;
+  onGrowUp: () => void;
+  canGrowDown: boolean;
+  onGrowDown: () => void;
   onClose: () => void;
 }
 
-export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
+export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, canGrowUp, onGrowUp, canGrowDown, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
   const issueNumber: number = detail.issue.number;
   const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
   const isSent: boolean = creation.isSuccess;
-  const blockReason: string | undefined = findBlockReason(detail);
+  const blockReason: string = findBlockReason(detail);
   const shortCode: ShortCode = makeShortCode(lines);
 
   const noticeRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
@@ -84,7 +85,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
     try {
       await creation.mutateAsync(addPromptOptions(request, options));
     } catch {
-      // mutate 의 onError 는 보내는 사이에 이 칸이 닫히면 불리지 않아 글을 되돌리지 못한다
+      // mutate 의 onError 는 보내는 사이에 이 칸이 닫히면 불리지 않는다
       onTextChange((typedText: string): string => addUnsentText(typedText, text));
     }
   }
@@ -96,10 +97,10 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           요청을 남겼어요. {getNextStepText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
-          <Link className="button" to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>
+          <Link className="button" to={`/files?branch=${getIssueBranch(issueNumber)}`} onClick={onClose}>
             보낸 요청 보기
           </Link>
-          <Link className="button" to={getIssuePath(issueNumber, "overview")}>
+          <Link className="button" to={`/issues/${issueNumber}/overview`}>
             진행 상황 보기
           </Link>
           <Button onClick={onClose}>닫기</Button>
@@ -107,7 +108,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
       </RequestBox>
     );
   }
-  if (blockReason !== undefined) {
+  if (blockReason !== "") {
     return (
       <RequestBox onClose={onClose}>
         <p ref={noticeRef} className={styles.notice} tabIndex={-1}>
@@ -115,7 +116,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
         </p>
         <div className={styles.actions}>
           {detail.issue.state !== "open" ? (
-            <Link className="button" to={NEW_ISSUE_PATH}>
+            <Link className="button" to="/issues/new">
               새 이슈 맡기기
             </Link>
           ) : (
@@ -134,10 +135,10 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
             <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을 골랐어요.
           </span>
           <span className={styles.grow}>
-            <Button ref={upRef} disabled={onGrowUp === null} onClick={onGrowUp ?? undefined}>
+            <Button ref={upRef} disabled={!canGrowUp} onClick={onGrowUp}>
               윗줄까지 넓히기
             </Button>
-            <Button ref={downRef} disabled={onGrowDown === null} onClick={onGrowDown ?? undefined}>
+            <Button ref={downRef} disabled={!canGrowDown} onClick={onGrowDown}>
               아랫줄까지 넓히기
             </Button>
           </span>
@@ -181,7 +182,7 @@ function RequestBox({ onClose, children }: { onClose: () => void; children: Reac
   );
 }
 
-function findBlockReason(detail: IssueDetail): string | undefined {
+function findBlockReason(detail: IssueDetail): string {
   if (detail.issue.state !== "open") {
     return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
   }
@@ -192,7 +193,7 @@ function findBlockReason(detail: IssueDetail): string | undefined {
   if (waitingCount >= MAX_NEW_HUMAN_COMMENTS_IN_PROMPT) {
     return `Claude 가 아직 읽지 않은 코멘트가 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 코멘트가 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
   }
-  return undefined;
+  return "";
 }
 
 function getNextStepText(detail: IssueDetail): string {

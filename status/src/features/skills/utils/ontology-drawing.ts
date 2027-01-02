@@ -68,7 +68,7 @@ export interface OntologyTermRow {
 
 export function makeOntologyTermRows(vocabulary: Vocabulary, skills: readonly SkillNode[], projectTermIds: Set<string>): OntologyTermRow[] {
   const labelById: Map<string, string> = new Map(vocabulary.terms.map((term: Term): [string, string] => [term.id, term.label]));
-  return vocabulary.terms.map((term: Term) => {
+  return vocabulary.terms.map((term: Term): OntologyTermRow => {
     const parentIds: string[] = [...new Set(term.parentIds)];
     return {
       term,

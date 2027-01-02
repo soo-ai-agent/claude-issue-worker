@@ -1,49 +1,45 @@
-import { type KeyboardEvent, useMemo, useState, type JSX } from "react";
+import { type KeyboardEvent, useMemo, useState, type JSX, type SVGProps } from "react";
 
 import { BRAIN_FOLDER } from "@/config/engine";
 import { GraphCanvas } from "@/features/brain/components/graph-canvas";
-import { findHubId, findLinkedIds } from "@/features/brain/utils/graph";
+import { findHubId, getLinkedIds } from "@/features/brain/utils/graph";
 import { getLabelY, getNodeRadius, pickLabelledIds } from "@/features/brain/utils/graph-labels";
-import { fitToView, makeGraphLayout } from "@/features/brain/utils/graph-layout";
+import { findLinkedPairs, fitToView, makeGraphLayout, type LinkedPair } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
-import type { BrainGraph, GraphNode } from "@/features/brain/types";
-import type { GraphEdge, Point } from "@/types/shared";
+import type { BrainGraph, GraphNode, PlacedNode } from "@/features/brain/types";
+import type { Point } from "@/types/shared";
 
 // brain-graph.module.css 에 적은 data-color 규칙의 수와 같아야 한다
 const COLOR_COUNT: number = 8;
 const SMALLEST_HIT_RADIUS: number = 18;
 
 export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (path: string) => void }): JSX.Element {
-  const [activeId, setActiveId] = useState<string>();
-  const points: Map<string, Point> = useMemo((): Map<string, Point> => {
-    const ids: string[] = graph.nodes.map((node: GraphNode): string => node.id);
-    return fitToView(makeGraphLayout(ids, graph.edges));
-  }, [graph]);
+  const [activeId, setActiveId] = useState<string>("");
+  const nodes: PlacedNode[] = useMemo((): PlacedNode[] => placeNodes(graph), [graph]);
 
-  const hubId: string | undefined = findHubId(graph.nodes);
+  const hubId: string = findHubId(graph.nodes);
   const folders: string[] = getFolders(graph.nodes);
-  const activeIds: Set<string> | undefined = findLinkedIds(graph, activeId);
-  const labelledIds: Set<string> = activeIds ?? pickLabelledIds(graph.nodes, points, hubId);
+  const activeIds: Set<string> = getLinkedIds(graph.edges, activeId);
+  const labelledIds: Set<string> = activeId === "" ? pickLabelledIds(nodes, hubId) : activeIds;
 
   return (
     <GraphCanvas
       label={`노트 그래프 — 노트 ${graph.nodes.length}개, 링크 ${graph.edges.length}개`}
       legend={<Legend folders={folders} hasGhosts={graph.nodes.some((node: GraphNode): boolean => node.isGhost)} />}
     >
-      {graph.edges.map(
-        (edge: GraphEdge): JSX.Element => (
-          <GraphLine key={`${edge.source}\n${edge.target}`} edge={edge} points={points} activeId={activeId} />
+      {findLinkedPairs(nodes, graph.edges).map(
+        ({ source, target }: LinkedPair<PlacedNode>): JSX.Element => (
+          <GraphLine key={`${source.id}\n${target.id}`} source={source} target={target} activeId={activeId} />
         ),
       )}
-      {graph.nodes.map(
-        (node: GraphNode): JSX.Element => (
+      {nodes.map(
+        (node: PlacedNode): JSX.Element => (
           <GraphDot
             key={node.id}
             node={node}
-            point={points.get(node.id)}
-            color={node.isGhost ? undefined : getFolderColor(folders, node.folder)}
+            color={getFolderColor(folders, node.folder)}
             isHub={node.id === hubId}
-            isDimmed={activeIds !== undefined && !activeIds.has(node.id)}
+            isDimmed={activeId !== "" && !activeIds.has(node.id)}
             hasLabel={labelledIds.has(node.id)}
             onActiveChange={setActiveId}
             onOpen={onOpen}
@@ -54,34 +50,31 @@ export function BrainGraphView({ graph, onOpen }: { graph: BrainGraph; onOpen: (
   );
 }
 
-function GraphLine({ edge, points, activeId }: { edge: GraphEdge; points: Map<string, Point>; activeId: string | undefined }): JSX.Element {
-  const source: Point | undefined = points.get(edge.source);
-  const target: Point | undefined = points.get(edge.target);
-  if (source === undefined || target === undefined) {
-    return <></>;
-  }
-  const isActive: boolean = edge.source === activeId || edge.target === activeId;
-  const isDimmed: boolean = activeId !== undefined && !isActive;
+function placeNodes(graph: BrainGraph): PlacedNode[] {
+  const ids: string[] = graph.nodes.map((node: GraphNode): string => node.id);
+  const points: Point[] = fitToView(makeGraphLayout(ids, graph.edges));
+  return graph.nodes.map((node: GraphNode, index: number): PlacedNode => ({ ...node, ...points[index] }));
+}
+
+function GraphLine({ source, target, activeId }: { source: PlacedNode; target: PlacedNode; activeId: string }): JSX.Element {
+  const isActive: boolean = source.id === activeId || target.id === activeId;
+  const isDimmed: boolean = activeId !== "" && !isActive;
   return <line className={styles.edge} data-active={isActive ? "true" : undefined} data-dimmed={isDimmed ? "true" : undefined} x1={source.x} y1={source.y} x2={target.x} y2={target.y} />;
 }
 
 interface GraphDotProps {
-  node: GraphNode;
-  point: Point | undefined;
-  color: string | undefined;
+  node: PlacedNode;
+  color: string;
   isHub: boolean;
   isDimmed: boolean;
   hasLabel: boolean;
-  onActiveChange: (id: string | undefined) => void;
+  onActiveChange: (id: string) => void;
   onOpen: (path: string) => void;
 }
 
-function GraphDot({ node, point, color, isHub, isDimmed, hasLabel, onActiveChange, onOpen }: GraphDotProps): JSX.Element {
-  if (point === undefined) {
-    return <></>;
-  }
+function GraphDot({ node, color, isHub, isDimmed, hasLabel, onActiveChange, onOpen }: GraphDotProps): JSX.Element {
   const radius: number = getNodeRadius(node);
-  const linkProps = {
+  const linkProps: SVGProps<SVGGElement> = {
     tabIndex: 0,
     role: "link",
     "aria-label": `${node.name} 노트 열기, 링크 ${node.linkCount}개`,
@@ -99,15 +92,15 @@ function GraphDot({ node, point, color, isHub, isDimmed, hasLabel, onActiveChang
       data-hub={isHub ? "true" : undefined}
       {...(node.isGhost ? {} : linkProps)}
       onMouseEnter={(): void => onActiveChange(node.id)}
-      onMouseLeave={(): void => onActiveChange(undefined)}
+      onMouseLeave={(): void => onActiveChange("")}
       onFocus={(): void => onActiveChange(node.id)}
-      onBlur={(): void => onActiveChange(undefined)}
+      onBlur={(): void => onActiveChange("")}
     >
       <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
-      <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />
-      <circle className={styles.dot} data-color={color} data-ghost={node.isGhost ? "true" : undefined} cx={point.x} cy={point.y} r={radius} />
+      <circle className={styles.hit} cx={node.x} cy={node.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />
+      <circle className={styles.dot} data-color={color} data-ghost={node.isGhost ? "true" : undefined} cx={node.x} cy={node.y} r={radius} />
       {hasLabel ? (
-        <text className={styles.label} x={point.x} y={getLabelY(node, point)}>
+        <text className={styles.label} x={node.x} y={getLabelY(node)}>
           {node.name}
         </text>
       ) : (

@@ -1,0 +1,24 @@
+#!/bin/bash
+main() {
+  local tool
+  for tool in "$@"; do
+    case "$tool" in
+      yaml)       install_yaml ;;
+      claude)     npm install -g @anthropic-ai/claude-code ;;
+      typescript) install_typescript ;;
+      *)          echo "모르는 도구예요: $tool" >&2; return 1 ;;
+    esac || return 1
+  done
+}
+
+install_yaml() {
+  python3 -c 'import yaml' || pip install pyyaml
+}
+
+# 작업 저장소의 package.json 을 건드리지 않게 /tmp 에 깐다
+install_typescript() {
+  npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 \
+    || echo "⚠ typescript 를 받지 못했어요 — 영향 범위 없이 계속"
+}
+
+main "$@"

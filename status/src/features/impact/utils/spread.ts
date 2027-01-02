@@ -1,6 +1,6 @@
 import { type FileIndex, ImpactCoverage, type ImpactHop, type ImportGraph, type Spread, type SpreadFile } from "@/features/impact/types";
 
-// 아래 정규식은 엔진(shared/impact 의 files.js, find.js)과 같아야 두 결과가 어긋나지 않는다
+// 아래 정규식은 엔진(shared/impact 의 files.ts, find.ts)과 같아야 두 결과가 어긋나지 않는다
 // 예: a.js a.tsx a.mjs a.cts
 const CODE_FILE: RegExp = /\.[cm]?[jt]sx?$/;
 // 예: README.md notes.TXT
@@ -9,14 +9,16 @@ const DOCUMENT_FILE: RegExp = /\.(md|txt)$/i;
 const CONFIG_FILE: RegExp = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread {
-  const indexByPath: Map<string, number> = new Map<string, FileIndex>();
-  graph.files.forEach((path: string, index: number): Map<string, number> => indexByPath.set(path, index));
+  const indexByPath: Map<string, FileIndex> = new Map<string, FileIndex>();
+  for (const [index, path] of graph.files.entries()) {
+    indexByPath.set(path, index);
+  }
 
   const startPaths: string[] = [];
   const startIndexes: FileIndex[] = [];
   const unknownPaths: string[] = [];
   for (const path of new Set(paths)) {
-    const index: number | undefined = indexByPath.get(path);
+    const index: FileIndex | undefined = indexByPath.get(path);
     if (index === undefined) {
       unknownPaths.push(path);
     } else {
@@ -44,12 +46,12 @@ export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread
 
 function findFilesByHop(graph: ImportGraph, startIndexes: readonly FileIndex[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
-  const seen: Set<number> = new Set(startIndexes);
-  let viaByIndex: Map<number, number> = findImporters(graph, startIndexes, seen);
+  const seen: Set<FileIndex> = new Set(startIndexes);
+  let viaByIndex: Map<FileIndex, FileIndex> = findImporters(graph, startIndexes, seen);
   while (viaByIndex.size > 0) {
     const hop: number = filesByHop.length + 1;
     const hopFiles: SpreadFile[] = [];
-    const found: [number, number][] = [...viaByIndex].sort(([left]: [number, number], [right]: [number, number]): number => left - right);
+    const found: [FileIndex, FileIndex][] = [...viaByIndex].sort(([left]: [FileIndex, FileIndex], [right]: [FileIndex, FileIndex]): number => left - right);
     for (const [index, via] of found) {
       seen.add(index);
       hopFiles.push({
@@ -60,14 +62,14 @@ function findFilesByHop(graph: ImportGraph, startIndexes: readonly FileIndex[]):
       });
     }
     filesByHop.push(hopFiles);
-    const foundIndexes: number[] = found.map(([index]: [number, number]): number => index);
+    const foundIndexes: FileIndex[] = found.map(([index]: [FileIndex, FileIndex]): FileIndex => index);
     viaByIndex = findImporters(graph, foundIndexes, seen);
   }
   return filesByHop;
 }
 
-function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: Set<FileIndex>): Map<number, number> {
-  const viaByIndex: Map<number, number> = new Map<FileIndex, FileIndex>();
+function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: Set<FileIndex>): Map<FileIndex, FileIndex> {
+  const viaByIndex: Map<FileIndex, FileIndex> = new Map<FileIndex, FileIndex>();
   for (const index of indexes) {
     for (const importer of graph.importers[index]) {
       if (!seen.has(importer) && !viaByIndex.has(importer)) {
@@ -80,7 +82,7 @@ function findImporters(graph: ImportGraph, indexes: readonly FileIndex[], seen: 
 
 function makeHops(filesByHop: readonly SpreadFile[][]): ImpactHop[] {
   let total: number = 0;
-  return filesByHop.map((files: readonly SpreadFile[], index: number) => {
+  return filesByHop.map((files: readonly SpreadFile[], index: number): ImpactHop => {
     total += files.length;
     return { hop: index + 1, files: files.length, tests: countTests(files), total };
   });
@@ -91,7 +93,7 @@ function countTests(files: readonly SpreadFile[]): number {
 }
 
 function findPathReasons(graph: ImportGraph, startPaths: readonly string[], unknownPaths: readonly string[]): string[] {
-  const globalPaths: Set<string> = new Set([...graph.ambient].map((index: number): string => graph.files[index]));
+  const globalPaths: Set<string> = new Set([...graph.ambient].map((index: FileIndex): string => graph.files[index]));
   const unknownCode: string[] = unknownPaths.filter((path: string): boolean => CODE_FILE.test(path));
   const unknownOthers: string[] = unknownPaths.filter((path: string): boolean => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path));
   const notCode: string[] = startPaths.filter((path: string): boolean => !CODE_FILE.test(path));
@@ -118,7 +120,7 @@ function findPathReasons(graph: ImportGraph, startPaths: readonly string[], unkn
 }
 
 function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>): string[] {
-  const unresolvedCount: number = countUnresolved(graph, reachedPaths);
+  const unresolvedCount: number = countUnresolvedInUnreached(graph, reachedPaths);
   const reasons: string[] = [];
   if (graph.brokenConfigs > 0) {
     reasons.push(`tsconfig ${graph.brokenConfigs}개를 온전히 읽지 못했어요.`);
@@ -135,8 +137,7 @@ function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>): string
   return reasons;
 }
 
-// 이미 닿은 파일의 import 는 풀지 못했어도 결과가 달라지지 않으므로 세지 않는다
-function countUnresolved(graph: ImportGraph, reachedPaths: Set<string>): number {
+function countUnresolvedInUnreached(graph: ImportGraph, reachedPaths: Set<string>): number {
   let count: number = 0;
   for (const [index, misses] of graph.unresolved) {
     if (!reachedPaths.has(graph.files[index])) {

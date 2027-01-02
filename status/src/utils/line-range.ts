@@ -20,8 +20,8 @@ export function getRangeParam(range: LineRange): string {
 // 예: "7", "3-9"
 const RANGE_PARAM: RegExp = /^(\d+)(?:-(\d+))?$/;
 
-export function parseRangeParam(value: string | null): LineRange | null {
-  const match: RegExpExecArray | null = RANGE_PARAM.exec(value ?? "");
+export function parseRangeParam(value: string): LineRange | null {
+  const match: RegExpExecArray | null = RANGE_PARAM.exec(value);
   if (match === null) {
     return null;
   }

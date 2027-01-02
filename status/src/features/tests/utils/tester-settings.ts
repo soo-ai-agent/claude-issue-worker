@@ -3,7 +3,7 @@ import { isSameTestPaths } from "@/features/tests/utils/test-paths";
 export interface TesterValues {
   CLAUDE_TEST_COMMAND: string;
   CLAUDE_TEST_PATHS: string;
-  CLAUDE_TEST_CAPTURE_DIR?: string;
+  CLAUDE_TEST_CAPTURE_DIR: string;
 }
 
 export interface TesterSetting {

@@ -4,7 +4,6 @@ import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
-import { TOKEN_PATH } from "@/config/paths";
 import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
 import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import { cleanSearchTerm, filterCandidates, readRepoName, shouldSearchMore, sortCandidates } from "@/features/skills/utils/skill-source";
@@ -39,7 +38,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
   const searchQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
   const searched: RepoCandidate[] = searchTerm === "" ? [] : (searchQuery.data ?? []);
   const isSearchFailed: boolean = searchTerm !== "" && searchQuery.isLoadingError;
-  const isSearching: boolean = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
+  const isSearching: boolean = searchTerm !== "" && searchQuery.isPending;
 
   const rows: RankedCandidate[] = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
   const isNothingFound: boolean = !listQuery.isPending && !isSearching && rows.length === 0;
@@ -76,7 +75,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     <div className={styles.picker} onKeyDown={closeOnEscape}>
       {listQuery.isLoadingError ? (
         <p className={styles.problem} role="alert">
-          지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이 볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
+          지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이 볼 수 있는 저장소는 <Link to="/token">토큰 화면</Link>에서 확인해요.
         </p>
       ) : (
         <>
@@ -152,18 +151,10 @@ function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps
         {isLikelySkillRepo && !isConnected ? <span className={styles.tag}>스킬 저장소로 보여요</span> : <></>}
       </span>
       <span className={styles.repoMeta}>
-        {isPrivate ? "비공개" : "공개"}
-        {updatedAt !== "" ? (
-          <>
-            {" "}
-            · 마지막으로 고친 때{" "}
-            <time className="data" dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
-              {getShortTimeText(updatedAt)}
-            </time>
-          </>
-        ) : (
-          <></>
-        )}
+        {isPrivate ? "비공개" : "공개"} · 마지막으로 고친 때{" "}
+        <time className="data" dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
+          {getShortTimeText(updatedAt)}
+        </time>
       </span>
       <span className={styles.repoSummary} data-empty={description === ""}>
         {description === "" ? "설명이 없어요" : description}
@@ -180,7 +171,7 @@ interface AddressFormProps {
 
 function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps): JSX.Element {
   const [address, setAddress] = useState<string>("");
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string>("");
   const inputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
 
   useEffect((): void => {
@@ -192,9 +183,9 @@ function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps): JSX.El
   function pickAddress(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const repo: string = readRepoName(address);
-    const repoProblem: string | null = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
-    if (repoProblem === null) {
-      setProblem(null);
+    const repoProblem: string = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
+    if (repoProblem === "") {
+      setProblem("");
       onPick(repo);
     } else {
       const example: string = "예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills";
@@ -218,7 +209,7 @@ function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps): JSX.El
         <Button type="submit">이 저장소 확인</Button>
       </form>
       <p className={styles.status}>소유자/저장소만 적어도 돼요.</p>
-      {problem !== null ? (
+      {problem !== "" ? (
         <p className={styles.problem} role="alert">
           {problem}
         </p>

@@ -3,15 +3,12 @@ import type { WorkflowRun } from "@/types/github";
 import type { LogFile, StatusTone } from "@/types/shared";
 
 export interface LogHeader {
-  role: string;
-  runId: number;
-  attempt: number;
-  target: string | null;
+  target: string;
   issue: number | null;
   status: string;
   started: string;
   finished: string;
-  doneText: string | null;
+  doneText: string;
 }
 
 export interface LogLine {
@@ -48,7 +45,7 @@ export interface LogTarget {
 export interface WorkspaceTarget {
   kind: "workspace";
   name: string;
-  thread: string | null;
+  thread: string;
 }
 
 export type LogRowTarget = LogTarget | WorkspaceTarget;
@@ -63,7 +60,7 @@ export interface LogRow {
   run: WorkflowRun | null;
   isLatestAttempt: boolean;
   isPeriodic: boolean;
-  started: string | null;
+  started: string;
   state: LogRunState | null;
   target: LogRowTarget | null;
   issue: number | null;
@@ -71,14 +68,19 @@ export interface LogRow {
 
 export interface LogRunState {
   status: string;
-  conclusion: string | null;
+  conclusion: string;
 }
 
 export interface LogListItem {
   row: LogRow;
-  issueTitle: string | undefined;
+  issueTitle: string;
   periodicIssues: number[];
   results: LogFileResult[];
+}
+
+export interface LogListDay {
+  label: string;
+  items: LogListItem[];
 }
 
 export interface LogFileResult {

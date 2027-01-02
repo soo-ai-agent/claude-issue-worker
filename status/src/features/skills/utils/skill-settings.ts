@@ -38,11 +38,11 @@ export const AGENT_PARTS: Record<AgentPart, AgentPartInfo> = {
 
 export function findPartsUsingSkill(values: Record<string, string>, name: string): string[] {
   const parts: AgentPartInfo[] = Object.values(AGENT_PARTS);
-  const usingParts: AgentPartInfo[] = parts.filter(({ setting }: AgentPartInfo): boolean => splitNames(values[setting]).includes(name));
+  const usingParts: AgentPartInfo[] = parts.filter(({ setting }: AgentPartInfo): boolean => splitNames(values[setting] ?? "").includes(name));
   return usingParts.map((part: AgentPartInfo): string => part.name);
 }
 
-export function getChosenNames(savedText: string | undefined): string[] {
+export function getChosenNames(savedText: string): string[] {
   return splitNames(savedText).filter((name: string): boolean => !REQUIRED_SKILLS.includes(name));
 }
 

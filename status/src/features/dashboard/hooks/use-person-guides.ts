@@ -12,7 +12,7 @@ export function usePersonGuides(): Map<number, PersonGuideWithReason> {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
   const cardsToRead: IssueCard[] = getCardsNeedingComments(cards);
-  const commentQueries = useQueries({
+  const commentQueries: UseQueryResult<PersonComments, Error>[] = useQueries({
     queries: cardsToRead.map(({ issue, pullRequest }: IssueCard) => {
       const changedAt: string = `${issue.updated_at} ${pullRequest?.updated_at ?? ""}`;
       return personCommentsOptions(issue.number, pullRequest?.number ?? null, changedAt);

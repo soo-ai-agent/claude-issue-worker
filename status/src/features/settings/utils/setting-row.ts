@@ -1,12 +1,12 @@
 import { FieldKind, type SettingField } from "@/features/settings/types";
 
-type SettingValues = Record<string, string>;
+export type SettingValues = Record<string, string>;
 
 export interface SettingRow {
   field: SettingField;
   value: string;
   hasDefaultNote: boolean;
-  problem: string | null;
+  problem: string;
   isOpen: boolean;
 }
 
@@ -22,7 +22,7 @@ export function getChangedSettings(edited: SettingValues, saved: SettingValues):
 }
 
 export function makeSettingRows(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
-  return fields.map((field: SettingField) => {
+  return fields.map((field: SettingField): SettingRow => {
     const savedValue: string = saved[field.name] ?? "";
     const isEdited: boolean = field.name in edited;
     const isChanged: boolean = field.name in changes;
@@ -30,7 +30,7 @@ export function makeSettingRows(fields: readonly SettingField[], edited: Setting
       field,
       value: isEdited ? edited[field.name] : savedValue,
       hasDefaultNote: hasDefaultNote(field, savedValue),
-      problem: isChanged ? findProblem(field, changes[field.name]) : null,
+      problem: isChanged && field.check !== undefined ? field.check(changes[field.name]) : "",
       isOpen: savedValue !== "" || isEdited,
     };
   });
@@ -43,16 +43,9 @@ function hasDefaultNote(field: SettingField, savedValue: string): boolean {
   return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || savedValue !== "";
 }
 
-function findProblem(field: SettingField, value: string): string | null {
-  return field.check === undefined ? null : field.check(value);
-}
-
-export function getPlaceholder(field: SettingField): string | undefined {
+export function getPlaceholder(field: SettingField): string {
   if (field.placeholder !== undefined) {
     return field.placeholder;
   }
-  if (field.engineDefaultText !== undefined) {
-    return `기본 ${field.engineDefaultText}`;
-  }
-  return undefined;
+  return field.engineDefaultText === undefined ? "" : `기본 ${field.engineDefaultText}`;
 }

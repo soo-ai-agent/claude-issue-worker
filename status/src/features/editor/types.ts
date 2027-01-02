@@ -18,11 +18,9 @@ export interface LineHistoryRange {
   change: LineChange;
 }
 
-export interface LineHistoryView {
-  isOn: boolean;
-  onToggle: () => void;
-  original: string;
-  ranges: LineHistoryRange[] | undefined;
-  error: Error | null;
-  onRetry: () => void;
-}
+export type LineHistoryView =
+  | { status: "unavailable" }
+  | { status: "off" }
+  | { status: "pending" }
+  | { status: "error"; error: Error; onRetry: () => void }
+  | { status: "success"; ranges: LineHistoryRange[] };

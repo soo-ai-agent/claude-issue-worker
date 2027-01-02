@@ -2,6 +2,7 @@ import { StreamLanguage } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 
 export enum CodeLanguage {
+  PLAIN = "plain",
   JAVASCRIPT = "javascript",
   TYPESCRIPT = "typescript",
   TSX = "tsx",
@@ -15,6 +16,7 @@ export enum CodeLanguage {
 }
 
 export const LANGUAGE_LABEL: Record<CodeLanguage, string> = {
+  [CodeLanguage.PLAIN]: "일반 글",
   [CodeLanguage.JAVASCRIPT]: "JavaScript",
   [CodeLanguage.TYPESCRIPT]: "TypeScript",
   [CodeLanguage.TSX]: "TypeScript JSX",
@@ -27,42 +29,43 @@ export const LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   [CodeLanguage.SHELL]: "Shell",
 };
 
-const LANGUAGE_BY_EXTENSION: Record<string, CodeLanguage> = {
-  js: CodeLanguage.JAVASCRIPT,
-  jsx: CodeLanguage.JAVASCRIPT,
-  mjs: CodeLanguage.JAVASCRIPT,
-  cjs: CodeLanguage.JAVASCRIPT,
-  ts: CodeLanguage.TYPESCRIPT,
-  mts: CodeLanguage.TYPESCRIPT,
-  cts: CodeLanguage.TYPESCRIPT,
-  tsx: CodeLanguage.TSX,
-  json: CodeLanguage.JSON,
-  css: CodeLanguage.CSS,
-  html: CodeLanguage.HTML,
-  htm: CodeLanguage.HTML,
-  md: CodeLanguage.MARKDOWN,
-  markdown: CodeLanguage.MARKDOWN,
-  yml: CodeLanguage.YAML,
-  yaml: CodeLanguage.YAML,
-  py: CodeLanguage.PYTHON,
-  sh: CodeLanguage.SHELL,
-  bash: CodeLanguage.SHELL,
-  zsh: CodeLanguage.SHELL,
-};
+const LANGUAGE_BY_EXTENSION: Map<string, CodeLanguage> = new Map([
+  ["js", CodeLanguage.JAVASCRIPT],
+  ["jsx", CodeLanguage.JAVASCRIPT],
+  ["mjs", CodeLanguage.JAVASCRIPT],
+  ["cjs", CodeLanguage.JAVASCRIPT],
+  ["ts", CodeLanguage.TYPESCRIPT],
+  ["mts", CodeLanguage.TYPESCRIPT],
+  ["cts", CodeLanguage.TYPESCRIPT],
+  ["tsx", CodeLanguage.TSX],
+  ["json", CodeLanguage.JSON],
+  ["css", CodeLanguage.CSS],
+  ["html", CodeLanguage.HTML],
+  ["htm", CodeLanguage.HTML],
+  ["md", CodeLanguage.MARKDOWN],
+  ["markdown", CodeLanguage.MARKDOWN],
+  ["yml", CodeLanguage.YAML],
+  ["yaml", CodeLanguage.YAML],
+  ["py", CodeLanguage.PYTHON],
+  ["sh", CodeLanguage.SHELL],
+  ["bash", CodeLanguage.SHELL],
+  ["zsh", CodeLanguage.SHELL],
+]);
 
-export function findLanguage(path: string): CodeLanguage | null {
+export function findLanguage(path: string): CodeLanguage {
   const name: string = path.slice(path.lastIndexOf("/") + 1);
   const dotIndex: number = name.lastIndexOf(".");
   if (dotIndex <= 0) {
-    return null;
+    return CodeLanguage.PLAIN;
   }
   const extension: string = name.slice(dotIndex + 1).toLowerCase();
-  // constructor 같은 이름을 객체에 본래 있는 것으로 잘못 찾지 않게 hasOwn 으로 본다
-  return Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
+  return LANGUAGE_BY_EXTENSION.get(extension) ?? CodeLanguage.PLAIN;
 }
 
 export async function loadLanguage(language: CodeLanguage): Promise<Extension> {
   switch (language) {
+    case CodeLanguage.PLAIN:
+      return [];
     case CodeLanguage.JAVASCRIPT:
       return (await import("@codemirror/lang-javascript")).javascript({ jsx: true });
     case CodeLanguage.TYPESCRIPT:

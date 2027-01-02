@@ -11,7 +11,7 @@ export function FailedTests({ report }: { report: string }): JSX.Element {
   if (failed.length === 0) {
     return <></>;
   }
-  const label: "통과하지 못한 것" | "실패한 테스트" = hasTestNames ? "실패한 테스트" : "통과하지 못한 것";
+  const label: string = hasTestNames ? "실패한 테스트" : "통과하지 못한 것";
   return (
     <Section title={`${label} ${failed.length}개`} headingLevel={4}>
       <ul className={styles.failedTests}>

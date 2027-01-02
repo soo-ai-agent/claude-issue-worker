@@ -55,7 +55,7 @@ const VERDICT_BY_TITLE: [string, TestVerdict][] = [
   ["⚠️ 실행 불가", TestVerdict.BLOCKED],
 ];
 
-// 맞는 글의 보기: claude-test PR #12
+// 예: claude-test PR #12
 const RUN_TITLE_PR: RegExp = /PR #(\d+)\s*$/i;
 const MAX_COMMENT_DELAY_MS: number = 2 * 60 * 1000;
 
@@ -64,8 +64,8 @@ export function findRunPr(run: WorkflowRun): number | null {
   return match === null ? null : Number(match[1]);
 }
 
-export function readCommentVerdict(comment: Comment): TestVerdict {
-  const title: string = comment.body.split("\n")[0];
+export function readReportVerdict(report: string): TestVerdict {
+  const title: string = report.split("\n")[0];
   for (const [text, verdict] of VERDICT_BY_TITLE) {
     if (title.includes(text)) {
       return verdict;
@@ -79,10 +79,11 @@ export function readVerdict(word: string): TestVerdict {
   return found ?? TestVerdict.NONE;
 }
 
-export function findRunComment(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
+export function findRunReport(run: WorkflowRun, comments: readonly Comment[]): string {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
   const marked: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.includes(`<!-- claude-run:${run.id} -->`));
-  return marked ?? findOldCommentByTime(run, comments);
+  const found: Comment | undefined = marked ?? findOldCommentByTime(run, comments);
+  return found?.body ?? "";
 }
 
 function findOldCommentByTime(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
@@ -96,24 +97,22 @@ function findOldCommentByTime(run: WorkflowRun, comments: readonly Comment[]): C
 }
 
 export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
-  return runs.map((run: WorkflowRun) => {
+  return runs.map((run: WorkflowRun): TestRow => {
     const pr: number | null = findRunPr(run);
-    const comment: Comment | undefined = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
-    if (comment === undefined) {
-      return { run, pr, verdict: TestVerdict.NONE, failedTests: [], unmetCriteria: [] };
-    }
+    const comments: Comment[] = pr === null ? [] : (commentsByPr.get(pr) ?? []);
+    const report: string = findRunReport(run, comments);
     return {
       run,
       pr,
-      verdict: readCommentVerdict(comment),
-      failedTests: readFailedTests(comment.body),
-      unmetCriteria: readUnmetCriteria(comment.body),
+      verdict: readReportVerdict(report),
+      failedTests: readFailedTests(report),
+      unmetCriteria: readUnmetCriteria(report),
     };
   });
 }
 
 export function countVerdicts(rows: readonly TestRow[]): Record<TestVerdict, number> {
-  const counts = {
+  const counts: Record<TestVerdict, number> = {
     [TestVerdict.PASSED]: 0,
     [TestVerdict.FAILED]: 0,
     [TestVerdict.BLOCKED]: 0,
@@ -142,9 +141,8 @@ function getCaptureFolder(name: string): string {
   return name.split("/").at(-2) ?? "";
 }
 
-export function findCaptureTitle(name: string): string | null {
-  const folder: string = getCaptureFolder(name);
-  return folder === "" ? null : folder.replaceAll("-", " ");
+export function findCaptureTitle(name: string): string {
+  return getCaptureFolder(name).replaceAll("-", " ");
 }
 
 const NOT_LETTER_OR_DIGIT: RegExp = /[^\p{L}\p{N}]/gu;
@@ -155,9 +153,9 @@ function keepLettersAndDigits(text: string): string {
 }
 
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
-export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep | null {
+export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep {
   const folder: string = keepLettersAndDigits(getCaptureFolder(name));
-  let bestStep: TestStep | null = null;
+  let bestStep: TestStep = { name: "", steps: "" };
   let bestLength: number = 0;
   for (const step of steps) {
     const length: number = countOverlap(step.name, folder);

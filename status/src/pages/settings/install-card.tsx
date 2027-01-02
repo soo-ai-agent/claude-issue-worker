@@ -8,12 +8,11 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
-import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
-import { countUnready, makeWorkflowChecks, type WorkflowCheck, WorkflowState, type WorkflowInfo } from "@/features/settings/utils/install-workflows";
+import { countUnready, getWorkflowState, makeWorkflowChecks, type WorkflowCheck, WorkflowState, type WorkflowInfo } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
-import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
+import { SecretState, installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { InstallActions } from "@/pages/settings/install-actions";
 import { StatusTone } from "@/types/shared";
 
@@ -34,17 +33,17 @@ export function InstallCard(): JSX.Element {
   if (installQuery.isLoadingError) {
     return <QueryErrorNotice error={installQuery.error} />;
   }
-  const { workflows, hasSettings, hasLabel, hasSecret }: InstallCheck = installQuery.data;
+  const { workflows, hasSettings, hasLabel, secret }: InstallCheck = installQuery.data;
   const workflowChecks: WorkflowCheck[] = makeWorkflowChecks(workflows);
   const unreadyCount: number = countUnready(workflowChecks);
-  const emptyTesterLabels: string[] = findEmptyTesterLabels(workflowChecks, settingsQuery.data?.values);
-  const dispatchState: WorkflowState = findState(workflowChecks, EngineWorkflow.DISPATCH);
+  const isTesterOn: boolean = getWorkflowState(workflows, EngineWorkflow.TEST) === WorkflowState.ON;
+  const emptyTesterLabels: string[] = isTesterOn && settingsQuery.data !== undefined ? getMissingLabels(settingsQuery.data.values) : [];
 
   return (
     <Section
       title="설치 점검"
       description="「선택」은 그 기능을 쓸 때만 있으면 돼요."
-      actions={<SummaryBadge unreadyCount={unreadyCount} hasSecret={hasSecret} hasEmptyTesterSetting={emptyTesterLabels.length > 0} />}
+      actions={<SummaryBadge unreadyCount={unreadyCount} secret={secret} hasEmptyTesterSetting={emptyTesterLabels.length > 0} />}
     >
       <ul className={styles.checks}>
         {workflowChecks.map(
@@ -63,14 +62,14 @@ export function InstallCard(): JSX.Element {
           name="claude 라벨"
           detail={
             <>
-              이 라벨이 붙은 이슈만 엔진이 집어요. <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡기면 함께 생겨요. GitHub 에서 직접 이슈를 만들 거면 먼저 만들어 주세요.{" "}
+              이 라벨이 붙은 이슈만 엔진이 집어요. <Link to="/issues/new">새 이슈</Link>로 맡기면 함께 생겨요. GitHub 에서 직접 이슈를 만들 거면 먼저 만들어 주세요.{" "}
               <NewTabLink href={`${REPOSITORY_URL}/labels`}>GitHub 에서 라벨 만들기</NewTabLink>
             </>
           }
           tone={hasLabel ? StatusTone.OK : StatusTone.WAITING}
           label={hasLabel ? "있음" : "없음"}
         />
-        <SecretRow hasSecret={hasSecret} />
+        <SecretRow secret={secret} />
         <CheckRow
           name="PR 열기 허용"
           detail={
@@ -83,28 +82,28 @@ export function InstallCard(): JSX.Element {
           label="직접 확인"
         />
       </ul>
-      <InstallActions dispatchState={dispatchState} onCheckAgain={checkAgain} />
+      <InstallActions dispatchState={getWorkflowState(workflows, EngineWorkflow.DISPATCH)} onCheckAgain={checkAgain} />
     </Section>
   );
 }
 
 interface SummaryBadgeProps {
   unreadyCount: number;
-  hasSecret: boolean | null;
+  secret: SecretState;
   hasEmptyTesterSetting: boolean;
 }
 
-function SummaryBadge({ unreadyCount, hasSecret, hasEmptyTesterSetting }: SummaryBadgeProps): JSX.Element {
+function SummaryBadge({ unreadyCount, secret, hasEmptyTesterSetting }: SummaryBadgeProps): JSX.Element {
   if (unreadyCount > 0) {
     return <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`} />;
   }
-  if (hasSecret === false) {
+  if (secret === SecretState.MISSING) {
     return <StatusBadge tone={StatusTone.WAITING} label="로그인 키를 확인해 주세요" />;
   }
   if (hasEmptyTesterSetting) {
     return <StatusBadge tone={StatusTone.WAITING} label="테스터 설정을 채워 주세요" />;
   }
-  if (hasSecret === null) {
+  if (secret === SecretState.UNREADABLE) {
     return <StatusBadge tone={StatusTone.IDLE} label="로그인 키는 확인 못 함" />;
   }
   return <StatusBadge tone={StatusTone.OK} label="엔진이 돌 준비가 됐어요" />;
@@ -129,7 +128,7 @@ function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps): JSX.Elemen
         name={role}
         detail={
           <>
-            이대로면 PR 이 올라와도 테스터가 테스트하지 못하고 멈춰요. <Link to={`${TESTS_PATH}/settings`}>빠른 설정으로 채우기</Link>
+            이대로면 PR 이 올라와도 테스터가 테스트하지 못하고 멈춰요. <Link to="/tests/settings">빠른 설정으로 채우기</Link>
           </>
         }
         isOptional={!isRequired}
@@ -179,17 +178,17 @@ function getWorkflowTone(check: WorkflowCheck): StatusTone {
   return check.workflow.isRequired ? StatusTone.FAILED : StatusTone.IDLE;
 }
 
-function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
+function SecretRow({ secret }: { secret: SecretState }): JSX.Element {
   const name: string = "Claude 로그인 키";
   const path: string = "CLAUDE_CODE_OAUTH_TOKEN";
-  if (hasSecret === null) {
+  if (secret === SecretState.UNREADABLE) {
     return (
       <CheckRow
         name={name}
         path={path}
         detail={
           <>
-            토큰에 Secrets 읽기 권한이 없어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 더하면 확인할 수 있어요.
+            토큰에 Secrets 읽기 권한이 없어요. <Link to="/token">토큰 화면</Link>에서 더하면 확인할 수 있어요.
           </>
         }
         tone={StatusTone.IDLE}
@@ -197,6 +196,7 @@ function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
       />
     );
   }
+  const isFound: boolean = secret === SecretState.FOUND;
   return (
     <CheckRow
       name={name}
@@ -207,8 +207,8 @@ function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
           <NewTabLink href={`${REPOSITORY_URL}/settings/secrets/actions`}>GitHub 에서 넣기</NewTabLink>
         </>
       }
-      tone={hasSecret ? StatusTone.OK : StatusTone.WAITING}
-      label={hasSecret ? "있음" : "저장소에 없음"}
+      tone={isFound ? StatusTone.OK : StatusTone.WAITING}
+      label={isFound ? "있음" : "저장소에 없음"}
     />
   );
 }
@@ -244,19 +244,4 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }): 
       <span className="sr-only"> (새 탭)</span>
     </a>
   );
-}
-
-function findState(checks: readonly WorkflowCheck[], file: EngineWorkflow): WorkflowState {
-  const found: WorkflowCheck | undefined = checks.find((check: WorkflowCheck): boolean => check.workflow.file === file);
-  return found === undefined ? WorkflowState.MISSING : found.state;
-}
-
-function findEmptyTesterLabels(checks: readonly WorkflowCheck[], values: Record<string, string> | undefined): string[] {
-  if (values === undefined) {
-    return [];
-  }
-  if (findState(checks, EngineWorkflow.TEST) !== WorkflowState.ON) {
-    return [];
-  }
-  return getMissingLabels(values);
 }

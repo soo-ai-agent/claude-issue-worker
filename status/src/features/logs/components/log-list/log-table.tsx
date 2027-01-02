@@ -1,11 +1,10 @@
 import type { JSX } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, type Location } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { getRunUrl } from "@/config/dashboard";
-import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { getRoleName } from "@/features/logs/utils/role-name";
@@ -16,15 +15,10 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
-import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
+import type { LogListDay, LogListItem, LogRow, RunChange } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
 const COLUMN_COUNT: number = 6;
-
-interface LogListDay {
-  label: string;
-  items: LogListItem[];
-}
 
 interface LogTableProps {
   days: LogListDay[];
@@ -114,13 +108,9 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps): JSX.Element {
   return (
     <tr>
       <td className={tableStyles.meta}>
-        {row.started === null ? (
-          <NoValue />
-        ) : (
-          <time dateTime={row.started} title={getFullTimeText(row.started)}>
-            {getClockText(row.started)}
-          </time>
-        )}
+        <time dateTime={row.started} title={getFullTimeText(row.started)}>
+          {getClockText(row.started)}
+        </time>
       </td>
       <td>
         <RoleText row={row} />
@@ -156,7 +146,7 @@ function RoleText({ row }: { row: LogRow }): JSX.Element {
 }
 
 function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
-  const { search } = useLocation();
+  const { search }: Location = useLocation();
   if (row.files.length === 0) {
     return (
       <a href={getRunUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${getRoleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>
@@ -173,10 +163,9 @@ function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
   );
 }
 
-// 새 탭으로 열어도 거른 목록으로 돌아가게 거른 조건을 주소에 싣는다
 function getLogLink(file: LogFile, listSearch: string): string {
   const back: URLSearchParams = new URLSearchParams({ back: listSearch });
-  return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;
+  return `/logs/${file.role}/${getRunKey(file)}?${back.toString()}`;
 }
 
 interface ChangeRunButtonProps {
@@ -206,7 +195,7 @@ function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps)
 }
 
 function UnreadRows({ rows }: { rows: LogRow[] }): JSX.Element {
-  const { search } = useLocation();
+  const { search }: Location = useLocation();
   const files: LogFile[] = rows.flatMap((row: LogRow): LogFile[] => row.files);
   return (
     <tr>

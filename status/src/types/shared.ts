@@ -70,7 +70,7 @@ export interface Point {
 
 export interface RepoSurvey {
   paths: string[];
-  manifest: string | null;
+  manifest: string;
 }
 
 export enum StatusTone {
@@ -92,6 +92,11 @@ export interface TestResult {
   captures: string[];
 }
 
+export interface TestSources {
+  texts: [path: string, text: string][];
+  missingPaths: string[];
+}
+
 export interface Thread {
   id: string;
   title: string;
@@ -110,8 +115,8 @@ export interface TreeEntry {
   path: string;
   type: string;
   size?: number;
-  sha?: string;
-  mode?: string;
+  sha: string;
+  mode: string;
 }
 
 export enum TurnState {

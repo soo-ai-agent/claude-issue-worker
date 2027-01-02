@@ -1,4 +1,5 @@
 .subMenu {
+  position: relative;
   display: flex;
   gap: var(--space-1);
   margin-bottom: var(--space-4);

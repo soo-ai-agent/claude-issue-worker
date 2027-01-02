@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { RateBars } from "@/features/eval/components/rate-bars";
 import { getRadarPoint, makeRadarPolygon } from "@/features/eval/utils/chart";
-import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
+import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./criterion-radar.module.css";
 import { MetricUnit, type RateRow } from "@/features/eval/types";
 import type { Point } from "@/types/shared";
@@ -21,8 +21,8 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
   if (rows.length < MIN_CRITERIA) {
     return <RateBars rows={rows} unit={MetricUnit.SCORE} />;
   }
-  const candidateScores: (number | null)[] = rows.map((row: RateRow): number | null => row.candidate);
-  const baselineScores: (number | null)[] = rows.map((row: RateRow): number | null => row.baseline);
+  const candidateScores: number[] = rows.map((row: RateRow): number => row.candidate ?? 0);
+  const baselineScores: number[] = rows.map((row: RateRow): number => row.baseline ?? 0);
   return (
     <figure className={styles.figure}>
       <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${getChartHeight(rows.length, hasBaseline)}`} role="img" aria-label="항목별 점수 방사형 차트">
@@ -41,13 +41,13 @@ export function CriterionRadar({ rows, hasBaseline }: { rows: RateRow[]; hasBase
         )}
         {rows.map((row: RateRow, index: number): JSX.Element => {
           const end: Point = getRadarPoint(index, rows.length, 1, CENTER, RADIUS);
-          return <line key={row.name} className={styles.axis} x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />;
+          return <line key={row.key} className={styles.axis} x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />;
         })}
         {hasBaseline ? <polygon className={styles.baselineShape} points={makeRadarPolygon(baselineScores, CENTER, RADIUS)} /> : <></>}
         <polygon className={styles.candidateShape} points={makeRadarPolygon(candidateScores, CENTER, RADIUS)} />
         {rows.map(
           (row: RateRow, index: number): JSX.Element => (
-            <CriterionScore key={row.name} row={row} index={index} count={rows.length} hasBaseline={hasBaseline} />
+            <CriterionScore key={row.key} row={row} index={index} count={rows.length} hasBaseline={hasBaseline} />
           ),
         )}
       </svg>
@@ -77,11 +77,10 @@ interface CriterionScoreProps {
 }
 
 function CriterionScore({ row, index, count, hasBaseline }: CriterionScoreProps): JSX.Element {
-  const name: string = getCriterionLabel(row.name);
   const candidateText: string = makeValueText(row.candidate, MetricUnit.SCORE);
   const baselineText: string = makeValueText(row.baseline, MetricUnit.SCORE);
-  const title: string = `${name} · 후보 ${candidateText} · 기준 ${baselineText}`;
-  const droppedPoints: number = hasBaseline ? getDroppedPoints(row) : 0;
+  const title: string = `${row.label} · 후보 ${candidateText} · 기준 ${baselineText}`;
+  const droppedPoints: number = getDroppedPoints(row);
 
   const dot: Point = getRadarPoint(index, count, row.candidate ?? 0, CENTER, RADIUS);
   const label: Point = getLabelPoint(index, count);
@@ -96,7 +95,7 @@ function CriterionScore({ row, index, count, hasBaseline }: CriterionScoreProps)
         <title>{title}</title>
       </circle>
       <text className={styles.label} x={label.x} y={label.y} textAnchor={getLabelAnchor(label)} dominantBaseline="middle">
-        <tspan>{name}</tspan>
+        <tspan>{row.label}</tspan>
         <tspan className={styles.score} x={label.x} dy={LINE_HEIGHT} data-change={droppedPoints > 0 ? "regressed" : undefined}>
           {candidateText}
           {droppedPoints > 0 && ` (▼${droppedPoints})`}
@@ -108,11 +107,11 @@ function CriterionScore({ row, index, count, hasBaseline }: CriterionScoreProps)
   );
 }
 
-function getDroppedPoints(row: RateRow): number {
-  if (row.candidate === null || row.baseline === null) {
+function getDroppedPoints({ candidate, baseline }: RateRow): number {
+  if (candidate === undefined || baseline === undefined) {
     return 0;
   }
-  const dropped: number = Math.round((row.baseline - row.candidate) * 100);
+  const dropped: number = Math.round((baseline - candidate) * 100);
   return Math.max(0, dropped);
 }
 

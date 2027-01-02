@@ -1,7 +1,7 @@
 import type { FileIndex, ImportGraph } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
-// 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다
+// 아래 한도는 엔진(shared/impact 의 graph.ts, files.ts)과 같아야 두 결과가 어긋나지 않는다
 const MAX_FILES: number = 20000;
 const MAX_PATH_LENGTH: number = 200;
 
@@ -40,7 +40,7 @@ function readImportGraph(value: unknown): ImportGraph | null {
   }
   return {
     sha,
-    tooLarge: false,
+    isTooLarge: false,
     files,
     importers,
     tests: new Set(tests),
@@ -56,7 +56,7 @@ function readImportGraph(value: unknown): ImportGraph | null {
 function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
   return {
     sha,
-    tooLarge: true,
+    isTooLarge: true,
     files: [],
     importers: [],
     tests: new Set(),
@@ -86,15 +86,15 @@ function isIndex(value: unknown, fileCount: number): boolean {
 }
 
 function isIndexList(value: unknown, fileCount: number): value is FileIndex[] {
-  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index): boolean => isIndex(index, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index: unknown): boolean => isIndex(index, fileCount));
 }
 
 function isImporterTable(value: unknown, fileCount: number): value is FileIndex[][] {
-  return Array.isArray(value) && value.length === fileCount && value.every((importers): importers is number[] => isIndexList(importers, fileCount));
+  return Array.isArray(value) && value.length === fileCount && value.every((importers: unknown): importers is FileIndex[] => isIndexList(importers, fileCount));
 }
 
 function isUnresolvedTable(value: unknown, fileCount: number): value is [FileIndex, number][] {
-  return Array.isArray(value) && value.length <= fileCount && value.every((pair): boolean => isUnresolvedPair(pair, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && value.every((pair: unknown): boolean => isUnresolvedPair(pair, fileCount));
 }
 
 function isUnresolvedPair(value: unknown, fileCount: number): boolean {

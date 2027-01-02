@@ -19,6 +19,7 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
     html_url: "",
     body: "",
     labels: [],
+    milestone: null,
   };
   const pullRequest: PullRequest = {
     number: 10,
@@ -26,9 +27,10 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
     state: "open",
     html_url: "",
     updated_at: "",
-    merged_at: null,
+    merged_at: "",
     draft: false,
-    head: { ref: "", sha: "" },
+    hasConflict: false,
+    head: { ref: "", sha: "", repo: { full_name: "" } },
     base: { ref: "" },
     labels: [],
   };
@@ -91,7 +93,8 @@ test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄�
     updated_at: "",
     html_url: "https://github.com/o/r/pull/12#issuecomment-1",
     issue_url: "https://api.github.com/repos/o/r/issues/12",
-    author_association: "NONE",
+    isFromWriter: false,
+    user: { login: "github-actions[bot]" },
   };
   const events: TimelineEvent[] = makeRepositoryTimelineEvents({
     board: { issues: [], pullRequests: [], runs: [failedRun], repliedIssueNumbers: [] },

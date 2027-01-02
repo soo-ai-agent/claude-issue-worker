@@ -28,8 +28,8 @@ function makePlanFact(lines: readonly string[]): LogFact {
 }
 
 function makePullFact(lines: readonly string[]): LogFact {
-  const pullNumber: string | null = findLastValue(lines, CREATED_PULL_PATTERN);
-  if (pullNumber !== null) {
+  const pullNumber: string = findLastValue(lines, CREATED_PULL_PATTERN);
+  if (pullNumber !== "") {
     return { label: "PR", value: `#${pullNumber} 생성`, tone: StatusTone.OK };
   }
   if (hasPushed(lines)) {
@@ -57,7 +57,7 @@ function getWorkerHandoff(lines: readonly string[]): string {
     return "변경이 없어 넘기지 않았어요";
   }
   // 테스터가 없으면 엔진은 로그에 아무 줄도 남기지 않고 리뷰어를 띄운다
-  if (findLastValue(lines, CREATED_PULL_PATTERN) !== null || hasPushed(lines)) {
+  if (findLastValue(lines, CREATED_PULL_PATTERN) !== "" || hasPushed(lines)) {
     return "리뷰어에게 넘겼어요";
   }
   return getLastLine(lines);
@@ -80,8 +80,8 @@ export function makeWorkerDoneText(lines: readonly string[]): string {
     sentences.push(`파일 ${changedFiles.size}개를 고쳐 커밋 ${commitCount}개를 만들었어요.`);
   }
 
-  const pullNumber: string | null = findLastValue(lines, CREATED_PULL_PATTERN);
-  if (pullNumber !== null) {
+  const pullNumber: string = findLastValue(lines, CREATED_PULL_PATTERN);
+  if (pullNumber !== "") {
     sentences.push(`PR #${pullNumber} 을 열었어요.`);
   } else if (hasPushed(lines)) {
     sentences.push("PR 에 올렸어요.");

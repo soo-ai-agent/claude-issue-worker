@@ -2,14 +2,13 @@ import type { ChangeEvent, JSX } from "react";
 import type { Repository } from "@/types/github";
 import type { Board, IssueDetail } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router";
+import { Link, useNavigate, useSearchParams, type NavigateFunction, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { findIssueNumber, getIssueBranch } from "@/config/dashboard";
-import { FILES_PATH, getFilesPath } from "@/config/paths";
 import styles from "@/features/editor/components/files/files.module.css";
 import { Workbench } from "@/features/editor/components/files/workbench";
 import { makeBranchOptions, type BranchOption } from "@/features/editor/utils/branch-options";
@@ -28,7 +27,7 @@ export function FilesRoute(): JSX.Element {
 }
 
 function Files(): JSX.Element {
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;
@@ -54,12 +53,11 @@ interface BranchProps {
 function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
-  const isDefault: boolean = branch === defaultBranch;
-  const issueNumber: number | null = isDefault ? null : findIssueNumber(branch);
-  const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
+  const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], branch);
+  const canPick: boolean = branch === defaultBranch || options.some((option: BranchOption): boolean => option.branch === branch);
 
   function openBranch(nextBranch: string): void {
-    void navigate(getFilesPath(nextBranch === defaultBranch ? null : nextBranch));
+    void navigate(nextBranch === defaultBranch ? "/files" : `/files?branch=${encodeURIComponent(nextBranch)}`);
   }
 
   return (
@@ -67,12 +65,12 @@ function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
       <label htmlFor="files-branch">어느 코드를 볼까요?</label>
       <select id="files-branch" value={branch} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => openBranch(event.target.value)}>
         <option value={defaultBranch}>기본 코드 ({defaultBranch})</option>
-        {!isDefault && issueNumber === null ? (
+        {canPick ? (
+          <></>
+        ) : (
           <option value={branch} disabled>
             볼 수 없는 코드
           </option>
-        ) : (
-          <></>
         )}
         {options.map(
           (option: BranchOption): JSX.Element => (
@@ -105,7 +103,7 @@ function BranchFiles({ defaultBranch, branch }: BranchProps): JSX.Element {
         </>
       }
       action={
-        <Link className="button" to={FILES_PATH}>
+        <Link className="button" to="/files">
           기본 코드 보기
         </Link>
       }

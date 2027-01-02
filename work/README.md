@@ -35,16 +35,24 @@ flowchart TD
   PR 에 코멘트를 남기고 `claude-halted` 라벨을 붙인 뒤 실패로 끝난다.
 - 테스터 워크플로가 있는데 일꾼이 테스트 경로(`CLAUDE_TEST_PATHS`)의 파일을 고치면 그 커밋부터 push 하지 않고 알린 뒤 실패로 끝난다.  
   그 앞의 커밋은 브랜치에 이미 올라가 있을 수 있다.
-- 수정 노드(`fix`)는 PR 에 달린 앞선 회차의 리뷰 지적과 테스트 실패도 함께 받는다.  
+- 수정 노드(`fix`)는 PR 에 달린 앞선 회차의 리뷰 지적, 테스트 실패와 CI 실패도 함께 받는다.  
   같은 방법을 되풀이하지 않게 하기 위해서다.  
   엔진 계정이 남긴 코멘트만 읽는다.  
   남이 리뷰 결과처럼 쓴 코멘트는 넣지 않는다.
+- 수정 노드가 바꾼 것 없이 끝나면 PR 에 알리고 `claude-halted` 라벨을 붙인다.  
+  다음 역할이 뜨지 않으므로, 그대로 두면 PR 이 멈춘 것을 아무도 모른다.
+- 바꾼 것이 없어도 아직 확인받지 못한 커밋이 브랜치에 있으면 다음 역할을 띄운다.  
+  한도로 쉬었다가 다시 돈 실행, 기준 브랜치를 들인 수정, 멈춘 PR 에 「다시 해 주세요」가 온 때다.
+- 이슈의 새 요청을 하다 멈추면 그 이슈의 열린 PR 에도 `claude-halted` 를 붙인다.  
+  그대로 두면 그 요청이 빠진 PR 이 병합되고 이슈가 닫힌다.
 - 테스터 워크플로가 있으면 일꾼은 테스트 코드를 쓰지도 고치지도 않는다.  
   테스트는 테스터가 맡는다.
 - PR 본문의 「명세」 절에 작업 지시와 일꾼이 보완한 명세를 적는다.  
   테스터와 리뷰어가 이 절을 완료 기준으로 쓴다.
 - PR 설명에 `Closes #번호` 를 적는다.  
   사람이 머지하면 이슈가 닫힌다.
+- 일꾼은 시작할 때 이슈에 `claude-working` 을 붙인다.  
+  대시보드에서 다시 돌린 실행은 착수를 거치지 않기 때문이다.
 - 라벨은 성공이든 실패든 뗀다.  
   라벨이 떨어져야 착수가 다음 이슈를 시작한다.
 - 일꾼은 이슈의 글을 직접 읽지 않는다.  
@@ -57,7 +65,7 @@ flowchart TD
 
 저장소에 `specs/` 폴더가 있으면 그 안의 스펙을 완료 기준으로 삼으라고 Claude 에게 알린다.  
 `CLAUDE_DEV_MODE: "tdd"` 면 TDD 순서를, `brain/Main.md` 가 있으면 개발일지와 ADR 을 남기라고 알린다.  
-JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` 로 먼저 확인하라고 알린다.  
+JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.ts` 로 먼저 확인하라고 알린다.  
 자세한 내용은 [하네스](../docs/harness.md)에 있다.
 
 ## 파일
@@ -69,13 +77,12 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` �
 | `push.sh`                       | 커밋을 push 하고 PR 을 열거나 고친 뒤 다음 역할을 띄운다                     |
 | `*-prompt.md`                   | Claude 에게 주는 지시문 조각(`prompt.sh` 가 이 작업에 맞는 것만 이어 붙인다) |
 | `plan-prompt.md`                | 계획만 세우게 할 때 뒤에 붙이는 지시문                                       |
-| `cut-report.js`                 | 너무 긴 결과 보고를 자른다                                                   |
-| `pull-request.js`               | PR 을 만들고 고칠 때 보낼 글을 쓰고, 답에서 PR 번호를 꺼낸다                 |
+| `cut-report.ts`                 | 너무 긴 결과 보고를 자른다                                                   |
 | `../shared/fill-prompt.sh`      | 지시문의 `{{이름}}` 자리에 값을 채운다                                       |
 | `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다                      |
-| `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                    |
-| `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
-| `../shared/diff-report.js`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
+| `../shared/claude-log.ts`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                    |
+| `../shared/claude-result.ts`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
+| `../shared/diff-report.ts`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                                        |
 
 ## 작업 저장소에서 부르기
@@ -105,7 +112,7 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` �
 ## 직접 실행하기
 
 작업 저장소의 맨 위 폴더에서 실행한다.  
-Claude Code CLI(`claude`), `node`, `python3` 와 PyYAML 이 필요하다.
+Claude Code CLI(`claude`), `node`, `jq`, `python3` 와 PyYAML 이 필요하다.
 
 ```bash
 export GITHUB_API_URL=https://api.github.com GITHUB_REPOSITORY=<소유자>/<저장소> GITHUB_TOKEN=<토큰>

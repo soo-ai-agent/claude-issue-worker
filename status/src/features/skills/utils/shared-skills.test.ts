@@ -2,7 +2,6 @@ import { expect, test, vi, type Mock } from "vitest";
 
 import {
   getNewNameProblem,
-  getRefProblem,
   getRepositoryProblem,
   filterSkills,
   findSkill,
@@ -12,6 +11,7 @@ import {
   findSkillEntries,
   pickSkillsInGroups,
   makeSkillTemplate,
+  isRefName,
 } from "./shared-skills";
 import { openSkillPull } from "@/features/skills/api/save-skill-change";
 import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
@@ -19,17 +19,17 @@ import { api } from "@/lib/api-client";
 import { getSkillDescription } from "@/lib/github/setup";
 import { splitFrontmatter } from "@/utils/frontmatter";
 
-test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", (): void => {
-  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem)).toEqual([null, null, null, null]);
-  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value: string): boolean => getRepositoryProblem(value) !== null)).toBe(true);
-  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual([null, null, null, null, null]);
-  expect(["a..b", "/main", "main/", "a b", "-x"].every((value: string): boolean => getRefProblem(value) !== null)).toBe(true);
+test("스킬 저장소는 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", (): void => {
+  expect(["soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem)).toEqual(["", "", ""]);
+  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value: string): boolean => getRepositoryProblem(value) !== "")).toBe(true);
+  expect(["main", "v1.2", "release/2026", "0123abcd"].every(isRefName)).toBe(true);
+  expect(["a..b", "/main", "main/", "a b", "-x"].some(isRefName)).toBe(false);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", (): void => {
-  expect(getNewNameProblem("my-skill", ["other"])).toBeNull();
-  expect(getNewNameProblem("other", ["other"])).not.toBeNull();
-  expect(["My", "-a", "a_b", "../x", ""].every((name: string): boolean => getNewNameProblem(name, []) !== null)).toBe(true);
+  expect(getNewNameProblem("my-skill", ["other"])).toBe("");
+  expect(getNewNameProblem("other", ["other"])).not.toBe("");
+  expect(["My", "-a", "a_b", "../x", ""].every((name: string): boolean => getNewNameProblem(name, []) !== "")).toBe(true);
 });
 
 test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", (): void => {
@@ -38,10 +38,10 @@ test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", (): void => {
 
 test("고치는 사이 기본 브랜치의 파일이 바뀌었거나 지워졌으면 브랜치를 만들지 않는다", async (): Promise<void> => {
   const path: string = "skills/common/a/SKILL.md";
-  const post: Mock<<T>(path: string, data: unknown) => Promise<T>> = vi.spyOn(api, "post").mockResolvedValue({ html_url: "url" });
-  const put: Mock<(path: string, data?: unknown) => Promise<void>> = vi.spyOn(api, "put").mockResolvedValue();
+  const post: Mock<typeof api.post> = vi.spyOn(api, "post").mockResolvedValue({ html_url: "url" });
+  const put: Mock<typeof api.put> = vi.spyOn(api, "put").mockResolvedValue();
   let baseFiles = [{ path, type: "blob", sha: "new" }];
-  vi.spyOn(api, "get").mockImplementation(async (url: string): Promise<any> => {
+  vi.spyOn(api, "get").mockImplementation(async (url: string): Promise<unknown> => {
     if (url.includes("/branches/")) {
       return { commit: { sha: "base" } };
     }
@@ -145,7 +145,6 @@ test("주소의 그룹과 이름은 모양이 맞을 때만 찾는다", (): void
   expect(findSkill(skills, "common", "b")).toBeUndefined();
   expect(findSkill(skills, "..", "a")).toBeUndefined();
   expect(findSkill([{ group: "c/d", name: "a" }], "c/d", "a")).toBeUndefined();
-  expect(findSkill(skills, undefined, "a")).toBeUndefined();
 });
 
 test("그룹을 고르지 않았으면 모든 스킬을 남긴다", (): void => {

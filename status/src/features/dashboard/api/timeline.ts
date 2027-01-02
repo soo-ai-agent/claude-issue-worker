@@ -3,11 +3,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { getBoard } from "@/lib/github/board";
 import { getBranchCommits, findPullRequest } from "@/lib/github/branch";
+import { readComment, type CommentResponse } from "@/lib/github/comments";
+import { getRepository } from "@/lib/github/repository";
 import { api } from "@/lib/api-client";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import type { Board, BranchCommits, TimelineSource } from "@/types/shared";
-import type { Comment, Issue, PullRequest, Repository, RepositoryIssueEvent, Label } from "@/types/github";
+import type { Issue, PullRequest, RepositoryIssueEvent, Label, Repository } from "@/types/github";
 
 export function timelineOptions() {
   return queryOptions({
@@ -18,15 +20,15 @@ export function timelineOptions() {
 }
 
 async function getTimeline(): Promise<TimelineSource> {
-  const [board, labelEvents, comments, repository] = await Promise.all([
+  const [board, labelEvents, comments, repository]: [Board, RepositoryIssueEvent[], CommentResponse[], Repository] = await Promise.all([
     getBoard(),
     api.get<RepositoryIssueEvent[]>("/issues/events?per_page=100"),
-    api.get<Comment[]>("/issues/comments?sort=created&direction=desc&per_page=100"),
-    api.get<Repository>(""),
+    api.get<CommentResponse[]>("/issues/comments?sort=created&direction=desc&per_page=100"),
+    getRepository(),
   ]);
   const issuesWithBranch: Issue[] = board.issues.filter((issue: Issue): boolean => hasIssueBranch(issue, board.pullRequests));
   const branchCommits: BranchCommits[] = await Promise.all(issuesWithBranch.map((issue: Issue): Promise<BranchCommits> => getIssueBranchCommits(issue, board, repository.default_branch)));
-  return { board, labelEvents, comments, branchCommits };
+  return { board, labelEvents, comments: comments.map(readComment), branchCommits };
 }
 
 // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다

@@ -10,15 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 import github
 from ci import watch_ci
 from gate import Mode, read_merge_mode
-from github import get_all_pages
-from notes import CI_LABEL, DID, LIMIT_LABEL, set_step_label
+from github import LIMIT_LABEL, get_all_pages
+from notes import CI_LABEL, DONE_SENTENCES, set_step_label
 from resume import resume_if_reset
 from settings import read_settings, read_time_zone_setting
 
-github.OPENER = urllib.request.build_opener(github.DropAuthOnRedirect)
+github.OPENER = urllib.request.build_opener(github.AuthDroppingRedirectHandler)
 
 
-def main() -> int:
+def main() -> None:
     settings = read_settings()
     now = datetime.now(timezone.utc)
     after_pr = settings.get("CLAUDE_AFTER_PR", "on")
@@ -33,7 +33,7 @@ def main() -> int:
         for item in limited_items:
             try:
                 resume_if_reset(item, now, time_zone)
-            except urllib.error.HTTPError as error:
+            except urllib.error.URLError as error:
                 tell_skipped(item["number"], error)
 
     for item in ci_items:
@@ -45,21 +45,20 @@ def main() -> int:
                 print(f"PR #{number}: PR 뒤 자동화(CLAUDE_AFTER_PR) 가 꺼져 CI 를 보지 않고 claude-passed 를 붙여요",
                       file=sys.stderr)
                 set_step_label(number, "claude-passed")
-                DID.append(f"PR #{number} 을 사람이 병합하도록 넘겼어요.")
+                DONE_SENTENCES.append(f"PR #{number} 을 사람이 병합하도록 넘겼어요.")
             else:
                 watch_ci(number, settings, now)
-        except urllib.error.HTTPError as error:
+        except urllib.error.URLError as error:
             tell_skipped(number, error)
 
-    did = " ".join(DID) if DID else "지켜볼 PR 이 없었어요."
+    did = " ".join(DONE_SENTENCES) if DONE_SENTENCES else "지켜볼 PR 이 없었어요."
     print(f"한 일: {did}", file=sys.stderr)
-    return 0
 
 
-def tell_skipped(number: int, error: urllib.error.HTTPError):
-    print(f"⚠ #{number}: GitHub 요청이 실패해({error.code}) 건너뛰어요", file=sys.stderr)
-    DID.append(f"#{number} 은 GitHub 요청이 실패해({error.code}) 끝까지 보지 못했어요.")
+def tell_skipped(number: int, error: urllib.error.URLError) -> None:
+    print(f"⚠ #{number}: GitHub 요청이 실패해({error}) 건너뛰어요", file=sys.stderr)
+    DONE_SENTENCES.append(f"#{number} 은 GitHub 요청이 실패해({error}) 끝까지 보지 못했어요.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -14,31 +14,31 @@ const REPORT_COMMIT_PATTERN: RegExp = /^- 커밋: `?([^`]+)`?/;
 export function makeTesterSummary(lines: readonly string[]): RoleSummary {
   const facts: LogFact[] = [];
 
-  const verdict: string | null = findFinalVerdict(lines);
-  if (verdict !== null) {
+  const verdict: string = findFinalVerdict(lines);
+  if (verdict !== "") {
     const tone: StatusTone = verdict === "PASSED" ? StatusTone.OK : StatusTone.FAILED;
     facts.push({ label: "판정", value: verdict, tone });
   }
 
-  const passCount: string | null = findLastValue(lines, PASS_COUNT_PATTERN);
-  const failCount: string | null = findLastValue(lines, FAIL_COUNT_PATTERN);
-  if (passCount !== null || failCount !== null) {
-    const hasFailure: boolean = failCount !== null && failCount !== "0";
+  const passCount: string = findLastValue(lines, PASS_COUNT_PATTERN);
+  const failCount: string = findLastValue(lines, FAIL_COUNT_PATTERN);
+  if (passCount !== "" || failCount !== "") {
+    const hasFailure: boolean = failCount !== "" && failCount !== "0";
     facts.push({
       label: "테스트",
-      value: `통과 ${passCount ?? "?"} · 실패 ${failCount ?? "?"}`,
+      value: `통과 ${passCount || "?"} · 실패 ${failCount || "?"}`,
       tone: hasFailure ? StatusTone.FAILED : StatusTone.OK,
     });
   }
 
-  const exitCode: string | null = findLastValue(lines, EXIT_CODE_PATTERN);
-  if (exitCode !== null) {
+  const exitCode: string = findLastValue(lines, EXIT_CODE_PATTERN);
+  if (exitCode !== "") {
     const tone: StatusTone = exitCode === "0" ? StatusTone.OK : StatusTone.FAILED;
     facts.push({ label: "종료 코드", value: exitCode, tone });
   }
 
-  const commit: string | null = findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, COMMIT_RANGE_PATTERN);
-  if (commit === null) {
+  const commit: string = findLastValue(lines, REPORT_COMMIT_PATTERN) || findLastValue(lines, COMMIT_RANGE_PATTERN);
+  if (commit === "") {
     facts.push({ label: "테스트 커밋", value: "없음", tone: StatusTone.IDLE });
   } else {
     facts.push({ label: "테스트 커밋", value: commit, tone: StatusTone.OK });
@@ -64,22 +64,22 @@ function getTesterHandoff(lines: readonly string[]): string {
 }
 
 export function makeTesterDoneText(lines: readonly string[]): string {
-  const verdict: string | null = findFinalVerdict(lines);
-  if (verdict === null) {
+  const verdict: string = findFinalVerdict(lines);
+  if (verdict === "") {
     return "";
   }
-  const reason: string | null = findLastValue(lines, REASON_PATTERN);
+  const reason: string = findLastValue(lines, REASON_PATTERN);
   const isOnlyRun: boolean = isTestOnlyRun(lines);
 
   if (verdict === "PASSED") {
-    const passedText: "테스트를 돌려 통과시켰어요." | "테스트를 쓰고 돌려 통과시켰어요." = isOnlyRun ? "테스트를 돌려 통과시켰어요." : "테스트를 쓰고 돌려 통과시켰어요.";
-    return `${passedText} ${reason ?? getPassCountText(lines)}`.trim();
+    const passedText: string = isOnlyRun ? "테스트를 돌려 통과시켰어요." : "테스트를 쓰고 돌려 통과시켰어요.";
+    return `${passedText} ${reason || getPassCountText(lines)}`.trim();
   }
   if (verdict === "FAILED") {
     const failedText: string = isOnlyRun ? "테스트를 돌렸는데 통과하지 못했어요." : "테스트를 쓰고 돌렸는데 통과하지 못했어요.";
-    return `${failedText} ${reason ?? ""}`.trim();
+    return `${failedText} ${reason}`.trim();
   }
-  return `테스트를 끝까지 돌리지 못했어요. ${reason ?? ""}`.trim();
+  return `테스트를 끝까지 돌리지 못했어요. ${reason}`.trim();
 }
 
 function isTestOnlyRun(lines: readonly string[]): boolean {
@@ -87,10 +87,10 @@ function isTestOnlyRun(lines: readonly string[]): boolean {
 }
 
 // 엔진의 test/lib.sh 와 같은 차례로 정해야 한다
-function findFinalVerdict(lines: readonly string[]): string | null {
-  const exitCode: string | null = findLastValue(lines, EXIT_CODE_PATTERN);
-  if (exitCode === null) {
-    return null;
+function findFinalVerdict(lines: readonly string[]): string {
+  const exitCode: string = findLastValue(lines, EXIT_CODE_PATTERN);
+  if (exitCode === "") {
+    return "";
   }
   if (exitCode !== "0") {
     return "FAILED";
@@ -103,6 +103,6 @@ function findFinalVerdict(lines: readonly string[]): string | null {
 }
 
 function getPassCountText(lines: readonly string[]): string {
-  const passCount: string | null = findLastValue(lines, PASS_COUNT_PATTERN);
-  return passCount === null ? "" : `테스트 ${passCount}개가 통과했어요.`;
+  const passCount: string = findLastValue(lines, PASS_COUNT_PATTERN);
+  return passCount === "" ? "" : `테스트 ${passCount}개가 통과했어요.`;
 }

@@ -12,18 +12,31 @@ export interface SettingOption {
   label: string;
 }
 
-export interface SettingField {
+interface FieldBase {
   name: string;
   label: string;
-  kind: FieldKind;
-  help?: ReactNode;
+  help: ReactNode;
   placeholder?: string;
   engineDefaultText?: string;
   unit?: string;
-  options?: SettingOption[];
-  disabled?: boolean;
-  checkedValue?: string;
-  uncheckedValue?: string;
   foldTitle?: string;
-  check?: (value: string) => string | null;
+  check?: (value: string) => string;
 }
+
+interface InputField extends FieldBase {
+  kind: FieldKind.TEXT | FieldKind.NUMBER;
+}
+
+interface SelectField extends FieldBase {
+  kind: FieldKind.SELECT;
+  options: SettingOption[];
+  isDisabled?: boolean;
+}
+
+interface CheckboxField extends FieldBase {
+  kind: FieldKind.CHECKBOX;
+  checkedValue: string;
+  uncheckedValue: string;
+}
+
+export type SettingField = InputField | SelectField | CheckboxField;

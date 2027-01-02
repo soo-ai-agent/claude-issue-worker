@@ -4,10 +4,25 @@ import { FRONTMATTER } from "@/utils/frontmatter";
 
 type Properties = Record<string, PropertyValue>;
 
+interface NoteFile {
+  path: string;
+  text: string;
+}
+
+interface NoteParts {
+  properties: Properties;
+  body: string;
+}
+
+interface Wikilink {
+  target: string;
+  label: string;
+}
+
 export const MARKDOWN_EXTENSION: RegExp = /\.md$/i;
 
-export function parseNote(file: { path: string; text: string }): BrainNote {
-  const { properties, body } = splitProperties(file.text);
+export function parseNote(file: NoteFile): BrainNote {
+  const { properties, body }: NoteParts = splitProperties(file.text);
   return {
     path: file.path,
     name: getNoteName(file.path),
@@ -28,7 +43,7 @@ function getTopFolder(path: string): string {
   return names.length > 2 ? names[1] : "";
 }
 
-function splitProperties(text: string): { properties: Properties; body: string } {
+function splitProperties(text: string): NoteParts {
   const match: RegExpMatchArray | null = text.match(FRONTMATTER);
   if (match === null) {
     return { properties: {}, body: text };
@@ -44,10 +59,10 @@ const LIST_ITEM: RegExp = /^\s*-\s+(.*)$/;
 // ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
 function readProperties(text: string): Properties {
   const properties: Properties = {};
-  let openList: string[] | undefined;
+  let openList: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const item: RegExpMatchArray | null = line.match(LIST_ITEM);
-    if (item !== null && openList !== undefined) {
+    if (item !== null) {
       openList.push(removeQuotes(item[1]));
       continue;
     }
@@ -57,13 +72,8 @@ function readProperties(text: string): Properties {
     }
     const name: string = property[1].trim();
     const value: string = property[2].trim();
-    if (value === "") {
-      openList = [];
-      properties[name] = openList;
-    } else {
-      openList = undefined;
-      properties[name] = readPropertyValue(value);
-    }
+    openList = [];
+    properties[name] = value === "" ? openList : readPropertyValue(value);
   }
   return properties;
 }
@@ -95,7 +105,7 @@ function readLinkedNames(body: string): string[] {
   return [...names];
 }
 
-type LinkPart = { kind: LinkPartKind.TEXT; text: string } | { kind: LinkPartKind.LINK; target: string; label: string };
+export type LinkPart = { kind: LinkPartKind.TEXT; text: string } | ({ kind: LinkPartKind.LINK } & Wikilink);
 
 // 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
@@ -104,7 +114,7 @@ export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
   let textStart: number = 0;
   for (const match of text.matchAll(WIKILINK)) {
-    const { target, label } = parseWikilink(match[1]);
+    const { target, label }: Wikilink = parseWikilink(match[1]);
     if (target === "" || isAttachment(target)) {
       continue;
     }
@@ -125,12 +135,12 @@ function isAttachment(target: string): boolean {
   return isBinaryPath(target) || target.toLowerCase().endsWith(".svg");
 }
 
-function parseWikilink(inner: string): { target: string; label: string } {
-  const [linkText, ...labelParts] = inner.split("|");
+function parseWikilink(inner: string): Wikilink {
+  const [linkText, ...labelParts]: string[] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
   const link: string = linkText.replace(/\\$/, "").trim();
   const label: string = labelParts.join("|").trim();
-  const [pathWithoutHeading] = link.split(/[#^]/);
+  const [pathWithoutHeading]: string[] = link.split(/[#^]/);
   const target: string = pathWithoutHeading.trim().replace(MARKDOWN_EXTENSION, "");
   return { target, label: label === "" ? link : label };
 }

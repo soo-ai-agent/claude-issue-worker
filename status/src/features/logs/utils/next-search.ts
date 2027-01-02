@@ -1,6 +1,6 @@
-export function makeNextSearch(params: URLSearchParams, key: string, value: string | null): string {
+export function makeNextSearch(params: URLSearchParams, key: string, value: string): string {
   const next: URLSearchParams = new URLSearchParams(params);
-  if (value === null) {
+  if (value === "") {
     next.delete(key);
   } else {
     next.set(key, value);

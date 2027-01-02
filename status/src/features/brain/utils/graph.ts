@@ -20,8 +20,8 @@ function listLinks(notes: readonly BrainNote[]): NoteLink[] {
   const links: NoteLink[] = [];
   for (const note of notes) {
     for (const name of note.linkedNames) {
-      const linkedPath: string | undefined = findNotePath(notes, name);
-      if (linkedPath === undefined) {
+      const linkedPath: string = findNotePath(notes, name);
+      if (linkedPath === "") {
         const ghostId: string = `ghost:${name.toLowerCase()}`;
         links.push({ source: note.path, target: ghostId, name, isGhost: true });
       } else if (linkedPath !== note.path) {
@@ -56,13 +56,15 @@ function makeBacklinks(links: readonly NoteLink[]): Map<string, string[]> {
 }
 
 function makeNoteNodes(notes: readonly BrainNote[], edges: readonly GraphEdge[]): GraphNode[] {
-  return notes.map((note: BrainNote) => ({
-    id: note.path,
-    name: note.name,
-    folder: note.folder,
-    linkCount: countLinks(edges, note.path),
-    isGhost: false,
-  }));
+  return notes.map(
+    (note: BrainNote): GraphNode => ({
+      id: note.path,
+      name: note.name,
+      folder: note.folder,
+      linkCount: countLinks(edges, note.path),
+      isGhost: false,
+    }),
+  );
 }
 
 function makeGhostNodes(links: readonly NoteLink[], edges: readonly GraphEdge[]): GraphNode[] {
@@ -72,13 +74,15 @@ function makeGhostNodes(links: readonly NoteLink[], edges: readonly GraphEdge[])
       nameById.set(target, name);
     }
   }
-  return [...nameById].map(([id, name]: [string, string]) => ({
-    id,
-    name,
-    folder: "",
-    linkCount: countLinks(edges, id),
-    isGhost: true,
-  }));
+  return [...nameById].map(
+    ([id, name]: [string, string]): GraphNode => ({
+      id,
+      name,
+      folder: "",
+      linkCount: countLinks(edges, id),
+      isGhost: true,
+    }),
+  );
 }
 
 function countLinks(edges: readonly GraphEdge[], id: string): number {
@@ -86,36 +90,33 @@ function countLinks(edges: readonly GraphEdge[], id: string): number {
 }
 
 // Obsidian 처럼 대소문자를 가리지 않고, 이름이 겹치면 경로가 짧은 노트를 고른다
-export function findNotePath(notes: readonly BrainNote[], target: string): string | undefined {
-  return findShortestPath(notes, target) ?? findShortestPath(notes, getNoteName(target));
+export function findNotePath(notes: readonly BrainNote[], target: string): string {
+  return findShortestPath(notes, target) || findShortestPath(notes, getNoteName(target));
 }
 
-function findShortestPath(notes: readonly BrainNote[], target: string): string | undefined {
+function findShortestPath(notes: readonly BrainNote[], target: string): string {
   const pathEnd: string = `/${target}.md`.toLowerCase();
   const foundNotes: BrainNote[] = notes.filter((note: BrainNote): boolean => `/${note.path}`.toLowerCase().endsWith(pathEnd));
-  const [shortest] = foundNotes.toSorted((left: BrainNote, right: BrainNote): number => left.path.length - right.path.length);
-  return shortest?.path;
+  const foundPaths: string[] = foundNotes.map((note: BrainNote): string => note.path);
+  const [shortest = ""]: string[] = foundPaths.toSorted((left: string, right: string): number => left.length - right.length);
+  return shortest;
 }
 
-export function sortByLinkCount(nodes: readonly GraphNode[]): GraphNode[] {
-  return nodes.toSorted((left: GraphNode, right: GraphNode): number => right.linkCount - left.linkCount);
+export function sortByLinkCount<Node extends GraphNode>(nodes: readonly Node[]): Node[] {
+  return nodes.toSorted((left: Node, right: Node): number => right.linkCount - left.linkCount);
 }
 
-export function findHubId(nodes: readonly GraphNode[]): string | undefined {
-  return sortByLinkCount(nodes).find((node: GraphNode): boolean => !node.isGhost && node.linkCount > 0)?.id;
+export function findHubId(nodes: readonly GraphNode[]): string {
+  return sortByLinkCount(nodes).find((node: GraphNode): boolean => !node.isGhost && node.linkCount > 0)?.id ?? "";
 }
 
-export function findLinkedIds(graph: BrainGraph, id: string | undefined): Set<string> | undefined {
-  const node: GraphNode | undefined = graph.nodes.find((item: GraphNode): boolean => item.id === id);
-  if (node === undefined) {
-    return undefined;
-  }
-  const linkedIds: Set<string> = new Set([node.id]);
-  for (const edge of graph.edges) {
-    if (edge.source === node.id) {
+export function getLinkedIds(edges: readonly GraphEdge[], id: string): Set<string> {
+  const linkedIds: Set<string> = new Set([id]);
+  for (const edge of edges) {
+    if (edge.source === id) {
       linkedIds.add(edge.target);
     }
-    if (edge.target === node.id) {
+    if (edge.target === id) {
       linkedIds.add(edge.source);
     }
   }

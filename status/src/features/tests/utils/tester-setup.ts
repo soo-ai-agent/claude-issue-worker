@@ -1,10 +1,10 @@
-import { findUnittestOption, makeNodeAndScreenOption, makeNodeOption, makePytestOption, makeScreenOption, NEW_TEST_FOLDER } from "@/features/tests/utils/setup-options";
+import { makeNodeAndScreenOption, makeNodeOption, makePytestOption, makeScreenOption, makeUnittestOptions, NEW_TEST_FOLDER } from "@/features/tests/utils/setup-options";
 import type { RepoFacts, SetupOption } from "@/features/tests/utils/setup-options";
 import { getFileName, isInTestPaths, isPythonTest, makeTestPaths } from "@/features/tests/utils/test-paths";
 import type { RepoSurvey } from "@/types/shared";
 
 export interface SetupAdvice {
-  project: string | null;
+  project: string;
   evidence: string[];
   notes: string[];
   options: SetupOption[];
@@ -15,13 +15,17 @@ const NODE_FILES: string[] = ["package.json", "package-lock.json", "npm-shrinkwr
 const OTHER_NODE_TOOLS: string[] = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb"];
 const PYTHON_FILES: string[] = ["pyproject.toml", "requirements.txt", "setup.py"];
 const PYTEST_FILES: string[] = ["pytest.ini", "conftest.py"];
-// 맞는 글의 보기: [tool.pytest.ini_options]
+// 예: [tool.pytest.ini_options]
 const PYTEST_SECTION: RegExp = /^\s*\[tool\.pytest/m;
-// 맞는 글의 보기: playwright.config.ts
+// 예: playwright.config.ts
 const PLAYWRIGHT_CONFIG: RegExp = /^playwright\.config\.[a-z]+$/;
 
 // 저장소에서 읽은 글을 명령에 끼워 넣으면 남이 쓴 명령이 돌 수 있다. 명령은 정해 둔 글로만 만든다
 export function makeSetupAdvice(survey: RepoSurvey | null): SetupAdvice {
+  if (survey === null) {
+    const noRepo: RepoFacts = readRepoFacts({ paths: [], manifest: "" });
+    return { ...makeUnknownAdvice(noRepo, []), notes: [] };
+  }
   const repo: RepoFacts = readRepoFacts(survey);
   const hasPythonFile: boolean = PYTHON_FILES.some((name: string): boolean => repo.paths.includes(name));
   if (repo.paths.includes("package.json")) {
@@ -77,8 +81,8 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
   const fileNames: Set<string> = new Set(repo.paths.map(getFileName));
   const pytestFiles: string[] = [...fileNames].filter((name: string): boolean => PYTEST_FILES.includes(name));
   const hasPytest: boolean = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
-  const option: SetupOption | null = hasPytest ? makePytestOption(repo) : findUnittestOption(repo);
-  if (option === null) {
+  const options: SetupOption[] = hasPytest ? [makePytestOption(repo)] : makeUnittestOptions(repo);
+  if (options.length === 0) {
     return makeUnknownAdvice(repo, ["파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요."]);
   }
   const pythonFiles: string[] = PYTHON_FILES.filter((name: string): boolean => repo.paths.includes(name));
@@ -86,38 +90,32 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
     project: "Python",
     evidence: [...pythonFiles, ...pytestFiles],
     notes: repo.noTestsNotes,
-    options: [option],
+    options,
     matchedFiles: repo.matchedFiles,
   };
 }
 
 function makeUnknownAdvice(repo: RepoFacts, reasons: readonly string[]): SetupAdvice {
-  const options: (SetupOption | null)[] = [makeNodeOption(repo), findUnittestOption(repo), makePytestOption(repo), makeScreenOption(repo)];
   return {
-    project: null,
+    project: "",
     evidence: [],
     notes: [...reasons, ...repo.noTestsNotes],
-    options: options.filter((option: SetupOption | null): option is SetupOption => option !== null),
+    options: [makeNodeOption(repo), ...makeUnittestOptions(repo), makePytestOption(repo), makeScreenOption(repo)],
     matchedFiles: repo.matchedFiles,
   };
 }
 
 const SKIPPED_FOLDERS: string[] = ["node_modules", ".venv", "venv", "dist", "build"];
 
-function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
-  const allPaths: string[] = survey?.paths ?? [];
+function readRepoFacts({ paths: allPaths, manifest }: RepoSurvey): RepoFacts {
   const paths: string[] = allPaths.filter((path: string): boolean => {
     const folders: string[] = path.split("/");
     return !folders.some((folder: string): boolean => SKIPPED_FOLDERS.includes(folder));
   });
-  const manifest: string = survey?.manifest ?? "";
   const foundTestPaths: string = makeTestPaths(paths);
   const hasTests: boolean = foundTestPaths !== "";
   const testPaths: string = hasTests ? foundTestPaths : `${NEW_TEST_FOLDER}/*`;
-  const noTestsNotes: string[] = [];
-  if (survey !== null && !hasTests) {
-    noTestsNotes.push(`테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`);
-  }
+  const noTestsNotes: string[] = hasTests ? [] : [`테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`];
   return {
     ...readPackageFacts(manifest),
     paths,
@@ -128,18 +126,22 @@ function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
   };
 }
 
+interface PackageScripts {
+  test?: string;
+}
+
 interface PackageFile {
-  scripts?: { test?: unknown };
-  dependencies?: object;
-  devDependencies?: object;
+  scripts?: PackageScripts;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
 }
 
 function readPackageFacts(manifest: string): Pick<RepoFacts, "hasTestScript" | "hasDependencies"> {
   try {
-    const packageFile: PackageFile | null = JSON.parse(manifest);
-    const packages: {} = { ...packageFile?.dependencies, ...packageFile?.devDependencies };
+    const packageFile: PackageFile = JSON.parse(manifest);
+    const packages: Record<string, string> = { ...packageFile.dependencies, ...packageFile.devDependencies };
     return {
-      hasTestScript: isRealTestScript(packageFile?.scripts?.test),
+      hasTestScript: isRealTestScript(packageFile.scripts?.test ?? ""),
       hasDependencies: Object.keys(packages).length > 0,
     };
   } catch {
@@ -147,10 +149,7 @@ function readPackageFacts(manifest: string): Pick<RepoFacts, "hasTestScript" | "
   }
 }
 
-function isRealTestScript(script: unknown): boolean {
-  if (typeof script !== "string" || script.trim() === "") {
-    return false;
-  }
+function isRealTestScript(script: string): boolean {
   // npm init 이 넣는 빈 test 스크립트는 늘 실패한다
-  return !script.includes("no test specified");
+  return script.trim() !== "" && !script.includes("no test specified");
 }

@@ -7,7 +7,6 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownEditor } from "@/components/ui/markdown";
-import { getSkillPath, TOKEN_PATH } from "@/config/paths";
 import { skillTextOptions } from "@/features/skills/api/shared-skills";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
@@ -17,6 +16,7 @@ import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { findSkill } from "@/features/skills/utils/shared-skills";
+import { getSkillPath } from "@/features/skills/utils/skill-source";
 import { joinSkillText, splitSkillText, type SkillTextParts } from "@/features/skills/utils/skill-text";
 import { type SharedSkill, SkillAction, type SkillChange, type SkillsUnavailableView } from "@/features/skills/types";
 import type { TextFile } from "@/lib/github/contents";
@@ -40,22 +40,14 @@ export function SkillEditRoute(): JSX.Element {
         title="지금 토큰으로는 스킬을 고칠 수 없어요."
         description="스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 고칠 수 있어요."
         action={
-          <Link className="button" to={TOKEN_PATH}>
+          <Link className="button" to="/token">
             토큰 바꾸기
           </Link>
         }
       />
     );
   }
-  return (
-    <SkillEditor
-      // 다른 스킬로 옮겨 가면 적던 글을 버리고 새로 시작한다
-      key={skill.path}
-      repo={connected.repo}
-      defaultBranch={connected.defaultBranch}
-      skill={skill}
-    />
-  );
+  return <SkillEditor key={skill.path} repo={connected.repo} defaultBranch={connected.defaultBranch} skill={skill} />;
 }
 
 interface SkillEditorProps {

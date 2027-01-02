@@ -6,8 +6,8 @@ import { readReviewFindings } from "@/utils/review-findings";
 export function makeReviewerSummary(lines: readonly string[]): RoleSummary {
   const facts: LogFact[] = [];
 
-  const verdict: string | null = findLastValue(lines, VERDICT_PATTERN);
-  if (verdict !== null) {
+  const verdict: string = findLastValue(lines, VERDICT_PATTERN);
+  if (verdict !== "") {
     const tone: StatusTone = verdict === "APPROVED" ? StatusTone.OK : StatusTone.FAILED;
     facts.push({ label: "판정", value: verdict, tone });
   }
@@ -21,7 +21,7 @@ export function makeReviewerSummary(lines: readonly string[]): RoleSummary {
   return { facts, handoff: getReviewerHandoff(lines, verdict) };
 }
 
-function getReviewerHandoff(lines: readonly string[], verdict: string | null): string {
+function getReviewerHandoff(lines: readonly string[], verdict: string): string {
   if (lines.some((line: string): boolean => line.startsWith("재작업 트리거됨"))) {
     return "일꾼에게 다시 맡겼어요";
   }
@@ -41,11 +41,11 @@ function getReviewerHandoff(lines: readonly string[], verdict: string | null): s
 }
 
 export function makeReviewerDoneText(lines: readonly string[]): string {
-  const verdict: string | null = findLastValue(lines, VERDICT_PATTERN);
-  if (verdict === null) {
+  const verdict: string = findLastValue(lines, VERDICT_PATTERN);
+  if (verdict === "") {
     return "";
   }
-  const reason: string = findLastValue(lines, REASON_PATTERN) ?? "";
+  const reason: string = findLastValue(lines, REASON_PATTERN);
   if (verdict === "APPROVED") {
     return `바뀐 코드를 읽고 고칠 점 없이 통과시켰어요. ${reason}`.trim();
   }

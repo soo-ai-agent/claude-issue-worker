@@ -11,36 +11,37 @@ function getApiUrl(path: string): string {
   return path.startsWith(`${GITHUB_API}/`) ? path : `${REPOSITORY_URL}${path}`;
 }
 
+type JsonValue = string | number | boolean | JsonValue[] | { [name: string]: JsonValue };
+type JsonData = Record<string, JsonValue>;
+
 interface SendOptions {
-  body: string | null;
+  body?: string;
   accept: string;
   cache: RequestCache;
 }
 
 const BASIC_OPTIONS: SendOptions = {
-  body: null,
   accept: "application/vnd.github+json",
   cache: "no-store",
 };
 
 async function readReason(response: Response): Promise<string> {
-  let body;
   try {
-    body = await response.json();
+    const answer: { message?: string } = await response.json();
+    return answer.message ?? "";
   } catch {
     return "";
   }
-  return body.message ?? "";
 }
 
 const SECOND_MS: number = 1000;
 
-function makeTime(ms: number): string | null {
+function makeTime(ms: number): string {
   const time: Date = new Date(ms);
-  return Number.isNaN(time.getTime()) ? null : time.toISOString();
+  return Number.isNaN(time.getTime()) ? "" : time.toISOString();
 }
 
-function readResetTime(headers: Headers): string | null {
+function readResetTime(headers: Headers): string {
   // 한도를 다 쓴 응답에서만 x-ratelimit-reset 이 풀리는 시각이다. 초로 온다. 예: 1798606800
   const resetSeconds: string | null = headers.get("x-ratelimit-reset");
   if (headers.get("x-ratelimit-remaining") === "0" && resetSeconds !== null) {
@@ -50,7 +51,7 @@ function readResetTime(headers: Headers): string | null {
   if (waitSeconds !== null) {
     return makeTime(Date.now() + Number(waitSeconds) * SECOND_MS);
   }
-  return null;
+  return "";
 }
 
 async function send(method: string, path: string, options: SendOptions): Promise<Response> {
@@ -58,7 +59,7 @@ async function send(method: string, path: string, options: SendOptions): Promise
     Authorization: `Bearer ${loadToken()}`,
     Accept: options.accept,
   };
-  if (options.body !== null) {
+  if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
   let response: Response;
@@ -74,7 +75,7 @@ async function send(method: string, path: string, options: SendOptions): Promise
   }
   if (!response.ok) {
     const reason: string = await readReason(response);
-    const resetAt: string | null = readResetTime(response.headers);
+    const resetAt: string = readResetTime(response.headers);
     throw new ApiError(response.status, method, path, reason, resetAt);
   }
   return response;
@@ -102,28 +103,25 @@ export const api = {
     return response.blob();
   },
 
-  async post<T>(path: string, data: unknown): Promise<T> {
+  async post<T>(path: string, data: JsonData): Promise<T> {
     const response: Response = await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
-  async patch<T>(path: string, data: unknown): Promise<T> {
+  async patch<T>(path: string, data: JsonData): Promise<T> {
     const response: Response = await send("PATCH", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
-  async postOnly(path: string, data: unknown): Promise<void> {
+  async postOnly(path: string, data: JsonData): Promise<void> {
     await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 
-  async put(path: string, data?: unknown): Promise<void> {
-    await send("PUT", path, {
-      ...BASIC_OPTIONS,
-      body: data === undefined ? null : JSON.stringify(data),
-    });
+  async put(path: string, data?: JsonData): Promise<void> {
+    await send("PUT", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 
-  async delete(path: string, data: unknown): Promise<void> {
+  async delete(path: string, data: JsonData): Promise<void> {
     await send("DELETE", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 };

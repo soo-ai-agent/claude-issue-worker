@@ -11,7 +11,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { MarkdownFile } from "@/components/ui/markdown-file";
 import { Section } from "@/components/ui/section";
-import { getSkillPath, SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/paths";
 import { skillTextOptions } from "@/features/skills/api/shared-skills";
 import styles from "@/features/skills/components/skill-detail.module.css";
 import documentStyles from "@/features/skills/components/skill-document.module.css";
@@ -25,6 +24,7 @@ import { useSkillsConnection, type SkillsConnection } from "@/features/skills/ho
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
 import type { SharedSkill, SkillChange, SkillsUnavailableView } from "@/features/skills/types";
+import { getSkillPath } from "@/features/skills/utils/skill-source";
 
 export function SkillDetailRoute(): JSX.Element {
   const { group = "", name = "" }: Readonly<Params<string>> = useParams();
@@ -38,12 +38,12 @@ export function SkillDetailRoute(): JSX.Element {
   if (skill === undefined) {
     return <SkillNotFound />;
   }
-  const editPath: string | undefined = canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
+  const editPath: string = canWrite ? `${getSkillPath(skill.group, skill.name)}/edit` : "";
 
   return (
     <>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={SKILLS_LIST_PATH} aria-label="스킬 목록으로">
+        <Link className={styles.back} to="/skills/list" aria-label="스킬 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{skill.name}</h2>
@@ -51,9 +51,9 @@ export function SkillDetailRoute(): JSX.Element {
           그룹 <code className="data">{skill.group}</code>
         </span>
       </div>
-      {editPath === undefined ? (
+      {editPath === "" ? (
         <p className={styles.note}>
-          읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to={TOKEN_PATH}>토큰 바꾸기</Link>
+          읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to="/token">토큰 바꾸기</Link>
         </p>
       ) : (
         <div className={styles.actions}>
@@ -117,7 +117,7 @@ interface SkillFileProps {
   readRef: string;
   folder: string;
   fileName: string;
-  editPath: string | undefined;
+  editPath: string;
 }
 
 function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps): JSX.Element {
@@ -133,7 +133,7 @@ function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps
     return <MarkdownFile text={file.text} />;
   }
   const title: string = file === null ? `${fileName} 파일이 없어요.` : `${fileName} 파일이 비어 있어요.`;
-  if (editPath === undefined) {
+  if (editPath === "") {
     return <EmptyState compact title={title} description="스킬 저장소에서 이 파일을 채우면 여기에 보여요." />;
   }
   return (

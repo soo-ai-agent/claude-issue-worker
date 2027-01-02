@@ -118,3 +118,7 @@ export function makeVersionChoices(inputs: VersionInputs): VersionChoice[] {
 export function shortenRef(ref: string): string {
   return COMMIT_PATTERN.test(ref) ? ref.slice(0, 7) : ref;
 }
+
+export function getSkillPath(group: string, name: string): string {
+  return `/skills/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
+}

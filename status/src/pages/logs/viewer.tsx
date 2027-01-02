@@ -1,27 +1,26 @@
 import type { JSX } from "react";
 import type { LogFile, LogList } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useParams, useSearchParams, type Params } from "react-router";
+import { Link, useParams, useSearchParams, type Params, type SetURLSearchParams } from "react-router";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
-import { LOGS_PATH } from "@/config/paths";
 import { ClaudeLog } from "@/features/logs/components/log-viewer/claude-log";
 import { LogMetaLine } from "@/features/logs/components/log-viewer/log-meta-line";
 import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summary-card";
 import { RunLog } from "@/features/logs/components/log-viewer/run-log";
 import styles from "@/features/logs/components/logs.module.css";
-import { parseRunKey, type RunKey } from "@/features/logs/utils/logs";
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { logFilesOptions } from "@/lib/github/logs";
+import { getRunKey } from "@/utils/log-file";
 
 export function LogViewerRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const logsQuery: UseQueryResult<LogList, Error> = useQuery(logFilesOptions());
 
   if (logsQuery.isPending) {
@@ -31,20 +30,18 @@ export function LogViewerRoute(): JSX.Element {
     return <QueryErrorNotice error={logsQuery.error} />;
   }
 
-  const runKey: RunKey | null = parseRunKey(params.run ?? "");
-  const file: LogFile | undefined = logsQuery.data.files.find((found: LogFile): boolean => found.role === params.role && found.runId === runKey?.runId && found.attempt === runKey.attempt);
+  const file: LogFile | undefined = logsQuery.data.files.find((found: LogFile): boolean => found.role === params.role && getRunKey(found) === params.run);
   if (file === undefined) {
     return <NoLog />;
   }
 
-  const listSearch: string | null = searchParams.get("back");
   // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다
-  const backParams: URLSearchParams = new URLSearchParams(listSearch ?? { role: file.role });
+  const backParams: URLSearchParams = new URLSearchParams(searchParams.get("back") ?? { role: file.role });
 
   const isClaudeView: boolean = file.hasJsonl && searchParams.get("view") === "claude";
   const tabs: SubMenuItem[] = [
     {
-      to: makeNextSearch(searchParams, "view", null),
+      to: makeNextSearch(searchParams, "view", ""),
       label: "실행 로그",
       isActive: (): boolean => !isClaudeView,
     },
@@ -60,7 +57,7 @@ export function LogViewerRoute(): JSX.Element {
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={`${LOGS_PATH}?${backParams.toString()}`} />
+        <BackLink to={`/logs?${backParams.toString()}`} />
         <h2>{getRoleName(file.role)} 로그</h2>
         <span className="data-muted">실행 {file.runId}</span>
       </div>
@@ -84,13 +81,13 @@ function NoLog(): JSX.Element {
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={LOGS_PATH} />
+        <BackLink to="/logs" />
         <h2>로그</h2>
       </div>
       <EmptyState
         title="이 실행의 로그가 없어요."
         action={
-          <Link className="button" data-variant="primary" to={LOGS_PATH}>
+          <Link className="button" data-variant="primary" to="/logs">
             로그 목록으로
           </Link>
         }

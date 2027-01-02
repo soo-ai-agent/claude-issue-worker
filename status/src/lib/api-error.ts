@@ -3,9 +3,9 @@ export const NO_RESPONSE_STATUS: number = 0;
 export class ApiError extends Error {
   status: number;
   reason: string;
-  resetAt: string | null;
+  resetAt: string;
 
-  constructor(status: number, method: string, path: string, reason = "", resetAt: string | null = null) {
+  constructor(status: number, method: string, path: string, reason: string = "", resetAt: string = "") {
     super(`${method} ${path} -> ${status}`);
     this.status = status;
     this.reason = reason;

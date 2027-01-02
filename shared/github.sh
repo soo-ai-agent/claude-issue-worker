@@ -6,24 +6,43 @@ call_github_api() {
     "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${path}" "$@"
 }
 
-print_comment_json() {
+print_body_json() {
   local text_file="$1"
-  node "$SHARED_DIR/print-comment-json.js" "$text_file"
+  jq -cRs '{body: .}' "$text_file"
 }
 
 write_comment() {
   local issue_or_pr_number="$1" text_file="$2"
-  print_comment_json "$text_file" \
+  print_body_json "$text_file" \
     | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
 }
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
 
+find_open_pr_number() {
+  local branch="$1" repository_owner="${GITHUB_REPOSITORY%%/*}"
+  call_github_api GET "pulls?head=${repository_owner}:${branch}&state=open" > /tmp/open-prs.json
+  jq -r '.[0].number // empty' /tmp/open-prs.json
+}
+
+# 이슈의 새 요청을 하다 멈췄을 때 부른다. 그대로 두면 그 요청이 빠진 PR 이 병합되고 이슈가 닫힌다
+halt_open_pr() {
+  local branch="$1" pr_number
+  # 브랜치 이름이 비면 GitHub 이 저장소의 모든 PR 을 준다
+  if [ -z "$branch" ]; then
+    return 0
+  fi
+  pr_number=$(find_open_pr_number "$branch")
+  if [ -n "$pr_number" ]; then
+    set_step_label "$pr_number" claude-halted
+  fi
+}
+
 set_step_label() {
   local pr_number="$1" new_label="$2" old_label
   for old_label in $STEP_LABELS; do
     if [ "$old_label" != "$new_label" ]; then
-      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
+      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null
     fi
   done
   if ! call_github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then

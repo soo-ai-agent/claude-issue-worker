@@ -8,7 +8,7 @@ save_turn() {
   local state="$1" reply="$2" activity="$3" attempt
   for attempt in 1 2 3; do
     read_thread_file
-    if node "$WORKSPACE_DIR/thread.js" put /tmp/thread-file.json "$state" "$reply" "$activity" \
+    if node "$WORKSPACE_DIR/thread.ts" put /tmp/thread-file.json "$state" "$reply" "$activity" \
       | call_github_api PUT "contents/${THREAD_PATH}" --data-binary @- >/dev/null; then
       return 0
     fi
@@ -21,7 +21,7 @@ save_turn() {
 read_thread_file() {
   local large_file_sha
   download_or_empty "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" /tmp/thread-file.json
-  large_file_sha=$(node "$WORKSPACE_DIR/thread.js" large-file-sha /tmp/thread-file.json)
+  large_file_sha=$(node "$WORKSPACE_DIR/thread.ts" large-file-sha /tmp/thread-file.json)
   if [ -n "$large_file_sha" ]; then
     download_or_empty "git/blobs/${large_file_sha}" /tmp/thread-file.json
   fi
@@ -29,7 +29,7 @@ read_thread_file() {
 
 download_or_empty() {
   local path="$1" file="$2"
-  if ! call_github_api GET "$path" > "$file" 2>/dev/null; then
+  if ! call_github_api GET "$path" > "$file"; then
     : > "$file"
   fi
 }
@@ -46,7 +46,10 @@ read_last_activity() {
 }
 
 finish_turn() {
-  local did="$1"
-  say_did "$did"
+  if [ "$TURN_STATE" = "done" ]; then
+    say_did "대화로 이슈 초안을 다듬었어요."
+  else
+    say_did "이슈 초안 대화를 끝내지 못했어요."
+  fi
   save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(read_last_activity)"
 }

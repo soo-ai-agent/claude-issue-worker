@@ -32,7 +32,7 @@ get_ask_or() {
 
 read_report_line() {
   local name="$1" report_file="$2"
-  node "$SHARED_DIR/read-report-line.js" "$name" "$report_file"
+  node "$SHARED_DIR/read-report-line.ts" "$name" "$report_file"
 }
 
 print_without_verdict_line() {
@@ -55,9 +55,9 @@ ask_verdict_again() {
   echo "보고에 판정 줄이 없어요 — 한 번 더 물어요"
   run_claude_cli "방금 한 작업의 최종 결과 보고를 지금 써라. 더 조사하거나 고치지 마라.
 첫 줄은 반드시 ${verdicts} 중 하나다. 그 아래는 앞에서 받은 지시의 보고 형식을 그대로 따른다." \
-    --resume "$session_id" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS" < /dev/null || true
+    --resume "$session_id" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS" < /dev/null
   stop_if_usage_limit "$issue_or_pr_number"
-  node "$SHARED_DIR/claude-result.js" > /tmp/verdict-again.md
+  node "$SHARED_DIR/claude-result.ts" > /tmp/verdict-again.md
   if [ -n "$(read_verdict /tmp/verdict-again.md)" ]; then
     cp /tmp/verdict-again.md "$report_file"
   else

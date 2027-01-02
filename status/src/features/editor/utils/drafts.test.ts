@@ -5,7 +5,9 @@ import {
   getConflictPaths,
   readFileSource,
   getDraftKey,
-  getIssueDraftKey,
+  getNewIssueDraftKey,
+  getThreadDraftKey,
+  makeDraftSetJson,
   findEditBlockByMode,
   EMPTY_DRAFTS,
   getIndent,
@@ -23,17 +25,21 @@ import type { DraftSet, Draft, FileSource } from "@/features/editor/utils/drafts
 const SET: DraftSet = {
   base: "c1",
   files: { "a.ts": { text: "새 글\n", blobSha: "b1" } },
-  committed: null,
+  committed: "",
 };
 
 describe("parseDraftSet", (): void => {
   it("저장한 글을 그대로 되읽는다", (): void => {
-    expect(parseDraftSet(JSON.stringify(SET))).toEqual(SET);
-    expect(parseDraftSet(JSON.stringify({ ...SET, committed: "c9" })).committed).toBe("c9");
+    expect(parseDraftSet(makeDraftSetJson(SET))).toEqual(SET);
+    expect(parseDraftSet(makeDraftSetJson({ ...SET, committed: "c9" })).committed).toBe("c9");
+  });
+
+  it("올린 커밋이 없으면 예전처럼 null 로 적는다", (): void => {
+    expect(JSON.parse(makeDraftSetJson(SET))).toEqual({ ...SET, committed: null });
   });
 
   it("없거나 모양이 다르면 빈 묶음이다", (): void => {
-    for (const text of [null, "", "{", "[]", "3", '{"base":1,"files":{}}', '{"base":"c","files":[]}', '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}']) {
+    for (const text of ["", "null", "{", "[]", "3", '{"base":1,"files":{}}', '{"base":"c","files":[]}', '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}']) {
       expect(parseDraftSet(text)).toEqual(EMPTY_DRAFTS);
     }
   });
@@ -55,7 +61,7 @@ describe("updateDraft", (): void => {
     expect(next).toEqual({
       base: "c1",
       files: { "a.ts": { text: "또 고침\n", blobSha: "b1" } },
-      committed: null,
+      committed: "",
     });
     expect(updateDraft(SET, "b.ts", "x", "", "b9", "c2").base).toBe("c1");
   });
@@ -72,14 +78,14 @@ describe("updateDraft", (): void => {
 
 describe("getConflictPaths", (): void => {
   it("고치기 시작한 뒤 내용이 바뀌었거나 지워진 파일을 찾는다", (): void => {
-    expect(getConflictPaths(SET, [{ path: "a.ts", type: "blob", sha: "b1" }])).toEqual([]);
-    expect(getConflictPaths(SET, [{ path: "a.ts", type: "blob", sha: "b2" }])).toEqual(["a.ts"]);
+    expect(getConflictPaths(SET, [{ path: "a.ts", type: "blob", mode: "100644", sha: "b1" }])).toEqual([]);
+    expect(getConflictPaths(SET, [{ path: "a.ts", type: "blob", mode: "100644", sha: "b2" }])).toEqual(["a.ts"]);
     expect(getConflictPaths(SET, [])).toEqual(["a.ts"]);
   });
 
   it("받아들이면 지금 내용 위의 수정이 되고, 지워진 파일의 수정은 겹친 채로 남는다", (): void => {
     const two: DraftSet = updateDraft(SET, "gone.ts", "x", "", "b9", "c1");
-    const entries = [{ path: "a.ts", type: "blob", sha: "b2" }];
+    const entries = [{ path: "a.ts", type: "blob", mode: "100644", sha: "b2" }];
     const next: DraftSet = moveDraftsToBase(two, entries, "c2");
     expect(next).toEqual({
       base: "c2",
@@ -87,7 +93,7 @@ describe("getConflictPaths", (): void => {
         "a.ts": { text: "새 글\n", blobSha: "b2" },
         "gone.ts": { text: "x", blobSha: "b9" },
       },
-      committed: null,
+      committed: "",
     });
     expect(getConflictPaths(next, entries)).toEqual(["gone.ts"]);
   });
@@ -118,11 +124,11 @@ describe("readFileSource", (): void => {
   it("UTF-8 이고 줄 끝이 한 가지인 글은 고칠 수 있다", (): void => {
     expect(readFileSource(utf8("한글\nconst a = 1;\n"))).toEqual({
       text: "한글\nconst a = 1;\n",
-      editBlock: null,
+      editBlock: "",
     });
-    expect(readFileSource(utf8("a\r\nb\r\n")).editBlock).toBeNull();
-    expect(readFileSource(utf8("")).editBlock).toBeNull();
-    expect(readFileSource(utf8("끝에 줄 바꿈 없음")).editBlock).toBeNull();
+    expect(readFileSource(utf8("a\r\nb\r\n")).editBlock).toBe("");
+    expect(readFileSource(utf8("")).editBlock).toBe("");
+    expect(readFileSource(utf8("끝에 줄 바꿈 없음")).editBlock).toBe("");
   });
 
   it("UTF-8 이 아닌 글(EUC-KR)은 보여 주되 고치지 못하게 한다", (): void => {
@@ -132,7 +138,7 @@ describe("readFileSource", (): void => {
   });
 
   it("원본에 진짜 � 글자가 UTF-8 로 들어 있으면 고칠 수 있다", (): void => {
-    expect(readFileSource(utf8("a\uFFFDb\n")).editBlock).toBeNull();
+    expect(readFileSource(utf8("a\uFFFDb\n")).editBlock).toBe("");
   });
 
   it("BOM 으로 시작하는 파일은 고치면 BOM 이 빠지므로 막는다", (): void => {
@@ -161,12 +167,11 @@ describe("readFileSource", (): void => {
 });
 
 describe("findEditBlockByMode", (): void => {
-  it("보통 파일과 실행 파일만 고칠 수 있고, 바로 가기(심볼릭 링크)나 모드를 모르는 파일은 막는다", (): void => {
-    expect(findEditBlockByMode("100644")).toBeNull();
-    expect(findEditBlockByMode("100755")).toBeNull();
+  it("보통 파일과 실행 파일만 고칠 수 있고, 바로 가기(심볼릭 링크)와 다른 저장소를 가리키는 것은 막는다", (): void => {
+    expect(findEditBlockByMode("100644")).toBe("");
+    expect(findEditBlockByMode("100755")).toBe("");
     expect(findEditBlockByMode("120000")).toContain("바로 가기");
-    expect(findEditBlockByMode("160000")).not.toBeNull();
-    expect(findEditBlockByMode(undefined)).not.toBeNull();
+    expect(findEditBlockByMode("160000")).not.toBe("");
   });
 });
 
@@ -191,9 +196,9 @@ describe("isRepositoryDraftKey", (): void => {
   });
 
   it("새 이슈 화면에서 쓰던 글도 함께 고른다", (): void => {
-    expect(getIssueDraftKey("o/r", null)).toBe("claude-dashboard:drafts:o/r:new-issue:new");
-    expect(getIssueDraftKey("o/r", "new")).toBe("claude-dashboard:drafts:o/r:new-issue:thread:new");
-    expect(isRepositoryDraftKey("o/r", getIssueDraftKey("o/r", "mjk3x1a2"))).toBe(true);
-    expect(isRepositoryDraftKey("o/r", getIssueDraftKey("o/r2", null))).toBe(false);
+    expect(getNewIssueDraftKey("o/r")).toBe("claude-dashboard:drafts:o/r:new-issue:new");
+    expect(getThreadDraftKey("o/r", "new")).toBe("claude-dashboard:drafts:o/r:new-issue:thread:new");
+    expect(isRepositoryDraftKey("o/r", getThreadDraftKey("o/r", "mjk3x1a2"))).toBe(true);
+    expect(isRepositoryDraftKey("o/r", getNewIssueDraftKey("o/r2"))).toBe(false);
   });
 });

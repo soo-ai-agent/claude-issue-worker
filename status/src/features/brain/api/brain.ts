@@ -1,39 +1,39 @@
-import type { Repository } from "@/types/github";
+import type { GitBlob, Repository } from "@/types/github";
+import type { CodeTree, TreeEntry } from "@/types/shared";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { encodePath } from "@/lib/github/contents";
+import { getTreeAt } from "@/lib/github/branch";
 import { getRepository } from "@/lib/github/repository";
 import { MARKDOWN_EXTENSION, parseNote } from "@/features/brain/utils/note";
 import { readBase64Text } from "@/utils/base64";
-import type { BrainEntry, BrainFolder, BrainNote } from "@/features/brain/types";
+import type { BrainFolder, BrainNote } from "@/features/brain/types";
 
 const MAX_NOTES: number = 300;
 const PARALLEL_READS: number = 10;
 
 export async function getBrainFolder(): Promise<BrainFolder> {
   const repository: Repository = await getRepository();
-  const entries: BrainEntry[] = await getEntries(repository.default_branch);
-  const noteEntries: BrainEntry[] = entries.filter((entry: BrainEntry): boolean => entry.type === "blob");
+  const entries: TreeEntry[] = await getEntries(repository.default_branch);
+  const noteEntries: TreeEntry[] = entries.filter((entry: TreeEntry): boolean => entry.type === "blob");
   return {
     branch: repository.default_branch,
     entries,
-    notePaths: noteEntries.map((entry: BrainEntry): string => entry.path),
+    notePaths: noteEntries.map((entry: TreeEntry): string => entry.path),
     notes: await getNotes(noteEntries.slice(0, MAX_NOTES)),
   };
 }
 
-async function getEntries(branch: string): Promise<BrainEntry[]> {
-  const request = api.get<{ tree: BrainEntry[] }>(`/git/trees/${encodePath(branch)}?recursive=1`);
+async function getEntries(branch: string): Promise<TreeEntry[]> {
   // 커밋이 하나도 없는 저장소의 파일 목록을 물으면 GitHub 은 404 나 409 로 답한다
-  const answer = await getOrNull(request, [404, 409]);
-  if (answer === null) {
+  const found: CodeTree | null = await getOrNull(getTreeAt(branch), [404, 409]);
+  if (found === null) {
     return [];
   }
-  return answer.tree.filter(isNoteOrFolder);
+  return found.tree.filter(isNoteOrFolder);
 }
 
-function isNoteOrFolder(entry: BrainEntry): boolean {
+function isNoteOrFolder(entry: TreeEntry): boolean {
   const isInBrain: boolean = entry.path.startsWith(`${BRAIN_FOLDER}/`);
   const isHidden: boolean = entry.path.split("/").some((name: string): boolean => name.startsWith("."));
   if (!isInBrain || isHidden) {
@@ -44,17 +44,17 @@ function isNoteOrFolder(entry: BrainEntry): boolean {
   return isFolder || isNote;
 }
 
-async function getNotes(entries: readonly BrainEntry[]): Promise<BrainNote[]> {
+async function getNotes(entries: readonly TreeEntry[]): Promise<BrainNote[]> {
   const notes: BrainNote[] = [];
   for (let start: number = 0; start < entries.length; start += PARALLEL_READS) {
-    const group: BrainEntry[] = entries.slice(start, start + PARALLEL_READS);
+    const group: TreeEntry[] = entries.slice(start, start + PARALLEL_READS);
     const groupNotes: BrainNote[] = await Promise.all(group.map(getNote));
     notes.push(...groupNotes);
   }
   return notes;
 }
 
-async function getNote(entry: BrainEntry): Promise<BrainNote> {
+async function getNote(entry: TreeEntry): Promise<BrainNote> {
   const text: string = await getText(entry.sha);
   return parseNote({ path: entry.path, text });
 }
@@ -66,8 +66,8 @@ async function getText(sha: string): Promise<string> {
   if (savedText !== undefined) {
     return savedText;
   }
-  const file = await api.get<{ content: string }>(`/git/blobs/${encodeURIComponent(sha)}`);
-  const text: string = readBase64Text(file.content);
+  const blob: GitBlob = await api.get<GitBlob>(`/git/blobs/${encodeURIComponent(sha)}`);
+  const text: string = readBase64Text(blob.content);
   textBySha.set(sha, text);
   return text;
 }

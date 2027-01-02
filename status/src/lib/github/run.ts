@@ -2,12 +2,24 @@ import type { EngineWorkflow } from "@/config/engine";
 import { api } from "@/lib/api-client";
 import { getOrNull } from "@/lib/api-error";
 import { getRepository } from "@/lib/github/repository";
-import type { WorkflowRun, WorkflowRunList, Repository } from "@/types/github";
+import type { WorkflowRun, Repository } from "@/types/github";
+
+interface WorkflowRunResponse extends Omit<WorkflowRun, "conclusion"> {
+  conclusion: string | null;
+}
+
+interface WorkflowRunList {
+  workflow_runs: WorkflowRunResponse[];
+}
+
+function readWorkflowRun(response: WorkflowRunResponse): WorkflowRun {
+  return { ...response, conclusion: response.conclusion ?? "" };
+}
 
 export async function findWorkflowRuns(workflow: EngineWorkflow, count: number): Promise<WorkflowRun[] | null> {
   const runsPath: string = `/actions/workflows/${workflow}/runs?per_page=${count}`;
   const list: WorkflowRunList | null = await getOrNull(api.getLive<WorkflowRunList>(runsPath), [404]);
-  return list === null ? null : list.workflow_runs;
+  return list === null ? null : list.workflow_runs.map(readWorkflowRun);
 }
 
 export async function getWorkflowRuns(workflow: EngineWorkflow, count: number): Promise<WorkflowRun[]> {

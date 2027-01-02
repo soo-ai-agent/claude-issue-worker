@@ -4,7 +4,6 @@ import { Link, useOutletContext } from "react-router";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
-import { getIssuePath } from "@/config/paths";
 import commitStyles from "@/features/dashboard/components/commit-item.module.css";
 import styles from "@/features/dashboard/components/work-round-section.module.css";
 import { Progress, Stage, TaskState, type WorkRound, type WorkTask, type StageState } from "@/features/dashboard/types";
@@ -53,7 +52,7 @@ function getWorkRounds(detail: IssueDetail): WorkRound[] {
     pullRequestComments: detail.pullRequestComments,
     testRuns: getIssueTestRuns(detail.runs, detail.issue.number, prNumbers),
     isWorkerRunning: state.progress === Progress.RUNNING && state.stage === Stage.WORK,
-    planTime: lastPlan?.created_at ?? null,
+    planTime: lastPlan?.created_at ?? "",
   });
 }
 
@@ -118,7 +117,7 @@ function CommitRow({ commit, issueNumber }: { commit: Commit; issueNumber: numbe
         <code>{commit.sha.slice(0, 7)}</code>
       </a>
       <span className={commitStyles.message}>{subject}</span>
-      <Link className={commitStyles.page} to={getIssuePath(issueNumber, `commits/${commit.sha}`)} aria-label={`변경 보기: ${subject}`}>
+      <Link className={commitStyles.page} to={`/issues/${issueNumber}/commits/${commit.sha}`} aria-label={`변경 보기: ${subject}`}>
         변경 보기
       </Link>
     </div>

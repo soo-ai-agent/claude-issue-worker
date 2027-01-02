@@ -12,12 +12,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
-import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { useTestRows, type TestRows } from "@/features/tests/hooks/use-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types";
 import { getRunName, makeDurationText, makeVerdictNote, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
@@ -28,17 +27,17 @@ import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestRunsRoute(): JSX.Element {
-  const tests = useTestRows();
+  const tests: TestRows = useTestRows();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const queryClient: QueryClient = useQueryClient();
   const [rerunId, setRerunId] = useState<number>();
   const [cancelId, setCancelId] = useState<number>();
 
-  const rerun: UseMutationResult<void, Error, TestRow> = useMutation({
+  const rerunning: UseMutationResult<void, Error, TestRow> = useMutation({
     mutationFn: (row: TestRow): Promise<void> => rerunRun(row.run.id),
     onSettled: reloadRuns,
   });
-  const cancel: UseMutationResult<void, Error, TestRow> = useMutation({
+  const canceling: UseMutationResult<void, Error, TestRow> = useMutation({
     mutationFn: (row: TestRow): Promise<void> => cancelRun(row.run.id),
     onSettled: reloadRuns,
   });
@@ -67,15 +66,15 @@ export function TestRunsRoute(): JSX.Element {
         <strong>판정</strong>은 테스터의 결론, <strong>실행</strong>은 작업이 끝까지 돌았는지예요.
       </p>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
-      {rerun.isSuccess ? (
+      {rerunning.isSuccess ? (
         <p role="status">
-          <span className="data">{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표의 「실행」이 바뀌어요.
+          <span className="data">{getRunName(rerunning.variables)}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표의 「실행」이 바뀌어요.
         </p>
       ) : (
         <></>
       )}
-      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : <></>}
-      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : <></>}
+      {rerunning.isError ? <QueryErrorNotice error={rerunning.error} /> : <></>}
+      {canceling.isError ? <QueryErrorNotice error={canceling.error} /> : <></>}
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="테스트 실행 기록">
           <thead>
@@ -97,7 +96,7 @@ export function TestRunsRoute(): JSX.Element {
                   key={row.run.id}
                   row={row}
                   issue={row.pr === null ? null : findIssueOfPull(row.pr)}
-                  isChanging={rerun.isPending || cancel.isPending}
+                  isChanging={rerunning.isPending || canceling.isPending}
                   onRerun={setRerunId}
                   onCancel={setCancelId}
                 />
@@ -109,7 +108,7 @@ export function TestRunsRoute(): JSX.Element {
           <div className={tableStyles.empty}>
             <p>아직 테스트 실행이 없어요.</p>
             <p>
-              <Link to={TESTS_PATH}>개요 탭에서 첫 테스트 돌리기</Link>
+              <Link to="/tests">개요 탭에서 첫 테스트 돌리기</Link>
             </p>
           </div>
         ) : (
@@ -120,8 +119,8 @@ export function TestRunsRoute(): JSX.Element {
         <ConfirmDialog
           title={`${getRunName(rerunRow)} 테스트를 다시 돌릴까요?`}
           confirmLabel="다시 돌리기"
-          isPending={rerun.isPending}
-          onConfirm={(): void => rerun.mutate(rerunRow, { onSettled: (): void => setRerunId(undefined) })}
+          isPending={rerunning.isPending}
+          onConfirm={(): void => rerunning.mutate(rerunRow, { onSettled: (): void => setRerunId(undefined) })}
           onClose={(): void => setRerunId(undefined)}
         >
           <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
@@ -133,8 +132,8 @@ export function TestRunsRoute(): JSX.Element {
         <ConfirmDialog
           title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
-          isPending={cancel.isPending}
-          onConfirm={(): void => cancel.mutate(cancelRow, { onSettled: (): void => setCancelId(undefined) })}
+          isPending={canceling.isPending}
+          onConfirm={(): void => canceling.mutate(cancelRow, { onSettled: (): void => setCancelId(undefined) })}
           onClose={(): void => setCancelId(undefined)}
         >
           <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
@@ -162,7 +161,7 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps): JSX
       <td>
         {pr === null ? <NoValue /> : <span className={tableStyles.title}>PR #{pr}</span>}{" "}
         {issue !== null ? (
-          <Link className={tableStyles.rowLink} to={getIssuePath(issue, "test")}>
+          <Link className={tableStyles.rowLink} to={`/issues/${issue}/test`}>
             이슈 #{issue}
           </Link>
         ) : (
@@ -207,7 +206,7 @@ function Verdict({ row }: { row: TestRow }): JSX.Element {
       <div className={styles.verdict}>
         <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
         {hasReport ? (
-          <Link className={tableStyles.rowLink} to={`${TESTS_PATH}/reports?pr=${pr}`}>
+          <Link className={tableStyles.rowLink} to={`/tests/reports?pr=${pr}`}>
             보고 보기
           </Link>
         ) : (

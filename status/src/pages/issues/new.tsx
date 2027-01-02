@@ -2,10 +2,9 @@ import type { Board } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
-import { ASK_PARAM, ASK_RECOMMEND } from "@/config/paths";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeDraftThreadId, readDraftThreadId } from "@/features/dashboard/utils/draft-run";
@@ -14,18 +13,16 @@ import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 export function NewIssueRoute(): JSX.Element {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
   const [newThreadId, setNewThreadId] = useState<string>((): string => makeDraftThreadId(Date.now()));
-  const urlThreadId: string | null = readDraftThreadId(searchParams.get("thread"));
-  const threadId: string = urlThreadId ?? newThreadId;
-  // 주소로는 글을 받지 않고 정해 둔 이름만 받는다
-  const isAskingRecommend: boolean = searchParams.get(ASK_PARAM) === ASK_RECOMMEND;
+  const urlThreadId: string = readDraftThreadId(searchParams.get("thread") ?? "");
+  const isThreadInUrl: boolean = urlThreadId !== "";
+  const threadId: string = isThreadInUrl ? urlThreadId : newThreadId;
+  // 보안: 주소에 적힌 글이 요청에 들어가지 않게 정해 둔 이름만 받는다
+  const isAskingRecommend: boolean = searchParams.get("ask") === "recommend";
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
-  let issueList: string = "";
-  if (boardQuery.data !== undefined) {
-    issueList = makeIssueList(makeIssueCards(boardQuery.data), personGuides);
-  }
+  const issueList: string = boardQuery.data === undefined ? "" : makeIssueList(makeIssueCards(boardQuery.data), personGuides);
 
   function saveThreadToUrl(): void {
     setSearchParams({ thread: threadId }, { replace: true });
@@ -46,7 +43,7 @@ export function NewIssueRoute(): JSX.Element {
       <DraftChat
         key={threadId}
         threadId={threadId}
-        isThreadInUrl={urlThreadId !== null}
+        isThreadInUrl={isThreadInUrl}
         isAskingRecommend={isAskingRecommend}
         issueList={issueList}
         onStarted={saveThreadToUrl}

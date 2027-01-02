@@ -68,26 +68,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 준비
+      - name: 엔진 받기
+        run: git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+      - name: 도구 설치
+        run: /tmp/engine/shared/install-tools yaml claude typescript
+      - name: 커밋에 쓸 이름 정하기
         run: |
           git config user.name "Claude"
           git config user.email "claude@anthropic.com"
-          python3 -c 'import yaml' || pip install pyyaml
-          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
-          npm install -g @anthropic-ai/claude-code
-          npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 || echo "⚠ typescript 를 받지 못했어요 — 영향 범위 없이 계속"
       - name: 일꾼
         timeout-minutes: 27
-        run: |
-          set -o pipefail
-          date -u +%FT%TZ > /tmp/role-started
-          /tmp/engine/work/work 2>&1 | tee -a /tmp/role.log
+        run: /tmp/engine/shared/run-role work/work
       - name: 실패 알림
         if: failure() || cancelled()
+        continue-on-error: true
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
           CLAUDE_JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: /tmp/engine/shared/notify-failure work || echo "실패 알림을 남기지 못했어요"
+        run: /tmp/engine/shared/notify-failure work
       - name: 결과 보고 보관
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,11 +97,12 @@ jobs:
       # GITHUB_TOKEN 으로 띄운 실행이 끝나도 GitHub 은 workflow_run 이벤트를 만들지 않아요 — 착수를 직접 띄워요
       - name: 착수 다시 띄우기
         if: always()
-        run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY" --ref "$CLAUDE_DEFAULT_BRANCH" || echo "착수를 띄우지 못했어요"
+        continue-on-error: true
+        run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY" --ref "$CLAUDE_DEFAULT_BRANCH"
       - name: 로그 남기기
         if: always()
         timeout-minutes: 2
         continue-on-error: true
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
-        run: /tmp/engine/shared/save-run-log work || echo "로그를 남기지 못했어요"
+        run: /tmp/engine/shared/save-run-log work

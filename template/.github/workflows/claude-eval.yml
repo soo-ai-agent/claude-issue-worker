@@ -23,6 +23,7 @@ jobs:
       contents: write # 결과를 claude-eval 브랜치에 쌓아요. PR 결과는 pr 폴더에 따로 둬요(포크에서 온 PR 은 못 써서 건너뛰어요)
       pull-requests: write
       issues: write
+      actions: write # 채점이 끝나면 착수를 띄워 지켜보기가 결과를 보게 해요
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/eval.yml@main
     with:
       pr_number: ${{ github.event.pull_request.number || inputs.pr_number || '' }}

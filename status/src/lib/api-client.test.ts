@@ -43,7 +43,7 @@ test("한도가 남았거나 헤더의 값이 수가 아니면 시각을 남기�
     "x-ratelimit-remaining": "12",
     "x-ratelimit-reset": "1798606800",
   });
-  expect(allowed.resetAt).toBeNull();
+  expect(allowed.resetAt).toBe("");
   const broken: ApiError = await getFailure({ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "soon" });
-  expect(broken.resetAt).toBeNull();
+  expect(broken.resetAt).toBe("");
 });

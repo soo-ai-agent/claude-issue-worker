@@ -45,7 +45,7 @@ export type FileIndex = number;
 
 export interface ImportGraph {
   sha: string;
-  tooLarge: boolean;
+  isTooLarge: boolean;
   files: string[];
   importers: FileIndex[][];
   tests: Set<FileIndex>;
@@ -70,8 +70,8 @@ export interface RingLayout {
   lines: RingLine[];
   rings: Ring[];
   halfSize: number;
-  omittedCount: number;
-  firstOmittedHop: { hop: number; isPartial: boolean } | null;
+  omittedFiles: SpreadFile[];
+  isLastHopCut: boolean;
 }
 
 export interface RingLine {

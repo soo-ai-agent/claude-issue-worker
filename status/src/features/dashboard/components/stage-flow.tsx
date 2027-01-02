@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-flow.module.css";
 import stepStyles from "@/features/dashboard/components/stage-steps.module.css";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
@@ -29,7 +28,6 @@ const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
   [PersonCause.REVIEW_UNKNOWN]: Stage.REVIEW,
   [PersonCause.CI_ROUNDS]: Stage.CI,
   [PersonCause.MERGE_FAILED]: Stage.MERGE,
-  // 사람이 답하면 착수는 어디서 멈췄든 일꾼을 다시 띄운다
   [PersonCause.REPLIED]: Stage.WORK,
 };
 
@@ -51,8 +49,8 @@ interface StageFlowProps {
 }
 
 export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.Element {
-  const currentStage: Stage = findCurrentStage(state, cause);
-  const progress: Progress = findShownProgress(state, cause);
+  const currentStage: Stage = getCurrentStage(state, cause);
+  const progress: Progress = getShownProgress(state, cause);
   return (
     <nav className={`${stepStyles.band} ${styles.flow}`} aria-label="진행 상황">
       <ol className={stepStyles.steps}>
@@ -63,7 +61,7 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.El
             <li key={stage}>
               <Link
                 className={stepStyles.step}
-                to={getIssuePath(issueNumber, TAB_BY_STAGE[stage])}
+                to={`/issues/${issueNumber}/${TAB_BY_STAGE[stage]}`}
                 data-busy={isCurrent}
                 data-progress={isCurrent ? progress : undefined}
                 aria-current={isCurrent ? "step" : undefined}
@@ -79,17 +77,16 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.El
   );
 }
 
-function findShownProgress(state: StageState, cause: PersonCause | undefined): Progress {
+function getShownProgress(state: StageState, cause: PersonCause | undefined): Progress {
   if (cause === PersonCause.REPLIED) {
     return Progress.WAITING;
   }
   return isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
 }
 
-function findCurrentStage(state: StageState, cause: PersonCause | undefined): Stage {
+function getCurrentStage(state: StageState, cause: PersonCause | undefined): Stage {
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }
-  const haltedStage: Stage | undefined = STAGE_BY_CAUSE[cause ?? state.cause];
-  return haltedStage ?? state.stage;
+  return STAGE_BY_CAUSE[cause ?? state.cause] ?? state.stage;
 }

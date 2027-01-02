@@ -1,10 +1,10 @@
-import { useQueries, useQuery, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
+import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
-import { captureOptions, type ImageSize, type LoadedCapture } from "@/features/tests/api/read-capture";
+import { captureOptions, type LoadedCapture, type LoadedImage } from "@/features/tests/api/read-capture";
 import { CaptureViewer, type ViewerImage } from "@/features/tests/components/capture-viewer";
 import styles from "@/features/tests/components/tests.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
@@ -15,18 +15,15 @@ import type { TestResult } from "@/types/shared";
 
 interface Shot extends ViewerImage {
   kind: CaptureKind;
-  steps: string | null;
+  steps: string;
 }
 
-interface OtherFile {
-  name: string;
-  blob: Blob | undefined;
-}
+type OtherFile = { name: string; isRead: false } | { name: string; isRead: true; blob: Blob };
 
 export function CaptureList({ pr, result }: { pr: number; result: TestResult }): JSX.Element {
-  const [openName, setOpenName] = useState<string>();
-  const reportQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(pr, result.at, "report.md"));
-  const captureQueries = useQueries({
+  const [openName, setOpenName] = useState<string>("");
+  const reportQuery: UseQueryResult<string, Error> = useQuery(testFileOptions(pr, result.at, "report.md"));
+  const captureQueries: UseQueryResult<LoadedCapture, Error>[] = useQueries({
     queries: result.captures.map((name: string) => captureOptions(pr, result.at, name)),
   });
 
@@ -34,14 +31,16 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
   const shots: Shot[] = [];
   const otherFiles: OtherFile[] = [];
   result.captures.forEach((name: string, index: number): void => {
-    const { isPending, data: capture } = captureQueries[index];
-    if (isPending) {
+    const captureQuery: UseQueryResult<LoadedCapture, Error> = captureQueries[index];
+    if (captureQuery.isPending) {
       return;
     }
-    if (capture !== undefined && capture.size !== null) {
-      shots.push(makeShot(name, capture.blob, capture.size, testSteps));
+    if (captureQuery.isLoadingError) {
+      otherFiles.push({ name, isRead: false });
+    } else if (captureQuery.data.isImage) {
+      shots.push(makeShot(name, captureQuery.data, testSteps));
     } else {
-      otherFiles.push({ name, blob: capture?.blob });
+      otherFiles.push({ name, isRead: true, blob: captureQuery.data.blob });
     }
   });
   const webShots: Shot[] = shots.filter((shot: Shot): boolean => shot.kind === CaptureKind.WEB);
@@ -52,17 +51,17 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
 
   return (
     <>
-      {captureQueries.some((query): query is QueryObserverLoadingResult<LoadedCapture, Error> | QueryObserverPendingResult<LoadedCapture, Error> => query.isPending) ? <QueryLoading /> : <></>}
+      {captureQueries.some((query: UseQueryResult<LoadedCapture, Error>): boolean => query.isPending) ? <QueryLoading /> : <></>}
       <ShotGroup title="웹 화면" kind={CaptureKind.WEB} shots={webShots} onOpen={setOpenName} />
       <ShotGroup title="모바일 화면" kind={CaptureKind.MOBILE} shots={mobileShots} onOpen={setOpenName} />
       {otherFiles.length > 0 ? (
         <Section title={`그리지 못한 파일 ${otherFiles.length}개`} card={false}>
           <ul className={styles.captureFiles}>
             {otherFiles.map(
-              ({ name, blob }: OtherFile): JSX.Element => (
-                <li key={name}>
-                  <span className="data">{name}</span>
-                  {blob === undefined ? <span className={styles.warn}>읽지 못했어요.</span> : <FileLink name={name} blob={blob} />}
+              (file: OtherFile): JSX.Element => (
+                <li key={file.name}>
+                  <span className="data">{file.name}</span>
+                  {file.isRead ? <FileLink name={file.name} blob={file.blob} /> : <span className={styles.warn}>읽지 못했어요.</span>}
                 </li>
               ),
             )}
@@ -71,23 +70,18 @@ export function CaptureList({ pr, result }: { pr: number; result: TestResult }):
       ) : (
         <></>
       )}
-      {openIndex !== -1 ? (
-        <CaptureViewer images={allShots} index={openIndex} onMove={(index: number): void => setOpenName(allShots[index].name)} onClose={(): void => setOpenName(undefined)} />
-      ) : (
-        <></>
-      )}
+      {openIndex !== -1 ? <CaptureViewer images={allShots} index={openIndex} onMove={(index: number): void => setOpenName(allShots[index].name)} onClose={(): void => setOpenName("")} /> : <></>}
     </>
   );
 }
 
-function makeShot(name: string, blob: Blob, size: ImageSize, testSteps: readonly TestStep[]): Shot {
-  const { width, height }: ImageSize = size;
-  const step: TestStep | null = findCaptureStep(name, testSteps);
+function makeShot(name: string, { blob, width, height }: LoadedImage, testSteps: readonly TestStep[]): Shot {
+  const step: TestStep = findCaptureStep(name, testSteps);
   return {
     name,
-    title: step?.name ?? findCaptureTitle(name) ?? name,
+    title: step.name || findCaptureTitle(name) || name,
     kind: getCaptureKind(width, height),
-    steps: step === null ? null : step.steps,
+    steps: step.steps,
     blob,
     width,
     height,
@@ -119,17 +113,17 @@ function ShotGroup({ title, kind, shots, onOpen }: ShotGroupProps): JSX.Element 
 }
 
 function ShotCard({ shot, onOpen }: { shot: Shot; onOpen: (name: string) => void }): JSX.Element {
-  const url: string | null = useObjectUrl(shot.blob);
+  const url: string = useObjectUrl(shot.blob);
   const hasTitle: boolean = shot.title !== shot.name;
   return (
     <figure className={styles.capture}>
       <Button className={styles.shot} style={{ aspectRatio: getFrameRatio(shot.width, shot.height) }} aria-label={`${shot.title} 화면 캡처 크게 보기`} onClick={(): void => onOpen(shot.name)}>
-        {url !== null ? <img src={url} alt="" style={{ maxWidth: shot.width }} /> : <></>}
+        {url !== "" ? <img src={url} alt="" style={{ maxWidth: shot.width }} /> : <></>}
         {isCutInFrame(shot.width, shot.height) ? <span className={styles.cut}>아래로 더 있어요</span> : <></>}
       </Button>
       <figcaption>
         {hasTitle ? <span className={styles.captureTitle}>{shot.title}</span> : <></>}
-        {shot.steps !== null ? (
+        {shot.steps !== "" ? (
           <span className={styles.captureSteps}>
             <span className={styles.captureLabel}>하는 일</span> {shot.steps}
           </span>
@@ -143,8 +137,8 @@ function ShotCard({ shot, onOpen }: { shot: Shot; onOpen: (name: string) => void
 }
 
 function FileLink({ name, blob }: { name: string; blob: Blob }): JSX.Element {
-  const url: string | null = useObjectUrl(blob);
-  if (url === null) {
+  const url: string = useObjectUrl(blob);
+  if (url === "") {
     return <></>;
   }
   return (

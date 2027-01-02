@@ -21,8 +21,8 @@ interface SpreadDetailProps {
 
 export function SpreadDetail({ spread, pathCount, isOldTable, knownPaths, getHref }: SpreadDetailProps): JSX.Element {
   const layout: RingLayout = makeRingLayout(spread, MAX_DOTS);
-  const { firstOmittedHop }: RingLayout = layout;
-  const oldTableNote: "" | " 지금 코드와 다를 수 있어요." = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
+  const { omittedFiles, isLastHopCut }: RingLayout = layout;
+  const oldTableNote: string = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return (
     <>
       <Rings
@@ -32,11 +32,11 @@ export function SpreadDetail({ spread, pathCount, isOldTable, knownPaths, getHre
         getHref={getHref}
       />
       <Legend hasTestDot={layout.dots.some((dot: RingDot): boolean => dot.test)} />
-      {firstOmittedHop !== null ? (
+      {omittedFiles.length > 0 ? (
         <p className={sectionStyles.notice}>
-          점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className="data">{layout.omittedCount}</span>개는 그림에 없어요 (
-          <span className="data">{firstOmittedHop.hop}</span>단계
-          {firstOmittedHop.isPartial ? "의 일부" : ""}부터 빠져 있어요). 숫자와 아래 표, 목록은 전체 기준이에요.
+          점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className="data">{omittedFiles.length}</span>개는 그림에 없어요 (
+          <span className="data">{omittedFiles[0].hop}</span>단계
+          {isLastHopCut ? "의 일부" : ""}부터 빠져 있어요). 숫자와 아래 표, 목록은 전체 기준이에요.
         </p>
       ) : (
         <></>

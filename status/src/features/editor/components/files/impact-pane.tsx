@@ -1,10 +1,10 @@
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import type { PullRequest } from "@/types/github";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import { BorrowedImpact, FileImpact } from "@/features/impact/components/file-impact";
+import { BorrowedImpact, FileImpact, NoPullRequestImpact } from "@/features/impact/components/file-impact";
 import type { IssueDetail } from "@/types/shared";
 import styles from "./files.module.css";
 
@@ -18,17 +18,16 @@ interface ImpactPaneProps {
 }
 
 export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canRunTester }: ImpactPaneProps): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const hasOtherDrafts: boolean = draftPaths.some((draftPath: string): boolean => draftPath !== path);
   const paths: string[] = address.isAllEdited && draftPaths.length > 0 ? draftPaths : [path];
   const pullRequest: PullRequest | null = detail?.pullRequest ?? null;
-  const canStartTest: boolean = pullRequest?.state === "open" && canRunTester;
-  const impactProps = {
+  const impactProps: ComponentProps<typeof BorrowedImpact> = {
     codeRef,
     paths,
     hasDraft: paths.some((shownPath: string): boolean => draftPaths.includes(shownPath)),
     knownPaths,
-    getHref: (shownPath: string): string => getCodePath(address.branch, shownPath, null, CodeView.IMPACT),
+    getHref: (shownPath: string): string => getCodePath(address.branch, shownPath, CodeView.IMPACT),
   };
 
   return (
@@ -49,10 +48,12 @@ export function ImpactPane({ detail, codeRef, path, draftPaths, knownPaths, canR
       ) : (
         <></>
       )}
-      {detail === null ? (
-        <BorrowedImpact {...impactProps} />
+      {detail === null ? <BorrowedImpact {...impactProps} /> : <></>}
+      {detail !== null && pullRequest === null ? <NoPullRequestImpact /> : <></>}
+      {pullRequest !== null ? (
+        <FileImpact {...impactProps} pr={pullRequest.number} emptyAction={canRunTester && pullRequest.state === "open" ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined} />
       ) : (
-        <FileImpact {...impactProps} pr={pullRequest?.number ?? null} emptyAction={canStartTest && pullRequest !== null ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined} />
+        <></>
       )}
     </>
   );

@@ -77,7 +77,7 @@ export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {
 }
 
 export interface SectionTitle {
-  stage: string | null;
+  stage: string;
   title: string;
   errorCount: number;
 }
@@ -86,7 +86,7 @@ export function makeSectionTitle(section: LogSection): SectionTitle {
   const errorCount: number = countErrorLines(section.lines);
   const stage: RegExpExecArray | null = STAGE_PATTERN.exec(section.title);
   if (stage === null) {
-    return { stage: null, title: section.title, errorCount };
+    return { stage: "", title: section.title, errorCount };
   }
   const titleAfterStage: string = section.title.slice(stage[0].length);
   return { stage: `${stage[1]}/${stage[2]}`, title: titleAfterStage, errorCount };
@@ -132,7 +132,7 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
       addOutputLine(sections, line, lineKind);
     }
   }
-  return sections.map((section: OpenSection) => ({ title: section.title, lines: section.lines }));
+  return sections.map((section: OpenSection): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
 function makeHeadingSection(line: LogLine): OpenSection {

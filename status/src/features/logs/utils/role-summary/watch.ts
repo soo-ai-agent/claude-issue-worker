@@ -109,8 +109,8 @@ export function makeWatchDoneText(lines: readonly string[]): string {
       continue;
     }
     const pullNumber: string = pullMatch[1];
-    const sentence: string | null = makeActionSentence(line, pullNumber);
-    if (sentence !== null) {
+    const sentence: string = makeActionSentence(line, pullNumber);
+    if (sentence !== "") {
       sentenceByPull.set(pullNumber, sentence);
     }
   }
@@ -118,14 +118,14 @@ export function makeWatchDoneText(lines: readonly string[]): string {
     return [...sentenceByPull.values()].join(" ");
   }
 
-  const hadNothingToWatch: boolean = lines.some((line: string): boolean => {
+  const hasNothingToWatch: boolean = lines.some((line: string): boolean => {
     const start: RegExpExecArray | null = START_PATTERN.exec(line);
     return start !== null && start[1] === "0" && start[2] === "0";
   });
-  return hadNothingToWatch ? "지켜볼 PR 이 없었어요." : "";
+  return hasNothingToWatch ? "지켜볼 PR 이 없었어요." : "";
 }
 
-function makeActionSentence(line: string, pullNumber: string): string | null {
+function makeActionSentence(line: string, pullNumber: string): string {
   if (line.includes("병합했어요")) {
     return `PR #${pullNumber} 이 자동 검사를 통과해 병합했어요.`;
   }
@@ -144,5 +144,5 @@ function makeActionSentence(line: string, pullNumber: string): string | null {
   if (line.includes("CI pending") || line.includes("다음에 봐요")) {
     return `PR #${pullNumber} 의 자동 검사가 끝나기를 기다렸어요.`;
   }
-  return null;
+  return "";
 }

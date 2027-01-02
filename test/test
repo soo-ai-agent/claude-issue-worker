@@ -132,6 +132,7 @@ write_prompt() {
     "SPECS_NOTE=$specs_note" \
     "IMPACT_NOTE=$impact_note" \
     "COMMIT_RULE=$COMMIT_RULE" \
+    "TEST_PATHS=$CLAUDE_TEST_PATHS" \
     "TEST_COMMAND=$CLAUDE_TEST_COMMAND" > /tmp/prompt.txt
 }
 
@@ -147,7 +148,7 @@ run_claude() {
   fi
   finish_activity_comment
   stop_if_usage_limit "$PR_NUMBER"
-  node "$SHARED_DIR/claude-result.js" > /tmp/test-report.md
+  node "$SHARED_DIR/claude-result.ts" > /tmp/test-report.md
   ask_verdict_again /tmp/test-report.md "$PR_NUMBER" "\`VERDICT: PASSED\`, \`VERDICT: FAILED\`, \`VERDICT: BLOCKED\`"
   cat /tmp/test-report.md
 }
@@ -309,7 +310,7 @@ act_on_verdict() {
 }
 
 start_reviewer() {
-  if ! start_next_role_after_test "$PR_NUMBER"; then
+  if ! start_workflow "$REVIEW_WORKFLOW" "pr_number=${PR_NUMBER}"; then
     tell_pr_and_stop "테스트는 통과했지만 리뷰를 시작하지 못했어요." \
       "리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요." \
       "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."

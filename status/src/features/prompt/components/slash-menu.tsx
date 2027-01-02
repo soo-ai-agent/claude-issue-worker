@@ -38,7 +38,6 @@ function scrollIntoMenu(line: HTMLLIElement | null): void {
   line?.scrollIntoView({ block: "nearest" });
 }
 
-// 명령과 이름이 같은 스킬이 있을 수 있다
 export function getItemId(menuId: string, item: SlashItem): string {
-  return `${menuId}-${item.command === null ? "skill" : "command"}-${item.name}`;
+  return `${menuId}-${item.kind}-${item.name}`;
 }

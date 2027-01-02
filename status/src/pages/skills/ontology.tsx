@@ -12,36 +12,47 @@ import styles from "@/features/skills/components/ontology-view.module.css";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { buildOntologyFromInputs, type Ontology } from "@/features/skills/utils/ontology";
-import type { SharedSkill, OntologyInputs, SkillsUnavailableView } from "@/features/skills/types";
+import { buildOntologyFromText, type Ontology } from "@/features/skills/utils/ontology";
+import type { SharedSkill, OntologyInputs, ProjectSignals, SkillsUnavailableView } from "@/features/skills/types";
 
 export function SkillOntologyRoute(): JSX.Element {
   const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
   }
-  return <Ontology repo={connected.repo} readRef={connected.readRef} sharedSkills={connected.skills} />;
+  return <OntologyLoader repo={connected.repo} readRef={connected.readRef} sharedSkills={connected.skills} />;
 }
 
-interface OntologyProps {
+interface OntologyLoaderProps {
   repo: string;
   readRef: string;
   sharedSkills: SharedSkill[];
 }
 
-function Ontology({ repo, readRef, sharedSkills }: OntologyProps): JSX.Element {
-  const { groups }: SkillsConnection = useSkillsConnection();
+function OntologyLoader({ repo, readRef, sharedSkills }: OntologyLoaderProps): JSX.Element {
   const inputsQuery: UseQueryResult<OntologyInputs, Error> = useQuery(ontologyInputsOptions(repo, readRef));
-  const inputs: OntologyInputs | undefined = inputsQuery.data;
-  const ontology: Ontology | undefined = useMemo((): Ontology | undefined => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)), [inputs, sharedSkills]);
-
+  if (inputsQuery.isPending) {
+    return <QueryLoading />;
+  }
   if (inputsQuery.isLoadingError) {
     return <QueryErrorNotice error={inputsQuery.error} />;
   }
-  if (ontology === undefined) {
-    return <QueryLoading />;
+  const { vocabularyText, signals }: OntologyInputs = inputsQuery.data;
+  if (vocabularyText === null) {
+    return <NoVocabulary repo={repo} />;
   }
-  const { vocabulary, skills, problems, recommendation }: Ontology = ontology;
+  return <OntologyView vocabularyText={vocabularyText} signals={signals} sharedSkills={sharedSkills} />;
+}
+
+interface OntologyViewProps {
+  vocabularyText: string;
+  signals: ProjectSignals;
+  sharedSkills: SharedSkill[];
+}
+
+function OntologyView({ vocabularyText, signals, sharedSkills }: OntologyViewProps): JSX.Element {
+  const { groups }: SkillsConnection = useSkillsConnection();
+  const { vocabulary, skills, problems, recommendation }: Ontology = useMemo((): Ontology => buildOntologyFromText(vocabularyText, sharedSkills, signals), [vocabularyText, sharedSkills, signals]);
   return (
     <>
       {problems.length > 0 ? (
@@ -57,16 +68,10 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps): JSX.Element {
       ) : (
         <></>
       )}
-      {vocabulary === null ? (
-        <NoVocabulary repo={repo} />
-      ) : (
-        <>
-          <OntologyRecommendation vocabulary={vocabulary} recommendation={recommendation} currentGroups={groups} />
-          <Section title="분류 그래프" description="작은 점을 누르면 그 스킬을 열어요." card={false}>
-            <OntologyGraph vocabulary={vocabulary} skills={skills} recommendation={recommendation} />
-          </Section>
-        </>
-      )}
+      <OntologyRecommendation vocabulary={vocabulary} recommendation={recommendation} currentGroups={groups} />
+      <Section title="분류 그래프" description="작은 점을 누르면 그 스킬을 열어요." card={false}>
+        <OntologyGraph vocabulary={vocabulary} skills={skills} recommendation={recommendation} />
+      </Section>
     </>
   );
 }

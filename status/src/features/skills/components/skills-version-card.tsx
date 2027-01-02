@@ -5,20 +5,26 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { skillChangesOptions, type SkillFileChange } from "@/features/skills/api/shared-skills";
+import { skillChangesOptions } from "@/features/skills/api/shared-skills";
 import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import { type SkillsRepository, VersionKind, type VersionTag } from "@/features/skills/types";
-import { StatusTone } from "@/types/shared";
+import { StatusTone, type ChangedFile } from "@/types/shared";
 
-const PIN_TEXTS = {
+interface VersionTexts {
+  button: string;
+  confirmTitle: string;
+  confirmLabel: string;
+}
+
+const PIN_TEXTS: VersionTexts = {
   button: "최신 커밋으로 고정하기",
   confirmTitle: "스킬을 최신 커밋으로 고정할까요?",
   confirmLabel: "고정하기",
 };
-const UPGRADE_TEXTS = {
+const UPGRADE_TEXTS: VersionTexts = {
   button: "최신으로 올리기",
   confirmTitle: "스킬을 최신으로 올릴까요?",
   confirmLabel: "올리기",
@@ -31,7 +37,7 @@ interface SkillsVersionCardProps {
 }
 
 export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps): JSX.Element {
-  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const saving: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const { repository, headSha }: SkillsRepository = skillsRepository;
@@ -44,15 +50,15 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const isFollowingBranch: boolean = kind === VersionKind.BRANCH;
   const isPinnedToLatest: boolean = !isFollowingDefault && isPinnedToCommit(pinnedRef, headSha, tags);
   const isKindUnknown: boolean = kind === VersionKind.CUSTOM && versionsQuery.data === undefined;
-  const isUpgradeOff: boolean = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
-  const texts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
+  const isUpgradeOff: boolean = isPinnedToLatest || isKindUnknown || headSha === "" || saving.isPending;
+  const texts: VersionTexts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
   function closeConfirm(): void {
     setIsConfirming(false);
   }
 
   function saveLatestVersion(): void {
-    save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: closeConfirm });
+    saving.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: closeConfirm });
   }
 
   return (
@@ -79,14 +85,14 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
             {texts.button}
           </Button>
           <span className={styles.description} role="status">
-            {save.isSuccess && ".github/claude.yml 에 커밋했어요."}
+            {saving.isSuccess && ".github/claude.yml 에 커밋했어요."}
           </span>
         </div>
       )}
       {isKindUnknown && versionsQuery.isLoadingError ? <QueryErrorNotice error={versionsQuery.error} /> : <></>}
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
       {isConfirming ? (
-        <ConfirmDialog title={texts.confirmTitle} confirmLabel={texts.confirmLabel} isPending={save.isPending} onClose={closeConfirm} onConfirm={saveLatestVersion}>
+        <ConfirmDialog title={texts.confirmTitle} confirmLabel={texts.confirmLabel} isPending={saving.isPending} onClose={closeConfirm} onConfirm={saveLatestVersion}>
           {isFollowingDefault ? <p>지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을 계속 써요.</p> : <ChangeList repo={repo} base={pinnedRef} head={headSha} />}
           <p>
             CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.
@@ -126,7 +132,7 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
 }
 
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
-  const changesQuery: UseQueryResult<SkillFileChange[], Error> = useQuery(skillChangesOptions(repo, base, head));
+  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(skillChangesOptions(repo, base, head));
   if (changesQuery.isPending) {
     return <p role="status">바뀐 파일을 읽는 중이에요.</p>;
   }
@@ -139,7 +145,7 @@ function ChangeList({ repo, base, head }: { repo: string; base: string; head: st
   return (
     <ul className={styles.dataCode}>
       {changesQuery.data.map(
-        (file: SkillFileChange): JSX.Element => (
+        (file: ChangedFile): JSX.Element => (
           <li key={file.filename}>
             {file.status} {file.filename}
           </li>

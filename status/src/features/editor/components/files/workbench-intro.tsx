@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link } from "react-router";
 
-import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import styles from "./files.module.css";
 
@@ -23,9 +22,9 @@ export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: Workbench
       )}
       {" · "}
       {issueNumber === null ? (
-        <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+        <Link to="/issues/new">새 이슈 맡기기</Link>
       ) : (
-        <Link to={getIssuePath(issueNumber, "overview")}>
+        <Link to={`/issues/${issueNumber}/overview`}>
           이슈 <span className="data">#{issueNumber}</span> 로 가기
         </Link>
       )}

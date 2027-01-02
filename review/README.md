@@ -28,7 +28,11 @@ flowchart TD
 - 판정 없음은 리뷰가 돌지 않았다는 뜻이다.  
   통과로 넘기지 않는다.
 - 작업 저장소에 테스터 워크플로(`claude-test.yml`)가 있으면 테스트가 없거나 부족하다는 지적은 하지 않는다.  
-  사람이 올린 PR 을 받게 한 저장소에서는 테스터가 그 PR 의 테스트를 쓰지 않으므로, 테스트 누락은 아무도 지적하지 않는다.
+  사람이 올린 PR 을 받게 한 저장소에서는 테스터가 그 PR 의 테스트를 쓰지 않으므로, 테스트 누락은 아무도 지적하지 않는다.  
+  테스트 코드의 문제도 판정에 넣지 않고 「확인하지 못한 것」에 적는다.  
+  테스트 코드는 일꾼이 고칠 수 없어서, 지적하면 재작업이 끝나지 않는다.
+- 판정은 통과 기준(`CLAUDE_REVIEW_BAR`)으로만 정한다.  
+  스킬이 판정 규칙을 다르게 정해 두었어도 통과 기준이 이긴다.
 - PR 본문에 「명세」 절이 있으면 그 완료 기준과 구현을 대조한다.
 - JS/TS 저장소면 바뀐 파일을 import 하는 파일 목록(`영향 범위`)을 함께 받고, 리뷰 코멘트 끝에 그 요약 한 줄이 남는다.  
   자세한 내용은 [하네스](../docs/harness.md)의 「코드 영향 범위」에 있다.
@@ -82,7 +86,7 @@ PR 번호는 `github.event.pull_request.number` 에서도 읽게 한다.
 ## 직접 실행하기
 
 작업 저장소의 맨 위 폴더에서, PR 의 브랜치를 체크아웃한 상태로 실행한다.  
-Claude Code CLI(`claude`), `node`, `python3` 와 PyYAML 이 필요하다.
+Claude Code CLI(`claude`), `node`, `jq`, `python3` 와 PyYAML 이 필요하다.
 
 ```bash
 export GITHUB_API_URL=https://api.github.com GITHUB_REPOSITORY=<소유자>/<저장소> GITHUB_TOKEN=<토큰>

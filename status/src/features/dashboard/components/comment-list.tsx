@@ -9,12 +9,12 @@ interface CommentListProps {
   comments: Comment[];
   emptyTitle: string;
   emptyDescription?: ReactNode;
-  compactEmpty?: boolean;
+  isEmptyCompact?: boolean;
 }
 
-export function CommentList({ comments, emptyTitle, emptyDescription, compactEmpty }: CommentListProps): JSX.Element {
+export function CommentList({ comments, emptyTitle, emptyDescription, isEmptyCompact }: CommentListProps): JSX.Element {
   if (comments.length === 0) {
-    return <EmptyState compact={compactEmpty} title={emptyTitle} description={emptyDescription} />;
+    return <EmptyState compact={isEmptyCompact} title={emptyTitle} description={emptyDescription} />;
   }
   return (
     <div className={styles.list}>

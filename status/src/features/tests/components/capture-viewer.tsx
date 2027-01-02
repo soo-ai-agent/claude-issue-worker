@@ -31,14 +31,15 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   const titleId: string = useId();
   const [zoom, setZoom] = useState<number | null>(null);
   const image: ViewerImage = images[index];
-  const url: string | null = useObjectUrl(image.blob);
+  const url: string = useObjectUrl(image.blob);
+  const fit: string = image.height > image.width * LONG_RATIO ? "width" : "all";
   const isSmallest: boolean = zoom !== null && zoom <= ZOOM_MIN;
   const isLargest: boolean = zoom !== null && zoom >= ZOOM_MAX;
 
-  useLayoutEffect((): (() => void | undefined) => {
+  useLayoutEffect((): (() => void) => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
     dialog?.showModal();
-    return (): void | undefined => dialog?.close();
+    return (): void => dialog?.close();
   }, []);
 
   function move(step: number): void {
@@ -60,13 +61,6 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
     }
     const shownImage: HTMLImageElement | null = imageRef.current;
     return shownImage === null ? 1 : shownImage.getBoundingClientRect().width / image.width;
-  }
-
-  function getStageFit(): string | undefined {
-    if (zoom !== null) {
-      return undefined;
-    }
-    return image.height > image.width * LONG_RATIO ? "width" : "all";
   }
 
   function closeByEscape(event: SyntheticEvent<HTMLDialogElement>): void {
@@ -132,7 +126,7 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
             +
           </Button>
         </div>
-        {url !== null ? (
+        {url !== "" ? (
           <a className={styles.origin} href={url} target="_blank" rel="noopener noreferrer">
             새 탭에서 원본 열기
           </a>
@@ -140,8 +134,8 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
           <></>
         )}
       </div>
-      <div ref={stageRef} className={styles.stage} data-fit={getStageFit()} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
-        {url !== null ? <img ref={imageRef} src={url} alt={`${image.title} 화면 캡처`} style={zoom === null ? undefined : { width: image.width * zoom }} /> : <></>}
+      <div ref={stageRef} className={styles.stage} data-fit={zoom === null ? fit : undefined} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
+        {url !== "" ? <img ref={imageRef} src={url} alt={`${image.title} 화면 캡처`} style={zoom === null ? undefined : { width: image.width * zoom }} /> : <></>}
       </div>
     </dialog>
   );

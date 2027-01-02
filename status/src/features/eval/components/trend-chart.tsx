@@ -1,12 +1,11 @@
 import type { JSX } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
-import { RATIO_RANGE, makeLinePath, makeLinePoints, spreadLabels } from "@/features/eval/utils/chart";
-import { CRITERIA, getCriterionScore } from "@/features/eval/utils/compare";
+import { type LinePoint, RATIO_RANGE, makeLinePath, makeLinePoints, makeTrend, spreadLabels } from "@/features/eval/utils/chart";
+import { CRITERIA } from "@/features/eval/utils/compare";
 import { CRITERION_LABELS, makeValueText } from "@/features/eval/utils/eval";
 import { getFullTimeText } from "@/utils/time";
 import styles from "./trend-chart.module.css";
-import { type EvalPoint, MetricUnit } from "@/features/eval/types";
-import type { Point } from "@/types/shared";
+import { type EvalPoint, MetricUnit, type Trend } from "@/features/eval/types";
 
 const WIDTH: number = 520;
 const HEIGHT: number = 200;
@@ -20,9 +19,13 @@ const MAX_LABELED_POINTS: number = 5;
 interface TrendLine {
   key: string;
   label: string;
-  values: (number | null)[];
-  points: (Point | null)[];
-  end: Point | null;
+  points: LinePoint[];
+}
+
+interface LineEnd {
+  key: string;
+  label: string;
+  point: LinePoint;
 }
 
 export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
@@ -30,10 +33,9 @@ export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
     return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;
   }
   const lines: TrendLine[] = makeTrendLines(points);
-  const labelYs: number[] = spreadLabels(
-    lines.map((line: TrendLine): number => line.end?.y ?? HEIGHT),
-    LABEL_GAP,
-  );
+  const ends: LineEnd[] = lines.flatMap(getLineEnds);
+  const endYs: number[] = ends.map((end: LineEnd): number => end.point.y);
+  const labelYs: number[] = spreadLabels(endYs, LABEL_GAP);
   const columnWidth: number = (PLOT_WIDTH - INSET * 2) / (points.length - 1);
   return (
     <figure className={styles.figure}>
@@ -47,7 +49,7 @@ export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
           ),
         )}
       </ul>
-      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
+      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 회차별 점수 표에 같은 값이 있어요">
         {GRID.map(
           (value: number): JSX.Element => (
             <GridLine key={value} value={value} />
@@ -58,9 +60,9 @@ export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
             <path key={line.key} className={styles.line} data-series={line.key} d={makeLinePath(line.points)} />
           ),
         )}
-        {lines.map(
-          (line: TrendLine, index: number): JSX.Element => (
-            <LineEnd key={line.key} line={line} labelY={labelYs[index]} />
+        {ends.map(
+          (end: LineEnd, index: number): JSX.Element => (
+            <LineEndLabel key={end.key} end={end} labelY={labelYs[index]} />
           ),
         )}
         {points.map(
@@ -74,20 +76,24 @@ export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
 }
 
 function makeTrendLines(points: readonly EvalPoint[]): TrendLine[] {
-  const overallValues: number[] = points.map((point: EvalPoint): number => point.overall);
-  const lines: TrendLine[] = [makeTrendLine("overall", "종합 점수", overallValues)];
+  const overall: Trend = makeTrend(points, (point: EvalPoint): number => point.overall);
+  const lines: TrendLine[] = [makeTrendLine("overall", "종합 점수", overall)];
   for (const criterion of CRITERIA) {
-    const values: (number | null)[] = points.map((point: EvalPoint): number | null => getCriterionScore(point.criteria, criterion));
-    if (values.some((value: number | null): value is number => value !== null)) {
-      lines.push(makeTrendLine(criterion, CRITERION_LABELS[criterion], values));
+    const trend: Trend = makeTrend(points, (point: EvalPoint): number | undefined => point.criteria[criterion]);
+    if (trend.values.length > 0) {
+      lines.push(makeTrendLine(criterion, CRITERION_LABELS[criterion], trend));
     }
   }
   return lines;
 }
 
-function makeTrendLine(key: string, label: string, values: (number | null)[]): TrendLine {
-  const points: (Point | null)[] = makeLinePoints(values, PLOT_WIDTH, HEIGHT, RATIO_RANGE, INSET);
-  return { key, label, values, points, end: points[points.length - 1] };
+function makeTrendLine(key: string, label: string, trend: Trend): TrendLine {
+  return { key, label, points: makeLinePoints(trend, RATIO_RANGE, { width: PLOT_WIDTH, height: HEIGHT, inset: INSET }) };
+}
+
+function getLineEnds({ key, label, points }: TrendLine): LineEnd[] {
+  const endPoints: LinePoint[] = points.filter((point: LinePoint): boolean => point.isLastColumn);
+  return endPoints.map((point: LinePoint): LineEnd => ({ key, label, point }));
 }
 
 function GridLine({ value }: { value: number }): JSX.Element {
@@ -100,16 +106,12 @@ function GridLine({ value }: { value: number }): JSX.Element {
   );
 }
 
-function LineEnd({ line, labelY }: { line: TrendLine; labelY: number }): JSX.Element {
-  if (line.end === null) {
-    return <></>;
-  }
-  const lastValue: number | null = line.values[line.values.length - 1];
+function LineEndLabel({ end, labelY }: { end: LineEnd; labelY: number }): JSX.Element {
   return (
-    <g data-series={line.key}>
-      <circle className={styles.dot} cx={line.end.x} cy={line.end.y} r={4} />
+    <g data-series={end.key}>
+      <circle className={styles.dot} cx={end.point.x} cy={end.point.y} r={4} />
       <text className={styles.endLabel} x={PLOT_WIDTH + 4} y={labelY} dominantBaseline="middle">
-        {line.label} <tspan className={styles.endValue}>{makeValueText(lastValue, MetricUnit.PERCENT)}</tspan>
+        {end.label} <tspan className={styles.endValue}>{makeValueText(end.point.value, MetricUnit.PERCENT)}</tspan>
       </text>
     </g>
   );
@@ -145,8 +147,12 @@ function TrendColumn({ commit, title, index, count, width }: TrendColumnProps): 
 
 function makePointTitle(point: EvalPoint, lines: readonly TrendLine[], index: number): string {
   const heading: string = `${point.sha.slice(0, 7)} · ${getFullTimeText(point.at)}`;
-  const values: string[] = lines.map((line: TrendLine): string => `${line.label} ${makeValueText(line.values[index], MetricUnit.PERCENT)}`);
+  const values: string[] = lines.map((line: TrendLine): string => `${line.label} ${makeValueText(getValueAt(line, index), MetricUnit.PERCENT)}`);
   return [heading, ...values].join("\n");
+}
+
+function getValueAt(line: TrendLine, index: number): number | undefined {
+  return line.points.find((point: LinePoint): boolean => point.index === index)?.value;
 }
 
 function hasCommitLabel(index: number, count: number): boolean {

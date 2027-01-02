@@ -1,6 +1,6 @@
 import { getGrade } from "@/features/eval/utils/compare";
-import { getCriterionLabel } from "@/features/eval/utils/eval";
-import { CellChange, ColumnKind, Grade, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
+import { CRITERION_LABELS } from "@/features/eval/utils/eval";
+import { CellChange, ColumnKind, Grade, type CellScore, type FilledCell, type MatrixColumn } from "@/features/eval/types";
 
 const GRADE_LABELS: Record<Grade, string> = {
   [Grade.STRONG]: "강함",
@@ -9,16 +9,14 @@ const GRADE_LABELS: Record<Grade, string> = {
 };
 
 export function getColumnLabel(column: MatrixColumn): string {
-  return column.kind === ColumnKind.CRITERION ? getCriterionLabel(column.name) : column.name;
+  return column.kind === ColumnKind.CRITERION ? CRITERION_LABELS[column.name] : column.name;
 }
 
-export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
-  if (value === null) {
-    return "";
-  }
-  if (column.kind === ColumnKind.CRITERION) {
-    return getGrade(value);
-  }
+export function makeCellText(kind: ColumnKind, score: CellScore): string {
+  return kind === ColumnKind.CRITERION ? getGrade(score.value) : makePassText(score);
+}
+
+export function makePassText({ value, runs }: CellScore): string {
   if (value === 1) {
     return "통과";
   }
@@ -28,25 +26,22 @@ export function makeCellText(column: MatrixColumn, value: number | null, runs: n
   return `${Math.round(value * runs)}/${runs}`;
 }
 
-export function makeCellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
-  if (value === null) {
-    return "없음";
+export function makeCellDetailText(kind: ColumnKind, score: CellScore): string {
+  if (kind === ColumnKind.CRITERION) {
+    return `${GRADE_LABELS[getGrade(score.value)]} ${Math.round(score.value * 100)}점`;
   }
-  if (column.kind === ColumnKind.CRITERION) {
-    return `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`;
-  }
-  return makeCellText(column, value, runs);
+  return makePassText(score);
 }
 
-export function makeCellTitle(cell: MatrixCell): string {
+export function makeCellTitle(cell: FilledCell): string {
   const label: string = getColumnLabel(cell.column);
-  const candidate: string = makeCellDetailText(cell.column, cell.candidate, cell.runs);
+  const candidate: string = makeCellDetailText(cell.column.kind, cell.candidate);
   if (cell.change === CellChange.NEW) {
     return `${label} · ${candidate} (기준 결과에 없던 칸)`;
   }
   if (cell.change === CellChange.SAME) {
     return `${label} · ${candidate}`;
   }
-  const baseline: string = makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns);
+  const baseline: string = makeCellDetailText(cell.column.kind, cell.baseline);
   return `${label} · 기준 ${baseline} → 후보 ${candidate}`;
 }

@@ -66,7 +66,7 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 export function groupEventsByDay(events: readonly TimelineEvent[]): TimelineDay[] {
   const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number => right.time.localeCompare(left.time));
   const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => getDayText(event.time));
-  return [...eventsByDay].map(([day, dayEvents]: [string, TimelineEvent[]]) => ({ day, events: dayEvents }));
+  return [...eventsByDay].map(([day, dayEvents]: [string, TimelineEvent[]]): TimelineDay => ({ day, events: dayEvents }));
 }
 
 export function getEventKey(event: TimelineEvent): string {
@@ -78,7 +78,7 @@ interface LabelMeaning {
   text: string;
 }
 
-const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
+const MEANING_BY_LABEL: Partial<Record<string, LabelMeaning>> = {
   [EngineLabel.CLAUDE]: { actor: Actor.PERSON, text: "이슈를 맡김" },
   [EngineLabel.WORKING]: { actor: Actor.DISPATCH, text: "착수" },
   [EngineLabel.TESTING]: { actor: Actor.TESTER, text: "테스트 시작" },
@@ -96,18 +96,11 @@ function makeLabelEvents(records: readonly IssueEvent[], number: number, isPullR
     if (record.event !== "labeled" || !("label" in record)) {
       continue;
     }
-    const meaning: LabelMeaning = MEANING_BY_LABEL[record.label.name];
-    if (meaning === undefined) {
-      continue;
+    const meaning: LabelMeaning | undefined = MEANING_BY_LABEL[record.label.name];
+    if (meaning !== undefined) {
+      const url: string = `https://github.com/${REPOSITORY}/issues/${number}`;
+      events.push({ ...meaning, time: record.created_at, numberText: `#${number}`, isPullRequest, url });
     }
-    events.push({
-      time: record.created_at,
-      numberText: `#${number}`,
-      isPullRequest,
-      actor: meaning.actor,
-      text: meaning.text,
-      url: `https://github.com/${REPOSITORY}/issues/${number}`,
-    });
   }
   return events;
 }
@@ -145,12 +138,15 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
 }
 
 function getCommentActor(comment: Comment): Actor {
+  if (isPersonComment(comment)) {
+    return Actor.PERSON;
+  }
   for (const [start, actor] of ACTOR_BY_COMMENT_START) {
     if (comment.body.startsWith(start)) {
       return actor;
     }
   }
-  return isPersonComment(comment) ? Actor.PERSON : Actor.ENGINE;
+  return Actor.ENGINE;
 }
 
 function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
@@ -167,21 +163,12 @@ function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   const role: Stage | null = findRunRole(run);
   const target: RunTarget | null = findRunTarget(run);
-  let numberText: string = "";
-  let isPullRequest: boolean = false;
-  let text: string = `실행 실패: ${run.display_title}`;
-  if (role !== null && target !== null) {
-    numberText = `#${target.number}`;
-    isPullRequest = target.isPullRequest;
-    const prText: string = isPullRequest ? ` (PR ${numberText})` : "";
-    text = `실행 실패: ${ROLE_TEXT[role]}${prText}`;
+  const event: Pick<TimelineEvent, "time" | "actor" | "url"> = { time: run.updated_at, actor: Actor.ENGINE, url: run.html_url };
+  if (role === null || target === null) {
+    return { ...event, numberText: "", isPullRequest: false, text: `실행 실패: ${run.display_title}` };
   }
-  return {
-    time: run.updated_at,
-    numberText,
-    isPullRequest,
-    actor: Actor.ENGINE,
-    text,
-    url: run.html_url,
-  };
+  const { isPullRequest }: RunTarget = target;
+  const numberText: string = `#${target.number}`;
+  const prText: string = isPullRequest ? ` (PR ${numberText})` : "";
+  return { ...event, numberText, isPullRequest, text: `실행 실패: ${ROLE_TEXT[role]}${prText}` };
 }

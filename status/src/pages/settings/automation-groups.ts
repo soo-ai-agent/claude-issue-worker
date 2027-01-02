@@ -1,18 +1,16 @@
-import { CLAUDE_MODELS } from "@/config/claude";
-import type { AutomationPart } from "@/config/paths";
+import { CLAUDE_MODELS, type ClaudeOption } from "@/config/claude";
+import type { SettingGroup } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
-export interface AutomationGroup {
-  part: AutomationPart;
+export interface AutomationGroup extends SettingGroup {
+  part: "rework" | "ci" | "merge" | "eval";
   tab: string;
-  title: string;
-  description?: string;
-  fields: SettingField[];
 }
 
 function makeModelOptions(defaultModel: string): SettingOption[] {
-  return [{ value: "", label: `${defaultModel} (기본)` }, ...CLAUDE_MODELS.map(({ value }) => ({ value, label: value }))];
+  const modelOptions: SettingOption[] = CLAUDE_MODELS.map(({ value }: ClaudeOption): SettingOption => ({ value, label: value }));
+  return [{ value: "", label: `${defaultModel} (기본)` }, ...modelOptions];
 }
 
 const BEFORE_PR_FIELDS: SettingField[] = [

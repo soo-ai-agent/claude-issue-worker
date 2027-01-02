@@ -3,7 +3,7 @@ import { splitLines } from "@/features/editor/utils/code-lines";
 export interface DiffRow {
   kind: "add" | "del" | "ctx" | "hunk";
   text: string;
-  line: number | null;
+  lineNumber: string;
 }
 
 export interface LineDiff {
@@ -42,11 +42,11 @@ function makeDiffRows(lines: readonly ComparedLine[]): DiffRow[] {
     const isPartStart: boolean = index === 0 || !isShown[index - 1];
     if (isShown[index] && isPartStart) {
       const text: string = `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`;
-      rows.push({ kind: "hunk", text, line: null });
+      rows.push({ kind: "hunk", text, lineNumber: "" });
     }
     if (isShown[index]) {
       const text: string = `${SIGN[line.kind]}${line.text}`;
-      rows.push({ kind: line.kind, text, line: line.kind === "del" ? null : newLine });
+      rows.push({ kind: line.kind, text, lineNumber: line.kind === "del" ? "" : String(newLine) });
     }
     if (line.kind !== "add") {
       oldLine += 1;
@@ -76,12 +76,12 @@ export function compareLines(before: readonly string[], after: readonly string[]
   const endCount: number = countSameEnd(before, after, shorterLength - startCount);
   const left: string[] = before.slice(startCount, before.length - endCount);
   const right: string[] = after.slice(startCount, after.length - endCount);
-  const middle: ComparedLine[] = findShortestEdit(left, right) ?? [...makeComparedLines("del", left), ...makeComparedLines("add", right)];
+  const middle: ComparedLine[] = findEditByMyers(left, right);
   return [...makeComparedLines("ctx", before.slice(0, startCount)), ...middle, ...makeComparedLines("ctx", after.slice(after.length - endCount))];
 }
 
 function makeComparedLines(kind: ComparedLine["kind"], texts: readonly string[]): ComparedLine[] {
-  return texts.map((text: string) => ({ kind, text }));
+  return texts.map((text: string): ComparedLine => ({ kind, text }));
 }
 
 function countSameStart(before: readonly string[], after: readonly string[], maxCount: number): number {
@@ -103,8 +103,7 @@ function countSameEnd(before: readonly string[], after: readonly string[], maxCo
 // ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
 const MAX_EDITS: number = 2000;
 
-// Myers 의 O(ND) 방식
-function findShortestEdit(left: readonly string[], right: readonly string[]): ComparedLine[] | null {
+function findEditByMyers(left: readonly string[], right: readonly string[]): ComparedLine[] {
   const maxEdits: number = Math.min(left.length + right.length, MAX_EDITS);
   const zeroDiagonalIndex: number = maxEdits + 1;
   const farthestLeftByDiagonal: Int32Array<ArrayBuffer> = new Int32Array(2 * zeroDiagonalIndex + 1);
@@ -125,7 +124,7 @@ function findShortestEdit(left: readonly string[], right: readonly string[]): Co
       }
     }
   }
-  return null;
+  return [...makeComparedLines("del", left), ...makeComparedLines("add", right)];
 }
 
 function isAddingStep(farthestLeftByDiagonal: Int32Array, zeroDiagonalIndex: number, diagonal: number, editCount: number): boolean {

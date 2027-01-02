@@ -7,10 +7,11 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import type { Role } from "@/config/engine";
+import type { RoleKey } from "@/config/engine";
 import styles from "@/features/logs/components/logs.module.css";
-import { useLogRows } from "@/features/logs/hooks/use-log-rows";
-import { getTargetKey, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
+import { useLogRows, type LogRowsView } from "@/features/logs/hooks/use-log-rows";
+import { getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
+import { getRoleName } from "@/features/logs/utils/role-name";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { logFilesOptions, logRunsOptions } from "@/lib/github/logs";
@@ -18,36 +19,38 @@ import { cancelRun, rerunRun } from "@/lib/github/run";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import listStyles from "./log-list.module.css";
 import { LogTable } from "./log-table";
-import type { LogRow, LogRowTarget, RunChange, LogRunState } from "@/features/logs/types";
+import type { LogRow, LogRowTarget, RunChange } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
-import { StatusTone, type LogFile } from "@/types/shared";
+import { StatusTone, type LogList as LogFileList } from "@/types/shared";
 
 const MORE_READ_COUNT: number = 30;
 
 const LOGS_DOCS_URL: string = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#실행-로그`;
 
+const NO_FILES: LogFileList = { files: [], isCut: false };
+
 interface LogListProps {
-  role: Role | undefined;
+  shownRole: RoleKey | "all";
   isPeriodicShown: boolean;
-  target: LogRowTarget | null;
+  targetKey: string;
 }
 
-export function LogList({ role, isPeriodicShown, target }: LogListProps): JSX.Element {
+export function LogList({ shownRole, isPeriodicShown, targetKey }: LogListProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const logsQuery = useQuery(logFilesOptions());
+  const logsQuery: UseQueryResult<LogFileList, Error> = useQuery(logFilesOptions());
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
-  const rerun: UseMutationResult<void, Error, number> = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
-  const cancel: UseMutationResult<void, Error, number> = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
+  const rerunning: UseMutationResult<void, Error, number> = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
+  const canceling: UseMutationResult<void, Error, number> = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
   const [runChange, setRunChange] = useState<RunChange | null>(null);
   const [extraReadCount, setExtraReadCount] = useState<number>(0);
 
-  const files: LogFile[] = logsQuery.data?.files ?? [];
-  const { hasAnyRow, rows, days, checkingCount, unreadCount } = useLogRows({
+  const { files, isCut }: LogFileList = logsQuery.data ?? NO_FILES;
+  const { hasAnyRow, rows, days, checkingCount, unreadCount }: LogRowsView = useLogRows({
     files,
     runs: runsQuery.data ?? new Map(),
-    role,
+    shownRole,
     isPeriodicShown,
-    targetKey: target === null ? null : getTargetKey(target),
+    targetKey,
     extraReadCount,
   });
 
@@ -64,12 +67,13 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps): JSX.El
   }
 
   function confirmRunChange(change: RunChange): void {
-    const mutation: UseMutationResult<void, Error, number> = change.kind === "cancel" ? cancel : rerun;
+    const mutation: UseMutationResult<void, Error, number> = change.kind === "cancel" ? canceling : rerunning;
     mutation.mutate(change.run.id, { onSettled: closeRunChange });
   }
 
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
-  const canShowRows: boolean = logsQuery.data !== undefined && !runsQuery.isPending;
+  const isChanging: boolean = rerunning.isPending || canceling.isPending;
+  const canShowRows: boolean = !isPending && !logsQuery.isLoadingError;
 
   return (
     <>
@@ -84,42 +88,29 @@ export function LogList({ role, isPeriodicShown, target }: LogListProps): JSX.El
       {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : <></>}
       {runsQuery.isLoadingError ? <QueryErrorNotice error={runsQuery.error} /> : <></>}
       <RefetchFailure isRefetchError={logsQuery.isRefetchError || runsQuery.isRefetchError} />
-      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : <></>}
-      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : <></>}
+      {rerunning.isError ? <QueryErrorNotice error={rerunning.error} /> : <></>}
+      {canceling.isError ? <QueryErrorNotice error={canceling.error} /> : <></>}
       {canShowRows && files.length === 0 ? <NoLogs isCompact={hasAnyRow} /> : <></>}
       {canShowRows && rows.length > 0 ? <RunCounts rows={rows} /> : <></>}
-      {canShowRows && logsQuery.data !== undefined && (hasAnyRow || files.length > 0) ? (
-        <LogTable
-          days={days}
-          isCut={logsQuery.data.isCut}
-          unreadCount={unreadCount}
-          emptyText={getEmptyText(role, target)}
-          isChanging={rerun.isPending || cancel.isPending}
-          onChangeRun={setRunChange}
-          onReadMore={readMore}
-        />
+      {canShowRows && (hasAnyRow || files.length > 0) ? (
+        <LogTable days={days} isCut={isCut} unreadCount={unreadCount} emptyText={getEmptyText(shownRole, targetKey)} isChanging={isChanging} onChangeRun={setRunChange} onReadMore={readMore} />
       ) : (
         <></>
       )}
-      {runChange !== null ? (
-        <RunChangeDialog change={runChange} isPending={runChange.kind === "cancel" ? cancel.isPending : rerun.isPending} onConfirm={(): void => confirmRunChange(runChange)} onClose={closeRunChange} />
-      ) : (
-        <></>
-      )}
+      {runChange !== null ? <RunChangeDialog change={runChange} isPending={isChanging} onConfirm={(): void => confirmRunChange(runChange)} onClose={closeRunChange} /> : <></>}
     </>
   );
 }
 
-function getEmptyText(role: Role | undefined, target: LogRowTarget | null): string {
-  if (target !== null) {
+function getEmptyText(shownRole: RoleKey | "all", targetKey: string): string {
+  if (targetKey !== "") {
     return "이 대상의 로그가 없어요.";
   }
-  return role === undefined ? "아직 로그가 없어요." : `${role.name} 로그가 아직 없어요.`;
+  return shownRole === "all" ? "아직 로그가 없어요." : `${getRoleName(shownRole)} 로그가 아직 없어요.`;
 }
 
 function RunCounts({ rows }: { rows: LogRow[] }): JSX.Element {
-  const states: LogRunState[] = rows.map((row: LogRow): LogRunState | null => row.state).filter((state: LogRunState | null): state is LogRunState => state !== null);
-  const statuses: RunStatus[] = states.map((state: LogRunState): RunStatus => getRunStatus(state));
+  const statuses: RunStatus[] = rows.flatMap((row: LogRow): RunStatus | [] => (row.state === null ? [] : getRunStatus(row.state)));
   const runningCount: number = statuses.filter((status: RunStatus): boolean => !status.isFinished).length;
   const failedCount: number = statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length;
   return (

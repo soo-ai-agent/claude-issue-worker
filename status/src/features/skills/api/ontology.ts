@@ -1,11 +1,12 @@
 import type { Repository } from "@/types/github";
 import { queryOptions } from "@tanstack/react-query";
 
-import { getTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, getTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import { getSkillFile, getTreeFiles, type TreeFile } from "@/features/skills/api/shared-skills";
+import { getSkillFile, getTreeFiles } from "@/features/skills/api/shared-skills";
 import { getFileName } from "@/features/skills/utils/ontology";
 import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
+import type { TreeEntry } from "@/types/shared";
 
 const BUILD_FILES: string[] = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "pom.xml"];
 // ponytail: 파일마다 요청이 하나씩 가서 몇 개만 읽으므로, 큰 모노레포의 깊은 모듈은 놓칠 수 있다
@@ -20,7 +21,7 @@ export function ontologyInputsOptions(repo: string, ref: string) {
 }
 
 async function getOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
-  const [vocabularyFile, signals] = await Promise.all([getSkillFile(repo, ref, "vocabulary.yml"), getProjectSignals()]);
+  const [vocabularyFile, signals]: [TextFile | null, ProjectSignals] = await Promise.all([getSkillFile(repo, ref, "vocabulary.yml"), getProjectSignals()]);
   return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
 }
 
@@ -28,9 +29,12 @@ async function getProjectSignals(): Promise<ProjectSignals> {
   const repository: Repository = await getRepository();
   const branch: string = repository.default_branch;
   // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
-  const files: TreeFile[] = await getTreeFiles("", branch);
-  const paths: string[] = files.map((file: TreeFile): string => file.path);
-  const [manifestTexts, buildTexts] = await Promise.all([getFileTexts(pickShallowFiles(paths, ["package.json"]), branch), getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch)]);
+  const files: TreeEntry[] = await getTreeFiles("", branch);
+  const paths: string[] = files.map((file: TreeEntry): string => file.path);
+  const [manifestTexts, buildTexts]: [string[], string[]] = await Promise.all([
+    getFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
+    getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
+  ]);
   const dependencies: string[] = manifestTexts.flatMap(readDependencyNames);
   return {
     paths,
@@ -59,15 +63,20 @@ function compareDepth(left: string, right: string): number {
 function getFileTexts(paths: readonly string[], branch: string): Promise<string[]> {
   return Promise.all(
     paths.map(async (path: string): Promise<string> => {
-      const file: TextFile | null = await getTextFile(path, branch);
-      return file === null ? "" : file.text;
+      const file: TextFile = (await getTextFile(path, branch)) ?? NO_FILE;
+      return file.text;
     }),
   );
 }
 
+interface PackageManifest {
+  dependencies?: unknown;
+  devDependencies?: unknown;
+}
+
 function readDependencyNames(packageJson: string): string[] {
   try {
-    const manifest: { dependencies?: unknown; devDependencies?: unknown } = JSON.parse(packageJson);
+    const manifest: PackageManifest = JSON.parse(packageJson);
     return [...getKeys(manifest.dependencies), ...getKeys(manifest.devDependencies)];
   } catch {
     return [];

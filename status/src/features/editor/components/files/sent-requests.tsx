@@ -2,15 +2,15 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { getSentCodeRequests, type SentCodeRequest } from "@/features/dashboard/utils/code-request";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { getCodePath } from "@/features/editor/utils/code-path";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
+import { getCodeRangePath } from "@/features/editor/utils/code-path";
 import type { Comment } from "@/types/github";
 import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
 
 export function SentRequests({ comments }: { comments: Comment[] }): JSX.Element {
-  const address = useFileAddress();
+  const address: FileAddress = useFileAddress();
   const requests: SentCodeRequest[] = getSentCodeRequests(comments);
   if (requests.length === 0) {
     return <></>;
@@ -24,7 +24,7 @@ export function SentRequests({ comments }: { comments: Comment[] }): JSX.Element
         {requests.map(
           (request: SentCodeRequest): JSX.Element => (
             <li key={request.url}>
-              <Link className={styles.request} to={getCodePath(address.branch, request.path, request.range)} state={{ jump: true }}>
+              <Link className={styles.request} to={getCodeRangePath(address.branch, request.path, request.range)} state={{ jump: true }}>
                 <span className={styles.where}>
                   <code className="data">{request.path}</code> <span className="data">{getRangeLabel(request.range)}</span>
                 </span>

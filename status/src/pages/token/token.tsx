@@ -11,12 +11,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import styles from "@/components/ui/form.module.css";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
-import { HOME_PATH } from "@/config/paths";
 import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
-import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
+import { SecretState, installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/shared";
 
@@ -93,7 +92,7 @@ function PermissionBadge(): JSX.Element {
     }
     return <StatusBadge tone={StatusTone.FAILED} label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요" />;
   }
-  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.secret !== SecretState.UNREADABLE;
   if (!canReadSecrets) {
     return <StatusBadge tone={StatusTone.WAITING} label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요" />;
   }
@@ -113,18 +112,18 @@ function SavedTokenCheck(): JSX.Element {
       <>
         <QueryErrorNotice error={installQuery.error} />
         <p className={noticeStyles.warning} role="status">
-          {checkText} <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+          {checkText} <Link to="/">그래도 홈으로 가기</Link>
         </p>
       </>
     );
   }
-  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.secret !== SecretState.UNREADABLE;
   if (canReadSecrets) {
-    return <Navigate to={HOME_PATH} />;
+    return <Navigate to="/" />;
   }
   return (
     <p className={noticeStyles.warning} role="status">
-      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to="/">그래도 홈으로 가기</Link>
     </p>
   );
 }
@@ -139,7 +138,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
   const [token, setToken] = useState<string>("");
   const isWrongShape: boolean = token.trim() !== "" && !hasGithubTokenShape(token);
 
-  const save: UseMutationResult<void, Error, string> = useMutation({
+  const saving: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: saveTokenIfValid,
     onSuccess: (): void => {
       void queryClient.resetQueries();
@@ -151,7 +150,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    save.mutate(token.trim());
+    saving.mutate(token.trim());
   }
 
   function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
@@ -159,7 +158,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
     if (hasGithubTokenShape(pasted)) {
       event.preventDefault();
       setToken(pasted.trim());
-      save.mutate(pasted.trim());
+      saving.mutate(pasted.trim());
     }
   }
 
@@ -198,13 +197,13 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
           <></>
         )}
         <div className={styles.actions}>
-          <Button type="submit" data-variant="primary" disabled={save.isPending}>
-            {save.isPending ? "확인하는 중…" : "확인하고 저장"}
+          <Button type="submit" data-variant="primary" disabled={saving.isPending}>
+            {saving.isPending ? "확인하는 중…" : "확인하고 저장"}
           </Button>
         </div>
       </form>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
-      {isNoAccess(save.error) ? (
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
+      {saving.isError && isNoAccess(saving.error) ? (
         <p className={noticeStyles.warning} role="status">
           이 토큰은 저장하지 않았어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
         </p>
@@ -220,7 +219,7 @@ function TokenSteps(): JSX.Element {
     <ol className={styles.steps}>
       <li>
         <span className={styles.stepText}>필요한 권한이 미리 채워진 GitHub 화면을 열어요.</span>
-        <a className="button" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
+        <a className="button" href={getGithubTokenUrl(REPOSITORY)} target="_blank" rel="noreferrer">
           GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
         </a>
       </li>

@@ -1,17 +1,16 @@
 import type { JSX } from "react";
 import { Link, useOutletContext } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { PersonCause, type StageState } from "@/features/dashboard/types";
-import { findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
-import { findGuideWithReason, findPersonGuide, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { PersonCause } from "@/features/dashboard/types";
+import { findUnfinishedRun, getPullRequestNumbers, type RoleRun } from "@/features/dashboard/utils/issue-runs";
+import { findGuideWithReason, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { CommentStart, isRestartOrVerdict, isStopComment } from "@/utils/comment-kind";
 
@@ -32,9 +31,9 @@ export function IssueOverviewRoute(): JSX.Element {
   const isResultOpen: boolean = detail.issue.state === "closed" || cause === PersonCause.NO_CHANGE;
   return (
     <>
-      <NowSection detail={detail} comments={comments} />
+      <NowSection detail={detail} comments={comments} hasPersonTodo={personTodo !== null} />
       {lastResult !== undefined ? <LastResult issueNumber={detail.issue.number} lastResult={lastResult} isOpen={isResultOpen} /> : <></>}
-      <CommentForm issue={detail.issue} answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined} />
+      <CommentForm issue={detail.issue} answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : ""} />
     </>
   );
 }
@@ -42,30 +41,32 @@ export function IssueOverviewRoute(): JSX.Element {
 interface NowSectionProps {
   detail: IssueDetail;
   comments: Comment[];
+  hasPersonTodo: boolean;
 }
 
-function NowSection({ detail, comments }: NowSectionProps): JSX.Element {
+function NowSection({ detail, comments, hasPersonTodo }: NowSectionProps): JSX.Element {
   const isClosed: boolean = detail.issue.state === "closed";
   const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
-  const run: WorkflowRun | null = findUnfinishedRun(detail.runs, detail.issue.number, prNumbers);
-  const activity: Comment | undefined = findRunActivity(comments, run);
-  // 「다시 돌리기」는 결과가 달릴 때까지 코멘트를 남기지 않아 실행으로 안다
-  const openStop: Comment | undefined = run === null ? findOpenStop(getDetailStage(detail), comments) : undefined;
-  if (run === null && openStop === undefined) {
+  const unfinishedRun: RoleRun | null = findUnfinishedRun(detail.runs, detail.issue.number, prNumbers);
+  if (unfinishedRun !== null) {
+    return (
+      <>
+        <h3 className="sr-only">지금 하는 일</h3>
+        <LiveActivity comment={findRunActivity(comments, unfinishedRun.run) ?? null} run={unfinishedRun.run} />
+      </>
+    );
+  }
+  const openStop: Comment | undefined = hasPersonTodo ? undefined : findOpenStop(comments);
+  if (openStop === undefined) {
     return <></>;
   }
   return (
     <>
       <h3 className="sr-only">지금 하는 일</h3>
-      {openStop !== undefined ? (
-        <p className={styles.stop} role="note">
-          <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className="data">{getFirstLineText(openStop)}</span>{" "}
-          <Link to={getIssuePath(detail.issue.number, "activity")}>자세히 보기</Link>
-        </p>
-      ) : (
-        <></>
-      )}
-      {run !== null ? <LiveActivity comment={activity ?? null} run={run} /> : <></>}
+      <p className={styles.stop} role="note">
+        <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className="data">{getFirstLineText(openStop)}</span>{" "}
+        <Link to={`/issues/${detail.issue.number}/activity`}>자세히 보기</Link>
+      </p>
     </>
   );
 }
@@ -78,14 +79,14 @@ interface LastResultProps {
 
 function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps): JSX.Element {
   const hasCode: boolean = lastResult.body.includes(CODE_SECTION_START);
-  const shownResult = { ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] };
+  const shownResult: Comment = { ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] };
   return (
     <details className={styles.result} open={isOpen}>
       <summary>일꾼의 마지막 보고</summary>
       <CommentCard comment={shownResult} />
       {hasCode ? (
         <p className={styles.more}>
-          <Link to={getIssuePath(issueNumber, "commits")}>바뀐 코드 보기</Link>
+          <Link to={`/issues/${issueNumber}/commits`}>바뀐 코드 보기</Link>
         </p>
       ) : (
         <></>
@@ -94,10 +95,7 @@ function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps): JSX.E
   );
 }
 
-function findOpenStop(state: StageState, comments: readonly Comment[]): Comment | undefined {
-  if (findPersonGuide(state) !== null) {
-    return undefined;
-  }
+function findOpenStop(comments: readonly Comment[]): Comment | undefined {
   const lastStopIndex: number = comments.findLastIndex(isStopComment);
   if (lastStopIndex === -1) {
     return undefined;

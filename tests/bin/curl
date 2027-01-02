@@ -39,7 +39,7 @@ if method == "POST" and path.startswith("actions/workflows/") and os.environ.get
     sys.exit(22)
 if method == "GET" and path == "pulls/17":
     print(json.dumps({"title": "t", "body": "## 명세\n- [ ] a", "base": {"ref": "main"},
-                      "head": {"ref": "feat", "repo": {"full_name": "o/r"}}}))
+                      "head": {"ref": os.environ.get("PR_BRANCH", "feat"), "repo": {"full_name": "o/r"}}}))
 elif method == "GET" and path == "pulls/18":
     print(os.environ.get("PR_BODY") or json.dumps({"head": {
         "ref": os.environ.get("PR_HEAD_REF", "claude/issue-5"), "repo": {"full_name": os.environ.get("PR_HEAD_REPO", "o/r")}}}))
@@ -49,7 +49,7 @@ elif method == "GET" and path.startswith("contents/threads/") and (sim / "large-
 elif method == "GET" and path == "git/blobs/big":
     print(json.dumps({"sha": "big", "content": base64.b64encode((sim / "large-thread.json").read_bytes()).decode()}))
 elif method == "GET" and path.startswith("pulls?"):
-    print(json.dumps([{"number": int(os.environ["OPEN_PR"])}]) if os.environ.get("OPEN_PR") else "[]")
+    print(json.dumps([{"number": int(os.environ["OPEN_PR"]), "labels": [{"name": os.environ.get("OPEN_PR_LABEL", "")}]}]) if os.environ.get("OPEN_PR") else "[]")
 elif method == "POST" and path == "pulls":
     print('{"number": 17}')
 elif method == "POST" and path.endswith("/comments"):

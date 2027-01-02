@@ -7,6 +7,7 @@ import { getSkillDescription, saveBundle, saveMcpServers } from "./setup";
 
 vi.mock("@/lib/api-client", () => ({ GITHUB_API: "", api: {} }));
 vi.mock("@/lib/github/contents", () => ({
+  NO_FILE: { text: "", sha: "" },
   getFolderEntries: vi.fn(),
   getTextFile: vi.fn(),
   saveTextFile: vi.fn(),
@@ -24,7 +25,7 @@ test("MCP 서버를 바꿀 때 방금 읽은 목록을 고쳐 남이 더한 서�
   const saved = { mcpServers: { other: { url: "https://o" } } };
   vi.mocked(getTextFile).mockResolvedValueOnce({ text: JSON.stringify(saved), sha: "a" });
   await saveMcpServers((servers: McpServers) => ({ ...servers, mine: { url: "https://m" } }));
-  const { text }: SavedText = vi.mocked(saveTextFile).mock.lastCall![0];
+  const [{ text }]: [SavedText] = vi.mocked(saveTextFile).mock.calls[0];
   expect(Object.keys(JSON.parse(text).mcpServers)).toEqual(["other", "mine"]);
   vi.mocked(saveTextFile).mockClear();
 });

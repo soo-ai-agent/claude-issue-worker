@@ -1,11 +1,10 @@
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState, type JSX, type ToggleEvent } from "react";
 import { Link, useOutletContext, useParams, type Params } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
-import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup } from "@/features/dashboard/utils/commits";
+import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup, type CommitEntry } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
 import type { Commit } from "@/types/github";
@@ -25,14 +24,14 @@ export function IssueCommitsRoute(): JSX.Element {
   const openCommit: Commit | undefined = sha === undefined ? commits[0] : findCommit(commits, sha);
   return (
     <div className={styles.layout}>
-      <CommitList issueNumber={issueNumber} commits={commits} openSha={openCommit?.sha} />
+      <CommitList issueNumber={issueNumber} commits={commits} openSha={openCommit === undefined ? "" : openCommit.sha} />
       <div className={styles.page}>
         {openCommit === undefined ? (
           <EmptyState
             title="이 이슈의 커밋이 아니에요."
             description="커밋을 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
             action={
-              <Link className="button" to={getIssuePath(issueNumber, "commits")}>
+              <Link className="button" to={`/issues/${issueNumber}/commits`}>
                 커밋 목록으로
               </Link>
             }
@@ -48,21 +47,17 @@ export function IssueCommitsRoute(): JSX.Element {
 interface CommitListProps {
   issueNumber: number;
   commits: Commit[];
-  openSha: string | undefined;
+  openSha: string;
 }
 
 function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Element {
-  const queryClient: QueryClient = useQueryClient();
-  // 고른 커밋의 파일이 도착하면 목록도 다시 그리려고, 결과를 쓰지 않고 구독만 한다
-  useQuery(commitFilesOptions(openSha ?? ""));
+  const loadedFiles: UseQueryResult<ChangedFile[], Error>[] = useQueries({
+    queries: commits.map((commit: Commit) => ({ ...commitFilesOptions(commit.sha), enabled: false })),
+  });
+  const bigCommits: Commit[] = commits.filter((_commit: Commit, index: number): boolean => isBigCommit(loadedFiles[index].data ?? []));
   const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const [isListOpen, setIsListOpen] = useState<boolean>((): boolean => window.matchMedia(TWO_COLUMN_QUERY).matches);
   const openIndex: number = commits.findIndex((commit: Commit): boolean => commit.sha === openSha);
-
-  function isKnownBig(commit: Commit): boolean {
-    const files: ChangedFile[] | undefined = queryClient.getQueryData(commitFilesOptions(commit.sha).queryKey);
-    return files !== undefined && isBigCommit(files);
-  }
 
   return (
     <nav ref={listRef} className={styles.list} aria-labelledby="commit-list-title">
@@ -88,8 +83,8 @@ function CommitList({ issueNumber, commits, openSha }: CommitListProps): JSX.Ele
               </h4>
               <ol>
                 {group.entries.map(
-                  ({ commit, order }): JSX.Element => (
-                    <CommitLink key={commit.sha} issueNumber={issueNumber} commit={commit} order={order} isBig={isKnownBig(commit)} isOpen={commit.sha === openSha} listRef={listRef} />
+                  ({ commit, order }: CommitEntry): JSX.Element => (
+                    <CommitLink key={commit.sha} issueNumber={issueNumber} commit={commit} order={order} isBig={bigCommits.includes(commit)} isOpen={commit.sha === openSha} listRef={listRef} />
                   ),
                 )}
               </ol>
@@ -112,30 +107,28 @@ interface CommitLinkProps {
 
 function CommitLink({ issueNumber, commit, order, isBig, isOpen, listRef }: CommitLinkProps): JSX.Element {
   const linkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
-  const taskNumberText: string | null = findTaskNumberText(commit.commit.message);
+  const taskNumberText: string = findTaskNumberText(commit.commit.message);
 
   // scrollIntoView 는 목록뿐 아니라 창까지 밀어서 쓰지 않는다
   useEffect((): void => {
-    const list: HTMLElement | null = listRef.current;
-    const link: HTMLAnchorElement | null = linkRef.current;
-    if (!isOpen || list === null || link === null) {
+    if (!isOpen || listRef.current === null || linkRef.current === null) {
       return;
     }
-    const linkBox: DOMRect = link.getBoundingClientRect();
-    const listBox: DOMRect = list.getBoundingClientRect();
+    const linkBox: DOMRect = linkRef.current.getBoundingClientRect();
+    const listBox: DOMRect = listRef.current.getBoundingClientRect();
     const hiddenAbove: number = Math.min(0, linkBox.top - listBox.top);
     const hiddenBelow: number = Math.max(0, linkBox.bottom - listBox.bottom);
-    list.scrollTop += hiddenAbove + hiddenBelow;
+    listRef.current.scrollTop += hiddenAbove + hiddenBelow;
   }, [isOpen, listRef]);
 
   return (
     <li>
-      <Link ref={linkRef} className={styles.entry} to={getIssuePath(issueNumber, `commits/${commit.sha}`)} aria-current={isOpen ? "page" : undefined}>
+      <Link ref={linkRef} className={styles.entry} to={`/issues/${issueNumber}/commits/${commit.sha}`} aria-current={isOpen ? "page" : undefined}>
         <span className={styles.order} aria-label={`${order}번째 커밋`}>
           {order}
         </span>
         <span className={styles.subject}>{getCommitSubject(commit)}</span>
-        {taskNumberText !== null ? (
+        {taskNumberText !== "" ? (
           <span className={styles.task}>
             할 일 <span className="data">{taskNumberText}</span>
           </span>

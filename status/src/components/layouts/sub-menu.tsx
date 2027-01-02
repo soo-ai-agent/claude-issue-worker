@@ -1,8 +1,8 @@
-import { useEffect, useRef, type JSX, type RefObject } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import type { JSX } from "react";
+import { Link, matchPath, useLocation, type Location } from "react-router";
 
-import { scrollToCurrentLink } from "./scroll-to-current-link";
 import styles from "./sub-menu.module.css";
+import { useCurrentLinkInView, type ScrollMenuRefs } from "./use-current-link-in-view";
 
 export interface SubMenuItem {
   to: string;
@@ -17,29 +17,25 @@ interface SubMenuProps {
 }
 
 export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuProps): JSX.Element {
-  const { pathname, search } = useLocation();
-  const menuRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  // 이름에 수가 늦게 붙으면 탭이 넓어져 지금 탭이 잘리므로, 이름이 바뀔 때도 다시 넘긴다
-  const labelsText: string = items.map((item: SubMenuItem): string => item.label).join("|");
-
-  useEffect((): void => scrollToCurrentLink(menuRef.current), [pathname, search, labelsText]);
+  const { pathname }: Location = useLocation();
+  const currentItem: SubMenuItem | undefined = items.find((item: SubMenuItem): boolean => isActiveAt(item, pathname));
+  const menuText: string = items.map((item: SubMenuItem): string => item.label).join(" ");
+  const { menuRef, currentLinkRef }: ScrollMenuRefs = useCurrentLinkInView(currentItem?.to ?? "", menuText);
 
   return (
     <nav ref={menuRef} className={styles.subMenu} aria-label={label} data-level={level}>
       {items.map((item: SubMenuItem): JSX.Element => {
-        if (item.isActive === undefined) {
-          return (
-            <NavLink key={item.to} className={styles.link} to={item.to} end>
-              {item.label}
-            </NavLink>
-          );
-        }
+        const isCurrent: boolean = item === currentItem;
         return (
-          <Link key={item.to} className={styles.link} to={item.to} aria-current={item.isActive(pathname) ? "page" : undefined}>
+          <Link key={item.to} ref={isCurrent ? currentLinkRef : undefined} className={styles.link} to={item.to} aria-current={isCurrent ? "page" : undefined}>
             {item.label}
           </Link>
         );
       })}
     </nav>
   );
+}
+
+function isActiveAt({ to, isActive }: SubMenuItem, pathname: string): boolean {
+  return isActive === undefined ? matchPath(to, pathname) !== null : isActive(pathname);
 }

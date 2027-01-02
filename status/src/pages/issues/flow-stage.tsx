@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { Board } from "@/types/shared";
-import type { Stage } from "@/features/dashboard/types";
+import type { IssueCard as IssueCardData, Stage } from "@/features/dashboard/types";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useParams, type Params } from "react-router";
 
@@ -9,7 +9,6 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
-import { HOW_PATH, ISSUES_FLOW_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/flow/flow-stage-panel.module.css";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
@@ -20,7 +19,7 @@ import { boardOptions } from "@/lib/github/board";
 export function FlowStageRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
-  const stage: Stage | null = findFlowStage(params.stage);
+  const stage: Stage | null = findFlowStage(params.stage ?? "");
   if (stage === null) {
     throw new Error("흐름에 없는 단계 주소로 이 화면이 열렸다");
   }
@@ -31,18 +30,18 @@ export function FlowStageRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const allCards = makeIssueCards(boardQuery.data);
-  const stageCards = allCards.filter((card): boolean => card.state.stage === stage);
+  const allCards: IssueCardData[] = makeIssueCards(boardQuery.data);
+  const stageCards: IssueCardData[] = allCards.filter((card: IssueCardData): boolean => card.state.stage === stage);
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <StageSteps stageCounts={countIssuesByStage(allCards)} currentStage={stage} />
 
       <div className={styles.body}>
-        <Section title={`${STAGE_TEXT[stage]} 단계`} description={<>담당: {ROLE_TEXT[stage]}</>} actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}>
+        <Section title={`${STAGE_TEXT[stage]} 단계`} description={<>담당: {ROLE_TEXT[stage]}</>} actions={<Link to="/issues/flow">모든 단계 보기</Link>}>
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>
           <p className={styles.more}>
-            <Link to={HOW_PATH}>동작 방식 보기</Link>
+            <Link to="/how">동작 방식 보기</Link>
           </p>
         </Section>
 
@@ -60,7 +59,7 @@ export function FlowStageRoute(): JSX.Element {
           ) : (
             <div className={styles.cards}>
               {stageCards.map(
-                (card): JSX.Element => (
+                (card: IssueCardData): JSX.Element => (
                   <IssueCard key={card.issue.number} card={card} />
                 ),
               )}

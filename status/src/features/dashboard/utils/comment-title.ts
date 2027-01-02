@@ -4,7 +4,7 @@ export const HEADING_MARK: RegExp = /^#+\s+/;
 const COLON_AT_END: RegExp = /\s*[:：]\s*$/;
 const WARNING_MARK: RegExp = /^(?:⚠️|\s)+/u;
 
-const NODE_TEXT: Record<string, string> = {
+const NODE_TEXT: Partial<Record<string, string>> = {
   code: "작업 보고",
   fix: "고친 뒤 보고",
 };
@@ -29,7 +29,7 @@ export interface CommentParts {
 }
 
 export function splitCommentBody(body: string): CommentParts {
-  const [firstLine, ...otherLines] = body.trim().split("\n");
+  const [firstLine, ...otherLines]: string[] = body.trim().split("\n");
   return { headline: makeCommentTitle(firstLine), rest: otherLines.join("\n").trim() };
 }
 
@@ -46,7 +46,7 @@ function changeResultTitle(title: string): string {
   if (match === null) {
     return title;
   }
-  const [matchedText, robot = "", tag = "", nodePart] = match;
+  const [matchedText, robot = "", tag = "", nodePart]: RegExpExecArray = match;
   const node: string = nodePart.trim();
   const nodeText: string = NODE_TEXT[node] ?? `작업 보고 (${node})`;
   const tagText: string = tag === "" ? "" : ` ${tag.trim()}`;

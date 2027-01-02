@@ -14,22 +14,15 @@ function isRateLimit(error: Error): boolean {
   return error.status === 403 && /rate limit/i.test(error.reason);
 }
 
-export function isNotFound(error: Error | null): boolean {
+export function isNotFound(error: Error): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-export function isNoAccess(error: Error | null): boolean {
+export function isNoAccess(error: Error): boolean {
   if (!(error instanceof ApiError) || isRateLimit(error)) {
     return false;
   }
   return error.status === 403 || error.status === 404;
-}
-
-export function isRefusal(error: Error): boolean {
-  if (error instanceof InputError) {
-    return true;
-  }
-  return error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
 }
 
 export function canTokenHelp(error: Error): boolean {
@@ -59,14 +52,14 @@ export function getErrorMessage(error: Error): string {
   if (isNoAccess(error)) {
     return `토큰에 이 일을 할 권한이 없어요 (${error.status}). 토큰 화면의 「토큰에 담는 권한」을 확인해 주세요.`;
   }
-  if (isRefusal(error)) {
+  if (REFUSAL_STATUSES.includes(error.status)) {
     return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;
   }
   return `GitHub 이 요청을 처리하지 못했어요 (${error.status}). 잠시 뒤 다시 해 주세요.`;
 }
 
-function getRateLimitMessage(resetAt: string | null): string {
-  if (resetAt === null) {
+function getRateLimitMessage(resetAt: string): string {
+  if (resetAt === "") {
     return "GitHub 요청 한도에 닿았어요. 잠시 뒤 다시 해 주세요. 길게는 한 시간 걸려요.";
   }
   return `GitHub 요청 한도에 닿았어요. ${getTimeTextWithClock(resetAt)} 에 풀려요. 그 뒤에 다시 해 주세요.`;

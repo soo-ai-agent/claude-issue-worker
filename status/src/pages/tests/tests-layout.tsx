@@ -3,15 +3,14 @@ import { Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
-import { TESTS_PATH } from "@/config/paths";
 
 const ITEMS: SubMenuItem[] = [
-  { to: TESTS_PATH, label: "개요" },
-  { to: `${TESTS_PATH}/list`, label: "테스트 목록" },
-  { to: `${TESTS_PATH}/runs`, label: "실행 기록" },
-  { to: `${TESTS_PATH}/reports`, label: "결과 보고" },
-  { to: `${TESTS_PATH}/captures`, label: "캡처" },
-  { to: `${TESTS_PATH}/settings`, label: "설정" },
+  { to: "/tests", label: "개요" },
+  { to: "/tests/list", label: "테스트 목록" },
+  { to: "/tests/runs", label: "실행 기록" },
+  { to: "/tests/reports", label: "결과 보고" },
+  { to: "/tests/captures", label: "캡처" },
+  { to: "/tests/settings", label: "설정" },
 ];
 
 export function TestsLayout(): JSX.Element {

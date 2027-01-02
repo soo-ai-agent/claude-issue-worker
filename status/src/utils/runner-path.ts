@@ -3,5 +3,5 @@
 const RUNNER_FOLDER: RegExp = /\/home\/runner\/work\/[^/\s"'`\\]+\/[^/\s"'`\\]+(?:\/|(?=[\s"'`:,)\]\\]|$))/g;
 
 export function removeRunnerFolder(text: string): string {
-  return text.replace(RUNNER_FOLDER, (found: string): "" | "." => (found.endsWith("/") ? "" : "."));
+  return text.replace(RUNNER_FOLDER, (found: string): string => (found.endsWith("/") ? "" : "."));
 }

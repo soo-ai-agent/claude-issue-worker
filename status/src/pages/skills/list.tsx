@@ -4,13 +4,12 @@ import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getSkillPath } from "@/config/paths";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { filterSkills, groupSkills } from "@/features/skills/utils/shared-skills";
-import { shortenRef } from "@/features/skills/utils/skill-source";
+import { filterSkills, groupSkills, type SkillGroup } from "@/features/skills/utils/shared-skills";
+import { getSkillPath, shortenRef } from "@/features/skills/utils/skill-source";
 import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 import { localSkillsOptions, type Skill } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";
@@ -53,29 +52,22 @@ export function SkillListRoute(): JSX.Element {
       {skills.length === 0 ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요." /> : <></>}
       {skills.length > 0 && foundSkills.length === 0 ? <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." /> : <></>}
       {groupSkills(foundSkills).map(
-        ({ group, skills: groupedSkills }): JSX.Element => (
-          <SkillGroup
-            // 찾기를 시작하거나 끝내면 새로 그려, 손으로 접고 편 것을 처음으로 되돌린다
-            key={`${group}:${isSearching}`}
-            group={group}
-            skills={groupedSkills}
-            localNames={localNames}
-            isOpen={isSearching}
-          />
+        ({ group, skills: groupedSkills }: SkillGroup<SharedSkill>): JSX.Element => (
+          <SkillGroupBox key={`${group}:${isSearching}`} group={group} skills={groupedSkills} localNames={localNames} isOpen={isSearching} />
         ),
       )}
     </>
   );
 }
 
-interface SkillGroupProps {
+interface SkillGroupBoxProps {
   group: string;
   skills: SharedSkill[];
   localNames: string[];
   isOpen: boolean;
 }
 
-function SkillGroup({ group, skills, localNames, isOpen }: SkillGroupProps): JSX.Element {
+function SkillGroupBox({ group, skills, localNames, isOpen }: SkillGroupBoxProps): JSX.Element {
   return (
     <details className={styles.groupBox} open={isOpen}>
       <summary className={styles.groupTitle}>

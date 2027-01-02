@@ -47,41 +47,42 @@
 | `next-role.sh`   | 다음 역할을 띄운다(워크플로 파일 이름, 코멘트 제목, 재작업 횟수와 상한도 여기 있다) |
 | `fill-prompt.sh` | 지시문 파일(`.md`)의 `{{이름}}` 자리에 값을 채운다                                  |
 
-워크플로가 역할이 끝난 뒤 따로 돌리는 프로그램이다.
+워크플로의 단계가 하나씩 부르는 프로그램이다.
 
 | 프로그램         | 하는 일                                                             |
 |------------------|---------------------------------------------------------------------|
+| `install-tools`  | 역할이 쓰는 도구를 설치한다(`yaml`, `claude`, `typescript`)         |
+| `run-role`       | 역할 프로그램을 돌리고, 시작 시각과 출력을 파일에 남긴다            |
 | `notify-failure` | 일꾼, 테스터, 리뷰어가 실패하거나 취소되면 이슈나 PR 에 알린다      |
 | `save-run-log`   | 역할 하나의 실행 로그를 작업 저장소의 `claude-logs` 브랜치에 남긴다 |
 
 셸 함수가 부르는 작은 프로그램이다.  
 이름이 하는 일이다.
 
-| 프로그램                                                                                                  | 부르는 곳         |
-|-----------------------------------------------------------------------------------------------------------|-------------------|
-| `read-settings.py`                                                                                        | `settings.sh`     |
-| `print-comment-json.js`                                                                                   | `github.sh`       |
-| `read-pull-request.js`                                                                                    | `pull-request.sh` |
-| `print-test-command-tools.js`, `print-mcp-tools.js`                                                       | `run-claude.sh`   |
-| `read-report-line.js`                                                                                     | `verdict.sh`      |
-| `print-workflow-request.js`, `add-comments-page.js`, `count-comments.js`, `print-earlier-fix-requests.js` | `next-role.sh`    |
-| `print-failed-steps.js`                                                                                   | `notify-failure`  |
-| `read-issue-number.js`, `print-did-field.js`                                                              | `save-run-log`    |
+| 프로그램                                                                             | 부르는 곳         |
+|--------------------------------------------------------------------------------------|-------------------|
+| `read-settings.py`                                                                   | `settings.sh`     |
+| `read-pull-request.ts`                                                               | `pull-request.sh` |
+| `print-test-command-tools.ts`                                                        | `run-claude.sh`   |
+| `read-report-line.ts`                                                                | `verdict.sh`      |
+| `print-workflow-request.ts`, `add-comments-page.ts`, `print-earlier-fix-requests.ts` | `next-role.sh`    |
+| `read-issue-number.ts`, `print-did-field.ts`                                         | `save-run-log`    |
 
 여러 곳에서 쓰는 프로그램이다.
 
 | 프로그램           | 하는 일                                                                                           |
 |--------------------|---------------------------------------------------------------------------------------------------|
-| `claude-log.js`    | Claude 의 실행 기록을 한 일 한 줄씩으로 줄인다                                                    |
-| `claude-result.js` | Claude 의 실행 기록에서 마지막 결과 보고를 꺼낸다                                                 |
-| `claude-limit.js`  | Claude 의 실행 기록에서 사용량 한도와 리셋 시각을 읽는다                                          |
-| `claude-events.js` | 위 세 프로그램이 함께 쓰는, 실행 기록을 줄마다 읽는 함수                                          |
-| `diff-report.js`   | 일꾼의 결과 보고 뒤에 붙일 「바뀐 코드」 절을 커밋에서 뽑는다(커밋 읽기는 `diff-report/` 에 있다) |
-| `impact.js`        | 바뀐 파일을 import 하는 파일을 센다(JS/TS)                                                        |
-| `scrub-secrets.js` | 브랜치나 코멘트에 올릴 글에서 비밀 값을 가린다                                                    |
+| `claude-log.ts`    | Claude 의 실행 기록을 한 일 한 줄씩으로 줄인다                                                    |
+| `claude-result.ts` | Claude 의 실행 기록에서 마지막 결과 보고를 꺼낸다                                                 |
+| `claude-limit.ts`  | Claude 의 실행 기록에서 사용량 한도와 리셋 시각을 읽는다                                          |
+| `claude-events.ts` | 위 세 프로그램이 함께 쓰는, 실행 기록을 줄마다 읽는 함수                                          |
+| `diff-report.ts`   | 일꾼의 결과 보고 뒤에 붙일 「바뀐 코드」 절을 커밋에서 뽑는다(커밋 읽기는 `diff-report/` 에 있다) |
+| `impact.ts`        | 바뀐 파일을 import 하는 파일을 센다(JS/TS)                                                        |
+| `scrub-secrets.ts` | 브랜치나 코멘트에 올릴 글에서 비밀 값을 가린다                                                    |
 | `github.py`        | 착수, 정리, watch(파이썬)가 GitHub 에 요청을 보낸다                                               |
+| `issues.py`        | 착수, 정리, watch 가 이슈에서 읽어도 되는 글을 고르고, 이슈에 남은 일이 있는지 본다               |
 
-- `impact.js` 는 대상 저장소의 코드를 실행하지 않는다.  
+- `impact.ts` 는 대상 저장소의 코드를 실행하지 않는다.  
   계산은 단계마다 `impact/` 의 파일 하나로 나뉘어 있다.
 - 일꾼, 테스터, 리뷰어 다음의 순서는 `shared/next-role.sh` 에서 고친다.  
   착수와 watch 도 역할을 띄우므로 순서를 바꾸기 전에 [동작 흐름](flow.md)의 「누가 누구를 띄우나」 표를 본다.
@@ -139,9 +140,10 @@ flowchart LR
 공개 저장소는 누구나 이슈와 코멘트를 쓸 수 있다.  
 엔진은 **저장소 쓰기 권한이 있는 사람이 마지막으로 쓴 글**만 지시로 삼는다.
 
-- 이 판단은 착수 한 곳에만 있다.  
-  일꾼은 이슈를 직접 읽지 않고 착수가 넘긴 글만 본다.
-- 재작업하는 일꾼은 PR 에서 앞선 리뷰와 테스트 실패 코멘트도 읽는다.  
+- 이 판단은 `shared/issues.py` 한 곳에만 있다.  
+  착수가 일을 맡길 때, 정리와 watch 가 이슈에 남은 일이 있는지 볼 때 함께 쓴다.
+- 일꾼은 이슈를 직접 읽지 않고 착수가 넘긴 글만 본다.
+- 재작업하는 일꾼은 PR 에서 앞선 수정 요청(리뷰, 테스트 실패, CI 실패) 코멘트도 읽는다.  
   엔진 계정이 남긴 코멘트만 읽는다.
 - 테스터와 리뷰어는 PR 코멘트를 지시로 읽지 않는다.  
   포크에서 온 PR 은 테스트하지도 리뷰하지도 않는다.
@@ -157,12 +159,16 @@ cd watch && python3 -m unittest discover -s tests
 cd test && python3 -m unittest discover -s tests
 python3 -m unittest discover -s tests # 역할 프로그램을 가짜 GitHub API 와 가짜 Claude 로 돌린다
 npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3
-node --test shared/*.test.js          # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
-node --test eval/*.test.js
+node --test shared/*.test.ts          # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
+node --test eval/*.test.ts
+npm ci --prefix status && status/node_modules/.bin/tsc -p . # 엔진 TypeScript 의 자료형을 본다
 ```
 
 검사는 네트워크 없이 돈다.  
-`npm install` 만 네트워크를 쓴다.
+`npm` 명령만 네트워크를 쓴다.
+
+Node 22 는 TypeScript 파일을 빌드 없이 바로 돌린다.  
+돌릴 때는 자료형을 보지 않으므로 고친 뒤에는 `tsc` 를 돌린다.
 
 - `test/tests` 는 최종 판정만 본다.  
   일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval 이 처음부터 끝까지 하는 일은 `tests/` 가 본다.

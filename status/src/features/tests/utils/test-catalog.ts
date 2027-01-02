@@ -1,3 +1,4 @@
+import type { TestRow } from "@/features/tests/types";
 import { getTestKind, isPythonFile, type ParsedTest, readFileTests, type TestKind } from "@/features/tests/utils/read-file-tests";
 import { isInTestPaths } from "@/features/tests/utils/test-paths";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
@@ -5,11 +6,11 @@ import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report
 const CATALOG_FILE_LIMIT: number = 30;
 const CATALOG_REPORT_LIMIT: number = 10;
 
-// 맞는 글의 보기: cart.ts, cart.mjs, cart.jsx (cart.d.ts 는 아니다)
+// 예: cart.ts, cart.mjs, cart.jsx (cart.d.ts 는 아니다)
 const JS_FILE: RegExp = /(?<!\.d)\.[cm]?[jt]sx?$/;
-// 맞는 글의 보기: cart.test.ts, cart.spec.js, test_cart.py, cart_test.py
+// 예: cart.test.ts, cart.spec.js, test_cart.py, cart_test.py
 const TEST_FILE_NAME: RegExp = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]*\.py|_test\.py)$/;
-// 맞는 글의 보기: web/playwright.config.ts
+// 예: web/playwright.config.ts
 const SCREEN_CONFIG: RegExp = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 
 export interface PickedPaths {
@@ -17,22 +18,19 @@ export interface PickedPaths {
   paths: string[];
 }
 
-export function pickCatalogPaths(paths: readonly string[], testPaths: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
+export function pickCatalogPaths(paths: readonly string[], testPaths: string): PickedPaths {
   const codePaths: string[] = paths.filter((path: string): boolean => JS_FILE.test(path) || isPythonFile(path));
   const matched: string[] = codePaths.filter((path: string): boolean => isInTestPaths(path, testPaths));
   const testNamed: string[] = matched.filter((path: string): boolean => TEST_FILE_NAME.test(path));
   const others: string[] = matched.filter((path: string): boolean => !TEST_FILE_NAME.test(path));
-  return { count: matched.length, paths: [...testNamed, ...others].slice(0, limit) };
+  return { count: matched.length, paths: [...testNamed, ...others].slice(0, CATALOG_FILE_LIMIT) };
 }
 
-export function getRecentPrs(rows: readonly { pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
-  const prs: Set<number> = new Set<number>();
-  for (const row of rows) {
-    if (row.pr !== null) {
-      prs.add(row.pr);
-    }
-  }
-  return [...prs].slice(0, limit);
+type RowPr = Pick<TestRow, "pr">;
+
+export function getRecentPrs(rows: readonly RowPr[]): number[] {
+  const prs: number[] = rows.flatMap((row: RowPr): number[] => (row.pr === null ? [] : [row.pr]));
+  return [...new Set(prs)].slice(0, CATALOG_REPORT_LIMIT);
 }
 
 export function hasScreenConfig(paths: readonly string[]): boolean {
@@ -44,12 +42,12 @@ export interface ReportStep extends TestStep {
 }
 
 export function makeReportSteps(prs: readonly number[], reports: readonly string[]): ReportStep[] {
-  return prs.flatMap((pr: number, index: number) => readTestSteps(reports[index]).map((step: TestStep) => ({ ...step, pr })));
+  return prs.flatMap((pr: number, index: number): ReportStep[] => readTestSteps(reports[index]).map((step: TestStep): ReportStep => ({ ...step, pr })));
 }
 
 export interface CatalogTest extends ParsedTest {
   steps: string[];
-  pr: number | null;
+  pr: number;
 }
 
 export interface CatalogFile {
@@ -67,17 +65,19 @@ export interface Catalog {
 export function makeCatalog(texts: readonly [string, string][], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
   const testsByFile: ParsedTest[][] = texts.map(([path, text]: [string, string]): ParsedTest[] => readFileTests(path, text));
   const uniqueNames: Set<string> = getUniqueNames(testsByFile.flat());
-  const files = texts.map(([path, text]: [string, string], index: number) => ({
-    path,
-    kind: getTestKind(path, text, hasConfig),
-    text,
-    tests: testsByFile[index].map((test: ParsedTest): CatalogTest => addSteps(test, steps, uniqueNames)),
-  }));
+  const files: CatalogFile[] = texts.map(
+    ([path, text]: [string, string], index: number): CatalogFile => ({
+      path,
+      kind: getTestKind(path, text, hasConfig),
+      text,
+      tests: testsByFile[index].map((test: ParsedTest): CatalogTest => addSteps(test, steps, uniqueNames)),
+    }),
+  );
   return { files, unmatched: getUnmatchedSteps(steps, uniqueNames) };
 }
 
 const NAME_JOINERS: string[] = [" › ", " > ", " "];
-// 맞는 글의 보기: " (통과)"
+// 예: " (통과)"
 const RESULT_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
 const SPACES: RegExp = /\s+/g;
 
@@ -120,7 +120,7 @@ function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueNames: S
   const names: string[] = getPossibleNames(test).filter((name: string): boolean => uniqueNames.has(name));
   const found: ReportStep | undefined = steps.find((step: ReportStep): boolean => hasStepName(step, new Set(names)));
   if (found === undefined) {
-    return { ...test, steps: [], pr: null };
+    return { ...test, steps: [], pr: 0 };
   }
   return { ...test, steps: splitSteps(found), pr: found.pr };
 }

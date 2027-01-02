@@ -1,16 +1,17 @@
-import { useIsMutating, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useIsMutating, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { Dispatch, SetStateAction, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { COMMIT_MUTATION_KEY } from "@/features/editor/api/commit";
+import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { FileText } from "@/features/editor/components/files/file-text";
 import { ImpactPane } from "@/features/editor/components/files/impact-pane";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
-import type { CommitBlock } from "@/features/editor/utils/commit-block";
-import { type DraftSet, type FileSource, findEditBlock, getDraftPaths, updateDraft, type Draft } from "@/features/editor/utils/drafts";
+import { BlockKind, type CommitBlock } from "@/features/editor/utils/commit-block";
+import { type DraftSet, type FileSource, findDraft, findEditBlock, findEditBlockByMode, getDraftPaths, updateDraft, type Draft } from "@/features/editor/utils/drafts";
 import { canShowFile } from "@/features/editor/utils/file-list";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
@@ -27,12 +28,11 @@ interface OpenFileProps {
   codeRef: string;
   path: string;
   entry: TreeEntry | null;
-  sourceQuery: UseQueryResult<FileSource>;
   changes: ChangedFile[];
   knownPaths: Set<string>;
   drafts: DraftSet;
   setDrafts: Dispatch<SetStateAction<DraftSet>>;
-  commitBlock: CommitBlock | null;
+  commitBlock: CommitBlock;
   isHistoryShown: boolean;
   onToggleHistory: () => void;
 }
@@ -53,7 +53,7 @@ export function OpenFile({ path, entry, changes, ...props }: OpenFileProps): JSX
           <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />
         </div>
       ) : (
-        <FileContent entry={entry} change={change} {...props} />
+        <FileContent key={path} entry={entry} patch={change?.patch ?? ""} {...props} />
       )}
     </>
   );
@@ -61,26 +61,26 @@ export function OpenFile({ path, entry, changes, ...props }: OpenFileProps): JSX
 
 interface FileContentProps extends Omit<OpenFileProps, "path" | "entry" | "changes"> {
   entry: TreeEntry;
-  change: ChangedFile | undefined;
+  patch: string;
 }
 
-function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps): JSX.Element {
-  const address = useFileAddress();
+function FileContent({ detail, codeRef, entry, patch, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps): JSX.Element {
+  const address: FileAddress = useFileAddress();
   const isCommitting: boolean = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
   const { path }: TreeEntry = entry;
   const canShow: boolean = canShowFile(entry);
-  // constructor 같은 파일 이름을 객체에 본래 있는 것으로 잘못 찾지 않게 hasOwn 으로 본다
-  const draft: Draft | undefined = Object.hasOwn(drafts.files, path) ? drafts.files[path] : undefined;
-  const canShowDiff: boolean = canShow && draft !== undefined;
+  const sourceQuery: UseQueryResult<FileSource, Error> = useQuery({ ...fileSourceOptions(codeRef, path), enabled: canShow, placeholderData: keepPreviousData });
+  const draft: Draft | null = findDraft(drafts, path);
+  const canShowDiff: boolean = canShow && draft !== null;
   const view: CodeView = address.view === CodeView.DIFF && !canShowDiff ? CodeView.CODE : address.view;
-  const readOnlyReason: string | null = findReadOnlyReason();
+  const readOnlyReason: string = findReadOnlyReason();
 
-  function findReadOnlyReason(): string | null {
-    if (commitBlock !== null && commitBlock.isLasting) {
+  function findReadOnlyReason(): string {
+    if (commitBlock.kind === BlockKind.LASTING) {
       return commitBlock.reason;
     }
-    const editBlock: string | null = canShow ? findEditBlock(entry.mode, sourceQuery.data) : null;
-    if (editBlock !== null) {
+    const editBlock: string = sourceQuery.data === undefined ? findEditBlockByMode(entry.mode) : findEditBlock(entry.mode, sourceQuery.data);
+    if (editBlock !== "") {
       return editBlock;
     }
     if (isCommitting) {
@@ -89,12 +89,12 @@ function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, 
     if (sourceQuery.isPlaceholderData) {
       return "새 커밋이 올라와 새 코드를 읽는 중이에요. 곧 다시 고칠 수 있어요.";
     }
-    return null;
+    return "";
   }
 
   function edit(text: string, original: string): void {
-    if (readOnlyReason === null) {
-      setDrafts((set: DraftSet): DraftSet => updateDraft(set, path, text, original, entry.sha ?? "", codeRef));
+    if (readOnlyReason === "") {
+      setDrafts((set: DraftSet): DraftSet => updateDraft(set, path, text, original, entry.sha, codeRef));
     }
   }
 
@@ -114,7 +114,11 @@ function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, 
           ),
         )}
       </div>
-      {view === CodeView.IMPACT ? <ImpactPane detail={detail} codeRef={codeRef} path={path} draftPaths={getDraftPaths(drafts)} knownPaths={knownPaths} canRunTester={commitBlock === null} /> : <></>}
+      {view === CodeView.IMPACT ? (
+        <ImpactPane detail={detail} codeRef={codeRef} path={path} draftPaths={getDraftPaths(drafts)} knownPaths={knownPaths} canRunTester={commitBlock.kind === BlockKind.NONE} />
+      ) : (
+        <></>
+      )}
       {view !== CodeView.IMPACT && !canShow ? (
         <div className={styles.blank}>
           <CannotShow codeRef={codeRef} path={path} />
@@ -124,12 +128,11 @@ function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, 
       )}
       {view !== CodeView.IMPACT && canShow ? (
         <FileText
-          key={path}
           detail={detail}
           codeRef={codeRef}
           path={path}
           sourceQuery={sourceQuery}
-          patch={change?.patch}
+          patch={patch}
           view={view}
           draft={draft}
           readOnlyReason={readOnlyReason}

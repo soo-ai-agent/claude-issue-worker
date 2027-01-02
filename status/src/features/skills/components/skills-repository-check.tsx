@@ -1,4 +1,4 @@
-import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry, SkillsRepository, SkillsRepositoryState } from "@/features/skills/types";
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
 
@@ -6,8 +6,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createSkillsRepository } from "@/features/skills/api/create-skills-repository";
-import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
 import { VersionPicker } from "@/features/skills/components/version-picker";
+import { useSkillsRepository } from "@/features/skills/hooks/use-skills-connection";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
@@ -26,10 +27,10 @@ interface SkillsRepositoryCheckProps {
 
 export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
+  const state: SkillsRepositoryState = useSkillsRepository(repo);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
-  const creating: UseMutationResult<void, Error, string> = useMutation({
+  const creation: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: createSkillsRepository,
     onSettled: (_data: void | undefined, _error: Error | null, createdRepo: string): Promise<void> => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
   });
@@ -39,26 +40,26 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
   }
 
   function createRepository(): void {
-    creating.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
+    creation.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
   }
 
-  if (repositoryQuery.isPending) {
+  if (state.status === "pending") {
     return <></>;
   }
-  if (repositoryQuery.isLoadingError) {
-    return <QueryErrorNotice error={repositoryQuery.error} />;
+  if (state.status === "error") {
+    return <QueryErrorNotice error={state.error} />;
   }
-  if (repositoryQuery.data === null) {
+  if (state.status === "unreadable") {
     return (
       <>
         <div className={styles.row}>
-          <Button disabled={creating.isPending} onClick={(): void => setIsConfirming(true)}>
+          <Button disabled={creation.isPending} onClick={(): void => setIsConfirming(true)}>
             이 이름으로 새 스킬 저장소 만들기
           </Button>
         </div>
-        {creating.isError ? <QueryErrorNotice error={creating.error} /> : <></>}
+        {creation.isError ? <QueryErrorNotice error={creation.error} /> : <></>}
         {isConfirming ? (
-          <ConfirmDialog title={`${repo} 를 만들까요?`} confirmLabel="만들기" isPending={creating.isPending} onClose={closeConfirm} onConfirm={createRepository}>
+          <ConfirmDialog title={`${repo} 를 만들까요?`} confirmLabel="만들기" isPending={creation.isPending} onClose={closeConfirm} onConfirm={createRepository}>
             <p>
               비공개 저장소를 만들고, 기본 브랜치에 구조를 설명하는 README.md 와 예시 스킬 skills/common/example 을 올려요. 만든 뒤 이 저장소를 설정에 저장해요. 토큰에 Administration 쓰기 권한이
               있어야 해요.
@@ -72,9 +73,9 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     );
   }
 
-  const { repository, headSha }: SkillsRepository = repositoryQuery.data;
+  const { repository, headSha }: SkillsRepository = state.data;
   const defaultBranch: string = repository.default_branch;
-  const canWrite: boolean = repository.permissions?.push === true;
+  const canWrite: boolean = repository.canPush;
   const hasCommits: boolean = headSha !== "";
   return (
     <>

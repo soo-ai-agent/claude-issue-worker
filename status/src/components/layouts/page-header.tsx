@@ -12,8 +12,8 @@ export function PageHeader({ title, description, children }: PageHeaderProps): J
   return (
     <header className={styles.header}>
       <h2>{title}</h2>
-      {description && <p className={styles.description}>{description}</p>}
-      {children && <div className={styles.actions}>{children}</div>}
+      {description !== undefined ? <p className={styles.description}>{description}</p> : <></>}
+      {children !== undefined ? <div className={styles.actions}>{children}</div> : <></>}
     </header>
   );
 }

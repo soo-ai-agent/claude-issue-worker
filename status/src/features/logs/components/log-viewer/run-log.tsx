@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { memo, useDeferredValue, useMemo, useState, type ChangeEvent, type JSX } from "react";
+import { memo, useDeferredValue, useMemo, useState, type ChangeEvent, type JSX, type MemoExoticComponent } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/logs/components/logs.module.css";
-import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
+import { countErrorLines, filterLines, makeLogLines, readLogLines } from "@/features/logs/utils/logs";
 import { URL_LINE_PATTERN, getLineKind, makeSectionTitle, pickLastSections, removeRemoteNotices, splitSections, type SectionTitle } from "@/features/logs/utils/sections";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
@@ -47,7 +47,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
   return (
     <Section
       title="실행 로그"
-      hideTitle
+      isTitleHidden
       card={false}
       actions={
         <>
@@ -84,7 +84,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
 }
 
 function readLines(text: string): LogLine[] {
-  const texts: string[] = parseLog(text).lines.map((line: string): string => removeRunnerFolder(line));
+  const texts: string[] = readLogLines(text).map(removeRunnerFolder);
   return removeRemoteNotices(makeLogLines(texts));
 }
 
@@ -100,10 +100,9 @@ function LogLines({ foundLines, sections, isFiltering, isAllOpen, isWrapped }: L
   if (foundLines.length === 0) {
     return <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />;
   }
-  const wrapMark: "true" | undefined = isWrapped ? "true" : undefined;
   if (isFiltering) {
     return (
-      <div className={styles.lines} data-wrap={wrapMark}>
+      <div className={styles.lines} data-wrap={isWrapped}>
         {foundLines.slice(-MAX_SHOWN_LINES).map(
           (line: LogLine): JSX.Element => (
             <LineRow key={line.number} line={line} />
@@ -113,10 +112,9 @@ function LogLines({ foundLines, sections, isFiltering, isAllOpen, isWrapped }: L
     );
   }
   return (
-    <div className={styles.lines} data-wrap={wrapMark} data-split="true">
+    <div className={styles.lines} data-wrap={isWrapped} data-split="true">
       {sections.map(
         (section: LogSection): JSX.Element => (
-          // key 에 isAllOpen 이 있어야 「모두 접기」가 하나씩 여닫은 구획까지 접는다
           <SectionBlock key={`${section.lines[0].number}-${isAllOpen}`} section={section} isOpen={isAllOpen} />
         ),
       )}
@@ -129,7 +127,7 @@ function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolea
   return (
     <details className={styles.section} open={isOpen}>
       <summary>
-        {stage !== null ? <span className={styles.stage}>{stage} 단계</span> : <></>}
+        {stage !== "" ? <span className={styles.stage}>{stage} 단계</span> : <></>}
         <span className={styles.sectionTitle}>{title}</span>
         <span className={styles.sectionCount}>{section.lines.length}줄</span>
         {errorCount > 0 ? <span className={styles.sectionErrors}>오류 {errorCount}</span> : <></>}
@@ -143,7 +141,11 @@ function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolea
   );
 }
 
-const LineRow = memo(function LineRow({ line }: { line: LogLine }): JSX.Element {
+interface LineRowProps {
+  line: LogLine;
+}
+
+const LineRow: MemoExoticComponent<(props: LineRowProps) => JSX.Element> = memo(function LineRow({ line }: LineRowProps): JSX.Element {
   const isUrl: boolean = URL_LINE_PATTERN.test(line.text);
   return (
     <div className={styles.line} data-kind={getLineKind(line)}>

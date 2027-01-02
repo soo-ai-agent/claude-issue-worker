@@ -1,8 +1,17 @@
 import type { JSX } from "react";
-import { SubMenu } from "@/components/layouts/sub-menu";
-import { getIssuePath } from "@/config/paths";
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 
-const TAB_GROUPS = [
+interface IssueTab {
+  name: string;
+  label: string;
+}
+
+interface TabGroup {
+  label: string;
+  tabs: IssueTab[];
+}
+
+const TAB_GROUPS: TabGroup[] = [
   { label: "개요", tabs: [{ name: "overview", label: "개요" }] },
   {
     label: "내용",
@@ -33,23 +42,31 @@ const TAB_GROUPS = [
   { label: "타임라인", tabs: [{ name: "timeline", label: "타임라인" }] },
 ];
 
-export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }): JSX.Element {
-  const shownTab: string | undefined = tab === "edit" ? "body" : tab;
-  const openGroup = TAB_GROUPS.find((group): boolean => group.tabs.some((item): boolean => item.name === shownTab));
-  const groupItems = TAB_GROUPS.map((group) => ({
-    to: getIssuePath(issueNumber, group.tabs[0].name),
-    label: group.label,
-    isActive: (): boolean => group === openGroup,
-  }));
-  const tabItems = (openGroup?.tabs ?? []).map((item) => ({
-    to: getIssuePath(issueNumber, item.name),
-    label: item.label,
-    isActive: (): boolean => item.name === shownTab,
-  }));
+export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string }): JSX.Element {
+  const shownTab: string = tab === "edit" ? "body" : tab;
+  const openGroup: TabGroup | undefined = TAB_GROUPS.find((group: TabGroup): boolean => group.tabs.some((item: IssueTab): boolean => item.name === shownTab));
+  const groupItems: SubMenuItem[] = TAB_GROUPS.map(
+    (group: TabGroup): SubMenuItem => ({
+      to: `/issues/${issueNumber}/${group.tabs[0].name}`,
+      label: group.label,
+      isActive: (): boolean => group === openGroup,
+    }),
+  );
   return (
     <>
       <SubMenu items={groupItems} label="이슈 메뉴" />
-      {openGroup !== undefined && tabItems.length > 1 ? <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} /> : <></>}
+      {openGroup !== undefined && openGroup.tabs.length > 1 ? <TabMenu issueNumber={issueNumber} group={openGroup} shownTab={shownTab} /> : <></>}
     </>
   );
+}
+
+function TabMenu({ issueNumber, group, shownTab }: { issueNumber: number; group: TabGroup; shownTab: string }): JSX.Element {
+  const items: SubMenuItem[] = group.tabs.map(
+    (item: IssueTab): SubMenuItem => ({
+      to: `/issues/${issueNumber}/${item.name}`,
+      label: item.label,
+      isActive: (): boolean => item.name === shownTab,
+    }),
+  );
+  return <SubMenu items={items} label={`${group.label} 하위 탭`} level={2} />;
 }

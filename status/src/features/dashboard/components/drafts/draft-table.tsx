@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DRAFT_STATE_TEXT, DraftState, type DraftSummary, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
 import { StatusTone } from "@/types/shared";
@@ -117,7 +116,7 @@ function DraftRow({ draft, isPicked, onToggle }: DraftRowProps): JSX.Element {
       </td>
       <td>
         <div className={tableStyles.actions}>
-          {draft.issueNumber !== null ? <Link to={getIssuePath(draft.issueNumber, "overview")}>#{draft.issueNumber} 보기</Link> : <></>}
+          {draft.issueNumber !== 0 ? <Link to={`/issues/${draft.issueNumber}/overview`}>#{draft.issueNumber} 보기</Link> : <></>}
           <Link to={getDraftThreadPath(draft.id)}>{OPEN_LINK_TEXT[draft.state]}</Link>
         </div>
       </td>

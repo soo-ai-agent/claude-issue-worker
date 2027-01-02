@@ -1,7 +1,7 @@
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import { compareLines } from "@/features/editor/utils/line-diff";
 
-export type LineStamp = LineChange | "editing" | null;
+export type LineStamp = LineChange | "editing" | "no-record";
 
 const TONE_MAX: number = 4;
 
@@ -25,7 +25,7 @@ export function makeLineStamps(originalLines: readonly string[], changeByLine: M
       continue;
     }
     if (line.kind === "ctx") {
-      stamps.push(changeByLine.get(originalLine) ?? null);
+      stamps.push(changeByLine.get(originalLine) ?? "no-record");
     }
     originalLine += 1;
   }

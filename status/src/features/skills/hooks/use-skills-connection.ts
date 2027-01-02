@@ -4,7 +4,7 @@ import { createContext, useContext, type Context } from "react";
 import { sharedSkillsOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import type { Loaded, SharedSkill, SkillsRepository } from "@/features/skills/types";
+import type { Loaded, SharedSkill, SkillsRepository, SkillsRepositoryState } from "@/features/skills/types";
 
 export interface SkillsConnection {
   values: Record<string, string>;
@@ -12,7 +12,7 @@ export interface SkillsConnection {
   pinnedRef: string;
   readRef: string;
   groups: string[];
-  repository: Loaded<SkillsRepository | null>;
+  repository: SkillsRepositoryState;
   shared: Loaded<SharedSkill[]>;
 }
 
@@ -26,23 +26,30 @@ export function useSkillsConnection(): SkillsConnection {
   return connection;
 }
 
+export function useSkillsRepository(repo: string): SkillsRepositoryState {
+  const loaded: Loaded<SkillsRepository | null> = makeLoaded(useQuery(skillsRepositoryOptions(repo)));
+  if (loaded.status !== "success") {
+    return loaded;
+  }
+  return loaded.data === null ? { status: "unreadable" } : { status: "success", data: loaded.data };
+}
+
 export function useReadSkillsConnection(values: Record<string, string>): SkillsConnection {
   const repo: string = values.CLAUDE_SKILLS_REPO ?? "";
   const pinnedRef: string = values.CLAUDE_SKILLS_REF ?? "";
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
-  const found: SkillsRepository | null | undefined = repositoryQuery.data;
-  const defaultBranch: string = found?.repository.default_branch ?? "";
+  const repository: SkillsRepositoryState = useSkillsRepository(repo);
+  const isFound: boolean = repository.status === "success";
+  const defaultBranch: string = repository.status === "success" ? repository.data.repository.default_branch : "";
   const readRef: string = pinnedRef === "" ? defaultBranch : pinnedRef;
-  const readableRepo: string = found ? repo : "";
-  const sharedQuery: UseQueryResult<SharedSkill[], Error> = useQuery(sharedSkillsOptions(readableRepo, readRef));
+  const sharedQuery: UseQueryResult<SharedSkill[], Error> = useQuery(sharedSkillsOptions(isFound ? repo : "", readRef));
 
   return {
     values,
     repo,
     pinnedRef,
     readRef,
-    groups: splitNames(values.CLAUDE_SKILLS_GROUPS),
-    repository: makeLoaded(repositoryQuery),
+    groups: splitNames(values.CLAUDE_SKILLS_GROUPS ?? ""),
+    repository,
     shared: makeLoaded(sharedQuery),
   };
 }

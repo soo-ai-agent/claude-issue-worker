@@ -9,16 +9,10 @@ export function removeRepeatedCommits(history: readonly EvalPoint[]): EvalPoint[
 }
 
 export function findPreviousPoint(history: readonly EvalPoint[]): EvalPoint | undefined {
-  const latest: EvalPoint | undefined = history.at(-1);
-  return history.findLast((point: EvalPoint): boolean => point.sha !== latest?.sha && !point.partial);
+  return history.slice(0, -1).findLast((point: EvalPoint): boolean => !point.isPartial);
 }
 
 export function makeTrendPoints(history: EvalPoint[], candidate: EvalPoint): EvalPoint[] {
   const isInHistory: boolean = history.some((point: EvalPoint): boolean => point.sha === candidate.sha && point.at === candidate.at);
   return isInHistory ? history : [...history, candidate];
-}
-
-// 엔진의 eval/compare.js 와 규칙이 다르면 화면과 PR 의 판정이 어긋난다
-export function isSameCondition(candidate: EvalPoint, baseline: EvalPoint): boolean {
-  return candidate.model === baseline.model && candidate.judgeModel === baseline.judgeModel && candidate.runs === baseline.runs;
 }

@@ -5,7 +5,7 @@ import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
 import { testCommentsOptions, testRunsOptions } from "@/lib/github/tests";
 import type { Comment, WorkflowRun } from "@/types/github";
 
-type TestRows =
+export type TestRows =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | { status: "absent" }
@@ -23,7 +23,7 @@ export function useTestRows(): TestRows {
   const hasPrs: boolean = prs.length > 0;
   const commentsQuery: UseQueryResult<Map<number, Comment[]>, Error> = useQuery({
     ...testCommentsOptions(prs),
-    enabled: runsQuery.isSuccess && hasPrs,
+    enabled: hasPrs,
   });
 
   // 꺼 둔(enabled: false) 조회는 isPending 이 늘 true 다

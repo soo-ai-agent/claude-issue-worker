@@ -25,7 +25,7 @@ const CURRENT_DRAFT_START: string = "\n\n<current-issue>";
 const ISSUE_LIST_START: string = "\n\n<repo-issues>";
 const RECENT_CLOSED_COUNT: number = 10;
 
-// 엔진이 첫 말의 첫 줄을 대화 제목으로 쓰므로(workspace/thread.js) 한 줄로 둔다
+// 엔진(workspace/thread.ts)이 첫 말의 첫 줄을 대화 제목으로 쓴다. 한 줄로 둔다
 export const RECOMMEND_REQUEST: string = "다음에 무엇을 개발하면 좋을지 추천해 주세요.";
 
 export function findLastDraft(turns: readonly Turn[]): ReceivedDraft | null {
@@ -43,13 +43,13 @@ export function findDraftInReply(reply: string): IssueDraft | null {
   if (lastMatch === undefined) {
     return null;
   }
-  const [, title, body] = lastMatch;
+  const [, title, body]: RegExpExecArray = lastMatch;
   return { title: title.trim(), body: body.trim() };
 }
 
 export function removeDraftFromReply(reply: string): string {
-  const said: string = reply.replace(DRAFT_BLOCK, "");
-  return said.replace(THREE_OR_MORE_NEWLINES, "\n\n").trim();
+  const textWithoutDraft: string = reply.replace(DRAFT_BLOCK, "");
+  return textWithoutDraft.replace(THREE_OR_MORE_NEWLINES, "\n\n").trim();
 }
 
 export function addCurrentDraft(message: string, draft: IssueDraft): string {
@@ -61,7 +61,7 @@ export function addCurrentDraft(message: string, draft: IssueDraft): string {
   return `${message}${CURRENT_DRAFT_START}\n# ${title}\n${body}\n</current-issue>`;
 }
 
-// 초안 대화의 Claude 는 이슈를 읽지 못한다. 이미 있는 일을 또 권하지 않게 글로 적어 준다
+// 초안 대화의 Claude 는 이슈를 읽을 권한이 없다
 export function makeIssueList(cards: readonly IssueCard[], personGuides: Map<number, PersonGuideWithReason>): string {
   const openCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED);
   const closedCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage === Stage.CLOSED);
@@ -76,7 +76,6 @@ export function makeIssueList(cards: readonly IssueCard[], personGuides: Map<num
   return `${openPart}\n${closedPart}`;
 }
 
-// 비워 두면 Claude 가 이슈가 없는지 목록이 잘렸는지 모른다
 function makeListPart(name: string, lines: readonly string[]): string {
   const body: string = lines.length === 0 ? "- 없음" : lines.join("\n");
   return `${name}\n${body}`;
@@ -90,7 +89,7 @@ export function addIssueList(message: string, issueList: string): string {
 }
 
 export function removeAttachments(prompt: string): string {
-  const { text } = readPromptOptions(prompt);
+  const text: string = readPromptOptions(prompt).text;
   const beforeDraft: string = text.split(CURRENT_DRAFT_START)[0];
   return beforeDraft.split(ISSUE_LIST_START)[0];
 }

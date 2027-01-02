@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 
 import { buildOntology } from "./ontology";
 import { parseVocabulary, readAppliesTo } from "./vocabulary";
-import { MatchReason, type ProjectSignals, type SharedSkill as OntologySkill, type TermMatch, type RecommendedSkill, type SkillNode, type Term } from "@/features/skills/types";
+import { MatchReason, type DetectRule, type ProjectSignals, type SharedSkill as OntologySkill, type TermMatch, type RecommendedSkill, type SkillNode, type Term } from "@/features/skills/types";
 
 const VOCABULARY: string = `
 version: 1
@@ -28,6 +28,7 @@ terms:
   docs: { label: 문서 작성 }
 `;
 
+const NO_RULE: DetectRule = { files: [], deps: [], ext: [] };
 const NO_SIGNALS: ProjectSignals = { paths: [], dependencies: [], buildText: "" };
 
 function skill(group: string, name: string, head: string = ""): OntologySkill {
@@ -54,21 +55,21 @@ terms:
 `);
   expect(parsed.vocabulary.terms.map((term: Term): string => term.id)).toEqual(["ok", "rule"]);
   expect(parsed.vocabulary.terms[0]).toMatchObject({ parentIds: [], isAlways: false });
-  expect(parsed.vocabulary.terms[1].detect).toBeNull();
+  expect(parsed.vocabulary.terms[1].detect).toEqual(NO_RULE);
   expect(parsed.problems).toHaveLength(5);
   expect(parseVocabulary("terms: [a, b]").problems).toHaveLength(1);
   expect(parseVocabulary("terms: {a: [").problems[0]).toContain("YAML");
 });
 
-test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이다", (): void => {
-  expect(readAppliesTo("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual(["react", "docs"]);
-  expect(readAppliesTo("---\nname: a\napplies-to: []\n---\n")).toBeNull();
-  expect(readAppliesTo("---\nname: a\n---\napplies-to: [react]")).toBeNull();
-  expect(readAppliesTo("---\n---\napplies-to: [react]\n---\n")).toBeNull();
-  expect(readAppliesTo("본문만")).toBeNull();
-  expect((): string[] | null => readAppliesTo("---\napplies-to: react\n---\n")).toThrow("글자 목록");
-  expect((): string[] | null => readAppliesTo("---\napplies-to: [react, 1]\n---\n")).toThrow("글자 목록");
-  expect((): string[] | null => readAppliesTo("---\napplies-to: [\n---\n")).toThrow("YAML");
+test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 빈 목록, 잘못 적었으면 고칠 말이 있다", (): void => {
+  expect(readAppliesTo("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual({ termIds: ["react", "docs"], problem: "" });
+  expect(readAppliesTo("---\nname: a\napplies-to: []\n---\n")).toEqual({ termIds: [], problem: "" });
+  expect(readAppliesTo("---\nname: a\n---\napplies-to: [react]")).toEqual({ termIds: [], problem: "" });
+  expect(readAppliesTo("---\n---\napplies-to: [react]\n---\n")).toEqual({ termIds: [], problem: "" });
+  expect(readAppliesTo("본문만")).toEqual({ termIds: [], problem: "" });
+  expect(readAppliesTo("---\napplies-to: react\n---\n").problem).toContain("글자 목록");
+  expect(readAppliesTo("---\napplies-to: [react, 1]\n---\n").problem).toContain("글자 목록");
+  expect(readAppliesTo("---\napplies-to: [\n---\n").problem).toContain("YAML");
 });
 
 test("잘못 적은 applies-to 는 그룹으로 대신하지 않고 알리며, 본문을 못 읽은 스킬도 알린다", (): void => {
@@ -98,7 +99,7 @@ terms:
     ["common", MatchReason.ALWAYS],
     ["ts", MatchReason.DETECTED],
   ]);
-  expect(vocabulary.terms[1].detect).toBeNull();
+  expect(vocabulary.terms[1].detect).toEqual(NO_RULE);
 });
 
 test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 키끼리 AND, 목록 안은 OR 이다", (): void => {
@@ -159,7 +160,7 @@ test("applies-to 의 다른 이름은 본 이름을 안내하고, 그룹 이름�
   expect(ontology.recommendation.unclassified.map((node: SkillNode): string => node.name)).toEqual(["one", "two"]);
 });
 
-test("추천 스킬이 든 그룹을 이름순으로 싣고, 용어집이 없으면 추천을 비운다", (): void => {
+test("추천 스킬이 든 그룹을 이름순으로 싣는다", (): void => {
   const { vocabulary }: ParsedVocabulary = parseVocabulary(VOCABULARY);
   const skills: OntologySkill[] = [skill("react", "hooks"), skill("common", "commit"), skill("backend", "api"), skill("writing", "guide", "applies-to: [docs, frontend]\n")];
   const ontology: Ontology = buildOntology(vocabulary, skills, { ...NO_SIGNALS, dependencies: ["react"] });
@@ -169,14 +170,4 @@ test("추천 스킬이 든 그룹을 이름순으로 싣고, 용어집이 없으
     ["guide", ["frontend"]],
   ]);
   expect(ontology.recommendation.groups).toEqual(["common", "react", "writing"]);
-
-  const empty: Ontology = buildOntology(null, skills, NO_SIGNALS);
-  expect(empty.skills).toHaveLength(4);
-  expect(empty.recommendation).toEqual({
-    projectTerms: [],
-    skills: [],
-    unclassified: [],
-    groups: [],
-  });
-  expect(empty.problems).toEqual([]);
 });

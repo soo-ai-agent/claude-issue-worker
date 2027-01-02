@@ -1,11 +1,10 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type JSX, type RefObject } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { branchHeadOptions } from "@/features/editor/api/commit";
-import { fileSourceOptions } from "@/features/editor/api/file-source";
+import { branchHeadOptions, NO_BRANCH_HEAD } from "@/features/editor/api/commit";
 import { CommitPanel } from "@/features/editor/components/commit-panel";
 import { CommitNotice } from "@/features/editor/components/files/commit-notice";
 import { FileList } from "@/features/editor/components/files/file-list";
@@ -13,12 +12,12 @@ import { OpenFile } from "@/features/editor/components/files/open-file";
 import { SentRequests } from "@/features/editor/components/files/sent-requests";
 import { TabBar } from "@/features/editor/components/files/tab-bar";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
-import { useDrafts } from "@/features/editor/hooks/use-drafts";
-import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { useDrafts, type DraftStore } from "@/features/editor/hooks/use-drafts";
+import { useFileAddress, type FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { findCommitBlock, LOADING_NEW_CODE, type CommitBlock } from "@/features/editor/utils/commit-block";
-import { getDraftPaths, type Draft, type DraftSet, type FileSource } from "@/features/editor/utils/drafts";
-import { canShowFile, findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
+import { getDraftPaths, type Draft, type DraftSet } from "@/features/editor/utils/drafts";
+import { findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
 import { loadFolded, saveFolded } from "@/lib/fold";
 import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
 import type { ChangedFile, IssueDetail, TreeEntry, CodeTree } from "@/types/shared";
@@ -26,7 +25,13 @@ import styles from "./files.module.css";
 
 const EMPTY_ENTRIES: TreeEntry[] = [];
 const EMPTY_CHANGES: ChangedFile[] = [];
+const NOT_UPLOADED: UploadedCommit = { previousRef: "", sha: "" };
 const LIST_FOLD_KEY: string = "claude-dashboard-files-list-folded";
+
+interface UploadedCommit {
+  previousRef: string;
+  sha: string;
+}
 
 interface WorkbenchProps {
   branch: string;
@@ -34,39 +39,38 @@ interface WorkbenchProps {
 }
 
 export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
-  const address = useFileAddress();
-  const { drafts, setDrafts, finishCommit, isSaveFailed } = useDrafts(branch);
+  const address: FileAddress = useFileAddress();
+  const { drafts, setDrafts, finishCommit, isSaveFailed }: DraftStore = useDrafts(branch);
   const [isAllFilesShown, setIsAllFilesShown] = useState<boolean>(false);
   const [isHistoryShown, setIsHistoryShown] = useState<boolean>(false);
   const [isListFolded, setIsListFolded] = useState<boolean>((): boolean => loadFolded(LIST_FOLD_KEY));
   const previewRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const [uploaded, setUploaded] = useState<UploadedCommit>(NOT_UPLOADED);
 
-  const [uploaded, setUploaded] = useState<{ previousRef: string; sha: string }>();
   const isBranchOpen: boolean = detail === null || detail.issue.state === "open";
-  const headQuery: UseQueryResult<string | null, Error> = useQuery(branchHeadOptions(branch, isBranchOpen));
+  const headQuery: UseQueryResult<string, Error> = useQuery({ ...branchHeadOptions(branch), enabled: isBranchOpen });
   const issueRef: string = detail === null ? "" : getIssueCodeRef(detail);
   const loadedRef: string = detail === null ? (headQuery.data ?? "") : issueRef;
-  const codeRef: string = uploaded?.previousRef === loadedRef ? uploaded.sha : loadedRef;
+  const codeRef: string = uploaded.previousRef === loadedRef ? uploaded.sha : loadedRef;
 
   const treeQuery: UseQueryResult<CodeTree, Error> = useQuery(codeTreeOptions(codeRef));
-  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(issueChangedFilesOptions(detail, issueRef));
+  // 앞 목록을 지우면 새 커밋을 읽는 동안 화면이 모두 사라져 쓰던 커밋 글을 잃는다
+  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery({ ...issueChangedFilesOptions(detail, issueRef), placeholderData: keepPreviousData });
   const entries: TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
   const changes: ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
   const knownPaths: Set<string> = useMemo((): Set<string> => getFilePaths(entries), [entries]);
   const changedPaths: Set<string> = useMemo((): Set<string> => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
 
-  const firstChangedPath: string = [...changedPaths][0] ?? null;
-  const selectedPath: string = address.path ?? firstChangedPath;
-  const { openPaths, removeOpenPath } = useOpenPaths(selectedPath);
+  const firstChangedPath: string = [...changedPaths][0] ?? "";
+  const selectedPath: string = address.path === "" ? firstChangedPath : address.path;
+  const { openPaths, removeOpenPath }: OpenPaths = useOpenPaths(selectedPath);
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
   const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
-  const canShow: boolean = selectedEntry !== null && canShowFile(selectedEntry);
-  const sourceQuery: UseQueryResult<FileSource, Error> = useQuery(fileSourceOptions(codeRef, canShow ? selectedPath : null));
 
   if (detail === null && headQuery.isLoadingError) {
     return <QueryErrorNotice error={headQuery.error} />;
   }
-  if (detail === null && headQuery.data === null) {
+  if (detail === null && headQuery.data === NO_BRANCH_HEAD) {
     return <NoBranch branch={branch} />;
   }
   if (treeQuery.isPending || changesQuery.isPending) {
@@ -78,7 +82,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
 
   const draftPaths: string[] = getDraftPaths(drafts);
   const tabs: string[] = getTabPaths(openPaths, draftPaths, selectedPath, knownPaths);
-  const commitBlock: CommitBlock | null = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, headQuery.data, codeRef);
+  const commitBlock: CommitBlock = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, headQuery.data, codeRef);
 
   function openFile(path: string): void {
     const isImpactShown: boolean = address.view === CodeView.IMPACT;
@@ -87,9 +91,8 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
 
   function closeTab(path: string): void {
     removeOpenPath(path);
-    const nextPath: string | null = findTabAfterClose(tabs, path);
-    if (path === selectedPath && nextPath !== null) {
-      openFile(nextPath);
+    if (path === selectedPath) {
+      openFile(findTabAfterClose(tabs, path));
     }
   }
 
@@ -123,13 +126,13 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
         detail={detail}
         committed={drafts.committed}
         codeRef={codeRef}
-        isFocusedOnShow={uploaded !== undefined}
-        onDismiss={(): void => setDrafts((set: DraftSet) => ({ ...set, committed: null }))}
+        isFocusedOnShow={uploaded !== NOT_UPLOADED}
+        onDismiss={(): void => setDrafts((set: DraftSet): DraftSet => ({ ...set, committed: "" }))}
       />
       {draftPaths.length > 0 ? (
         <CommitPanel
           branch={branch}
-          issueNumber={detail?.issue.number ?? null}
+          isDefault={detail === null}
           codeRef={codeRef}
           entries={entries}
           drafts={drafts}
@@ -140,7 +143,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
             finishCommit(sha, uploadedDrafts);
             setUploaded({ previousRef: loadedRef, sha });
           }}
-          onLastDraftRemoved={(): void | undefined => previewRef.current?.focus()}
+          onLastDraftRemoved={(): void => previewRef.current?.focus()}
         />
       ) : (
         <></>
@@ -158,7 +161,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
         />
         <section ref={previewRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
           <TabBar isListFolded={isListFolded} onToggleList={toggleList} tabs={tabs} selectedPath={selectedPath} draftPaths={draftPaths} onSelect={openFile} onClose={closeTab} />
-          {selectedPath === null ? (
+          {selectedPath === "" ? (
             <NoFilePicked isListFolded={isListFolded} />
           ) : (
             <OpenFile
@@ -166,7 +169,6 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
               codeRef={codeRef}
               path={selectedPath}
               entry={selectedEntry}
-              sourceQuery={sourceQuery}
               changes={changes}
               knownPaths={knownPaths}
               drafts={drafts}
@@ -186,14 +188,18 @@ function getIssueCodeRef(detail: IssueDetail): string {
   return detail.pullRequest?.head.sha ?? detail.commits.at(-1)?.sha ?? "HEAD";
 }
 
-function useOpenPaths(selectedPath: string | null) {
-  const [openPaths, setOpenPaths] = useState<string[]>([]);
-  const [previousPath, setPreviousPath] = useState<string | null>(null);
+interface OpenPaths {
+  openPaths: string[];
+  removeOpenPath: (path: string) => void;
+}
 
-  // 링크나 뒤로 가기로도 파일이 열려서, 누를 때가 아니라 고른 파일이 달라질 때 더한다
+function useOpenPaths(selectedPath: string): OpenPaths {
+  const [openPaths, setOpenPaths] = useState<string[]>([]);
+  const [previousPath, setPreviousPath] = useState<string>("");
+
   if (selectedPath !== previousPath) {
     setPreviousPath(selectedPath);
-    if (selectedPath !== null && !openPaths.includes(selectedPath)) {
+    if (!openPaths.includes(selectedPath)) {
       setOpenPaths([...openPaths, selectedPath]);
     }
   }

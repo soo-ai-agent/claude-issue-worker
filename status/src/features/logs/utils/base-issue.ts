@@ -1,21 +1,21 @@
 import { REPOSITORY, findIssueNumber } from "@/config/dashboard";
 import { RoleKey } from "@/config/engine";
 import { parseHeader } from "@/features/logs/utils/logs";
-import type { IssueOfPull, LogHeader, LogRowTarget } from "@/features/logs/types";
+import type { IssueOfPull, LogRowTarget } from "@/features/logs/types";
 import type { PullRequest } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
 // 예: 「PR #18 생성됨 (claude/issue-17 → main)」
 export const CREATED_PULL_PATTERN: RegExp = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
-export function findBaseIssue(header: LogHeader | null, target: LogRowTarget | null, findIssueOfPull: IssueOfPull): number | null {
+export function findBaseIssue(target: LogRowTarget | null, headerIssue: number | null, findIssueOfPull: IssueOfPull): number | null {
   if (target === null || target.kind === "workspace") {
     return null;
   }
   if (target.kind === "issue") {
     return target.number;
   }
-  return findIssueOfPull(target.number) ?? header?.issue ?? null;
+  return findIssueOfPull(target.number) ?? headerIssue;
 }
 
 export function makeIssueFinder(pullRequests: readonly PullRequest[], repository: string = REPOSITORY): IssueOfPull {
@@ -25,21 +25,20 @@ export function makeIssueFinder(pullRequests: readonly PullRequest[], repository
       return null;
     }
     // 포크의 브랜치 이름은 남이 마음대로 지을 수 있어 이 저장소의 브랜치만 믿는다
-    const isOwnBranch: boolean = found.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
+    const isOwnBranch: boolean = found.head.repo.full_name.toLowerCase() === repository.toLowerCase();
     return isOwnBranch ? findIssueNumber(found.head.ref) : null;
   };
 }
 
-export function makePullIssueMap(files: readonly LogFile[], getText: (file: LogFile) => string): Map<number, number> {
+export function makePullIssueMap(textByFile: Map<LogFile, string>): Map<number, number> {
   const issueByPull: Map<number, number> = new Map<number, number>();
-  for (const file of files) {
+  for (const [file, text] of textByFile) {
     if (file.role !== RoleKey.WORK) {
       continue;
     }
-    const text: string = getText(file);
     const created: CreatedPull | null = findCreatedPull(text);
     // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
-    if (created !== null && parseHeader(text)?.target === `issue#${created.issue}`) {
+    if (created !== null && parseHeader(text).target === `issue#${created.issue}`) {
       issueByPull.set(created.pull, created.issue);
     }
   }

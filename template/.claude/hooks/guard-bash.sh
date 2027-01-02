@@ -4,12 +4,7 @@
 node -e '
 const fs = require("fs");
 
-let command = "";
-try {
-  command = String(JSON.parse(fs.readFileSync(0, "utf8")).tool_input.command || "");
-} catch (error) {
-  process.exit(0);
-}
+const { command } = JSON.parse(fs.readFileSync(0, "utf8")).tool_input;
 
 const wipeTargets = new Set(["/", "/*", "~", "~/", "~/*", ".", "./", "./*", "..", "../", "../*", "*",
   "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/",
@@ -25,8 +20,8 @@ function isWipingEverything(segment) {
     return false;
   }
   const options = words.slice(1).filter((word) => word.startsWith("-"));
-  const recursive = options.some((option) => option === "--recursive" || /^-[a-zA-Z]*[rR]/.test(option));
-  return recursive && words.slice(1).some((word) => wipeTargets.has(word));
+  const isRecursive = options.some((option) => option === "--recursive" || /^-[a-zA-Z]*[rR]/.test(option));
+  return isRecursive && words.slice(1).some((word) => wipeTargets.has(word));
 }
 
 // git -C <폴더> reset --hard 처럼 git 과 하위 명령 사이에 낀 전역 옵션도 건너뛰어 봐요

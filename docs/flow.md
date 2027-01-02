@@ -93,17 +93,17 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
 
 역할마다 언제 돌고, 무엇을 하고, 어떤 라벨을 남기는지 모았다.
 
-| 역할             | 언제 도나                                       | 남기는 라벨 -> 넘겨줌                                                                                                |
-|------------------|-------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| 착수(dispatch)   | `claude` 라벨, 코멘트, 10분마다, 역할이 끝날 때 | `claude-sent`, `claude-working` -> 일꾼                                                                              |
-| 일꾼(work)       | 착수, 테스터, 리뷰어, watch가 띄운다            | 끝나면 `claude-working`을 뗀다 -> 테스터(없으면 리뷰어), 설정이나 테스트 파일을 건드린 PR이면 `claude-halted`        |
-| 테스터(test)     | 일꾼이 띄운다                                   | `claude-testing` -> 통과면 리뷰어, 실패면 `claude-fixing`으로 일꾼, 횟수가 다 차면 `claude-halted`                   |
-| 리뷰어(review)   | 일꾼이나 테스터가 띄운다                        | `claude-reviewing` -> 승인이면 `claude-ci`로 watch, 수정 요청이면 `claude-fixing`으로 일꾼, 이상하면 `claude-halted` |
-| 지켜보기(watch)  | 착수 job 뒤에                                   | `claude-passed`(사람이 병합), `claude-fixing`, `claude-halted`                                                       |
-| 정리(cleanup)    | 착수 job 뒤에                                   | 없음                                                                                                                 |
-| 실패 알림(공통)  | 일꾼, 테스터, 리뷰어 잡이 실패하거나 취소될 때  | 이슈면 `claude-working`을 떼고, PR이면 `claude-halted`를 붙인다                                                      |
-| 한도(공통)       | Claude가 사용량 한도에 걸릴 때                  | `claude-limit` -> watch가 다시 돌린다                                                                                |
-| eval / workspace | 스킬 변경 / 대시보드 대화                       | 라벨 없음                                                                                                            |
+| 역할             | 언제 도나                                       | 남기는 라벨 -> 넘겨줌                                                                                                                   |
+|------------------|-------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| 착수(dispatch)   | `claude` 라벨, 코멘트, 10분마다, 역할이 끝날 때 | `claude-sent`, `claude-working` -> 일꾼                                                                                                 |
+| 일꾼(work)       | 착수, 테스터, 리뷰어, watch가 띄운다            | 도는 동안 `claude-working` -> 테스터(없으면 리뷰어), 설정이나 테스트 파일을 건드렸거나 재작업에서 바꾼 것이 없는 PR이면 `claude-halted` |
+| 테스터(test)     | 일꾼이 띄운다                                   | `claude-testing` -> 통과면 리뷰어, 실패면 `claude-fixing`으로 일꾼, 횟수가 다 차면 `claude-halted`                                      |
+| 리뷰어(review)   | 일꾼이나 테스터가 띄운다                        | `claude-reviewing` -> 승인이면 `claude-ci`로 watch, 수정 요청이면 `claude-fixing`으로 일꾼, 이상하면 `claude-halted`                    |
+| 지켜보기(watch)  | 착수 job 뒤에                                   | `claude-passed`(사람이 병합), `claude-fixing`, `claude-halted`, 다시 돌린 이슈에 `claude-working`                                       |
+| 정리(cleanup)    | 착수 job 뒤에                                   | 없음                                                                                                                                    |
+| 실패 알림(공통)  | 일꾼, 테스터, 리뷰어 잡이 실패하거나 취소될 때  | 이슈면 `claude-working`을 떼고, PR이면 `claude-halted`를 붙인다                                                                         |
+| 한도(공통)       | Claude가 사용량 한도에 걸릴 때                  | `claude-limit` -> watch가 다시 돌린다                                                                                                   |
+| eval / workspace | 스킬 변경 / 대시보드 대화                       | 라벨 없음                                                                                                                               |
 
 역할마다 하는 일(실제 명령)은 다음과 같다.
 
@@ -117,7 +117,8 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
   2. `claude -p`로 계획한다(읽기 전용).
   3. `claude -p`로 고치고(git add/commit만 허용), 10초마다 push 한다.
   4. `git push`와 `POST pulls`로 PR을 올린다.  
-     설정이나 테스트 파일을 건드리면 push 하지 않고 알린다(PR이면 `claude-halted`).
+     설정이나 테스트 파일을 건드리면 push 하지 않고 알린다(PR이면 `claude-halted`).  
+     재작업에서 바꾼 것이 없으면 알리고 `claude-halted`로 멈춘다.
   5. 다음 역할을 띄운다.
 - 테스터(test)
   1. PR diff를 읽는다.
@@ -130,16 +131,18 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
   3. `## 🔍` 코멘트에 VERDICT를 남긴다.
 - 지켜보기(watch)
   1. `claude-limit`의 리셋 시각이 지나면 `rerun` 한다.
-  2. `claude-ci` PR의 check-runs를 본다.
-  3. 실패면 `## 🛠 CI 실패`를 남기고 일꾼 fix를 띄운다.
+  2. `claude-ci` PR의 check-runs를 본다.  
+     이슈에 남은 일이 있으면 끝날 때까지 기다린다.
+  3. 실패면 일꾼 fix를 띄우고 `## 🛠 CI 실패`를 남긴다.
   4. 성공이면 `## 🚦 병합 관문`을 남기고, mode=on이면 merge 한다.
 - 정리(cleanup)
-  1. PR이 머지된 열린 이슈를 닫는다.
+  1. PR이 머지된 열린 이슈를 닫는다.  
+     이슈에 남은 일이 있으면 닫지 않는다.
   2. 이슈가 닫힌 `claude/issue-N` PR을 닫고 브랜치를 지운다.  
      목록은 끝 페이지까지 다 본다.
 - 실패 알림(공통): `shared/notify-failure <work|test|review>`가 로그 주소와 실패한 단계를 코멘트로 남긴다.  
   역할이 이미 알렸으면 건너뛴다.
-- 한도(공통): `claude-limit.js`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다.
+- 한도(공통): `claude-limit.ts`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다.
 - eval: `claude plugin eval`을 돌린다.
 - workspace: `claude -p`를 돌리고 `claude-workspace` 브랜치에 기록한다.
 
@@ -215,21 +218,21 @@ sequenceDiagram
 역할을 띄우는 곳은 하나가 아니다.  
 일꾼, 테스터, 리뷰어 다음은 `shared/next-role.sh` 가 정하고, 착수와 watch 는 자기 프로그램에서 직접 띄운다.
 
-| 누가                            | 어떤 조건이면                                                                          | 누구를 띄우나                                      | 적힌 곳                                                      |
-|---------------------------------|----------------------------------------------------------------------------------------|----------------------------------------------------|--------------------------------------------------------------|
-| GitHub                          | 이슈에 라벨이나 코멘트가 달린다, 이슈를 고치거나 닫거나 다시 연다, 10분이 지난다       | 착수(정리와 watch 가 뒤따라 돈다)                  | `template/.github/workflows/claude-dispatch.yml`             |
-| 착수                            | 완료 기준이 있는 `claude` 이슈가 있고, 작업 중인 이슈도 사용량 한도로 멈춘 실행도 없다 | 일꾼(새 작업)                                      | `dispatch/dispatch`                                          |
-| 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 있다                           | 테스터                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |
-| 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 없다                           | 리뷰어                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |
-| 일꾼                            | 스킬이나 평가 사례를 고쳤고, 작업 저장소에 `claude-eval.yml` 이 있다                   | Eval(PR 브랜치)                                    | `shared/next-role.sh` 의 `start_eval_if_skills_changed`      |
-| 테스터                          | 테스트가 통과했다                                                                      | 리뷰어                                             | `shared/next-role.sh` 의 `start_next_role_after_test`        |
-| 테스터                          | 테스트가 실패했고, 재작업 상한 안이고, 사람이 push 한 변경이 아니다                    | 일꾼(재작업)                                       | `shared/next-role.sh` 의 `ask_worker_to_fix`                 |
-| 리뷰어                          | 고칠 점이 있고, 재작업 상한 안이다                                                     | 일꾼(재작업)                                       | `shared/next-role.sh` 의 `ask_worker_to_fix`                 |
-| watch                           | 리뷰를 통과한 PR 의 CI 가 실패했고, CI 고치기 상한 안이다                              | 일꾼(재작업)                                       | `watch/ci.py`                                                |
-| watch                           | 사용량 한도의 리셋 시각이 지났다                                                       | 멈췄던 그 실행을 다시                              | `watch/resume.py`                                            |
-| watch                           | 자동 병합으로 스킬이나 평가 사례가 기본 브랜치에 들어갔다                              | Eval(기본 브랜치)                                  | `watch/merge.py`                                             |
-| 일꾼, 테스터, 리뷰어의 워크플로 | 실행이 끝났다(성공, 실패, 취소 모두)                                                   | 착수(정리와 watch 가 뒤따라 돈다)                  | `.github/workflows/` 의 `work.yml`, `test.yml`, `review.yml` |
-| 사람                            | 대시보드에서 버튼을 누른다                                                             | 착수, 테스터, Eval, 새 이슈 대화, 끝난 실행을 다시 | `status/src`                                                 |
+| 누가                            | 어떤 조건이면                                                                               | 누구를 띄우나                                      | 적힌 곳                                                      |
+|---------------------------------|---------------------------------------------------------------------------------------------|----------------------------------------------------|--------------------------------------------------------------|
+| GitHub                          | 이슈에 라벨이나 코멘트가 달린다, 이슈를 고치거나 닫거나 다시 연다, 10분이 지난다            | 착수(정리와 watch 가 뒤따라 돈다)                  | `template/.github/workflows/claude-dispatch.yml`             |
+| 착수                            | 완료 기준이 있는 `claude` 이슈가 있고, 작업 중인 이슈도 사용량 한도로 멈춘 실행도 없다      | 일꾼(새 작업)                                      | `dispatch/dispatch`                                          |
+| 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 있다                                | 테스터                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |
+| 일꾼                            | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 없다                                | 리뷰어                                             | `shared/next-role.sh` 의 `start_next_role_after_work`        |
+| 테스터                          | 테스트가 통과했다                                                                           | 리뷰어                                             | `test/test` 의 `start_reviewer`                              |
+| 테스터                          | 테스트가 실패했고, 재작업 상한 안이고, 사람이 push 한 변경이 아니다                         | 일꾼(재작업)                                       | `shared/next-role.sh` 의 `ask_worker_to_fix`                 |
+| 리뷰어                          | 고칠 점이 있고, 재작업 상한 안이다                                                          | 일꾼(재작업)                                       | `shared/next-role.sh` 의 `ask_worker_to_fix`                 |
+| 리뷰어                          | 통과했고, 일꾼의 PR 이 스킬이나 평가 사례를 고쳤고, 작업 저장소에 `claude-eval.yml` 이 있다 | Eval(PR 브랜치)                                    | `review/review` 의 `start_eval_if_skills_changed`            |
+| watch                           | 리뷰를 통과한 PR 의 CI 가 실패했고, CI 고치기 상한 안이다                                   | 일꾼(재작업)                                       | `watch/ci.py`                                                |
+| watch                           | 사용량 한도의 리셋 시각이 지났다                                                            | 멈췄던 그 실행을 다시                              | `watch/resume.py`                                            |
+| watch                           | 자동 병합으로 스킬이나 평가 사례가 기본 브랜치에 들어갔다                                   | Eval(기본 브랜치)                                  | `watch/merge.py`                                             |
+| 일꾼, 테스터, 리뷰어의 워크플로 | 실행이 끝났다(성공, 실패, 취소 모두)                                                        | 착수(정리와 watch 가 뒤따라 돈다)                  | `.github/workflows/` 의 `work.yml`, `test.yml`, `review.yml` |
+| 사람                            | 대시보드에서 버튼을 누른다                                                                  | 착수, 테스터, Eval, 새 이슈 대화, 끝난 실행을 다시 | `status/src`                                                 |
 
 ## 실행 하나가 시작될 때
 
@@ -243,8 +246,8 @@ sequenceDiagram
 
     A->>Git: 작업 저장소를 내려받는다 (actions/checkout)
     A->>Git: 엔진 저장소를 /tmp/engine 에 내려받는다 (git clone)
-    A->>A: Claude CLI 를 설치한다 (npm install -g)
-    A->>P: /tmp/engine/<역할>/<역할> 을 실행한다
+    A->>A: 역할이 쓰는 도구를 설치한다 (shared/install-tools)
+    A->>P: 역할 프로그램을 실행하고 출력을 파일에도 남긴다 (shared/run-role)
     P->>P: shared/lib.sh(함께 쓰는 함수 모두)와 shared/next-role.sh 를 읽는다
     P->>P: 작업 저장소의 .github/claude.yml 설정을 읽는다
 ```
@@ -410,8 +413,11 @@ Claude 를 부르지 않고 GitHub API 만 쓴다.
 - **사용량 한도**: 일꾼, 테스터, 리뷰어가 Claude 사용량 한도에 걸리면 멈춘 곳에 `⏸` 코멘트(리셋 시각과 실행 번호)와 `claude-limit` 라벨을 남기고 조용히 끝난다.  
   watch 가 리셋 시각이 지나면 그 실행을 그대로 다시 돌린다.  
   `claude-limit` 이 붙은 것이 있는 동안 착수는 새 이슈를 넘기지 않는다.
-- **CI**: `claude-ci` 가 붙은 PR 의 지금 커밋에서 CI 검사(엔진 워크플로 제외)를 본다.  
-  실패하면 실패 로그 끝을 붙여 `## 🛠 CI 실패` 코멘트를 남기고 일꾼 수정 노드를 띄운다(`CLAUDE_CI_FIX_MAX`, 기본 2번).  
+- **CI**: `claude-ci` 가 붙은 PR 의 지금 커밋에서 CI 검사를 본다.  
+  엔진 워크플로의 검사는 빼고, Eval(`claude-eval`)은 마지막 실행을 넣는다.  
+  이슈가 작업 중이거나, 한도로 멈췄거나, 답하지 않은 새 요청이 있으면 그 일이 끝날 때까지 기다린다.  
+  실패하면 일꾼 수정 노드를 띄우고 실패 로그 끝을 `## 🛠 CI 실패` 코멘트로 남긴다(`CLAUDE_CI_FIX_MAX`, 기본 2번).  
+  일꾼을 띄우지 못하면 `claude-halted` 로 멈춘다.  
   돌고 있으면 다음 확인까지 기다리고, 통과하거나 CI 가 없으면 병합 관문을 본다.
 - **병합 관문**: 항목을 모두 지났는지 `## 🚦 병합 관문` 코멘트로 남기고 `claude-passed` 를 붙인다.  
   `CLAUDE_AUTO_MERGE: "on"` 이면 관문을 모두 지난 PR 을 리뷰한 커밋 그대로 머지한다.
@@ -466,11 +472,11 @@ sequenceDiagram
 
 ## 이슈 라벨 세 개
 
-| 라벨             | 누가 붙이나 | 뜻                                             |
-|------------------|-------------|------------------------------------------------|
-| `claude`         | 사람        | 이 이슈를 Claude 에게 맡긴다                   |
-| `claude-sent`    | 착수        | 이미 본 이슈다(사람이 코멘트를 달면 다시 본다) |
-| `claude-working` | 착수        | 지금 작업 중이다(일꾼이 끝나면 뗀다)           |
+| 라벨             | 누가 붙이나       | 뜻                                             |
+|------------------|-------------------|------------------------------------------------|
+| `claude`         | 사람              | 이 이슈를 Claude 에게 맡긴다                   |
+| `claude-sent`    | 착수              | 이미 본 이슈다(사람이 코멘트를 달면 다시 본다) |
+| `claude-working` | 착수, 일꾼, watch | 지금 작업 중이다(일꾼이 끝나면 뗀다)           |
 
 일꾼이 죽어 `claude-working` 이 남으면 2시간 뒤에 작업 중으로 보지 않는다.  
 사람이 미리 만들 라벨은 `claude` 하나다.  
@@ -509,6 +515,7 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다.
 - 테스트 명령(`CLAUDE_TEST_COMMAND`)이 설정에 없다.
 - 사람이 push 한 변경이 테스트 명령을 통과하지 못했다.
 - 테스트 경로(`CLAUDE_TEST_PATHS`)가 설정에 없다.
+- 일꾼이 재작업에서 바꾼 것 없이 끝났다.
 - 일꾼이 테스트 파일을 고쳤거나 테스터가 테스트 경로 밖의 파일을 고쳤다.
 - 역할이 시간 제한에 걸리는 등 끝까지 가지 못했다.
 
@@ -541,7 +548,7 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다.
 - 브랜치가 없으면 첫 로그를 남길 때 작업 코드와 섞이지 않는 빈 브랜치로 만든다.
 - 5MB 를 넘는 로그는 뒤의 5MB 만 남기고 잘린 첫 줄은 버린다.  
   잘랐다는 메모는 `.log` 헤더 바로 뒤에만 적는다.
-- 올리기 전에 토큰, API 키, 비밀번호 같은 비밀 값을 `***` 로 가리며(`shared/scrub-secrets.js`), 대상은 아래와 같다.
+- 올리기 전에 토큰, API 키, 비밀번호 같은 비밀 값을 `***` 로 가리며(`shared/scrub-secrets.ts`), 대상은 아래와 같다.
   - 이름에 TOKEN, KEY, SECRET, PASSWORD, PAT, CREDENTIAL 이 든 환경변수의 값(JSON 안에 이스케이프된 모양 포함)
   - `CLAUDE_MCP_ENV` 의 값
   - GitHub 토큰과 Anthropic 키 모양

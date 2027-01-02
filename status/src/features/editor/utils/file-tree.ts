@@ -3,10 +3,11 @@ import type { TreeEntry } from "@/types/shared";
 export interface TreeNode {
   name: string;
   path: string;
-  children?: TreeNode[];
+  isFolder: boolean;
+  children: TreeNode[];
 }
 
-export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNode[] {
+export function buildTree(entries: readonly Pick<TreeEntry, "path" | "type">[], folder: string): TreeNode[] {
   // 예: "src/a", "src/a/" -> "src/a/"
   const folderStart: string = folder === "" ? "" : `${folder.replace(/\/+$/, "")}/`;
   const topNodes: TreeNode[] = [];
@@ -22,31 +23,22 @@ export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNo
     if (siblings === undefined) {
       continue;
     }
-    if (entry.type === "tree") {
-      const children: TreeNode[] = [];
-      childrenByFolder.set(pathInFolder, children);
-      siblings.push({ name, path: entry.path, children });
-    } else {
-      siblings.push({ name, path: entry.path });
+    const node: TreeNode = { name, path: entry.path, isFolder: entry.type === "tree", children: [] };
+    siblings.push(node);
+    if (node.isFolder) {
+      childrenByFolder.set(pathInFolder, node.children);
     }
   }
   return sortNodes(topNodes);
 }
 
 function sortNodes(nodes: readonly TreeNode[]): TreeNode[] {
-  return nodes.toSorted(compareNodes).map((node: TreeNode): TreeNode => {
-    if (node.children === undefined) {
-      return node;
-    }
-    return { ...node, children: sortNodes(node.children) };
-  });
+  return nodes.toSorted(compareNodes).map((node: TreeNode): TreeNode => ({ ...node, children: sortNodes(node.children) }));
 }
 
 function compareNodes(left: TreeNode, right: TreeNode): number {
-  const isLeftFolder: boolean = left.children !== undefined;
-  const isRightFolder: boolean = right.children !== undefined;
-  if (isLeftFolder !== isRightFolder) {
-    return isLeftFolder ? -1 : 1;
+  if (left.isFolder !== right.isFolder) {
+    return left.isFolder ? -1 : 1;
   }
   return left.name.localeCompare(right.name);
 }

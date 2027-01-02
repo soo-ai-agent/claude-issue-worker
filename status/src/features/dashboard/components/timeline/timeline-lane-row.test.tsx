@@ -21,6 +21,7 @@ const LANE: TimelineLane = {
       html_url: "",
       body: "",
       labels: [],
+      milestone: null,
     },
     pullRequest: null,
     state: { progress: Progress.WAITING, stage: Stage.QUEUE },

@@ -1,4 +1,4 @@
-import { getDiffLineKind } from "@/utils/diff-lines";
+import { getDiffLineKind, type DiffLineKind } from "@/utils/diff-lines";
 import type { LineRange } from "@/utils/line-range";
 
 const GAP_LINE: string = "⋯";
@@ -10,18 +10,19 @@ export interface CodeRow {
   shownText: string;
   code: string;
   lineNumber: number | null;
-  kind: "add" | "del" | "hunk" | "ctx";
+  kind: DiffLineKind;
 }
 
 export function readPatchRows(patch: string): CodeRow[] {
   const rows: CodeRow[] = [];
   let nextLineNumber: number = 0;
   for (const text of patch.split("\n")) {
-    const kind: "del" | "add" | "hunk" | "ctx" = getDiffLineKind(text) ?? "ctx";
-    if (kind === "hunk") {
-      nextLineNumber = Number(HUNK_START_LINE.exec(text)?.[1] ?? 0);
+    const kind: DiffLineKind = getDiffLineKind(text);
+    const hunkStart: RegExpExecArray | null = HUNK_START_LINE.exec(text);
+    if (hunkStart !== null) {
+      nextLineNumber = Number(hunkStart[1]);
     }
-    // "\ No newline at end of file" 은 파일의 줄이 아니다
+    // git 은 patch 에 파일의 줄이 아닌 "\ No newline at end of file" 을 섞는다
     const isInFile: boolean = (kind === "add" || kind === "ctx") && !text.startsWith("\\");
     rows.push({
       shownText: text,
@@ -45,12 +46,12 @@ export function getPickedRange(current: LineRange | null, line: number, isShiftP
 
 export function getCodeInRange(rows: readonly CodeRow[], range: LineRange): string[] {
   const code: string[] = [];
-  let previousLineNumber: number | null = null;
+  let previousLineNumber: number = 0;
   for (const row of rows) {
     if (row.lineNumber === null || row.lineNumber < range.start || row.lineNumber > range.end) {
       continue;
     }
-    if (previousLineNumber !== null && row.lineNumber !== previousLineNumber + 1) {
+    if (code.length > 0 && row.lineNumber !== previousLineNumber + 1) {
       code.push(GAP_LINE);
     }
     code.push(row.code);

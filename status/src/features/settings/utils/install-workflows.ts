@@ -59,13 +59,15 @@ const WORKFLOW_INFOS: WorkflowInfo[] = [
 ];
 
 export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowCheck[] {
-  return WORKFLOW_INFOS.map((workflow: WorkflowInfo) => ({
-    workflow,
-    state: getWorkflowState(workflows, workflow.file),
-  }));
+  return WORKFLOW_INFOS.map(
+    (workflow: WorkflowInfo): WorkflowCheck => ({
+      workflow,
+      state: getWorkflowState(workflows, workflow.file),
+    }),
+  );
 }
 
-function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {
+export function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {
   const found: Workflow | undefined = workflows.find((workflow: Workflow): boolean => workflow.path.endsWith(`/${file}`));
   if (found === undefined) {
     return WorkflowState.MISSING;

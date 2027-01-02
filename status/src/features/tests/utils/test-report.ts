@@ -13,18 +13,15 @@ interface TestTableRow extends TestStep {
 const TESTS_HEADING: RegExp = /^## 쓴 테스트[ \t]*$/m;
 const CRITERIA_HEADING: RegExp = /^## 완료 기준별 결과[ \t]*$/m;
 const NEXT_HEADING: RegExp = /^## /m;
-// 맞는 글의 보기: ---, :--:
+// 예: ---, :--:
 const TABLE_LINE: RegExp = /^:?-+:?$/;
 const OUTER_BACKTICKS: RegExp = /^`|`$/g;
-// 맞는 글의 보기: 「| a \| b | 연다 |」 의 첫째, 셋째, 넷째 |
+// 예: 「| a \| b | 연다 |」 의 첫째, 셋째, 넷째 |
 const CELL_BORDER: RegExp = /(?<!\\)\|/;
 
 function readTableRows(report: string, heading: RegExp): string[][] {
-  const afterHeading: string = report.split(heading)[1];
-  if (afterHeading === undefined) {
-    return [];
-  }
-  const section: string = afterHeading.split(NEXT_HEADING)[0];
+  const [, afterHeading = ""]: string[] = report.split(heading);
+  const [section]: string[] = afterHeading.split(NEXT_HEADING);
   const tableLines: string[] = section.split("\n").filter((line: string): boolean => line.startsWith("|"));
   return tableLines.map(splitTableRow);
 }
@@ -40,7 +37,7 @@ function readTestTable(report: string): TestTableRow[] {
     if (cells.length < 2) {
       continue;
     }
-    const [nameCell, steps, result = ""] = cells;
+    const [nameCell, steps, result = ""]: string[] = cells;
     const name: string = nameCell.replace(OUTER_BACKTICKS, "");
     const isTableHead: boolean = name === "테스트 이름" || TABLE_LINE.test(name);
     if (!isTableHead) {
@@ -51,11 +48,11 @@ function readTestTable(report: string): TestTableRow[] {
 }
 
 export function readTestSteps(report: string): TestStep[] {
-  return readTestTable(report).map(({ name, steps }: TestTableRow) => ({ name, steps }));
+  return readTestTable(report).map(({ name, steps }: TestTableRow): TestStep => ({ name, steps }));
 }
 
 const FAILED_MARK: string = "❌";
-// 맞는 글의 보기: 「 실패 — 」, 「 실패** — 」, 「 실패: 」
+// 예: 「 실패 — 」, 「 실패** — 」, 「 실패: 」
 const FAILED_HEAD: RegExp = /^[\s*]*(?:실패)?[\s*]*[—:-]?\s*/;
 
 export function readFailedTests(report: string): FailedTest[] {
@@ -74,7 +71,7 @@ export function readFailedTests(report: string): FailedTest[] {
 export function readCriteriaWithMark(report: string, mark: string): FailedTest[] {
   const criteria: FailedTest[] = [];
   for (const cells of readTableRows(report, CRITERIA_HEADING)) {
-    const [name = "", result = "", why = ""] = cells;
+    const [name = "", result = "", why = ""]: string[] = cells;
     if (result.includes(mark)) {
       criteria.push({ name, why });
     }

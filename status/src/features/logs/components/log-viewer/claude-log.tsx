@@ -26,13 +26,13 @@ export function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
     return <QueryErrorNotice error={textQuery.error} />;
   }
   return (
-    <Section title="Claude 대화" hideTitle card={false}>
+    <Section title="Claude 대화" isTitleHidden card={false}>
       <div className={styles.tools}>
         <LogToggle label="도구 결과 접기" isOn={isCompact} onChange={setIsCompact} />
         <LogToggle label="긴 줄 펼치기" isOn={isWrapped} onChange={setIsWrapped} />
         <LogDownloadButton name={`${file.role}-${getRunKey(file)}.jsonl`} text={textQuery.data} isTool />
       </div>
-      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={isCompact} wrap={isWrapped} />
+      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} isCompact={isCompact} isWrapped={isWrapped} />
     </Section>
   );
 }

@@ -5,13 +5,13 @@ import { RateBars } from "@/features/eval/components/rate-bars";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import { getRegressionHotspots, makeJudgeRateRows, type Hotspot } from "@/features/eval/utils/compare";
 import matrixStyles from "./case-matrix.module.css";
-import { type CaseDiff, type EvalSummary, type MatrixColumn, MetricUnit } from "@/features/eval/types";
+import { type CaseDiff, type EvalScores, type EvalSummary, type MatrixColumn, MetricUnit } from "@/features/eval/types";
 
 const MAX_HOTSPOTS: number = 3;
 
 interface CompareCasesTabProps {
   candidate: EvalSummary;
-  baseline: EvalSummary | null;
+  baseline: EvalScores;
   columns: MatrixColumn[];
   diffs: CaseDiff[];
   onOpen: (name: string) => void;

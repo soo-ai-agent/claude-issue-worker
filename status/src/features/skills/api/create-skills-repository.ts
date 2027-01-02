@@ -1,5 +1,5 @@
 import { api, GITHUB_API } from "@/lib/api-client";
-import { getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 
@@ -18,6 +18,10 @@ skills/
 - 대시보드에서 고치면 기본 브랜치에 바로 올리지 않고 skills/ 로 시작하는 브랜치와 PR 로 올려요.
 `;
 
+interface TokenUser {
+  login: string;
+}
+
 export async function createSkillsRepository(repo: string): Promise<void> {
   const url: string = makeRepositoryUrl(repo);
   await createPrivateRepository(repo);
@@ -25,8 +29,8 @@ export async function createSkillsRepository(repo: string): Promise<void> {
 }
 
 async function createPrivateRepository(repo: string): Promise<void> {
-  const [owner, name] = repo.split("/");
-  const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
+  const [owner, name]: string[] = repo.split("/");
+  const user: TokenUser = await api.get<TokenUser>(`${GITHUB_API}/user`);
   const isMine: boolean = user.login.toLowerCase() === owner.toLowerCase();
   const createUrl: string = isMine ? `${GITHUB_API}/user/repos` : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
   await api.post(createUrl, {
@@ -39,21 +43,19 @@ async function createPrivateRepository(repo: string): Promise<void> {
 
 async function addFirstFiles(url: string): Promise<void> {
   // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
-  const readme: TextFile | null = await getTextFile("README.md", null, url);
-  const readmeSha: string | null = readme === null ? null : readme.sha;
+  const readme: TextFile = (await getTextFile("README.md", "", url)) ?? NO_FILE;
   const exampleText: string = makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요.");
-  await addFile(url, "README.md", README, readmeSha);
-  await addFile(url, "skills/common/example/SKILL.md", exampleText, null);
-  await addFile(url, "skills/common/example/PURPOSE.md", makePurposeTemplate("example"), null);
+  await addFile(url, "README.md", README, readme.sha);
+  await addFile(url, "skills/common/example/SKILL.md", exampleText, "");
+  await addFile(url, "skills/common/example/PURPOSE.md", makePurposeTemplate("example"), "");
 }
 
-function addFile(url: string, path: string, text: string, sha: string | null): Promise<void> {
+function addFile(url: string, path: string, text: string, sha: string): Promise<void> {
   return saveTextFile({
     path,
     text,
     sha,
     message: `docs:${path} 추가`,
-    branch: null,
     repositoryApiUrl: url,
   });
 }

@@ -1,10 +1,11 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
-import { useLocation } from "react-router";
+import { useLocation, type Location } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
+import type { PersonLink } from "@/features/dashboard/utils/person-links";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import type { PromptOptions } from "@/features/prompt/types";
@@ -19,29 +20,29 @@ interface CommentFormProps {
   answerTemplate?: string;
 }
 
-export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.Element {
-  // 틀을 상태에 넣으면 질문이 늦게 왔을 때 틀이 빠지거나 쓰던 글을 덮는다
-  const [typed, setTyped] = useState<string | null>(null);
-  const body: string = typed ?? answerTemplate ?? "";
+export function CommentForm({ issue, answerTemplate = "" }: CommentFormProps): JSX.Element {
+  const [typedText, setTypedText] = useState<string | null>(null);
+  const body: string = typedText ?? answerTemplate;
+  const hasTemplate: boolean = answerTemplate !== "";
   const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
   const formRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
 
-  // 같은 링크를 또 눌러도 location.key 는 바뀐다
-  const location = useLocation();
-  const scrollRequestKey: string | undefined = location.state?.toComment === true ? location.key : undefined;
+  // react-router 는 같은 링크를 또 눌러도 location.key 를 바꾼다
+  const location: Location<Pick<PersonLink, "isCommentLink"> | null> = useLocation();
+  const scrollRequestKey: string = location.state?.isCommentLink === true ? location.key : "";
   useEffect((): void => {
-    if (scrollRequestKey !== undefined) {
+    if (scrollRequestKey !== "") {
       formRef.current?.scrollIntoView({ block: "center" });
     }
   }, [scrollRequestKey]);
 
-  const needsChecklist: boolean = answerTemplate !== undefined && readChecklist(body).length === 0;
-  const isTemplateOnly: boolean = body.trim() === answerTemplate?.trim();
+  const isChecklistMissing: boolean = hasTemplate && readChecklist(body).length === 0;
+  const isTemplateOnly: boolean = hasTemplate && body.trim() === answerTemplate.trim();
 
   function send(options: PromptOptions): void {
-    setTyped("");
+    setTypedText("");
     creation.mutate(addPromptOptions(body.trim(), options), {
-      onError: (): void => setTyped((typedText: string | null): string => addUnsentText(typedText ?? "", body)),
+      onError: (): void => setTypedText((currentText: string | null): string => addUnsentText(currentText ?? "", body)),
     });
   }
 
@@ -58,9 +59,9 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.El
         label="코멘트"
         rows={5}
         value={body}
-        onChange={setTyped}
-        placeholder={answerTemplate ?? "예: 2번 할 일은 빼 주세요"}
-        hint={needsChecklist ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요." : "코멘트를 남기면 Claude 가 읽고 이어서 일해요. / 로 명령과 스킬을 불러요."}
+        onChange={setTypedText}
+        placeholder={hasTemplate ? answerTemplate : "예: 2번 할 일은 빼 주세요"}
+        hint={isChecklistMissing ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요." : "코멘트를 남기면 Claude 가 읽고 이어서 일해요. / 로 명령과 스킬을 불러요."}
         canSend={!creation.isPending && !isTemplateOnly}
         onSend={send}
         submitLabel={creation.isPending ? "보내는 중…" : "코멘트 남기기"}

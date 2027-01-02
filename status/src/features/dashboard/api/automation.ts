@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
+import { getRepository } from "@/lib/github/repository";
 import type { Repository, Workflow } from "@/types/github";
 
 const DISPATCH_WORKFLOW_PATH: string = "/actions/workflows/claude-dispatch.yml";
@@ -21,6 +22,6 @@ export function disableAutomation(): Promise<void> {
 // 켜고 나서 10분을 기다리지 않게 바로 한 번 돌린다
 export async function enableAutomation(): Promise<void> {
   await api.put(`${DISPATCH_WORKFLOW_PATH}/enable`);
-  const repository: Repository = await api.get<Repository>("");
+  const repository: Repository = await getRepository();
   await api.postOnly(`${DISPATCH_WORKFLOW_PATH}/dispatches`, { ref: repository.default_branch });
 }

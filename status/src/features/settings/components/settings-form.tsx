@@ -8,7 +8,7 @@ import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { SettingFieldRow } from "@/features/settings/components/setting-field-row";
 import type { SettingField } from "@/features/settings/types";
-import { getChangedSettings, makeSettingRows, type SettingRow } from "@/features/settings/utils/setting-row";
+import { getChangedSettings, makeSettingRows, type SettingRow, type SettingValues } from "@/features/settings/utils/setting-row";
 import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import styles from "./settings-form.module.css";
@@ -20,22 +20,12 @@ export interface SettingGroup {
   fields: SettingField[];
 }
 
-interface SettingsFormProps extends SettingGroup {
-  hasQuickSetup?: boolean;
-}
-
-export function SettingsForm({ title, description, notice, fields, hasQuickSetup = false }: SettingsFormProps): JSX.Element {
-  const group = { title, description, notice, fields };
-  return <SettingsGroupsForm groups={[group]} hasQuickSetup={hasQuickSetup} />;
-}
-
-interface SettingsGroupsFormProps {
+interface SettingsFormProps {
   groups: SettingGroup[];
   hasQuickSetup?: boolean;
 }
 
-// 묶음마다 폼을 따로 두면 한 묶음만 저장되고 나머지는 남는다
-export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGroupsFormProps): JSX.Element {
+export function SettingsForm({ groups, hasQuickSetup = false }: SettingsFormProps): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   if (settingsQuery.isPending) {
     return <QueryLoading />;
@@ -49,23 +39,23 @@ export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGr
 interface SettingsFieldsProps {
   groups: SettingGroup[];
   hasQuickSetup: boolean;
-  savedValues: Record<string, string>;
+  savedValues: SettingValues;
 }
 
 function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const [editedValues, setEditedValues] = useState<Record<string, string>>({});
-  const save: UseMutationResult<void, Error, Record<string, string>> = useMutation({
+  const [editedValues, setEditedValues] = useState<SettingValues>({});
+  const saving: UseMutationResult<void, Error, SettingValues> = useMutation({
     mutationFn: saveSettings,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: settingsFileOptions().queryKey }),
   });
 
-  const changedValues = getChangedSettings(editedValues, savedValues);
+  const changedValues: SettingValues = getChangedSettings(editedValues, savedValues);
   const changedCount: number = Object.keys(changedValues).length;
   const fields: SettingField[] = groups.flatMap((group: SettingGroup): SettingField[] => group.fields);
   const rows: SettingRow[] = makeSettingRows(fields, editedValues, savedValues, changedValues);
-  const hasProblem: boolean = rows.some((row: SettingRow): boolean => row.problem !== null);
-  const canSave: boolean = changedCount > 0 && !hasProblem && !save.isPending;
+  const hasProblem: boolean = rows.some((row: SettingRow): boolean => row.problem !== "");
+  const canSave: boolean = changedCount > 0 && !hasProblem && !saving.isPending;
   const formLabel: string = groups.map((group: SettingGroup): string => group.title).join(", ");
   const isOneGroup: boolean = groups.length === 1;
 
@@ -77,24 +67,23 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
     setEditedValues({});
   }
 
-  // 저장하는 사이에 고친 값은 남긴다
   function clearSavedValues(): void {
-    const newSavedValues = { ...savedValues, ...changedValues };
-    setEditedValues((now: Record<string, string>) => getChangedSettings(now, newSavedValues));
+    const newSavedValues: SettingValues = { ...savedValues, ...changedValues };
+    setEditedValues((now: SettingValues): SettingValues => getChangedSettings(now, newSavedValues));
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (canSave) {
-      save.mutate(changedValues, { onSuccess: clearSavedValues });
+      saving.mutate(changedValues, { onSuccess: clearSavedValues });
     }
   }
 
   const saveRow: JSX.Element = (
     <>
       <div className={styles.actions}>
-        <span className={styles.status} data-saved={save.isSuccess && changedCount === 0} role="status">
-          {makeStatusText(changedCount, save.isSuccess)}
+        <span className={styles.status} data-saved={saving.isSuccess && changedCount === 0} role="status">
+          {makeStatusText(changedCount, saving.isSuccess)}
         </span>
         <Button disabled={changedCount === 0} onClick={reset}>
           되돌리기
@@ -103,7 +92,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
           저장
         </Button>
       </div>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
+      {saving.isError ? <QueryErrorNotice error={saving.error} /> : <></>}
     </>
   );
 
@@ -120,10 +109,10 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
                   form={{
                     savedValues,
                     currentValues: { ...savedValues, ...editedValues },
-                    fillFields: (values: Record<string, string>): void => setEditedValues({ ...editedValues, ...values }),
-                    isSaving: save.isPending,
-                    isSaveFailed: save.isError,
-                    isSaved: save.isSuccess,
+                    fillFields: (values: SettingValues): void => setEditedValues({ ...editedValues, ...values }),
+                    isSaving: saving.isPending,
+                    isSaveFailed: saving.isError,
+                    isSaved: saving.isSuccess,
                   }}
                 />
               ) : (

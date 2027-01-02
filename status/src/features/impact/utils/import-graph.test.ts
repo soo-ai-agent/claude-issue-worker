@@ -25,6 +25,10 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
     ...over,
   };
 }
+function listIndexes(count: number): number[] {
+  return [...Array(count).keys()];
+}
+
 const readImportGraph = (value: unknown): ImportGraph | null => parseImportGraph(JSON.stringify(value));
 const graph = (over: Record<string, unknown> = {}): ImportGraph => readImportGraph(json(over)) as ImportGraph;
 
@@ -36,7 +40,7 @@ describe("readImportGraph", (): void => {
   });
 
   it("너무 큰 저장소는 표 없이 그 사실만 읽는다", (): void => {
-    expect(readImportGraph({ version: 1, sha: SHA, tooLarge: true, scanned: 30000, edges: 1 })).toMatchObject({ tooLarge: true, files: [], scanned: 30000 });
+    expect(readImportGraph({ version: 1, sha: SHA, tooLarge: true, scanned: 30000, edges: 1 })).toMatchObject({ isTooLarge: true, files: [], scanned: 30000 });
   });
 
   it("형식이 다르거나 번호가 파일 목록 밖을 가리키면 버린다", (): void => {
@@ -162,7 +166,7 @@ describe("makeRingLayout", (): void => {
       { hop: 1, radius: 70 },
       { hop: 2, radius: 140 },
     ]);
-    expect([layout.halfSize, layout.omittedCount, layout.firstOmittedHop]).toEqual([180, 0, null]);
+    expect([layout.halfSize, layout.omittedFiles.length, layout.isLastHopCut]).toEqual([180, 0, false]);
   });
 
   it("출발 파일이 여럿이면 가운데 작은 원에 둘러 놓는다", (): void => {
@@ -173,16 +177,14 @@ describe("makeRingLayout", (): void => {
   it("한도를 넘는 점은 가까운 단계부터 그리고 남은 수를 센다", (): void => {
     const layout: RingLayout = makeRingLayout(makeSpread(graph(), ["a.ts"]), 2);
     expect(layout.dots.map((dot: RingDot): string => dot.path)).toEqual(["a.ts", "b.ts", "c.ts"]);
-    expect([layout.omittedCount, layout.rings.length, layout.lines.length]).toEqual([1, 1, 2]);
-    expect(layout.firstOmittedHop).toEqual({ hop: 2, isPartial: false });
-    expect(makeRingLayout(makeSpread(graph(), ["a.ts"]), 1).firstOmittedHop).toEqual({
-      hop: 1,
-      isPartial: true,
-    });
+    expect([layout.omittedFiles.length, layout.rings.length, layout.lines.length]).toEqual([1, 1, 2]);
+    expect([layout.omittedFiles[0].hop, layout.isLastHopCut]).toEqual([2, false]);
+    const cutLayout: RingLayout = makeRingLayout(makeSpread(graph(), ["a.ts"]), 1);
+    expect([cutLayout.omittedFiles[0].hop, cutLayout.isLastHopCut]).toEqual([1, true]);
   });
 
   it("2단계부터는 거쳐 온 파일의 각도 가까이에 놓아 선이 원을 가로지르지 않게 한다", (): void => {
-    const names: string[] = ["a.ts", ...Array.from({ length: 8 }, (_: unknown, index: number): string => `p${index}.ts`), "x.ts", "y.ts", "z.ts"];
+    const names: string[] = ["a.ts", ...listIndexes(8).map((index: number): string => `p${index}.ts`), "x.ts", "y.ts", "z.ts"];
     const importersByName: Record<string, number[]> = {
       "a.ts": [1, 2, 3, 4, 5, 6, 7, 8],
       "p5.ts": [9, 10, 11],
@@ -221,14 +223,14 @@ describe("moveAnglesApart", (): void => {
   it("점이 수천 개여도 한 원 위에서 서로 닿지 않을 만큼 원을 키운다", (): void => {
     const size: number = 3000;
     const wide: ImportGraph = graph({
-      files: Array.from({ length: size }, (_: unknown, index: number): string => `f${String(index).padStart(4, "0")}.ts`),
-      importers: [Array.from({ length: size - 1 }, (_: unknown, index: number): number => index + 1), ...Array.from({ length: size - 1 }, (): never[] => [])],
+      files: listIndexes(size).map((index: number): string => `f${String(index).padStart(4, "0")}.ts`),
+      importers: [listIndexes(size).slice(1), ...listIndexes(size - 1).map((): number[] => [])],
       tests: [],
     });
     const spread: Spread = makeSpread(wide, ["f0000.ts"]);
     expect(spread.total).toBe(size - 1);
     const layout: RingLayout = makeRingLayout(spread, 200);
-    expect([layout.dots.length, layout.omittedCount]).toEqual([201, size - 1 - 200]);
+    expect([layout.dots.length, layout.omittedFiles.length]).toEqual([201, size - 1 - 200]);
     const [first, second] = layout.dots.slice(1);
     expect(Math.hypot(first.x - second.x, first.y - second.y)).toBeGreaterThanOrEqual(15.9);
   });

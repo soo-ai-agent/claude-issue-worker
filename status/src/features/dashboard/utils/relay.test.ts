@@ -22,7 +22,8 @@ function createComment(body: string, createdAt: string): Comment {
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "https://example.invalid/issues/10",
-    author_association: "OWNER",
+    isFromWriter: false,
+    user: { login: "github-actions[bot]" },
   };
 }
 
@@ -31,8 +32,8 @@ function createSource(overrides: Partial<RelaySource>): RelaySource {
     comments: [],
     commits: [],
     testRuns: [],
-    running: null,
-    workingLabelTime: null,
+    unfinishedRun: null,
+    workingLabelTime: "",
     prLabels: [],
     issueLabels: [],
     isMerged: false,
@@ -116,7 +117,7 @@ test("질문으로 멈춘 착수와 도는 일꾼 실행을 보여 준다", (): 
   const rounds: RelayRound[] = makeRelayRounds(
     createSource({
       comments: [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")],
-      running: { role: Stage.WORK, run },
+      unfinishedRun: { role: Stage.WORK, run },
     }),
   );
   expect(summary(rounds)).toEqual([["queue:done", "work:running"]]);
@@ -214,7 +215,7 @@ test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:04:00Z")?.id).toBe(1);
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:09:00Z")?.id).toBe(3);
   expect(findCardRun(runs, Stage.REVIEW, "2026-01-01T00:01:00Z")).toBeNull();
-  expect(findCardRun(runs, Stage.WORK, null)).toBeNull();
+  expect(findCardRun(runs, Stage.WORK, "")).toBeNull();
 });
 
 test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다", (): void => {
@@ -232,7 +233,7 @@ test("멈춘 뒤 다시 착수했으면 지난 멈춤을 카드에 남기지 않
   const run: WorkflowRun = { status: "in_progress", run_started_at: "2026-01-01T04:01:00Z" } as WorkflowRun;
   const workingAgain: RelaySource = createSource({
     comments: [START, stop, answer, restart],
-    running: { role: Stage.WORK, run },
+    unfinishedRun: { role: Stage.WORK, run },
     prLabels: ["claude-halted"],
   });
   expect(summary(makeRelayRounds(workingAgain))).toEqual([["queue:done", "work:running"]]);

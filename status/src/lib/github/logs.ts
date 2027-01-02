@@ -2,8 +2,8 @@ import { queryOptions, type Query } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
+import { getTreeAt } from "@/lib/github/branch";
 import { getWorkflowRuns } from "@/lib/github/run";
-import { api } from "@/lib/api-client";
 import { getRawText } from "@/lib/github/contents";
 import { EngineWorkflow } from "@/config/engine";
 import { readLogFiles, getRunKey } from "@/utils/log-file";
@@ -25,7 +25,7 @@ export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">
 }
 
 async function getLogFiles(): Promise<LogList> {
-  const found: CodeTree | null = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
+  const found: CodeTree | null = await getOrNull(getTreeAt(LOGS_BRANCH), [404, 409]);
   if (found === null) {
     return { files: [], isCut: false };
   }

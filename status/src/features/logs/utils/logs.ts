@@ -1,13 +1,10 @@
+import { parseIssueNumber } from "@/config/dashboard";
 import type { LogHeader, LogLine, LogTarget } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
-const HEADER_START: string = "# claude-log ";
 const DID_START: string = " did=";
 // 예: 「\x1b[32m」
 const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
-const ISSUE_NUMBER_PATTERN: RegExp = /^[1-9]\d{0,8}$/;
-// 예: 「123-2」
-const RUN_KEY_PATTERN: RegExp = /^(\d+)-(\d+)$/;
 // 예: 「issue#5」, 「Claude test PR #10」
 const TARGET_PATTERN: RegExp = /(issue|pr) ?#(\d+)\s*$/i;
 // 예: 「<!-- claude-run:77 -->」
@@ -28,16 +25,6 @@ const ERROR_PATTERNS: RegExp[] = [
   /\bfatal\b/i,
 ];
 
-export interface RunKey {
-  runId: number;
-  attempt: number;
-}
-
-export function parseRunKey(value: string): RunKey | null {
-  const match: RegExpExecArray | null = RUN_KEY_PATTERN.exec(value);
-  return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
-}
-
 export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile> {
   const latestLogs: Map<number, LogFile> = new Map<number, LogFile>();
   for (const file of files) {
@@ -49,24 +36,11 @@ export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile
   return latestLogs;
 }
 
-export interface ParsedLog {
-  header: LogHeader | null;
-  lines: string[];
-}
-
-export function parseLog(text: string): ParsedLog {
+// 엔진의 shared/save-run-log 는 모든 로그의 첫 줄에 머리말을 적는다
+export function readLogLines(text: string): string[] {
   const plainText: string = text.replace(ANSI_PATTERN, "").replace(/\n$/, "");
-  const lines: string[] = plainText.split("\n").map(removeOverwrittenText);
-  const firstLine: string = lines[0];
-  if (!firstLine.startsWith(HEADER_START)) {
-    return { header: null, lines };
-  }
-  return { header: parseHeaderLine(firstLine), lines: lines.slice(1) };
-}
-
-export function parseHeader(text: string): LogHeader | null {
-  const [firstLine] = text.split("\n", 1);
-  return parseLog(firstLine).header;
+  const [, ...lines]: string[] = plainText.split("\n");
+  return lines.map(removeOverwrittenText);
 }
 
 // git 과 npm 은 \r 로 같은 줄을 덮어쓰므로 터미널처럼 마지막 글만 남긴다
@@ -75,45 +49,21 @@ function removeOverwrittenText(line: string): string {
   return trimmed.slice(trimmed.lastIndexOf("\r") + 1);
 }
 
-function parseHeaderLine(line: string): LogHeader {
-  // did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
-  // 예: 「# claude-log role=work run=42 attempt=1 target=issue#5 status=success started=… finished=… did=…」
-  let fieldText: string = line;
-  let doneText: string = "";
-  const didIndex: number = line.indexOf(DID_START);
-  if (didIndex !== -1) {
-    fieldText = line.slice(0, didIndex);
-    doneText = line.slice(didIndex + DID_START.length).trim();
-  }
-  const fields: Partial<Record<string, string>> = readHeaderFields(fieldText.slice(HEADER_START.length));
-  const target: string = fields.target ?? "-";
-  const hasIssue: boolean = ISSUE_NUMBER_PATTERN.test(fields.issue ?? "");
-  return {
-    role: fields.role ?? "",
-    runId: Number(fields.run ?? 0),
-    attempt: Number(fields.attempt ?? 1),
-    target: target === "-" ? null : target,
-    issue: hasIssue ? Number(fields.issue) : null,
-    status: fields.status ?? "",
-    started: fields.started ?? "",
-    finished: fields.finished ?? "",
-    doneText: doneText === "" ? null : doneText,
-  };
-}
-
-function readHeaderFields(text: string): Partial<Record<string, string>> {
-  const fields: Partial<Record<string, string>> = {};
-  for (const part of text.split(" ")) {
-    const equalIndex: number = part.indexOf("=");
-    if (equalIndex > 0) {
-      fields[part.slice(0, equalIndex)] = part.slice(equalIndex + 1);
-    }
-  }
-  return fields;
+// 예: 「# claude-log role=work run=42 attempt=1 target=issue#5 issue=5 status=success started=… finished=… did=…」
+// PR 의 이슈를 모르면 issue 가 없고, 한 일을 남기지 않았으면 did 가 없다
+export function parseHeader(text: string): LogHeader {
+  const [firstLine]: string[] = text.split("\n", 1);
+  const [fieldText, ...doneTexts]: string[] = firstLine.split(DID_START);
+  const pairs: [string, string][] = fieldText.split(" ").map((field: string): [string, string] => {
+    const [name, value]: string[] = field.split("=");
+    return [name, value];
+  });
+  const { target, issue = "", status, started, finished }: Record<string, string> = Object.fromEntries(pairs);
+  return { target, issue: parseIssueNumber(issue), status, started, finished, doneText: doneTexts.join(DID_START) };
 }
 
 export function makeLogLines(lines: readonly string[]): LogLine[] {
-  return lines.map((text: string, index: number) => {
+  return lines.map((text: string, index: number): LogLine => {
     // 「| 사례 | 실패한 채점 |」 같은 표 머리말은 오류가 아니다
     const nextText: string = lines[index + 1] ?? "";
     const isTableHead: boolean = text.startsWith("|") && TABLE_RULE_PATTERN.test(nextText);
@@ -143,8 +93,8 @@ export function filterLines(lines: readonly LogLine[], query: string, isOnlyErro
   });
 }
 
-export function parseTarget(value: string | null): LogTarget | null {
-  const match: RegExpExecArray | null = TARGET_PATTERN.exec(value ?? "");
+export function parseTarget(value: string): LogTarget | null {
+  const match: RegExpExecArray | null = TARGET_PATTERN.exec(value);
   if (match === null) {
     return null;
   }
@@ -152,12 +102,9 @@ export function parseTarget(value: string | null): LogTarget | null {
   return { kind, number: Number(match[2]) };
 }
 
-export function readRunId(text: string | null): number | null {
-  if (text === null) {
-    return null;
-  }
+export function readRunId(text: string): number | null {
   // 「바뀐 코드」 아래는 저장소의 글이라 다른 실행 주소가 섞일 수 있어 읽지 않는다
-  const [ownText] = text.split("\n## 바뀐 코드\n");
+  const [ownText]: string[] = text.split("\n## 바뀐 코드\n");
   const match: RegExpExecArray | null = RUN_MARK_PATTERN.exec(ownText) ?? RUN_URL_PATTERN.exec(ownText);
   return match === null ? null : Number(match[1]);
 }

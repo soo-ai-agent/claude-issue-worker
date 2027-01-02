@@ -3,36 +3,36 @@ const POSITIVE_INTEGER: RegExp = /^[1-9][0-9]*$/;
 // 맞는 글의 보기: 0, 2.5
 const PLAIN_NUMBER: RegExp = /^\d+(\.\d+)?$/;
 
-export function checkPositiveInteger(value: string): string | null {
+export function checkPositiveInteger(value: string): string {
   if (value === "" || POSITIVE_INTEGER.test(value)) {
-    return null;
+    return "";
   }
   return "1 이상의 정수로 적어 주세요.";
 }
 
-export function checkNonNegativeNumber(value: string): string | null {
+export function checkNonNegativeNumber(value: string): string {
   if (value === "" || PLAIN_NUMBER.test(value)) {
-    return null;
+    return "";
   }
   return "0 이상의 숫자로 적어 주세요. 예: 0.1";
 }
 
-export function checkRatio(value: string): string | null {
+export function checkRatio(value: string): string {
   const isRatio: boolean = PLAIN_NUMBER.test(value) && Number(value) <= 1;
   if (value === "" || isRatio) {
-    return null;
+    return "";
   }
   return "0 에서 1 사이 숫자로 적어 주세요. 예: 0.1";
 }
 
-export function checkTimeZone(value: string): string | null {
+export function checkTimeZone(value: string): string {
   if (value === "") {
-    return null;
+    return "";
   }
   try {
     // 브라우저가 모르는 시간대면 오류가 난다
     new Intl.DateTimeFormat("en", { timeZone: value });
-    return null;
+    return "";
   } catch {
     return "Asia/Seoul, UTC 같은 시간대 이름으로 적어 주세요.";
   }

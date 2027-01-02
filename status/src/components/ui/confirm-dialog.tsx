@@ -17,13 +17,10 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   const titleId: string = useId();
 
   // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 자리로 포커스를 돌려줘서 layout effect 를 쓴다
-  useLayoutEffect((): (() => void) | undefined => {
+  useLayoutEffect((): (() => void) => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
-    if (dialog === null) {
-      return;
-    }
-    dialog.showModal();
-    return (): void => dialog.close();
+    dialog?.showModal();
+    return (): void => dialog?.close();
   }, []);
 
   return (

@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
-import { TESTS_PATH } from "@/config/paths";
 import styles from "@/features/tests/components/test-catalog.module.css";
 import { TestKind } from "@/features/tests/utils/read-file-tests";
 import type { CatalogFile, CatalogTest } from "@/features/tests/utils/test-catalog";
@@ -36,9 +35,8 @@ function FileGroup({ title, description, hasCaptureLink = false, files }: FileGr
   if (files.length === 0) {
     return <></>;
   }
-  const captureLink: JSX.Element = <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link>;
   return (
-    <Section title={title} description={description} card={false} actions={hasCaptureLink ? captureLink : undefined}>
+    <Section title={title} description={description} card={false} actions={hasCaptureLink ? <Link to="/tests/captures">캡처 보기</Link> : undefined}>
       <div className={styles.files}>
         {files.map(
           (file: CatalogFile): JSX.Element => (
@@ -99,7 +97,7 @@ function TestItem({ test }: { test: CatalogTest }): JSX.Element {
   );
 }
 
-export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JSX.Element {
+export function Steps({ steps, pr }: { steps: string[]; pr: number }): JSX.Element {
   return (
     <div className={styles.does}>
       <span className={styles.label}>하는 일</span>
@@ -110,13 +108,9 @@ export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JS
           ),
         )}
       </ol>
-      {pr !== null ? (
-        <span className={styles.source}>
-          PR <span className="data-muted">#{pr}</span> 보고에서
-        </span>
-      ) : (
-        <></>
-      )}
+      <span className={styles.source}>
+        PR <span className="data-muted">#{pr}</span> 보고에서
+      </span>
     </div>
   );
 }

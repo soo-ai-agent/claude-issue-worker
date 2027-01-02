@@ -14,7 +14,7 @@ test("주소의 단계 이름은 흐름에 있는 단계만 받는다", (): void
   expect(findFlowStage("closed")).toBe(Stage.CLOSED);
   expect(findFlowStage("person")).toBeNull();
   expect(findFlowStage("없는단계")).toBeNull();
-  expect(findFlowStage(undefined)).toBeNull();
+  expect(findFlowStage("")).toBeNull();
 });
 
 test("흐름 순서대로 단계마다 이슈 수를 세고, 흐름 밖 단계의 이슈는 세지 않는다", (): void => {

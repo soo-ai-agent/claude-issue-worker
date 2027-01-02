@@ -8,7 +8,7 @@ import { hasBranch } from "@/lib/github/branch";
 import { RAW_MEDIA_TYPE, getContentsPath, getLiveFolderEntries, getLiveTextFile, getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import type { Thread } from "@/types/shared";
-import type { ContentEntry, WorkflowRun } from "@/types/github";
+import type { ContentEntry, GitObject, WorkflowRun } from "@/types/github";
 
 export interface Message {
   threadId: string;
@@ -26,15 +26,15 @@ export const workspaceQueryKeys = {
 };
 
 async function createLogBranch(): Promise<void> {
-  const tree = await api.post<{ sha: string }>("/git/trees", {
+  const tree: GitObject = await api.post<GitObject>("/git/trees", {
     tree: [{ path: "README.md", mode: "100644", type: "blob", content: LOG_BRANCH_README }],
   });
-  const commit = await api.post<{ sha: string }>("/git/commits", {
+  const commit: GitObject = await api.post<GitObject>("/git/commits", {
     message: "chore:대화 기록 브랜치 만들기",
     tree: tree.sha,
     parents: [],
   });
-  await api.post<unknown>("/git/refs", {
+  await api.postOnly("/git/refs", {
     ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`,
     sha: commit.sha,
   });
@@ -48,10 +48,15 @@ function readThread(file: TextFile, id: string): Thread {
   return { ...JSON.parse(file.text), id };
 }
 
-const threadCache = new Map<string, { sha: string; thread: Thread }>();
+interface CachedThread {
+  sha: string;
+  thread: Thread;
+}
+
+const threadCache: Map<string, CachedThread> = new Map<string, CachedThread>();
 
 async function getThread(entry: ContentEntry): Promise<Thread | null> {
-  const cached = threadCache.get(entry.path);
+  const cached: CachedThread | undefined = threadCache.get(entry.path);
   if (cached !== undefined && cached.sha === entry.sha) {
     return cached.thread;
   }
@@ -91,7 +96,7 @@ export async function deleteThread(name: string, id: string): Promise<void> {
   if (file === null) {
     return;
   }
-  await api.delete(getContentsPath(path, null), {
+  await api.delete(getContentsPath(path), {
     message: "chore:대화 기록 지우기",
     sha: file.sha,
     branch: WORKSPACE_LOG_BRANCH,

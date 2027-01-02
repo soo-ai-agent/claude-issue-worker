@@ -3,18 +3,23 @@ import { type MouseEvent, useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { getColumnLabel, makeCellText, makeCellTitle } from "@/features/eval/utils/cell";
-import { filterCases } from "@/features/eval/utils/compare";
+import { filterCases, getColumnKey } from "@/features/eval/utils/compare";
 import styles from "./case-matrix.module.css";
-import { type CaseDiff, CaseFilter, CellChange, ColumnKind, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
+import { type CaseDiff, CaseFilter, CellChange, ColumnKind, type FilledCell, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
 
-const FILTERS: { filter: CaseFilter; label: string }[] = [
+interface FilterTab {
+  filter: CaseFilter;
+  label: string;
+}
+
+const FILTERS: FilterTab[] = [
   { filter: CaseFilter.ALL, label: "전체" },
   { filter: CaseFilter.REGRESSED, label: "회귀" },
   { filter: CaseFilter.IMPROVED, label: "개선" },
   { filter: CaseFilter.FAILED, label: "실패" },
 ];
 
-const CHANGE_MARKS: Record<CellChange, string> = {
+const CHANGE_MARKS: Record<FilledCell["change"], string> = {
   [CellChange.REGRESSED]: "▼",
   [CellChange.IMPROVED]: "▲",
   [CellChange.SAME]: "",
@@ -36,7 +41,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps): JSX.Ele
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
         {FILTERS.map(
-          ({ filter, label }): JSX.Element => (
+          ({ filter, label }: FilterTab): JSX.Element => (
             <Button key={filter} aria-pressed={shownFilter === filter} onClick={(): void => setShownFilter(filter)}>
               {label} <span className={styles.count}>{filterCases(diffs, filter).length}</span>
             </Button>
@@ -68,7 +73,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps): JSX.Ele
             <tr>
               {columns.map(
                 (column: MatrixColumn): JSX.Element => (
-                  <th scope="col" key={`${column.kind}:${column.name}`} className={styles.columnHead} data-kind={column.kind}>
+                  <th scope="col" key={getColumnKey(column)} className={styles.columnHead} data-kind={column.kind}>
                     {getColumnLabel(column)}
                   </th>
                 ),
@@ -122,7 +127,7 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
       </th>
       {diff.cells.map(
         (cell: MatrixCell): JSX.Element => (
-          <GradeCell key={`${cell.column.kind}:${cell.column.name}`} cell={cell} />
+          <GradeCell key={getColumnKey(cell.column)} cell={cell} />
         ),
       )}
     </tr>
@@ -130,20 +135,20 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
 }
 
 function GradeCell({ cell }: { cell: MatrixCell }): JSX.Element {
-  const text: string = makeCellText(cell.column, cell.candidate, cell.runs);
-  const hasValue: boolean = text !== "";
-  return (
-    <td className={styles.cell} data-change={cell.change} data-value={cell.column.kind === ColumnKind.GRADER ? cell.candidate : undefined} title={hasValue ? makeCellTitle(cell) : undefined}>
-      {hasValue ? (
-        <>
-          {text}
-          <span className={styles.mark}>{CHANGE_MARKS[cell.change]}</span>
-        </>
-      ) : (
+  if (cell.change === CellChange.EMPTY) {
+    return (
+      <td className={styles.cell}>
         <span className={styles.none} aria-label="없음">
           ·
         </span>
-      )}
+      </td>
+    );
+  }
+  const { kind }: MatrixColumn = cell.column;
+  return (
+    <td className={styles.cell} data-change={cell.change} data-value={kind === ColumnKind.GRADER ? cell.candidate.value : undefined} title={makeCellTitle(cell)}>
+      {makeCellText(kind, cell.candidate)}
+      <span className={styles.mark}>{CHANGE_MARKS[cell.change]}</span>
     </td>
   );
 }

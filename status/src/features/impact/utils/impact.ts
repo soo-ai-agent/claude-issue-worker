@@ -1,7 +1,7 @@
 import { type Impact, ImpactCoverage, type ImpactFile, type ImpactGroup, type ImpactHop, type ImpactUnresolved } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
-// 엔진(shared/impact/find.js)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다
+// 엔진(shared/impact/find.ts)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다
 const MAX_FILES: number = 400;
 const MAX_UNRESOLVED: number = 20;
 const MAX_HOPS: number = 100;
@@ -49,9 +49,9 @@ function readImpact(value: unknown): Impact | null {
   if (hasRepeatedHop || hasUnknownHop || files.length > total) {
     return null;
   }
-  // 빠진 까닭이 있는데 partial 이 아니면 「빠진 것 없음」으로 잘못 보이므로 버린다
   const hasMissing: boolean = reasons.length > 0 || unresolved.length > 0;
-  if (hasMissing && coverage !== ImpactCoverage.PARTIAL) {
+  const isMissingHidden: boolean = hasMissing && coverage !== ImpactCoverage.PARTIAL;
+  if (isMissingHidden) {
     return null;
   }
 
@@ -95,8 +95,10 @@ function isUnresolved(value: unknown): value is ImpactUnresolved {
 }
 
 export function groupByHop(impact: Impact): ImpactGroup[] {
-  return impact.hops.map((hop: ImpactHop) => ({
-    hop,
-    files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
-  }));
+  return impact.hops.map(
+    (hop: ImpactHop): ImpactGroup => ({
+      hop,
+      files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
+    }),
+  );
 }

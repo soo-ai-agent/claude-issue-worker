@@ -1,6 +1,9 @@
 import os
 import sys
+import urllib.error
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import yaml
 
 from github import REPOSITORY_URL, send_request
 
@@ -10,25 +13,24 @@ def read_settings() -> dict[str, str]:
     settings = {}
     paths = os.environ.get("CLAUDE_SETTINGS", ".github/claude.yml").split()
     for path in reversed(paths):
-        try:
-            values = read_settings_file(path)
-        except Exception as error:
-            print(f"설정 파일을 읽지 못했어요({path}) — 엔진 기본값으로 돌아요: {error}", file=sys.stderr)
-            continue
-        for name, value in values.items():
-            if not isinstance(value, (dict, list)):
-                settings[str(name)] = str(value)
+        for name, value in read_settings_file(path).items():
+            if isinstance(value, str) and value != "":
+                settings[name] = value
     for name, value in os.environ.items():
-        if name.startswith("CLAUDE_"):
+        if name.startswith("CLAUDE_") and value != "":
             settings[name] = value
     return settings
 
 
 def read_settings_file(path: str) -> dict:
-    import yaml  # PyYAML 이 없으면 read_settings 가 기본값으로 돌게 여기서 부른다
-
     # 브랜치를 적지 않아 기본 브랜치의 파일을 읽는다
-    text = send_request(f"{REPOSITORY_URL}/contents/{path}", accept="application/vnd.github.raw+json").decode()
+    try:
+        text = send_request(f"{REPOSITORY_URL}/contents/{path}", accept="application/vnd.github.raw+json").decode()
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        print(f"설정 파일 없음({path}) — 엔진 기본값으로 돌아요", file=sys.stderr)
+        return {}
     values = yaml.load(text, Loader=yaml.BaseLoader) or {}
     # 값을 variables 아래에 모아 적은 파일도 있다
     return values.get("variables") or values
@@ -42,7 +44,7 @@ def read_number_setting(settings: dict[str, str], name: str, default: int) -> in
 
 
 def read_time_zone_setting(settings: dict[str, str]) -> ZoneInfo:
-    name = settings.get("CLAUDE_TIME_ZONE") or "Asia/Seoul"
+    name = settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul")
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):

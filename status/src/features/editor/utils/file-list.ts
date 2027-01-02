@@ -3,7 +3,7 @@ import type { ChangedFile, TreeEntry } from "@/types/shared";
 
 const FILE_MAX_BYTES: number = 1_000_000;
 
-export function findFileEntry(entries: readonly TreeEntry[], path: string | null): TreeEntry | null {
+export function findFileEntry(entries: readonly TreeEntry[], path: string): TreeEntry | null {
   return entries.find((entry: TreeEntry): boolean => entry.type === "blob" && entry.path === path) ?? null;
 }
 
@@ -30,16 +30,13 @@ export function filterEntriesByPath(entries: readonly TreeEntry[], paths: Set<st
   });
 }
 
-export function getTabPaths(openPaths: readonly string[], draftPaths: readonly string[], selectedPath: string | null, knownPaths: Set<string>): string[] {
-  const paths: Set<string> = new Set([...openPaths, ...draftPaths]);
-  if (selectedPath !== null) {
-    paths.add(selectedPath);
-  }
+export function getTabPaths(openPaths: readonly string[], draftPaths: readonly string[], selectedPath: string, knownPaths: Set<string>): string[] {
+  const paths: Set<string> = new Set([...openPaths, ...draftPaths, selectedPath]);
   return [...paths].filter((path: string): boolean => knownPaths.has(path));
 }
 
-export function findTabAfterClose(tabs: readonly string[], closedPath: string): string | null {
+export function findTabAfterClose(tabs: readonly string[], closedPath: string): string {
   const rest: string[] = tabs.filter((tab: string): boolean => tab !== closedPath);
   const nextIndex: number = Math.min(tabs.indexOf(closedPath), rest.length - 1);
-  return rest[nextIndex] ?? null;
+  return rest[nextIndex];
 }

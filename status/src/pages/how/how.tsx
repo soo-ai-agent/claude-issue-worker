@@ -7,7 +7,6 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey, type LabelInfo } from "@/config/engine";
-import { AUTOMATION_PATH, getAutomationSettingsPath, LOGS_PATH, SETTINGS_PATH, SETTINGS_SYSTEM_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
 import { Stage } from "@/features/dashboard/types";
 import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -32,17 +31,22 @@ const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.HALTED]: StatusTone.FAILED,
 };
 
-const AGENT_SETTINGS = { label: "설정", to: `${SETTINGS_PATH}/agent` };
-const ON_OFF = { label: "켜고 끄기", to: AUTOMATION_PATH };
+interface RolePlace {
+  label: string;
+  to: string;
+}
 
-const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
+const AGENT_SETTINGS: RolePlace = { label: "설정", to: "/settings/agent" };
+const ON_OFF: RolePlace = { label: "켜고 끄기", to: "/automation" };
+
+const ROLE_PLACES: Record<RoleKey, RolePlace> = {
   [RoleKey.DISPATCH]: ON_OFF,
   [RoleKey.WORK]: AGENT_SETTINGS,
-  [RoleKey.TEST]: { label: "설정", to: `${TESTS_PATH}/settings` },
+  [RoleKey.TEST]: { label: "설정", to: "/tests/settings" },
   [RoleKey.REVIEW]: AGENT_SETTINGS,
-  [RoleKey.WATCH]: { label: "설정", to: getAutomationSettingsPath("ci") },
+  [RoleKey.WATCH]: { label: "설정", to: "/settings/automation?part=ci" },
   [RoleKey.CLEANUP]: ON_OFF,
-  [RoleKey.EVAL]: { label: "설정", to: getAutomationSettingsPath("eval") },
+  [RoleKey.EVAL]: { label: "설정", to: "/settings/automation?part=eval" },
   [RoleKey.WORKSPACE]: AGENT_SETTINGS,
 };
 
@@ -77,7 +81,7 @@ function RoleFlow(): JSX.Element {
           전체 흐름을 그림으로 보기(새 탭)
         </a>
         {" · "}
-        <Link to={SETTINGS_SYSTEM_PATH}>이 저장소에 설치된 역할 보기</Link>
+        <Link to="/settings/system">이 저장소에 설치된 역할 보기</Link>
       </p>
     </Section>
   );
@@ -157,14 +161,14 @@ function RoleCard({ role }: { role: Role }): JSX.Element {
 }
 
 function RoleLinks({ role }: { role: Role }): JSX.Element {
-  const place = ROLE_PLACES[role.key];
+  const place: RolePlace = ROLE_PLACES[role.key];
   return (
     <span className={styles.roleLinks}>
       <Link to={place.to} aria-label={`${role.name} ${place.label}`}>
         {place.label}
       </Link>
       {" · "}
-      <Link to={`${LOGS_PATH}?role=${role.key}`} aria-label={`${role.name} 로그`}>
+      <Link to={`/logs?role=${role.key}`} aria-label={`${role.name} 로그`}>
         로그
       </Link>
     </span>
@@ -198,7 +202,7 @@ function TextWithCode({ text }: { text: string }): (string | JSX.Element)[] {
   });
 }
 
-function getRoleName(key: RoleKey | null): string {
-  const role: Role | undefined = ROLES.find((item: Role): boolean => item.key === key);
+function getRoleName(nextRole: Handoff["nextRole"]): string {
+  const role: Role | undefined = ROLES.find((item: Role): boolean => item.key === nextRole);
   return role?.name ?? "사람";
 }

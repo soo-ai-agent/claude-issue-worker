@@ -13,17 +13,14 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: 준비
-        run: rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+      - name: 엔진 받기
+        run: git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
       - name: 정리
-        run: |
-          set -o pipefail
-          date -u +%FT%TZ > /tmp/role-started
-          /tmp/engine/cleanup/cleanup 2>&1 | tee -a /tmp/role.log
+        run: /tmp/engine/shared/run-role cleanup/cleanup
       - name: 로그 남기기
         if: always()
         timeout-minutes: 2
         continue-on-error: true
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
-        run: /tmp/engine/shared/save-run-log cleanup || echo "로그를 남기지 못했어요"
+        run: /tmp/engine/shared/save-run-log cleanup

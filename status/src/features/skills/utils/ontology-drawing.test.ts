@@ -13,12 +13,12 @@ function termOf(id: string, parentIds: string[]): Term {
     parentIds,
     aliases: [],
     isAlways: false,
-    detect: null,
+    detect: { files: [], deps: [], ext: [] },
   };
 }
 
 function nodeOf(id: string): OntologyGraphNode {
-  return { id, kind: NodeKind.TERM, label: id, title: id, isMatched: false, skill: null };
+  return { id, kind: NodeKind.TERM, label: id, title: id, isMatched: false };
 }
 
 describe("makeOntologyDrawing", (): void => {

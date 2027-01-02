@@ -2,6 +2,7 @@ import base64
 import json
 import subprocess
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -87,14 +88,23 @@ class RunLogTest(RoleCase):
         for row in claude.splitlines():
             json.loads(row)
 
+    def test_run_role_은_출력과_시작_시각을_남기고_실패를_그대로_알린다(self):
+        role_log, started = Path("/tmp/role.log"), Path("/tmp/role-started")
+        role_log.unlink(missing_ok=True)
+        done = subprocess.run([str(ENGINE / "shared/run-role"), "shared/no-such-program"], capture_output=True, text=True)
+
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(role_log.read_text(), done.stdout)
+        self.assertRegex(started.read_text(), r"^\S+Z$")
+
     def test_모든_역할_워크플로는_출력을_모으고_끝에_로그를_남긴다(self):
         for role in ("dispatch", "watch", "cleanup", "work", "test", "review", "eval", "workspace"):
             steps = yaml.safe_load((ENGINE / f".github/workflows/{role}.yml").read_text())["jobs"][role]["steps"]
-            self.assertTrue(any("| tee -a /tmp/role.log" in step.get("run", "") and "set -o pipefail" in step["run"]
-                                for step in steps), role)
+            program = "eval/eval-all" if role == "eval" else f"{role}/{role}"
+            self.assertIn(f"/tmp/engine/shared/run-role {program}", [step.get("run") for step in steps])
             last = steps[-1]
             self.assertEqual((last["name"], last["if"]), ("로그 남기기", "always()"), role)
-            self.assertTrue(last["run"].startswith(f"/tmp/engine/shared/save-run-log {role} "), role)
+            self.assertEqual(last["run"], f"/tmp/engine/shared/save-run-log {role}")
             self.assertEqual((last["timeout-minutes"], last["continue-on-error"]), (2, True), role)
 
 

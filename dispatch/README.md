@@ -47,14 +47,14 @@ flowchart TD
 
 ## 파일
 
-| 파일                                | 하는 일                                            |
-|-------------------------------------|----------------------------------------------------|
-| `dispatch`                          | 착수 프로그램(`main()` 이 위 그림의 순서 그대로다) |
-| `issues.py`                         | 이슈에서 읽어도 되는 글만 골라 낸다                |
-| `conversation.py`                   | 사람이 답했는지 보고, 일꾼에게 줄 글을 만든다      |
-| `../shared/github.py`               | GitHub 에 요청을 보낸다                            |
-| `tests/test_issues.py`              | 읽는 규칙 검사                                     |
-| `../.github/workflows/dispatch.yml` | 프로그램을 GitHub Actions 에서 돌린다              |
+| 파일                                | 하는 일                                                  |
+|-------------------------------------|----------------------------------------------------------|
+| `dispatch`                          | 착수 프로그램(`main()` 이 위 그림의 순서 그대로다)       |
+| `conversation.py`                   | 완료 기준이 있는지 보고, 일꾼에게 줄 글을 만든다         |
+| `../shared/issues.py`               | 읽어도 되는 글만 골라 내고, 이슈에 남은 일이 있는지 본다 |
+| `../shared/github.py`               | GitHub 에 요청을 보낸다                                  |
+| `tests/test_issues.py`              | 읽는 규칙 검사                                           |
+| `../.github/workflows/dispatch.yml` | 프로그램을 GitHub Actions 에서 돌린다                    |
 
 ## 작업 저장소에서 부르기
 
@@ -84,13 +84,12 @@ export GITHUB_REPOSITORY=<소유자>/<저장소> GITHUB_TOKEN=<토큰>
 미리 보기 옵션은 없다.  
 실행하면 실제로 라벨을 붙이고 일꾼을 띄운다.
 
-| 환경변수               | 기본값                   | 뜻                                  |
-|------------------------|--------------------------|-------------------------------------|
-| `GITHUB_REPOSITORY`    | 없다(꼭 준다)            | 작업 저장소                         |
-| `GITHUB_TOKEN`         | 없다(꼭 준다)            | 이슈 쓰기와 워크플로 실행 권한 토큰 |
-| `GITHUB_API_URL`       | `https://api.github.com` | REST API 주소                       |
-| `CLAUDE_WORK_WORKFLOW` | `claude-work.yml`        | 띄울 일꾼 워크플로 파일 이름        |
-| `CLAUDE_BOT_LOGIN`     | `github-actions`         | 에이전트가 글을 쓸 때의 계정 이름   |
+| 환경변수            | 기본값                   | 뜻                                  |
+|---------------------|--------------------------|-------------------------------------|
+| `GITHUB_REPOSITORY` | 없다(꼭 준다)            | 작업 저장소                         |
+| `GITHUB_TOKEN`      | 없다(꼭 준다)            | 이슈 쓰기와 워크플로 실행 권한 토큰 |
+| `GITHUB_API_URL`    | `https://api.github.com` | REST API 주소                       |
+| `CLAUDE_BOT_LOGIN`  | `github-actions`         | 에이전트가 글을 쓸 때의 계정 이름   |
 
 ## 검사
 

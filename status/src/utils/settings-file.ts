@@ -1,4 +1,4 @@
-import { isMap, isScalar, parseDocument } from "yaml";
+import { isMap, isScalar, parseDocument, type Document } from "yaml";
 
 import { InputError } from "@/lib/api-error";
 
@@ -12,7 +12,7 @@ interface FileItem {
 
 function readItems(text: string): FileItem[] {
   // 엔진(yaml.BaseLoader)처럼 on, 3 도 글자로 읽고 같은 이름이 두 번 있어도 받아들인다
-  const { contents, errors } = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
+  const { contents, errors }: Document.Parsed = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
   if (errors.length > 0) {
     const line: number = errors[0].linePos?.[0].line ?? 1;
     throw new InputError(`설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`);
@@ -23,7 +23,7 @@ function readItems(text: string): FileItem[] {
   const items: FileItem[] = [];
   for (const { key, value } of contents.items) {
     if (isScalar(key) && isScalar(value)) {
-      const [valueStart, valueEnd, itemEnd] = value.range;
+      const [valueStart, valueEnd, itemEnd]: [number, number, number] = value.range;
       const isBlank: boolean = valueStart === valueEnd;
       items.push({
         name: String(key.value),

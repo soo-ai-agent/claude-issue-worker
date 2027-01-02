@@ -1,16 +1,17 @@
-import { queryOptions, type Query } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, type Query } from "@tanstack/react-query";
 
 import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { getTreeAt } from "@/lib/github/branch";
 import { getComments } from "@/lib/github/comments";
-import { RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, RAW_MEDIA_TYPE, getContentsPath, getFolderEntries, getRawText, getTextFile, type TextFile } from "@/lib/github/contents";
 import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
 import { readBase64Text } from "@/utils/base64";
-import type { CodeTree, RepoSurvey, TestResult, TreeEntry } from "@/types/shared";
+import type { CodeTree, RepoSurvey, TestResult, TestSources, TreeEntry } from "@/types/shared";
 import type { Comment, FileContent, ContentEntry, WorkflowRun } from "@/types/github";
 
 const RESULT_BRANCH: string = "claude-tests";
@@ -36,7 +37,7 @@ export const testQueryKeys = {
 };
 
 export async function getRepoSurvey(): Promise<RepoSurvey | null> {
-  const found: CodeTree | null = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
+  const found: CodeTree | null = await getOrNull(getTreeAt("HEAD"), [404, 409]);
   if (found === null || found.truncated) {
     return null;
   }
@@ -44,10 +45,10 @@ export async function getRepoSurvey(): Promise<RepoSurvey | null> {
   const paths: string[] = files.map((file: TreeEntry): string => file.path);
   const manifestPath: string | null = findManifestPath(paths);
   if (manifestPath === null) {
-    return { paths, manifest: null };
+    return { paths, manifest: "" };
   }
-  const manifest: TextFile | null = await getTextFile(manifestPath, null);
-  return { paths, manifest: manifest === null ? null : manifest.text };
+  const manifest: TextFile = (await getTextFile(manifestPath)) ?? NO_FILE;
+  return { paths, manifest: manifest.text };
 }
 
 async function getTestComments(prs: readonly number[]): Promise<Map<number, Comment[]>> {
@@ -68,13 +69,14 @@ async function getTestResult(pr: number): Promise<TestResult | null> {
   return file === null ? null : JSON.parse(file.text);
 }
 
-export async function getTestFile(pr: number, name: string): Promise<string | null> {
-  const file: TextFile | null = await getTextFile(getResultPath(pr, name), RESULT_BRANCH);
-  return file === null ? null : file.text;
+export async function getTestFile(pr: number, name: string): Promise<string> {
+  const file: TextFile = (await getTextFile(getResultPath(pr, name), RESULT_BRANCH)) ?? NO_FILE;
+  return file.text;
 }
 
-export function getTestGraph(pr: number): Promise<string | null> {
-  return getOrNull(getRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
+export async function getTestGraph(pr: number): Promise<string> {
+  const graph: string | null = await getOrNull(getRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
+  return graph ?? "";
 }
 
 export function findLatestPr(names: readonly string[]): number | null {
@@ -98,39 +100,36 @@ export async function getLatestTestedPr(): Promise<number | null> {
   return findLatestPr(entries.map((entry: ContentEntry): string => entry.name));
 }
 
-type FileResult = PromiseSettledResult<FileContent>;
-
-async function getFileResults(paths: readonly string[]): Promise<FileResult[]> {
-  const results: FileResult[] = [];
+async function getFileResults(paths: readonly string[]): Promise<PromiseSettledResult<FileContent>[]> {
+  const results: PromiseSettledResult<FileContent>[] = [];
   for (let start: number = 0; start < paths.length; start += SOURCES_AT_ONCE) {
     const somePaths: string[] = paths.slice(start, start + SOURCES_AT_ONCE);
-    const requests: Promise<FileContent>[] = somePaths.map((path: string): Promise<FileContent> => api.get<FileContent>(getContentsPath(path, null)));
+    const requests: Promise<FileContent>[] = somePaths.map((path: string): Promise<FileContent> => api.get<FileContent>(getContentsPath(path)));
     results.push(...(await Promise.allSettled(requests)));
   }
   return results;
 }
 
-function isFailure(result: FileResult): result is PromiseRejectedResult {
-  return result.status === "rejected";
+// GitHub 은 1MB 를 넘는 파일의 content 를 비워 보낸다
+function isTooBig({ content, size }: FileContent): boolean {
+  return content === "" && size !== 0;
 }
 
-function readResultText(result: FileResult): string | null {
-  if (isFailure(result)) {
-    return null;
+async function getTestSources(paths: readonly string[]): Promise<TestSources> {
+  const sources: TestSources = { texts: [], missingPaths: [] };
+  const results: PromiseSettledResult<FileContent>[] = await getFileResults(paths);
+  results.forEach((result: PromiseSettledResult<FileContent>, index: number): void => {
+    if (result.status === "rejected" || isTooBig(result.value)) {
+      sources.missingPaths.push(paths[index]);
+    } else {
+      sources.texts.push([paths[index], readBase64Text(result.value.content)]);
+    }
+  });
+  const failures: PromiseRejectedResult[] = results.filter((result: PromiseSettledResult<FileContent>): result is PromiseRejectedResult => result.status === "rejected");
+  if (sources.texts.length === 0 && failures.length > 0) {
+    throw failures[failures.length - 1].reason;
   }
-  // GitHub 은 1MB 를 넘는 파일의 content 를 비워 보낸다
-  const isTooBig: boolean = result.value.content === "" && result.value.size !== 0;
-  return isTooBig ? null : readBase64Text(result.value.content);
-}
-
-async function getTestSources(paths: readonly string[]): Promise<[string, string | null][]> {
-  const results: FileResult[] = await getFileResults(paths);
-  const texts: (string | null)[] = results.map(readResultText);
-  const lastFailure: PromiseRejectedResult | undefined = results.findLast(isFailure);
-  if (lastFailure !== undefined && texts.every((text: string | null): text is null => text === null)) {
-    throw lastFailure.reason;
-  }
-  return paths.map((path: string, index: number): [string, string | null] => [path, texts[index]]);
+  return sources;
 }
 
 export function getCapture(pr: number, name: string): Promise<Blob> {
@@ -158,24 +157,22 @@ export function testCommentsOptions(prs: readonly number[]) {
     queryKey: testQueryKeys.comments(prs),
     queryFn: (): Promise<Map<number, Comment[]>> => getTestComments(prs),
     refetchInterval: RELOAD_INTERVAL_MS,
-    placeholderData: (previous: Map<number, Comment[]> | undefined): Map<number, Comment[]> | undefined => previous,
+    placeholderData: keepPreviousData,
   });
 }
 
-export function testResultOptions(pr: number | null) {
+export function testResultOptions(pr: number) {
   return queryOptions({
-    queryKey: testQueryKeys.result(pr ?? 0),
-    queryFn: (): Promise<TestResult | null> => getTestResult(pr ?? 0),
-    enabled: pr !== null,
+    queryKey: testQueryKeys.result(pr),
+    queryFn: (): Promise<TestResult | null> => getTestResult(pr),
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
-export function testFileOptions(pr: number | null, uploadedAt: string, name: string) {
+export function testFileOptions(pr: number, uploadedAt: string, name: string) {
   return queryOptions({
-    queryKey: testQueryKeys.file(pr ?? 0, uploadedAt, name),
-    queryFn: (): Promise<string | null> => getTestFile(pr ?? 0, name),
-    enabled: pr !== null,
+    queryKey: testQueryKeys.file(pr, uploadedAt, name),
+    queryFn: (): Promise<string> => getTestFile(pr, name),
     staleTime: Infinity,
   });
 }
@@ -191,19 +188,18 @@ export function repoSurveyOptions() {
 export function testSourcesOptions(paths: readonly string[]) {
   return queryOptions({
     queryKey: testQueryKeys.catalogFiles(paths),
-    queryFn: (): Promise<[string, string | null][]> => getTestSources(paths),
+    queryFn: (): Promise<TestSources> => getTestSources(paths),
     enabled: paths.length > 0,
     staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,
-    placeholderData: (previous: [string, string | null][] | undefined): [string, string | null][] | undefined => previous,
+    placeholderData: keepPreviousData,
   });
 }
 
-export function testReportOptions(pr: number, isEnabled: boolean) {
+export function testReportOptions(pr: number) {
   return queryOptions({
     queryKey: testQueryKeys.catalogSteps(pr),
-    queryFn: (): Promise<string | null> => getTestFile(pr, "report.md"),
-    enabled: isEnabled,
+    queryFn: (): Promise<string> => getTestFile(pr, "report.md"),
     staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,
   });

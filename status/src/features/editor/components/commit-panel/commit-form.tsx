@@ -6,7 +6,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { COMMIT_TYPES } from "@/config/engine";
-import { NEW_ISSUE_PATH } from "@/config/paths";
 import { BranchRefusedError } from "@/features/editor/api/commit";
 import styles from "@/features/editor/components/commit-panel.module.css";
 import { useCommitFiles, type CommitRequest } from "@/features/editor/hooks/use-commit-files";
@@ -18,28 +17,27 @@ const TITLE_MAX: number = 72;
 
 interface CommitFormProps {
   branch: string;
-  issueNumber: number | null;
+  isDefault: boolean;
   codeRef: string;
   entries: TreeEntry[];
   drafts: DraftSet;
-  blockedReason: string | null;
+  blockedReason: string;
   onCommitted: (sha: string, uploaded: Record<string, Draft>) => void;
 }
 
-export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, blockedReason, onCommitted }: CommitFormProps): JSX.Element {
-  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, issueNumber, finishUpload);
+export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blockedReason, onCommitted }: CommitFormProps): JSX.Element {
+  const committing: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, finishUpload);
   const [type, setType] = useState<string>("fix");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const formId: string = useId();
-  const isDefault: boolean = issueNumber === null;
   const fileCount: number = Object.keys(drafts.files).length;
-  const canSubmit: boolean = blockedReason === null && title.trim() !== "";
+  const canSubmit: boolean = blockedReason === "" && title.trim() !== "";
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!canSubmit || commit.isPending) {
+    if (!canSubmit || committing.isPending) {
       return;
     }
     if (isDefault) {
@@ -51,16 +49,14 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
 
   function confirmUpload(): void {
     setIsConfirming(false);
-    upload();
+    if (canSubmit) {
+      upload();
+    }
   }
 
   function upload(): void {
-    // 확인 창을 띄워 둔 사이에 올릴 수 없게 됐을 수 있다
-    if (blockedReason !== null || commit.isPending) {
-      return;
-    }
     const message: string = makeCommitMessage(type, title, description);
-    commit.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
+    committing.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
   }
 
   function finishUpload(sha: string, uploaded: Record<string, Draft>): void {
@@ -123,12 +119,12 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
         </p>
         {isDefault ? (
           <p className={styles.blocked}>
-            <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> 검사를 거치려면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡겨 주세요.
+            <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> 검사를 거치려면 <Link to="/issues/new">이슈를 만들어</Link> Claude 에게 맡겨 주세요.
           </p>
         ) : (
           <></>
         )}
-        {blockedReason !== null ? (
+        {blockedReason !== "" ? (
           <p className={styles.blocked} role="status">
             {blockedReason}
           </p>
@@ -137,13 +133,13 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
         )}
         <div className={styles.submit}>
           {/* disabled 로 막으면 키보드 포커스가 문서 맨 위로 떨어져서 aria-disabled 로만 알린다 */}
-          <Button type="submit" data-variant="primary" disabled={!canSubmit} aria-disabled={commit.isPending}>
-            {commit.isPending ? "올리는 중…" : `커밋 올리기 (파일 ${fileCount}개)`}
+          <Button type="submit" data-variant="primary" disabled={!canSubmit} aria-disabled={committing.isPending}>
+            {committing.isPending ? "올리는 중…" : `커밋 올리기 (파일 ${fileCount}개)`}
           </Button>
         </div>
-        {commit.error !== null ? <QueryErrorNotice error={commit.error} /> : <></>}
-        {commit.error instanceof BranchRefusedError ? <RefusedNotice reason={commit.error.reason} isDefault={isDefault} /> : <></>}
-        {isNoAccess(commit.error) ? (
+        {committing.error !== null ? <QueryErrorNotice error={committing.error} /> : <></>}
+        {committing.error instanceof BranchRefusedError ? <RefusedNotice reason={committing.error.reason} isDefault={isDefault} /> : <></>}
+        {committing.isError && isNoAccess(committing.error) ? (
           <p className={styles.blocked} role="status">
             커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.
           </p>
@@ -179,7 +175,7 @@ function RefusedNotice({ reason, isDefault }: { reason: string; isDefault: boole
       )}{" "}
       {isDefault ? (
         <>
-          이럴 때는 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.
+          이럴 때는 <Link to="/issues/new">이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.
         </>
       ) : (
         "GitHub 의 저장소 설정에서 이 브랜치의 규칙을 확인해 주세요."

@@ -1,19 +1,14 @@
 #!/bin/bash
 
-project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-input=$(cat)
-
-file_path=$(printf '%s' "$input" | node -e '
+file_path=$(node -e '
 const fs = require("fs");
-try {
-  process.stdout.write(String(JSON.parse(fs.readFileSync(0, "utf8")).tool_input.file_path || ""));
-} catch (error) {}
+process.stdout.write(JSON.parse(fs.readFileSync(0, "utf8")).tool_input.file_path);
 ')
 
 relative_path=$(node -e '
 const path = require("path");
 process.stdout.write(path.relative(path.resolve(process.argv[1]), path.resolve(process.argv[1], process.argv[2])));
-' "$project_dir" "$file_path")
+' "$CLAUDE_PROJECT_DIR" "$file_path")
 
 case "$relative_path" in
   .github/claude.yml | .claude/settings.json | .claude/settings.local.json | .github/workflows/* | .claude/hooks/*)
@@ -23,7 +18,7 @@ case "$relative_path" in
 esac
 
 # 체크포인트가 실패해도 편집은 막지 않아요
-cd "$project_dir" 2>/dev/null || exit 0
+cd "$CLAUDE_PROJECT_DIR"
 checkpoint=$(git stash create 2>/dev/null)
 if [ -z "$checkpoint" ]; then
   checkpoint=$(git rev-parse -q --verify HEAD 2>/dev/null)

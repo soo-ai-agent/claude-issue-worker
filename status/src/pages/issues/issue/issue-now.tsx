@@ -2,15 +2,14 @@ import type { JSX } from "react";
 import type { FailedTest } from "@/features/tests/types";
 import { Link } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { Stage, type StageState } from "@/features/dashboard/types";
-import { PERSON_ACTION_TEXT, type PersonGuideWithReason, findPersonActionPath } from "@/features/dashboard/utils/person";
+import { type LinkAction, PERSON_ACTION_TEXT, type PersonGuideWithReason, getPersonActionPath } from "@/features/dashboard/utils/person";
 import { PersonAction } from "@/features/dashboard/utils/person-guide-text";
 import { makeIssuePersonLinks, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { NEXT_TEXT } from "@/features/dashboard/utils/stage";
-import { findRefixStage, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
+import { findRefixStage, mergeAllComments, type RefixStage } from "@/features/dashboard/utils/work-rounds";
 import { readFailedTests } from "@/features/tests/utils/test-report";
 import type { Comment, PullRequest } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
@@ -24,15 +23,15 @@ interface NowAndNextProps {
 }
 
 export function NowAndNext({ detail, state, pathname }: NowAndNextProps): JSX.Element {
-  const now: NowSentence | null = findNowSentence(state, detail);
-  const nextText: string | undefined = NEXT_TEXT[state.stage];
+  const now: NowSentence = getNowSentence(state, detail);
+  const nextText: string = NEXT_TEXT[state.stage] ?? "";
   const isLeftOut: boolean = state.stage === Stage.QUEUE && !hasClaudeLabel(detail.issue);
-  if (now === null && nextText === undefined) {
+  if (now.text === "" && nextText === "") {
     return <></>;
   }
   return (
     <dl className={styles.status}>
-      {now !== null ? (
+      {now.text !== "" ? (
         <div>
           <dt>지금</dt>
           <dd>
@@ -53,7 +52,7 @@ export function NowAndNext({ detail, state, pathname }: NowAndNextProps): JSX.El
       ) : (
         <></>
       )}
-      {!isLeftOut && nextText !== undefined ? (
+      {!isLeftOut && nextText !== "" ? (
         <div>
           <dt>다음</dt>
           <dd>
@@ -69,14 +68,14 @@ export function NowAndNext({ detail, state, pathname }: NowAndNextProps): JSX.El
 }
 
 interface ResultLinkProps {
-  action: PersonAction;
+  action: LinkAction;
   issueNumber: number;
   pathname: string;
 }
 
 function ResultLink({ action, issueNumber, pathname }: ResultLinkProps): JSX.Element {
-  const path: string | null = findPersonActionPath(action, issueNumber);
-  if (path === null || path === pathname) {
+  const path: string = getPersonActionPath(action, issueNumber);
+  if (path === pathname) {
     return <></>;
   }
   return (
@@ -91,7 +90,7 @@ interface IssueTodoProps {
   detail: IssueDetail;
   personTodo: PersonGuideWithReason;
   pathname: string;
-  tab: string | undefined;
+  tab: string;
 }
 
 export function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps): JSX.Element {
@@ -107,7 +106,7 @@ export function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps)
             {hasTodoElsewhere(personTodo, issue.number, pathname) ? (
               <>
                 {" "}
-                <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
+                <Link to={`/issues/${issue.number}/overview`}>할 일 보기</Link>
               </>
             ) : (
               <></>
@@ -117,28 +116,21 @@ export function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps)
       </dl>
     );
   }
-  const openPullRequest: PullRequest | null = pullRequest?.state === "open" ? pullRequest : null;
   return (
     <section className={styles.person} aria-label="내가 할 일">
-      <PersonTodo
-        guide={guide}
-        issueNumber={issue.number}
-        head={null}
-        reason={personTodo.reason}
-        reasonComment={personTodo.reasonComment}
-        isOnOverview
-        openPullRequestNumber={openPullRequest?.number ?? null}
-      />
+      <PersonTodo guide={guide} issueNumber={issue.number} head={null} why={personTodo.why} isOnOverview openPullRequestNumber={pullRequest?.state === "open" ? pullRequest.number : 0} />
     </section>
   );
 }
 
 interface NowSentence {
   text: string;
-  action?: PersonAction;
+  action?: LinkAction;
 }
 
-const REFIX_SENTENCES: Partial<Record<Stage, NowSentence>> = {
+const NO_SENTENCE: NowSentence = { text: "" };
+
+const REFIX_SENTENCES: Record<RefixStage, NowSentence> = {
   [Stage.TEST]: { text: "테스트를 통과하지 못해 일꾼이 다시 고쳐요.", action: PersonAction.TEST },
   [Stage.REVIEW]: {
     text: "리뷰에서 고칠 점이 나와 일꾼이 다시 고쳐요.",
@@ -147,22 +139,22 @@ const REFIX_SENTENCES: Partial<Record<Stage, NowSentence>> = {
   [Stage.CI]: { text: "자동 검사가 실패해 일꾼이 다시 고쳐요.", action: PersonAction.PR },
 };
 
-function findNowSentence(state: StageState, detail: IssueDetail): NowSentence | null {
+function getNowSentence(state: StageState, detail: IssueDetail): NowSentence {
   if (state.stage === Stage.WORK) {
-    return findRefixSentence(mergeAllComments(detail));
+    return getRefixSentence(mergeAllComments(detail));
   }
   if (state.stage === Stage.CLOSED && detail.pullRequest !== null) {
     return { text: makeClosedText(detail.pullRequest) };
   }
-  return null;
+  return NO_SENTENCE;
 }
 
-function findRefixSentence(comments: readonly Comment[]): NowSentence | null {
-  const stage: Stage | null = findRefixStage(comments);
-  const sentence: NowSentence | undefined = stage === null ? undefined : REFIX_SENTENCES[stage];
-  if (sentence === undefined) {
-    return null;
+function getRefixSentence(comments: readonly Comment[]): NowSentence {
+  const stage: RefixStage | null = findRefixStage(comments);
+  if (stage === null) {
+    return NO_SENTENCE;
   }
+  const sentence: NowSentence = REFIX_SENTENCES[stage];
   if (stage !== Stage.TEST) {
     return sentence;
   }
@@ -170,7 +162,7 @@ function findRefixSentence(comments: readonly Comment[]): NowSentence | null {
 }
 
 function makeClosedText(pullRequest: PullRequest): string {
-  if (pullRequest.merged_at === null) {
+  if (pullRequest.merged_at === "") {
     return `PR #${pullRequest.number} 은 병합되지 않았어요`;
   }
   return `PR #${pullRequest.number} 병합됨`;
@@ -191,8 +183,8 @@ function makeFailedTestNote(comments: readonly Comment[]): string {
 }
 
 function hasTodoElsewhere(personTodo: PersonGuideWithReason, issueNumber: number, pathname: string): boolean {
-  const { guide, reasonComment }: PersonGuideWithReason = personTodo;
-  const links: PersonLink[] = makeIssuePersonLinks(guide.actions, issueNumber, reasonComment);
+  const { guide, why }: PersonGuideWithReason = personTodo;
+  const links: PersonLink[] = makeIssuePersonLinks(guide.actions, issueNumber, why);
   const hasLinkToOtherPlace: boolean = links.some((link: PersonLink): boolean => link.path !== pathname);
   return hasLinkToOtherPlace || guide.actions.includes(PersonAction.RERUN);
 }

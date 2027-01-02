@@ -1,12 +1,11 @@
 import type { Thread, Turn } from "@/types/shared";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type JSX, type RefObject, type UIEvent } from "react";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
-import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
@@ -28,8 +27,8 @@ const RECENT_DRAFT_COUNT: number = 5;
 interface DraftConversationProps {
   threadId: string;
   turnRows: DraftTurnRow[];
-  waitingPrompt: string | null;
-  progressText: string | null;
+  waitingPrompt: string;
+  progressText: string;
   lostRuns: WorkflowRun[];
   isEmpty: boolean;
   isBusy: boolean;
@@ -47,7 +46,6 @@ interface DraftConversationProps {
 export function DraftConversation(props: DraftConversationProps): JSX.Element {
   const { turnRows, waitingPrompt, progressText, lostRuns, isEmpty }: DraftConversationProps = props;
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
-  // 효과가 상태를 보게 하면 맨 아래 가까이 갈 때마다 끌려 내려가서 ref 에도 둔다
   const isAtBottomRef: RefObject<boolean> = useRef(true);
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const textareaRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
@@ -60,11 +58,8 @@ export function DraftConversation(props: DraftConversationProps): JSX.Element {
     }
   }, [turnRows.length, lastTurn?.state, lastTurn?.activity, waitingPrompt, progressText, lostRuns.length]);
 
-  function saveIsAtBottom(): void {
-    const scroller: HTMLDivElement | null = scrollRef.current;
-    if (scroller === null) {
-      return;
-    }
+  function saveIsAtBottom(event: UIEvent<HTMLDivElement>): void {
+    const scroller: HTMLDivElement = event.currentTarget;
     const hiddenBelow: number = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
     isAtBottomRef.current = hiddenBelow < NEAR_BOTTOM_PX;
     setIsAtBottom(isAtBottomRef.current);
@@ -165,7 +160,7 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Ele
     <section className={styles.past} aria-label="이어 할 대화">
       <header className={styles.pastHead}>
         <h4>이어 할 대화</h4>
-        <Link to={DRAFTS_PATH}>모두 보기 ({pastDrafts.length})</Link>
+        <Link to="/issues/drafts">모두 보기 ({pastDrafts.length})</Link>
       </header>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
       <ul>

@@ -1,6 +1,6 @@
-// 엔진이 코멘트 첫머리에 쓰는 글자와 같아야 한다
 import type { Comment } from "@/types/github";
 
+// 엔진이 코멘트 첫머리에 쓰는 글자와 같아야 한다
 export enum CommentStart {
   PLAN = "📝",
   SPEC = "📋",
@@ -18,22 +18,17 @@ export enum CommentStart {
   RESTART = "▶️",
 }
 
-const ENGINE_COMMENT_STARTS: string[] = [...Object.values(CommentStart), "🤖", "## 🧪"];
-
-// 사람의 답도 ✅ 로 시작할 수 있어 뒤의 말까지 견준다.
-// 예: 「✅ 연결된 PR 이 머지되어 …」, 「✅ PR #7 을 `develop` 브랜치에 …」, 「🧹 연결된 이슈 #5 가 …」
-const ENGINE_CLOSE_COMMENT: RegExp = /^(?:✅ 연결된 PR 이 머지되어|✅ PR #\d+ 을 `|🧹 연결된 이슈 #\d+ 가)/u;
+// shared/github.py 의 BOT_LOGIN 과 같은 계정이다
+const ENGINE_LOGIN: string = "github-actions[bot]";
 
 export function isPersonComment(comment: Comment): boolean {
-  const hasEngineStart: boolean = ENGINE_COMMENT_STARTS.some((start: string): boolean => comment.body.startsWith(start));
-  return !hasEngineStart && !ENGINE_CLOSE_COMMENT.test(comment.body);
+  return comment.user.login !== ENGINE_LOGIN;
 }
 
 // 엔진은 저장소를 고칠 수 있는 사람의 코멘트만 답으로 읽는다
-const WRITER_ASSOCIATIONS: string[] = ["OWNER", "MEMBER", "COLLABORATOR"];
-
+// ponytail: REST 는 글을 마지막으로 고친 사람을 알려 주지 않아 쓴 사람만 본다. 엔진은 고친 사람을 본다
 export function isReply(comment: Comment): boolean {
-  return isPersonComment(comment) && WRITER_ASSOCIATIONS.includes(comment.author_association);
+  return comment.isFromWriter && isPersonComment(comment);
 }
 
 export function hasPersonReply(comments: readonly Comment[]): boolean {
@@ -42,9 +37,14 @@ export function hasPersonReply(comments: readonly Comment[]): boolean {
 
 // 엔진도 이 코멘트들을 다음 일꾼에게 넘길 새 요청으로 읽는다
 export function getRepliesAfterStart(comments: readonly Comment[]): Comment[] {
-  const lastDispatchIndex: number = comments.findLastIndex((comment: Comment): boolean => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
+  const lastDispatchIndex: number = comments.findLastIndex(isStartOrQuestion);
   const commentsAfterDispatch: Comment[] = comments.slice(lastDispatchIndex + 1);
   return commentsAfterDispatch.filter(isReply);
+}
+
+export function isStartOrQuestion(comment: Comment): boolean {
+  const hasMark: boolean = comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION);
+  return hasMark && !isPersonComment(comment);
 }
 
 export function isPlanComment(comment: Comment): boolean {
@@ -80,11 +80,11 @@ export function isGateComment(comment: Comment): boolean {
 }
 
 export function isStopComment(comment: Comment): boolean {
-  return comment.body.startsWith(CommentStart.STOP);
+  return comment.body.startsWith(CommentStart.STOP) && !isPersonComment(comment);
 }
 
 export function isRestartOrVerdict(comment: Comment): boolean {
-  const isRestart: boolean = comment.body.startsWith(CommentStart.DISPATCH);
+  const isRestart: boolean = comment.body.startsWith(CommentStart.DISPATCH) && !isPersonComment(comment);
   return isRestart || isTestComment(comment) || isReviewComment(comment);
 }
 

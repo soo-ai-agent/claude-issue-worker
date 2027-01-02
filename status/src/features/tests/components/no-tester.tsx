@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { TESTS_PATH } from "@/config/paths";
 
 export function NoTester(): JSX.Element {
   return (
@@ -10,7 +9,7 @@ export function NoTester(): JSX.Element {
       title="이 저장소는 테스터를 쓰지 않아요."
       description="테스터를 켜면 리뷰 전에 PR 을 테스트로 먼저 확인해요."
       action={
-        <Link className="button" to={`${TESTS_PATH}/settings`}>
+        <Link className="button" to="/tests/settings">
           켜는 법 보기
         </Link>
       }

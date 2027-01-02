@@ -23,7 +23,7 @@ interface VersionPickerProps {
 export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: VersionPickerProps): JSX.Element {
   const radioName: string = useId();
   const [typed, setTyped] = useState<string>("");
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string>("");
   const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
   const branches: string[] = versionsQuery.data?.branches ?? [];
   const tags: string[] = (versionsQuery.data?.tags ?? []).map((tag: VersionTag): string => tag.name);
@@ -42,14 +42,14 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
     return choice.value === value;
   }
 
-  function getHint(kind: VersionKind): string | null {
+  function getHint(kind: VersionKind): string {
     if (kind === VersionKind.DEFAULT) {
       return FOLLOW_HINT;
     }
     if (kind === VersionKind.COMMIT) {
       return PIN_HINT;
     }
-    return versionsQuery.isPending ? null : CUSTOM_HINT;
+    return versionsQuery.isPending ? "" : CUSTOM_HINT;
   }
 
   function applyTyped(): void {
@@ -58,7 +58,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
       setProblem("영문, 숫자, . _ / - 로 된 이름이나 커밋 번호(40자)를 적어 주세요.");
       return;
     }
-    setProblem(null);
+    setProblem("");
     onChange(name);
     setTyped("");
   }
@@ -70,7 +70,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
     }
   }
 
-  function renderRadio(choice: VersionChoice, hint: string | null): JSX.Element {
+  function renderRadio(choice: VersionChoice, hint: string): JSX.Element {
     return <VersionRadio key={`${choice.kind}:${choice.value}`} choice={choice} radioName={radioName} isChecked={isPicked(choice)} isSaved={choice.value === saved} hint={hint} onPick={onChange} />;
   }
 
@@ -94,12 +94,8 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
             <></>
           )}
         </summary>
-        {branchChoices.length > 0 ? (
-          <VersionGroup title={`따라가는 브랜치. ${FOLLOW_HINT}`}>{branchChoices.map((choice: VersionChoice): JSX.Element => renderRadio(choice, null))}</VersionGroup>
-        ) : (
-          <></>
-        )}
-        {tagChoices.length > 0 ? <VersionGroup title={`이름 붙인 시점(태그). ${PIN_HINT}`}>{tagChoices.map((choice: VersionChoice): JSX.Element => renderRadio(choice, null))}</VersionGroup> : <></>}
+        {branchChoices.length > 0 ? <VersionGroup title={`따라가는 브랜치. ${FOLLOW_HINT}`}>{branchChoices.map((choice: VersionChoice): JSX.Element => renderRadio(choice, ""))}</VersionGroup> : <></>}
+        {tagChoices.length > 0 ? <VersionGroup title={`이름 붙인 시점(태그). ${PIN_HINT}`}>{tagChoices.map((choice: VersionChoice): JSX.Element => renderRadio(choice, ""))}</VersionGroup> : <></>}
         {unusableNames.length > 0 ? (
           <p className={styles.status}>
             이름에 한글이나 특수 글자가 든 <span className="data">{unusableNames.length}개</span>는 엔진이 받지 못해 뺐어요.
@@ -114,7 +110,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
           </label>
           <Button onClick={applyTyped}>이 버전 쓰기</Button>
         </div>
-        {problem !== null ? (
+        {problem !== "" ? (
           <p className={styles.problem} role="alert">
             {problem}
           </p>
@@ -131,7 +127,7 @@ interface VersionRadioProps {
   radioName: string;
   isChecked: boolean;
   isSaved: boolean;
-  hint: string | null;
+  hint: string;
   onPick: (value: string) => void;
 }
 
@@ -146,7 +142,7 @@ function VersionRadio({ choice, radioName, isChecked, isSaved, hint, onPick }: V
           </span>
           {choice.kind === VersionKind.DEFAULT ? <span className={styles.tag}>추천</span> : <></>}
         </span>
-        {hint !== null ? <span className={styles.versionHint}>{hint}</span> : <></>}
+        {hint !== "" ? <span className={styles.versionHint}>{hint}</span> : <></>}
       </span>
     </label>
   );
@@ -154,7 +150,7 @@ function VersionRadio({ choice, radioName, isChecked, isSaved, hint, onPick }: V
 
 function VersionLabel({ choice, isSaved }: { choice: VersionChoice; isSaved: boolean }): JSX.Element {
   const name: JSX.Element = <span className="data">{choice.name}</span>;
-  const now: "" | "지금: " = isSaved ? "지금: " : "";
+  const now: string = isSaved ? "지금: " : "";
   switch (choice.kind) {
     case VersionKind.DEFAULT:
       return <>늘 최신 ({name})</>;

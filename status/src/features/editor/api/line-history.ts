@@ -17,8 +17,20 @@ const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $pa
   }
 }`;
 
-// sha 는 링크 주소에 들어가므로 16진수가 아니면 버린다
-const SHA: RegExp = /^[0-9a-f]{40,64}$/;
+type BlameAnswer = { errors: { message: string }[] } | { data: { repository: { object: { blame: { ranges: BlameRange[] } } | null } } };
+
+interface BlameRange {
+  startingLine: number;
+  endingLine: number;
+  commit: BlameCommit;
+}
+
+interface BlameCommit {
+  oid: string;
+  messageHeadline: string;
+  committedDate: string;
+  author: { name: string | null; user: { login: string } | null } | null;
+}
 
 export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean) {
   return queryOptions({
@@ -30,71 +42,33 @@ export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean
 }
 
 async function getLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
-  const [owner, name] = REPOSITORY.split("/");
-  const body: unknown = await api.post<unknown>(`${GITHUB_API}/graphql`, {
+  const [owner, name]: string[] = REPOSITORY.split("/");
+  const answer: BlameAnswer = await api.post<BlameAnswer>(`${GITHUB_API}/graphql`, {
     query: QUERY,
     variables: { owner, name, ref, path },
   });
-  return readLineHistory(body);
+  return readLineHistory(answer);
 }
 
-export function readLineHistory(body: unknown): LineHistoryRange[] {
+export function readLineHistory(answer: BlameAnswer): LineHistoryRange[] {
   // GraphQL 은 실패해도 200 으로 답한다
-  const errors: unknown[] = readList(readField(body, "errors"));
-  if (typeof body !== "object" || body === null || errors.length > 0) {
-    throw new ApiError(403, "POST", "/graphql", readText(readField(errors[0], "message")));
+  if ("errors" in answer) {
+    throw new ApiError(403, "POST", "/graphql", answer.errors[0].message);
   }
-  const repository: unknown = readField(readField(body, "data"), "repository");
-  const blame: unknown = readField(readField(repository, "object"), "blame");
-  const ranges: unknown[] = readList(readField(blame, "ranges"));
-  return ranges.map(readRange).filter((range: LineHistoryRange | null): range is LineHistoryRange => range !== null);
+  const ranges: BlameRange[] = answer.data.repository.object?.blame.ranges ?? [];
+  return ranges.map(readRange);
 }
 
-function readRange(value: unknown): LineHistoryRange | null {
-  const startLine: unknown = readField(value, "startingLine");
-  const endLine: unknown = readField(value, "endingLine");
-  if (!isLineNumber(startLine) || !isLineNumber(endLine) || endLine < startLine) {
-    return null;
-  }
-  const commit: unknown = readField(value, "commit");
-  const sha: string = readText(readField(commit, "oid"));
-  const committedAt: string = readText(readField(commit, "committedDate"));
-  if (!SHA.test(sha) || Number.isNaN(Date.parse(committedAt))) {
-    return null;
-  }
+function readRange({ startingLine, endingLine, commit }: BlameRange): LineHistoryRange {
   return {
-    startLine,
-    endLine,
+    startLine: startingLine,
+    endLine: endingLine,
     change: {
-      sha,
-      title: readText(readField(commit, "messageHeadline")),
-      committedAt,
-      author: readAuthor(readField(commit, "author")),
-      url: `https://github.com/${REPOSITORY}/commit/${sha}`,
+      sha: commit.oid,
+      title: commit.messageHeadline,
+      committedAt: commit.committedDate,
+      author: commit.author?.user?.login ?? commit.author?.name ?? "",
+      url: `https://github.com/${REPOSITORY}/commit/${commit.oid}`,
     },
   };
-}
-
-function readAuthor(author: unknown): string {
-  const login: string = readText(readField(readField(author, "user"), "login"));
-  return login === "" ? readText(readField(author, "name")) : login;
-}
-
-function readField(value: unknown, name: string): unknown {
-  if (typeof value !== "object" || value === null) {
-    return null;
-  }
-  return (value as Record<string, unknown>)[name];
-}
-
-function readText(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-function readList(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
-}
-
-function isLineNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
 }

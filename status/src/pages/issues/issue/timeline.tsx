@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { TimelineDay } from "@/features/dashboard/types";
+import type { IssueCard, TimelineDay } from "@/features/dashboard/types";
 import { useOutletContext } from "react-router";
 
 import { Section } from "@/components/ui/section";
@@ -13,13 +13,13 @@ import type { IssueDetail } from "@/types/shared";
 export function IssueTimelineRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const days: TimelineDay[] = groupEventsByDay(makeIssueTimelineEvents(detail));
-  const card = {
+  const card: IssueCard = {
     issue: detail.issue,
     pullRequest: detail.pullRequest,
     state: getDetailStage(detail),
   };
   return (
-    <Section card={false} divided hideTitle title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
+    <Section card={false} divided isTitleHidden title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
       <TimelineList days={days} cards={[card]} />
       <div className={styles.days}>
         {days.map(

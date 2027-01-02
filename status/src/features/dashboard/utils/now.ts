@@ -1,10 +1,10 @@
-import { findRunRole, findRunTarget, type RunTarget } from "@/features/dashboard/utils/issue-runs";
+import { findRunTarget, getRoleRuns, type RoleRun, type RunTarget } from "@/features/dashboard/utils/issue-runs";
 import { type PersonGuideWithReason, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import { type IssueCard, PersonCause, Progress, type Stage } from "@/features/dashboard/types";
+import { type Badge, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
 import type { WorkflowRun, Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -12,14 +12,12 @@ export interface NowLine {
   tone: StatusTone;
   label: string;
   text: string;
-  lastRunTexts: string[] | null;
-  issueNumber: number | null;
+  lastRunTexts: string[];
+  path: string;
 }
 
-interface NowBadge {
+interface NowBadge extends Badge {
   order: number;
-  tone: StatusTone;
-  label: string;
 }
 
 const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
@@ -52,21 +50,21 @@ export function makeAgoText(minutes: number): string {
   return `${Math.floor(minutes / DAY_MINUTES)}일 전`;
 }
 
-function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
-  const finishedRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => findRunRole(run) !== null && run.status === "completed");
-  const newestFirst: WorkflowRun[] = finishedRuns.toSorted((left: WorkflowRun, right: WorkflowRun): number => right.updated_at.localeCompare(left.updated_at));
-  const lastRun: WorkflowRun | undefined = newestFirst.at(0);
-  const role: Stage | null = lastRun === undefined ? null : findRunRole(lastRun);
-  if (lastRun === undefined || role === null) {
-    return null;
+function makeLastRunTexts(runs: readonly WorkflowRun[]): string[] {
+  const finishedRuns: RoleRun[] = getRoleRuns(runs).filter(({ run }: RoleRun): boolean => run.status === "completed");
+  const newestFirst: RoleRun[] = finishedRuns.toSorted((left: RoleRun, right: RoleRun): number => right.run.updated_at.localeCompare(left.run.updated_at));
+  const lastRun: RoleRun | undefined = newestFirst.at(0);
+  if (lastRun === undefined) {
+    return [];
   }
 
+  const { role, run }: RoleRun = lastRun;
   const texts: string[] = [ROLE_TEXT[role]];
-  const target: RunTarget | null = findRunTarget(lastRun);
+  const target: RunTarget | null = findRunTarget(run);
   if (target !== null) {
     texts.push(`${target.isPullRequest ? "PR" : "이슈"} #${target.number}`);
   }
-  texts.push(getRunStatus(lastRun).label, makeAgoText(countMinutesSince(lastRun.updated_at)));
+  texts.push(getRunStatus(run).label, makeAgoText(countMinutesSince(run.updated_at)));
   return texts;
 }
 
@@ -76,8 +74,8 @@ export function makeNowLine(openCards: readonly IssueCard[], runs: readonly Work
       tone: StatusTone.IDLE,
       label: "쉬는 중",
       text: "맡은 이슈가 없어요.",
-      lastRunTexts: findLastRunTexts(runs),
-      issueNumber: null,
+      lastRunTexts: makeLastRunTexts(runs),
+      path: "",
     };
   }
 
@@ -89,7 +87,7 @@ export function makeNowLine(openCards: readonly IssueCard[], runs: readonly Work
     tone: badge.tone,
     label: badge.label,
     text: `#${number} ${title} — ${getCardSentence(card, personGuides)}`,
-    lastRunTexts: null,
-    issueNumber: number,
+    lastRunTexts: [],
+    path: `/issues/${number}/overview`,
   };
 }

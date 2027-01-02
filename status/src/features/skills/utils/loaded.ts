@@ -1,19 +1,13 @@
 import type { Loaded } from "@/features/skills/types";
 
-interface QueryResult<T> {
-  isPending: boolean;
-  isLoadingError: boolean;
-  error: Error | null;
-  data: T | undefined;
-}
+type QueryResult<T> = { isPending: true; isLoadingError: false } | { isPending: false; isLoadingError: true; error: Error } | { isPending: false; isLoadingError: false; data: T };
 
 export function makeLoaded<T>(query: QueryResult<T>): Loaded<T> {
-  const { isPending, isLoadingError, error, data }: QueryResult<T> = query;
-  if (isLoadingError && error !== null) {
-    return { status: "error", error };
-  }
-  if (isPending || data === undefined) {
+  if (query.isPending) {
     return { status: "pending" };
   }
-  return { status: "success", data };
+  if (query.isLoadingError) {
+    return { status: "error", error: query.error };
+  }
+  return { status: "success", data: query.data };
 }

@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import type { Board } from "@/types/shared";
-import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
@@ -11,7 +10,6 @@ import noticeStyles from "@/components/query/query-notice.module.css";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { AUTOMATION_PATH, NEW_ISSUE_PATH, RECOMMEND_ISSUE_PATH, SETTINGS_SYSTEM_PATH, getIssuePath } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/home/home-board.module.css";
 import { ReasonItems } from "@/features/dashboard/components/person-todo";
@@ -20,16 +18,29 @@ import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard, PersonCause, Stage } from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
-import { findInstallProblem, makeHomeHeadline, type HomeHeadline } from "@/features/dashboard/utils/home";
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import { type PersonTodoItem, makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { makeHomeHeadline, makeInstallProblem, type HomeHeadline } from "@/features/dashboard/utils/home";
+import { type PersonGuideWithReason, WhyKind } from "@/features/dashboard/utils/person";
+import { type PersonTodoItem, getCardSentence, makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
-import { makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
+import type { PersonReason } from "@/features/dashboard/utils/person-why";
+import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import type { Issue, WorkflowRun, Workflow } from "@/types/github";
 
 const ENGINE_STAGES: Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
+
+enum AutomationState {
+  UNKNOWN = "unknown",
+  ON = "on",
+  OFF = "off",
+}
+
+const AUTOMATION_TEXT: Record<AutomationState, string> = {
+  [AutomationState.UNKNOWN]: "상태 보기",
+  [AutomationState.ON]: "켜짐",
+  [AutomationState.OFF]: "꺼짐 · 켜러 가기",
+};
 
 export function HomeRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
@@ -42,7 +53,7 @@ export function HomeRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const isAutomationOn: boolean | null = workflowQuery.data ? workflowQuery.data.state === "active" : null;
+  const automation: AutomationState = workflowQuery.data === undefined ? AutomationState.UNKNOWN : getAutomationState(workflowQuery.data);
   const cards: IssueCard[] = makeIssueCards(boardQuery.data);
   const todos: PersonTodoItem[] = makePersonTodoItems(cards, personGuides);
   const todoCards: IssueCard[] = todos.map((item: PersonTodoItem): IssueCard => item.card);
@@ -55,12 +66,12 @@ export function HomeRoute(): JSX.Element {
   return (
     <section>
       <PageHeader title="홈">
-        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
+        <Link className="button" data-variant="primary" to="/issues/new">
           새 이슈
         </Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <Headline cards={cards} todoCards={todoCards} isAutomationOn={isAutomationOn} />
+      <Headline cards={cards} todoCards={todoCards} automation={automation} />
       <InstallNotice runs={boardQuery.data.runs} />
 
       {hasTodos ? (
@@ -88,7 +99,7 @@ export function HomeRoute(): JSX.Element {
               (card: IssueCard): JSX.Element => (
                 <li key={card.issue.number} className={styles.row}>
                   <IssueLink issue={card.issue} />
-                  <span className="data-muted">{makeActiveSentence(card, personGuides)}</span>
+                  <span className="data-muted">{getCardSentence(card, personGuides)}</span>
                 </li>
               ),
             )}
@@ -99,7 +110,7 @@ export function HomeRoute(): JSX.Element {
       )}
 
       <p className={styles.next}>
-        다음에 무엇을 개발할까요? <Link to={RECOMMEND_ISSUE_PATH}>Claude 에게 추천받기</Link>
+        다음에 무엇을 개발할까요? <Link to="/issues/new?ask=recommend">Claude 에게 추천받기</Link>
       </p>
     </section>
   );
@@ -108,47 +119,44 @@ export function HomeRoute(): JSX.Element {
 interface HeadlineProps {
   cards: IssueCard[];
   todoCards: IssueCard[];
-  isAutomationOn: boolean | null;
+  automation: AutomationState;
 }
 
-function Headline({ cards, todoCards, isAutomationOn }: HeadlineProps): JSX.Element {
-  const headline: HomeHeadline = makeHomeHeadline(cards, todoCards, isAutomationOn);
+function Headline({ cards, todoCards, automation }: HeadlineProps): JSX.Element {
+  const headline: HomeHeadline = makeHomeHeadline(cards, todoCards, automation === AutomationState.OFF);
   return (
     <div className={styles.headline} aria-live="polite" data-tone={headline.tone}>
       <StatusBadge tone={headline.tone} label={headline.label} />
       <p className={styles.headlineText}>{headline.text}</p>
-      <Link className={styles.automation} to={AUTOMATION_PATH}>
-        자동화 {getAutomationText(isAutomationOn)}
+      <Link className={styles.automation} to="/automation">
+        자동화 {AUTOMATION_TEXT[automation]}
       </Link>
     </div>
   );
 }
 
-function getAutomationText(isAutomationOn: boolean | null): string {
-  if (isAutomationOn === null) {
-    return "상태 보기";
-  }
-  return isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기";
+function getAutomationState(workflow: Workflow): AutomationState {
+  return workflow.state === "active" ? AutomationState.ON : AutomationState.OFF;
 }
 
 function InstallNotice({ runs }: { runs: WorkflowRun[] }): JSX.Element {
   const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
-  if (installQuery.data === undefined) {
+  if (installQuery.isPending || installQuery.isLoadingError) {
     return <></>;
   }
-  const problem: string | null = findInstallProblem(installQuery.data, runs);
-  if (problem === null) {
+  const problem: string = makeInstallProblem(installQuery.data, runs);
+  if (problem === "") {
     return <></>;
   }
   return (
     <p className={noticeStyles.warning} role="status">
-      {problem} <Link to={SETTINGS_SYSTEM_PATH}>설치 점검 열기</Link>
+      {problem} <Link to="/settings/system">설치 점검 열기</Link>
     </p>
   );
 }
 
 function HomeTodo({ item }: { item: PersonTodoItem }): JSX.Element {
-  const { guide, reason }: PersonGuideWithReason = item.person;
+  const { guide, why }: PersonGuideWithReason = item.person;
   const issue: Issue = item.card.issue;
   const link: PersonLink | null = findFirstPersonLink(guide, issue.number);
   return (
@@ -158,17 +166,10 @@ function HomeTodo({ item }: { item: PersonTodoItem }): JSX.Element {
           <PersonIssueHead issue={issue} guide={guide} />
         </div>
         <p className={styles.todoWhat}>{guide.whatHappened}</p>
-        {reason !== null ? <ReasonItems reason={reason} /> : <></>}
-        {reason !== null && reason.moreCount > 0 ? (
-          <p className={styles.todoMore}>
-            그 밖에 <span className="data">{reason.moreCount}</span>개
-          </p>
-        ) : (
-          <></>
-        )}
+        {why.kind === WhyKind.REASON ? <TodoReason reason={why.reason} /> : <></>}
       </div>
       {link !== null ? (
-        <Link className="button" to={link.path} state={link.state}>
+        <Link className="button" to={link.path} state={{ isCommentLink: link.isCommentLink }}>
           {link.label}
         </Link>
       ) : (
@@ -178,17 +179,24 @@ function HomeTodo({ item }: { item: PersonTodoItem }): JSX.Element {
   );
 }
 
-function makeActiveSentence(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): string {
-  const guide: PersonGuide | undefined = personGuides.get(card.issue.number)?.guide;
-  if (guide?.cause === PersonCause.REPLIED) {
-    return guide.whatHappened;
-  }
-  return makeStageSentence(card.state);
+function TodoReason({ reason }: { reason: PersonReason }): JSX.Element {
+  return (
+    <>
+      <ReasonItems reason={reason} />
+      {reason.moreCount > 0 ? (
+        <p className={styles.todoMore}>
+          그 밖에 <span className="data">{reason.moreCount}</span>개
+        </p>
+      ) : (
+        <></>
+      )}
+    </>
+  );
 }
 
 function IssueLink({ issue }: { issue: Issue }): JSX.Element {
   return (
-    <Link to={getIssuePath(issue.number, "overview")}>
+    <Link to={`/issues/${issue.number}/overview`}>
       #{issue.number} <span className="data">{issue.title}</span>
     </Link>
   );

@@ -25,6 +25,7 @@ describe("mcp-server", (): void => {
   it("이름은 정한 글자만 받고 겹치면 막는다", (): void => {
     expect(checkMcpServerName("한글", {})).toContain("영문");
     expect(checkMcpServerName("docs", { docs: {} })).toContain("이미 있는");
-    expect(checkMcpServerName("docs", {})).toBeNull();
+    expect(checkMcpServerName("docs", {})).toBe("");
+    expect(checkMcpServerName("constructor", {})).toBe("");
   });
 });

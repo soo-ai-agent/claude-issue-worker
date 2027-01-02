@@ -1,12 +1,11 @@
 import type { JSX } from "react";
-import type { PromptChoice } from "@/features/prompt/types";
+import type { PromptChoice, PromptOptions } from "@/features/prompt/types";
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { Link, useNavigate, type NavigateFunction } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
 import { addPromptOptions, makeOptionsText } from "@/features/prompt/utils/prompt-options";
@@ -19,7 +18,7 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {
   threadId: string;
-  threadIssue: number | null;
+  threadIssue: number;
   title: string;
   body: string;
   checklistCount: number;
@@ -43,22 +42,19 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
     },
   });
   const createdIssue: Issue | undefined = creation.data;
-  const issueNumber: number | null = createdIssue?.number ?? threadIssue;
+  const issueNumber: number = createdIssue?.number ?? threadIssue;
   const canCreate: boolean = isReady && !isLoading && !isBusy && !creation.isPending;
 
   // 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때 이슈를 또 만들 수 있다
   function saveIssueToThreadCache(issueNumber: number): void {
     const threadKey: readonly ["workspace-thread", string, string] = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
-    queryClient.setQueryData<Thread | null>(threadKey, (thread: NoInfer<Thread | null> | undefined) => {
-      if (thread === undefined || thread === null) {
-        return thread;
-      }
-      return { ...thread, issue: issueNumber };
-    });
+    const thread: Thread | null = queryClient.getQueryData<Thread | null>(threadKey) ?? null;
+    if (thread !== null) {
+      queryClient.setQueryData<Thread | null>(threadKey, { ...thread, issue: issueNumber });
+    }
   }
 
-  // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
-  // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
+  // ponytail: 대화에 「이슈로 만듦」을 적지 못하면 이 대화를 다시 열 때 맡기기 버튼이 다시 켜진다
   async function markThread(issue: Issue): Promise<void> {
     try {
       await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
@@ -72,22 +68,22 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
     });
   }
 
-  const options = { ...choice, skills: [] };
+  const options: PromptOptions = { ...choice, skills: [] };
   const choiceText: string = makeOptionsText(options);
 
   function create(): void {
-    const newIssue = { title: title.trim(), body: addPromptOptions(body, options) };
+    const newIssue: NewIssue = { title: title.trim(), body: addPromptOptions(body, options) };
     creation.mutate(newIssue, { onSuccess: openIssue });
   }
 
   function openIssue(issue: Issue): void {
     // 라벨이 빠진 이슈는 Claude 가 맡지 않으므로 이 화면에 남아 고치는 법을 보여 준다
     if (hasClaudeLabel(issue)) {
-      navigate(getIssuePath(issue.number, "overview"));
+      navigate(`/issues/${issue.number}/overview`);
     }
   }
 
-  if (issueNumber === null) {
+  if (issueNumber === 0) {
     return (
       <>
         <footer className={styles.panelFoot}>
@@ -95,7 +91,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
             {getCreateHint(title, body, checklistCount, isBusy)}
             {canCreate && choiceText !== "" && ` (${choiceText})`}
           </span>
-          <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
+          <Link className="button" to="/issues" onClick={onRemoveSavedDraft}>
             취소
           </Link>
           <Button data-variant="primary" disabled={!canCreate} onClick={create}>
@@ -113,7 +109,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
           <span ref={focusNotice} className={styles.hint} tabIndex={-1} role="status">
             #<span className="data">{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
           </span>
-          <Link className="button" data-variant="primary" to={TOKEN_PATH}>
+          <Link className="button" data-variant="primary" to="/token">
             토큰 바꾸기
           </Link>
         </footer>
@@ -131,7 +127,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
       <span className={styles.hint} role="status">
         #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
       </span>
-      <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
+      <Link className="button" data-variant="primary" to={`/issues/${issueNumber}/overview`}>
         진행 상황 보기
       </Link>
     </footer>

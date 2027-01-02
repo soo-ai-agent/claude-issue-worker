@@ -1,13 +1,12 @@
 import type { ChangeEvent, JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import { getAutomationSettingsPath, SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { evalSkillsOptions } from "@/features/eval/api/eval";
 import styles from "@/features/eval/components/eval-board.module.css";
 import { RunEvalButton } from "@/features/eval/components/run-eval-button";
@@ -15,7 +14,7 @@ import { SkillEval } from "@/features/eval/components/skill-eval";
 
 export function EvalRoute(): JSX.Element {
   const skillsQuery: UseQueryResult<string[], Error> = useQuery(evalSkillsOptions());
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams]: [URLSearchParams, SetURLSearchParams] = useSearchParams();
 
   if (skillsQuery.isPending) {
     return <QueryLoading />;
@@ -25,9 +24,8 @@ export function EvalRoute(): JSX.Element {
   }
 
   const skills: string[] = skillsQuery.data;
-  const askedSkill: string | null = searchParams.get("skill");
   // 주소창의 값이 파일 경로가 되므로 목록에 있는 스킬만 받는다
-  const skill: string | undefined = skills.find((name: string): boolean => name === askedSkill) ?? skills.at(0);
+  const skill: string = skills.find((name: string): boolean => name === searchParams.get("skill")) ?? skills.at(0) ?? "";
 
   return (
     <section className={styles.page}>
@@ -45,12 +43,12 @@ export function EvalRoute(): JSX.Element {
         ) : (
           <></>
         )}
-        <Link className="button" to={getAutomationSettingsPath("eval")}>
+        <Link className="button" to="/settings/automation?part=eval">
           채점 설정
         </Link>
         <RunEvalButton />
       </PageHeader>
-      {skill === undefined ? <NoEval /> : <SkillEval key={skill} skill={skill} />}
+      {skill === "" ? <NoEval /> : <SkillEval key={skill} skill={skill} />}
     </section>
   );
 }
@@ -66,7 +64,7 @@ function NoEval(): JSX.Element {
       }
       action={
         <>
-          <Link className="button" to={SETTINGS_SYSTEM_PATH}>
+          <Link className="button" to="/settings/system">
             설치 점검 보기
           </Link>
           <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/.claude/evals/code-reviewer`} target="_blank" rel="noreferrer">

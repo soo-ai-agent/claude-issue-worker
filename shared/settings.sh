@@ -31,8 +31,7 @@ use_default_branch_settings() {
   local ref="origin/$CLAUDE_DEFAULT_BRANCH" path settings_copy index=0
   git fetch -q origin "$CLAUDE_DEFAULT_BRANCH" 2>/dev/null
   if ! git rev-parse -q --verify "$ref" >/dev/null; then
-    echo "경고: $ref 를 찾지 못해 꺼낸 브랜치의 설정을 읽어요" >&2
-    return 0
+    stop_with_message "기본 브랜치를 찾지 못했어요: $ref"
   fi
 
   SETTINGS_FILES=""
@@ -65,21 +64,21 @@ export_mcp_env() {
     mcp_env_name="${line%%=*}"
     if [[ "$line" == *=* && "$mcp_env_name" =~ $VARIABLE_NAME_PATTERN ]]; then
       export "$line"
-      MCP_ENV_NAMES="${MCP_ENV_NAMES:-} $mcp_env_name"
+      MCP_ENV_NAMES="$MCP_ENV_NAMES $mcp_env_name"
     fi
-  done <<< "${CLAUDE_MCP_ENV:-}"
+  done <<< "$CLAUDE_MCP_ENV"
   # 비밀 값을 가릴 때 다시 쓰므로 지우지 않고, 다른 프로그램에만 넘기지 않는다
   export -n CLAUDE_MCP_ENV
 }
 
 hide_secrets() {
-  CLAUDE_MCP_ENV="${CLAUDE_MCP_ENV:-}" node "$SHARED_DIR/scrub-secrets.js"
+  CLAUDE_MCP_ENV="$CLAUDE_MCP_ENV" node "$SHARED_DIR/scrub-secrets.ts"
 }
 
 # 대상 저장소의 코드를 돌리는 명령에는 엔진의 비밀 값을 넘기지 않는다
 run_without_secrets() {
   local secrets=(-u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_SKILLS_TOKEN -u CLAUDE_MCP_ENV) name
-  for name in ${MCP_ENV_NAMES:-}; do
+  for name in $MCP_ENV_NAMES; do
     secrets+=(-u "$name")
   done
   env "${secrets[@]}" "$@"

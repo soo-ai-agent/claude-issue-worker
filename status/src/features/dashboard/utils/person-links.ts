@@ -1,52 +1,37 @@
-import { getIssuePath } from "@/config/paths";
-import { PERSON_ACTION_TEXT, findPersonActionPath } from "@/features/dashboard/utils/person";
+import { type LinkAction, PERSON_ACTION_TEXT, type PersonWhy, WhyKind, getPersonActionPath, isLinkAction } from "@/features/dashboard/utils/person";
 import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/person-guide-text";
-import type { Comment } from "@/types/github";
-
-interface ToCommentState {
-  toComment: true;
-}
 
 export interface PersonLink {
   label: string;
   path: string;
-  state: ToCommentState | null;
+  isCommentLink: boolean;
 }
 
 export function makePersonLinks(actions: readonly PersonAction[], issueNumber: number): PersonLink[] {
-  const links: (PersonLink | null)[] = actions.map((action: PersonAction): PersonLink | null => findPersonLink(action, issueNumber));
-  return links.filter((link: PersonLink | null): link is PersonLink => link !== null);
+  const linkActions: LinkAction[] = actions.filter(isLinkAction);
+  return linkActions.map((action: LinkAction): PersonLink => makePersonLink(action, issueNumber));
 }
 
-export function makeIssuePersonLinks(actions: readonly PersonAction[], issueNumber: number, reasonComment: Comment | null): PersonLink[] {
-  const otherActions = actions.filter((action: PersonAction) => action !== PersonAction.REASON);
+export function makeIssuePersonLinks(actions: readonly PersonAction[], issueNumber: number, why: PersonWhy): PersonLink[] {
+  const otherActions: PersonAction[] = actions.filter((action: PersonAction): boolean => action !== PersonAction.REASON);
   const links: PersonLink[] = makePersonLinks(otherActions, issueNumber);
-  if (!actions.includes(PersonAction.REASON) || reasonComment !== null) {
+  if (!actions.includes(PersonAction.REASON) || why.kind !== WhyKind.NONE) {
     return links;
   }
-  const relayPath: string = getIssuePath(issueNumber, "relay");
-  return [{ label: "역할별 기록 보기", path: relayPath, state: null }, ...links];
+  return [{ label: "역할별 기록 보기", path: `/issues/${issueNumber}/relay`, isCommentLink: false }, ...links];
 }
 
 export function findFirstPersonLink(guide: PersonGuide, issueNumber: number): PersonLink | null {
   if (guide.actions.length === 0) {
     return null;
   }
-  const link: PersonLink | null = findPersonLink(guide.actions[0], issueNumber);
-  if (link !== null) {
-    return link;
+  const firstAction: PersonAction = guide.actions[0];
+  if (isLinkAction(firstAction)) {
+    return makePersonLink(firstAction, issueNumber);
   }
-  return { label: "할 일 보기", path: getIssuePath(issueNumber, "overview"), state: null };
+  return { label: "할 일 보기", path: `/issues/${issueNumber}/overview`, isCommentLink: false };
 }
 
-function findPersonLink(action: PersonAction, issueNumber: number): PersonLink | null {
-  const path: string | null = findPersonActionPath(action, issueNumber);
-  if (path === null) {
-    return null;
-  }
-  return {
-    label: PERSON_ACTION_TEXT[action],
-    path,
-    state: action === PersonAction.COMMENT ? { toComment: true } : null,
-  };
+function makePersonLink(action: LinkAction, issueNumber: number): PersonLink {
+  return { label: PERSON_ACTION_TEXT[action], path: getPersonActionPath(action, issueNumber), isCommentLink: action === PersonAction.COMMENT };
 }

@@ -1,5 +1,5 @@
 import { RoleKey } from "@/config/engine";
-import { parseLog, type ParsedLog } from "@/features/logs/utils/logs";
+import { parseHeader, readLogLines } from "@/features/logs/utils/logs";
 import { makeClaudeSummary, makeEvalDoneText, makeWorkspaceDoneText } from "@/features/logs/utils/role-summary/claude";
 import { makeCleanupDoneText, makeCleanupSummary } from "@/features/logs/utils/role-summary/cleanup";
 import { makeDispatchDoneText, makeDispatchSummary } from "@/features/logs/utils/role-summary/dispatch";
@@ -9,20 +9,19 @@ import { makeTesterDoneText, makeTesterSummary } from "@/features/logs/utils/rol
 import { makeWatchDoneText, makeWatchSummary } from "@/features/logs/utils/role-summary/watch";
 import { makeWorkerDoneText, makeWorkerSummary } from "@/features/logs/utils/role-summary/worker";
 import { isPeriodicRole } from "@/features/logs/utils/rows";
-import type { LogHeader, LogSummary } from "@/features/logs/types";
+import type { LogSummary } from "@/features/logs/types";
 
-export function readLogSummary(text: string, fileRole: RoleKey): LogSummary {
-  const { header, lines }: ParsedLog = parseLog(text);
-  const role: string = header === null ? fileRole : header.role;
-  return { ...makeLogSummary(role, lines), doneText: getDoneText(header, role, lines) };
+export function readLogSummary(text: string, role: RoleKey): LogSummary {
+  const lines: string[] = readLogLines(text);
+  return { ...makeLogSummary(role, lines), doneText: parseHeader(text).doneText || makeDoneText(role, lines) };
 }
 
-export function makeLogSummary(role: string, lines: readonly string[]): Omit<LogSummary, "doneText"> {
+export function makeLogSummary(role: RoleKey, lines: readonly string[]): Omit<LogSummary, "doneText"> {
   const { facts, handoff }: RoleSummary = makeRoleSummary(role, lines);
   return { facts, handoff, isLastLogLine: handoff !== "" && handoff === getLastLine(lines) };
 }
 
-function makeRoleSummary(role: string, lines: readonly string[]): RoleSummary {
+function makeRoleSummary(role: RoleKey, lines: readonly string[]): RoleSummary {
   switch (role) {
     case RoleKey.WORK:
       return makeWorkerSummary(lines);
@@ -36,16 +35,13 @@ function makeRoleSummary(role: string, lines: readonly string[]): RoleSummary {
       return makeWatchSummary(lines);
     case RoleKey.CLEANUP:
       return makeCleanupSummary(lines);
-    default:
+    case RoleKey.EVAL:
+    case RoleKey.WORKSPACE:
       return makeClaudeSummary(lines);
   }
 }
 
-export function getDoneText(header: LogHeader | null, role: string, lines: readonly string[]): string {
-  return header?.doneText ?? makeDoneTextFromOldLog(role, lines);
-}
-
-function makeDoneTextFromOldLog(role: string, lines: readonly string[]): string {
+export function makeDoneText(role: RoleKey, lines: readonly string[]): string {
   switch (role) {
     case RoleKey.WORK:
       return makeWorkerDoneText(lines);
@@ -63,8 +59,6 @@ function makeDoneTextFromOldLog(role: string, lines: readonly string[]): string 
       return makeEvalDoneText(lines);
     case RoleKey.WORKSPACE:
       return makeWorkspaceDoneText(lines);
-    default:
-      return "";
   }
 }
 
@@ -77,7 +71,6 @@ export function readIssueNumbers(lines: readonly string[]): number[] {
   return [...new Set(numbers)].sort((left: number, right: number): number => left - right);
 }
 
-// 주기 점검은 자주 돌아 다른 역할의 자리를 다 차지하므로 따로 센다
 export function pickSummaryFiles<T extends { role: string }>(files: readonly T[], max: number, periodicMax: number): T[] {
   const normalFiles: T[] = files.filter((file: T): boolean => !isPeriodicRole(file.role));
   const periodicFiles: T[] = files.filter((file: T): boolean => isPeriodicRole(file.role));

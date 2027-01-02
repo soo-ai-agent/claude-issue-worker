@@ -1,7 +1,7 @@
 import type { StageState } from "@/features/dashboard/types";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, Outlet, useLocation, useParams } from "react-router";
+import { Link, Outlet, useLocation, useParams, type Location } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -14,7 +14,6 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { TimeText } from "@/components/ui/time-text";
 import { LABEL_INFOS, type LabelInfo } from "@/config/engine";
-import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
@@ -30,7 +29,7 @@ import type { IssueDetail } from "@/types/shared";
 
 export function IssueLayout(): JSX.Element {
   const issueNumber: number = Number(useParams().issueNumber);
-  const { pathname } = useLocation();
+  const { pathname }: Location = useLocation();
   const tab: string = pathname.split("/")[3];
   const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
@@ -46,7 +45,7 @@ export function IssueLayout(): JSX.Element {
           </>
         }
         action={
-          <Link className="button" to={ISSUES_PATH}>
+          <Link className="button" to="/issues">
             이슈 목록으로
           </Link>
         }
@@ -62,7 +61,6 @@ export function IssueLayout(): JSX.Element {
   const isCommitTab: boolean = tab === "commits";
   return (
     <>
-      {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
       <IssueTitleRow key={detail.issue.number} issue={detail.issue} />
       <StageFlow state={state} cause={personTodo?.guide.cause} issueNumber={issueNumber} />
       {personTodo === null ? <NowAndNext detail={detail} state={state} pathname={pathname} /> : <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />}
@@ -79,7 +77,7 @@ export function IssueLayout(): JSX.Element {
 }
 
 function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
-  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().closing;
   const [isAsking, setIsAsking] = useState<boolean>(false);
 
   function closeDialog(): void {
@@ -89,14 +87,14 @@ function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
   return (
     <>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
+        <Link className={styles.back} to="/issues" aria-label="이슈 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>
           <a href={issue.html_url}>#{issue.number}</a> <span className="data">{issue.title}</span>
         </h2>
         <div className={`${tableStyles.actions} ${styles.titleActions}`}>
-          <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
+          <Link to={`/issues/${issue.number}/edit`}>고치기</Link>
           {issue.state === "open" ? (
             <Button data-variant="danger" disabled={closing.isPending} onClick={(): void => setIsAsking(true)}>
               이슈 닫기
@@ -106,7 +104,7 @@ function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
           )}
         </div>
       </div>
-      {closing.error !== null ? <QueryErrorNotice error={closing.error} /> : <></>}
+      {closing.isError ? <QueryErrorNotice error={closing.error} /> : <></>}
       {isAsking ? <CloseIssueDialog issue={issue} isPending={closing.isPending} onConfirm={(): void => closing.mutate(issue.number, { onSettled: closeDialog })} onClose={closeDialog} /> : <></>}
     </>
   );
@@ -156,7 +154,7 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps): JSX.Element 
         <dd>{commits.length}개</dd>
         <dt>로그</dt>
         <dd>
-          <Link to={getIssueLogsPath(issue.number)}>이 이슈의 실행 로그</Link>
+          <Link to={`/logs?target=issue%23${issue.number}`}>이 이슈의 실행 로그</Link>
         </dd>
         <dt>만든 때</dt>
         <dd>

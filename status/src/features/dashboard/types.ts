@@ -1,5 +1,5 @@
 import type { Commit, Issue, PullRequest } from "@/types/github";
-import type { Turn } from "@/types/shared";
+import type { StatusTone, Turn } from "@/types/shared";
 
 export enum Stage {
   QUEUE = "queue",
@@ -19,9 +19,8 @@ export enum Progress {
   LIMITED = "limited",
 }
 
-// 차례를 기다리는(queued) 실행은 since 가 null 이다
 export type StageState =
-  | { progress: Progress.RUNNING; stage: Stage; since: string | null }
+  | { progress: Progress.RUNNING; stage: Stage; since: string; isInLine: boolean }
   | { progress: Progress.WAITING; stage: Stage }
   | { progress: Progress.LIMITED; stage: Stage }
   | { progress: Progress.NEEDS_PERSON; stage: Stage.PERSON; cause: PersonCause };
@@ -72,6 +71,11 @@ export enum TaskState {
   DONE = "done",
   DOING = "doing",
   TODO = "todo",
+}
+
+export interface Badge {
+  tone: StatusTone;
+  label: string;
 }
 
 export enum Actor {

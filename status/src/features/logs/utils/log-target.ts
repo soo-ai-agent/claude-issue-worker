@@ -1,5 +1,4 @@
 import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
-import { DRAFTS_PATH, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { parseTarget } from "@/features/logs/utils/logs";
 import type { LogRowTarget } from "@/features/logs/types";
 import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
@@ -12,7 +11,7 @@ const WORKSPACE_KEY_START: string = "workspace:";
 export function parseRunTarget(title: string): LogRowTarget | null {
   const workspace: RegExpExecArray | null = WORKSPACE_TITLE_PATTERN.exec(title.trim());
   if (workspace !== null) {
-    return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? null };
+    return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? "" };
   }
   return parseTarget(title);
 }
@@ -24,13 +23,10 @@ export function getTargetKey(target: LogRowTarget): string {
   return `${target.kind}#${target.number}`;
 }
 
-export function parseTargetKey(key: string | null): LogRowTarget | null {
-  if (key === null) {
-    return null;
-  }
+export function parseTargetKey(key: string): LogRowTarget | null {
   if (key.startsWith(WORKSPACE_KEY_START)) {
     const name: string = key.slice(WORKSPACE_KEY_START.length);
-    return name === "" ? null : { kind: "workspace", name, thread: null };
+    return name === "" ? null : { kind: "workspace", name, thread: "" };
   }
   return TARGET_KEY_PATTERN.test(key) ? parseTarget(key) : null;
 }
@@ -51,15 +47,15 @@ export interface TargetHref {
   to: string;
 }
 
-function getThreadHref(name: string, thread: string | null): TargetHref {
+function getThreadHref(name: string, thread: string): TargetHref {
   if (name !== ISSUE_DRAFT_WORKSPACE) {
     const folderUrl: string = `https://github.com/${REPOSITORY}/tree/${WORKSPACE_LOG_BRANCH}/threads/${name}`;
     return { isInApp: false, to: folderUrl };
   }
-  if (thread === null) {
-    return { isInApp: true, to: DRAFTS_PATH };
+  if (thread === "") {
+    return { isInApp: true, to: "/issues/drafts" };
   }
-  return { isInApp: true, to: `${NEW_ISSUE_PATH}?thread=${encodeURIComponent(thread)}` };
+  return { isInApp: true, to: `/issues/new?thread=${encodeURIComponent(thread)}` };
 }
 
 export function getTargetHref(target: LogRowTarget): TargetHref {
@@ -67,7 +63,7 @@ export function getTargetHref(target: LogRowTarget): TargetHref {
     return getThreadHref(target.name, target.thread);
   }
   if (target.kind === "issue") {
-    return { isInApp: true, to: getIssuePath(target.number, "overview") };
+    return { isInApp: true, to: `/issues/${target.number}/overview` };
   }
   return { isInApp: false, to: getPullUrl(target.number) };
 }

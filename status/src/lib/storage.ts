@@ -1,6 +1,6 @@
 // 저장소가 막히거나 가득 차면 브라우저가 예외를 던진다
-export function readStored(key: string): string | null {
-  return window.localStorage.getItem(key);
+export function readStored(key: string): string {
+  return window.localStorage.getItem(key) ?? "";
 }
 
 export function writeStored(key: string, value: string): void {
@@ -26,7 +26,7 @@ export function getWritingKey(repository: string, name: string): string {
 
 export function loadStoredText(key: string): string {
   try {
-    return readStored(key) ?? "";
+    return readStored(key);
   } catch {
     return "";
   }

@@ -9,13 +9,13 @@ import { DraftConversation } from "@/features/dashboard/components/new-issue/dra
 import { DraftEditor } from "@/features/dashboard/components/new-issue/draft-editor";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { loadSavedDraft, saveDraft, type SavedDraft } from "@/features/dashboard/components/new-issue/saved-draft";
-import { BodyMode } from "@/features/dashboard/types";
+import { BodyMode, type DraftTurnRow } from "@/features/dashboard/types";
 import { findDraftProgressText, findUnfinishedDraftRun, getRunsWithoutReply, isAnsweringDraft, isStoppedDraftTurn } from "@/features/dashboard/utils/draft-run";
 import { RECOMMEND_REQUEST, addCurrentDraft, addIssueList, findLastDraft, type ReceivedDraft } from "@/features/dashboard/utils/issue-draft";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { getIssueDraftKey } from "@/features/editor/utils/drafts";
+import { getNewIssueDraftKey, getThreadDraftKey } from "@/features/editor/utils/drafts";
 import { getThreadById, sendMessage, workspaceQueryKeys, workspaceRunsOptions, type Message } from "@/lib/github/workspace";
 import { loadStoredText, saveStoredText } from "@/lib/storage";
 
@@ -39,7 +39,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   const [sentPrompt, setSentPrompt] = useState<SentPrompt | null>(null);
   const isWaiting: boolean = sentPrompt !== null;
   const queryClient: QueryClient = useQueryClient();
-  const newDraftKey: string = getIssueDraftKey(REPOSITORY, null);
+  const newDraftKey: string = getNewIssueDraftKey(REPOSITORY);
   const sending: UseMutationResult<void, Error, Message, string> = useMutation({
     mutationFn: sendMessage,
     onMutate: takeNewDraftText,
@@ -48,7 +48,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   });
   // 보내지 못한 대화는 GitHub 에 없어 다시 열 수 없다. 그 글은 새 대화의 글로 남긴다
   const isStarted: boolean = isThreadInUrl || sending.isSuccess;
-  const draftKey: string = isStarted ? getIssueDraftKey(REPOSITORY, threadId) : newDraftKey;
+  const draftKey: string = isStarted ? getThreadDraftKey(REPOSITORY, threadId) : newDraftKey;
   const isDraftKeyUnknown: boolean = !isStarted && sending.isPending;
   const [savedDraft] = useState<SavedDraft>((): SavedDraft => loadSavedDraft(draftKey));
   const [message, setMessage] = useState<string>(isAskingRecommend ? addRecommendRequest(savedDraft.message) : savedDraft.message);
@@ -89,16 +89,16 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
       setSentPrompt(null);
     }
   }
-  const received: ReceivedDraft | null = findLastDraft(turns);
-  if (received !== null && received.runId !== draftRunId) {
-    setDraftRunId(received.runId);
-    setTitle(received.draft.title);
-    setBody(received.draft.body);
+  const receivedDraft: ReceivedDraft | null = findLastDraft(turns);
+  if (receivedDraft !== null && receivedDraft.runId !== draftRunId) {
+    setDraftRunId(receivedDraft.runId);
+    setTitle(receivedDraft.draft.title);
+    setBody(receivedDraft.draft.body);
     setBodyMode(BodyMode.PREVIEW);
   }
 
-  const hasOwnTitle: boolean = title !== (received?.draft.title ?? "");
-  const hasOwnBody: boolean = body !== (received?.draft.body ?? "");
+  const hasOwnTitle: boolean = title !== (receivedDraft?.draft.title ?? "");
+  const hasOwnBody: boolean = body !== (receivedDraft?.draft.body ?? "");
   // 넣어 준 추천 요청 글을 저장하면 다음 새 대화에 되살아난다
   const ownMessage: string = message === RECOMMEND_REQUEST ? "" : message;
   const hasOwnText: boolean = ownMessage !== "" || hasOwnTitle || hasOwnBody;
@@ -106,16 +106,17 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
     if (isSavingStoppedRef.current || isDraftKeyUnknown) {
       return;
     }
-    const ownDraft = { message: ownMessage, title, body, runId: draftRunId };
-    saveDraft(draftKey, hasOwnText ? ownDraft : null);
+    if (hasOwnText) {
+      saveDraft(draftKey, { message: ownMessage, title, body, runId: draftRunId });
+    } else {
+      saveStoredText(draftKey, "");
+    }
   }, [draftKey, isDraftKeyUnknown, hasOwnText, ownMessage, title, body, draftRunId]);
 
-  const unfinishedRun: WorkflowRun | null = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
-  const hasUnfinishedRun: boolean = unfinishedRun !== null;
+  const hasUnfinishedRun: boolean = !isWaiting && findUnfinishedDraftRun(runs, threadId) !== null;
   const isBusy: boolean = isWaiting || hasUnfinishedRun || isAnsweringDraft(turns, runs, now);
-  // 대화를 읽기 전에는 Claude 가 이미 답하는 중인지 알 수 없어 단계를 적지 않는다
   const isThreadUnknown: boolean = isThreadInUrl && threadQuery.data === undefined;
-  let progressText: string | null = null;
+  let progressText: string = "";
   if (!isThreadUnknown) {
     progressText = findDraftProgressText({
       threadId,
@@ -128,7 +129,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   }
   const canSend: boolean = message.trim() !== "" && !isBusy && !sending.isPending;
   const isLoadingThread: boolean = isThreadInUrl && threadQuery.isPending;
-  const hasMessages: boolean = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0 || progressText !== null;
+  const hasMessages: boolean = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0 || progressText !== "";
 
   // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
   function takeNewDraftText(): string {
@@ -141,7 +142,7 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   }
 
   // 화면을 떠난 뒤에도 불린다. 그 사이 새로 쓴 글이 있으면 덮지 않는다
-  function restoreNewDraftText(_error: Error, _variables: unknown, sentText: string | undefined): void {
+  function restoreNewDraftText(_error: Error, _message: Message, sentText: string | undefined): void {
     if (sentText !== undefined && loadStoredText(newDraftKey) === "") {
       saveStoredText(newDraftKey, sentText);
     }
@@ -181,15 +182,15 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
   // 맡긴 글이 다시 저장되어 새 대화에 되살아나면 같은 이슈를 또 만들 수 있다
   function removeSavedDraft(): void {
     isSavingStoppedRef.current = true;
-    saveDraft(draftKey, null);
+    saveStoredText(draftKey, "");
   }
 
   return (
     <div className={styles.layout}>
       <DraftConversation
         threadId={threadId}
-        turnRows={turns.map((turn: Turn) => ({ turn, isStopped: isStoppedDraftTurn(turn, runs, now) }))}
-        waitingPrompt={sentPrompt?.prompt ?? null}
+        turnRows={turns.map((turn: Turn): DraftTurnRow => ({ turn, isStopped: isStoppedDraftTurn(turn, runs, now) }))}
+        waitingPrompt={sentPrompt?.prompt ?? ""}
         progressText={progressText}
         lostRuns={lostRuns}
         isEmpty={!hasMessages && !isLoadingThread}
@@ -206,14 +207,14 @@ export function DraftChat({ threadId, isThreadInUrl, isAskingRecommend, issueLis
       />
       <DraftEditor
         threadId={threadId}
-        threadIssue={threadQuery.data?.issue ?? null}
+        threadIssue={threadQuery.data?.issue ?? 0}
         title={title}
         onChangeTitle={setTitle}
         body={body}
         onChangeBody={setBody}
         bodyMode={bodyMode}
         onChangeBodyMode={setBodyMode}
-        receivedAt={received?.receivedAt ?? null}
+        receivedAt={receivedDraft?.receivedAt ?? ""}
         isLoading={isLoadingThread}
         isBusy={isBusy}
         onRemoveSavedDraft={removeSavedDraft}

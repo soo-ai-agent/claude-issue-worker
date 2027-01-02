@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath } from "@/config/paths";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { Progress, type TimelineEvent, type TimelineLane, type IssueCard, type StageState } from "@/features/dashboard/types";
@@ -73,7 +72,7 @@ function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
   }
   return (
     <span className={styles.label}>
-      <Link className={styles.issueLink} to={getIssuePath(issue.number, "overview")} aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}>
+      <Link className={styles.issueLink} to={`/issues/${issue.number}/overview`} aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}>
         {name}
         {title}
       </Link>

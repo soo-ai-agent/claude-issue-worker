@@ -19,7 +19,7 @@ read_pr() {
 
 read_pr_field() {
   local field_name="$1"
-  node "$SHARED_DIR/read-pull-request.js" "$field_name"
+  node "$SHARED_DIR/read-pull-request.ts" "$field_name"
 }
 
 save_diff() {
@@ -42,16 +42,14 @@ save_impact() {
   rm -f /tmp/impact.md
   : > /tmp/impact.err
   # 이전 실행이 남긴 파일이나 Claude 가 고친 파일을 읽지 않게 새 임시 파일로 받아 곧바로 변수로 옮긴다
-  json_file=$(mktemp) || json_file=/dev/null
-  # 지워진 파일도 넘겨야 impact.js 가 partial 로 답한다
+  json_file=$(mktemp)
+  # 지워진 파일도 넘겨야 impact.ts 가 partial 로 답한다
   git diff --name-only -z "origin/${target_branch}...HEAD" 2>> /tmp/impact.err \
-    | run_without_secrets env "IMPACT_JSON_FILE=$json_file" timeout 60 node "$SHARED_DIR/impact.js" --stdin0 \
+    | run_without_secrets env "IMPACT_JSON_FILE=$json_file" timeout 60 node "$SHARED_DIR/impact.ts" --stdin0 \
       > /tmp/impact.md 2>> /tmp/impact.err
   exit_codes="${PIPESTATUS[*]}"
   IMPACT_JSON=$(cat "$json_file")
-  if [ "$json_file" != /dev/null ]; then
-    rm -f "$json_file"
-  fi
+  rm -f "$json_file"
 
   if [ "$exit_codes" != "0 0" ]; then
     echo "영향 범위는 계산하지 않았어요 — $(get_no_impact_reason "$exit_codes") — 작업은 계속"
@@ -62,7 +60,6 @@ save_impact() {
   else
     echo "영향 범위: $(head -n 1 /tmp/impact.md)"
   fi
-  return 0
 }
 
 clear_impact() {

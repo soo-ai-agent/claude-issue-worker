@@ -13,8 +13,12 @@ export async function getBranchCommits(baseBranch: string, branch: string): Prom
   return comparison === null ? [] : comparison.commits;
 }
 
+interface BranchResponse {
+  name: string;
+}
+
 export async function hasBranch(branch: string): Promise<boolean> {
-  const found: object | null = await getOrNull(api.get<object>(`/branches/${encodeURIComponent(branch)}`), [404]);
+  const found: BranchResponse | null = await getOrNull(api.get<BranchResponse>(`/branches/${encodeURIComponent(branch)}`), [404]);
   return found !== null;
 }
 
@@ -22,18 +26,39 @@ export function getTreeAt(ref: string): Promise<CodeTree> {
   return api.get<CodeTree>(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
 }
 
+interface FileComparison {
+  files?: ChangedFile[];
+}
+
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
-export async function getChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
+export async function getBranchChanges(branch: string): Promise<ChangedFile[]> {
   try {
-    const comparison = await api.get<{ files?: ChangedFile[] }>(`/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`);
+    const comparison: FileComparison = await api.get<FileComparison>(`/compare/HEAD...${encodeURIComponent(branch)}`);
     return comparison.files ?? [];
   } catch (error) {
     const isMissing: boolean = error instanceof ApiError && error.status === 404;
     if (isMissing && !(await hasBranch(branch))) {
-      return null;
+      return [];
     }
     throw error;
   }
+}
+
+export interface PullRequestResponse extends Omit<PullRequest, "merged_at" | "hasConflict" | "head"> {
+  merged_at: string | null;
+  // 목록에는 없고, PR 하나를 읽어도 GitHub 이 계산하기 전에는 null 이다
+  mergeable?: boolean | null;
+  // 포크 저장소를 지우면 repo 가 null 로 온다
+  head: Omit<PullRequest["head"], "repo"> & { repo: PullRequest["head"]["repo"] | null };
+}
+
+export function readPullRequest({ merged_at, mergeable, head, ...pullRequest }: PullRequestResponse): PullRequest {
+  return {
+    ...pullRequest,
+    merged_at: merged_at ?? "",
+    hasConflict: mergeable === false,
+    head: { ...head, repo: { full_name: head.repo?.full_name ?? "" } },
+  };
 }
 
 export function findPullRequest(pullRequests: readonly PullRequest[], branch: string): PullRequest | null {

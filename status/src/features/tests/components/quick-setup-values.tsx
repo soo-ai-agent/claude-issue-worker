@@ -12,13 +12,11 @@ interface QuickSetupValuesProps {
 }
 
 export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps): JSX.Element {
+  const filledSettings: TesterSetting[] = TESTER_SETTINGS.filter(({ name }: TesterSetting): boolean => option.values[name] !== "");
   return (
     <dl className={styles.values}>
-      {TESTER_SETTINGS.map(({ name, label }: TesterSetting): JSX.Element | null => {
-        const next: string | undefined = option.values[name];
-        if (next === undefined) {
-          return null;
-        }
+      {filledSettings.map(({ name, label }: TesterSetting): JSX.Element => {
+        const next: string = option.values[name];
         return (
           <div key={name}>
             <dt>{label}</dt>

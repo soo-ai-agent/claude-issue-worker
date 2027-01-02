@@ -10,7 +10,7 @@ export interface WorkRoundSource {
   pullRequestComments: Comment[];
   testRuns: WorkflowRun[];
   isWorkerRunning: boolean;
-  planTime: string | null;
+  planTime: string;
 }
 
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
@@ -30,9 +30,9 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
 }
 
 function makeFirstRound(source: WorkRoundSource, commits: readonly Commit[], isWorkingOnTasks: boolean): WorkRound {
-  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 짝짓지 않는다
+  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매긴다
   const { planTime }: WorkRoundSource = source;
-  const planCommits: Commit[] = commits.filter((commit: Commit): boolean => planTime === null || planTime <= commit.commit.committer.date);
+  const planCommits: Commit[] = commits.filter((commit: Commit): boolean => planTime <= commit.commit.committer.date);
   const tasks: WorkTask[] = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
   const taskCommits: Commit[] = tasks.flatMap((task: WorkTask): Commit[] => task.commits);
   const otherCommits: Commit[] = commits.filter((commit: Commit): boolean => !taskCommits.includes(commit));
@@ -79,7 +79,9 @@ export function countDoneTasks(round: WorkRound): number {
   return round.tasks.filter((task: WorkTask): boolean => task.state === TaskState.DONE).length;
 }
 
-export function findRefixStage(comments: readonly Comment[]): Stage | null {
+export type RefixStage = Stage.TEST | Stage.REVIEW | Stage.CI;
+
+export function findRefixStage(comments: readonly Comment[]): RefixStage | null {
   const lastResult: Comment | undefined = comments.findLast((comment: Comment): boolean => isTestComment(comment) || isReviewComment(comment) || isCiFailedComment(comment));
   if (lastResult === undefined) {
     return null;
@@ -98,16 +100,13 @@ export function mergeAllComments(detail: PersonComments): Comment[] {
   return comments.toSorted((left: Comment, right: Comment): number => left.created_at.localeCompare(right.created_at));
 }
 
-export function findRunActivity(comments: readonly Comment[], run: WorkflowRun | null): Comment | undefined {
+export function findRunActivity(comments: readonly Comment[], run: WorkflowRun): Comment | undefined {
   const activities: Comment[] = comments.filter(isActivityComment);
-  if (run === null) {
-    return activities.at(-1);
-  }
   const markedActivity: Comment | undefined = activities.findLast((comment: Comment): boolean => findActivityMark(comment)?.run === run.id);
   if (markedActivity !== undefined) {
     return markedActivity;
   }
-  // 숨은 표시가 없는 옛 코멘트는 실행이 시작한 뒤의 것이면 그 실행의 기록으로 본다.
+  // 엔진이 예전에 남긴 활동 코멘트에는 숨은 표시가 없다
   return activities.findLast((comment: Comment): boolean => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 

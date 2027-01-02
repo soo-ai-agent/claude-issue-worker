@@ -1,12 +1,12 @@
 import type { JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
-import { CLAUDE_MODELS } from "@/config/claude";
+import { CLAUDE_MODELS, type ClaudeOption } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { type SettingGroup, SettingsGroupsForm } from "@/features/settings/components/settings-form";
-import { FieldKind, type SettingField } from "@/features/settings/types";
+import { type SettingGroup, SettingsForm } from "@/features/settings/components/settings-form";
+import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute(): JSX.Element {
@@ -15,13 +15,10 @@ export function SettingsAgentRoute(): JSX.Element {
   if (!agentsQuery.isFetched) {
     return <QueryLoading />;
   }
-  const groups: SettingGroup[] = [MODEL_GROUP];
-  if (agentsQuery.data !== undefined) {
-    groups.push(makeAgentGroup(agentsQuery.data));
-  }
+  const agentGroups: SettingGroup[] = agentsQuery.data === undefined ? [] : [makeAgentGroup(agentsQuery.data)];
   return (
     <>
-      <SettingsGroupsForm groups={groups} />
+      <SettingsForm groups={[MODEL_GROUP, ...agentGroups]} />
       {agentsQuery.isLoadingError ? <QueryErrorNotice error={agentsQuery.error} /> : <></>}
     </>
   );
@@ -57,10 +54,12 @@ function makeModelField(name: string, label: string, emptyText: string, help: st
     kind: FieldKind.SELECT,
     options: [
       { value: "", label: emptyText },
-      ...CLAUDE_MODELS.map((model) => ({
-        value: model.value,
-        label: `${model.name} — ${model.help}`,
-      })),
+      ...CLAUDE_MODELS.map(
+        (model: ClaudeOption): SettingOption => ({
+          value: model.value,
+          label: `${model.name} — ${model.help}`,
+        }),
+      ),
     ],
     help,
   };
@@ -68,8 +67,8 @@ function makeModelField(name: string, label: string, emptyText: string, help: st
 
 function makeAgentFields(agents: readonly string[]): SettingField[] {
   const hasAgents: boolean = agents.length > 0;
-  const agentOptions = agents.map((agent: string) => ({ value: agent, label: agent }));
-  const options = [{ value: "", label: "역할 파일 없이 (기본)" }, ...agentOptions];
+  const agentOptions: SettingOption[] = agents.map((agent: string): SettingOption => ({ value: agent, label: agent }));
+  const options: SettingOption[] = [{ value: "", label: "역할 파일 없이 (기본)" }, ...agentOptions];
 
   return [
     {
@@ -105,16 +104,16 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
       label: "테스터가 따를 역할 파일",
       kind: FieldKind.SELECT,
       options,
-      disabled: !hasAgents,
-      help: hasAgents ? "테스터가 이 역할 파일의 지시를 따라 일해요." : undefined,
+      isDisabled: !hasAgents,
+      help: hasAgents ? "테스터가 이 역할 파일의 지시를 따라 일해요." : "",
     },
     {
       name: "CLAUDE_REVIEW_AGENT",
       label: "리뷰어가 따를 역할 파일",
       kind: FieldKind.SELECT,
       options,
-      disabled: !hasAgents,
-      help: hasAgents ? "리뷰어가 이 역할 파일의 지시를 따라 PR 을 봐요." : undefined,
+      isDisabled: !hasAgents,
+      help: hasAgents ? "리뷰어가 이 역할 파일의 지시를 따라 PR 을 봐요." : "",
     },
   ];
 }

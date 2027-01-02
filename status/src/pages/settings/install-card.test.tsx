@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import { settingsFileOptions } from "@/lib/github/settings";
-import { type InstallCheck, installCheckOptions } from "@/lib/github/setup";
+import { SecretState, type InstallCheck, installCheckOptions } from "@/lib/github/setup";
 import { InstallCard } from "@/pages/settings/install-card";
 import type { Workflow } from "@/types/github";
 
@@ -22,7 +22,7 @@ function renderHtml(install: Partial<InstallCheck>, values?: Record<string, stri
     workflows: REQUIRED_WORKFLOWS,
     hasSettings: true,
     hasLabel: true,
-    hasSecret: true,
+    secret: SecretState.FOUND,
     ...install,
   });
   if (values !== undefined) {
@@ -50,8 +50,8 @@ describe("InstallCard", (): void => {
     expect(renderHtml({ workflows }, filled)).toContain("엔진이 돌 준비가 됐어요");
     expect(renderHtml({ workflows })).toContain("엔진이 돌 준비가 됐어요");
     expect(renderHtml({}, {})).toContain("엔진이 돌 준비가 됐어요");
-    expect(renderHtml({ workflows, hasSecret: false }, {})).toContain("로그인 키를 확인해 주세요");
-    expect(renderHtml({ workflows, hasSecret: null }, {})).toContain("테스터 설정을 채워 주세요");
+    expect(renderHtml({ workflows, secret: SecretState.MISSING }, {})).toContain("로그인 키를 확인해 주세요");
+    expect(renderHtml({ workflows, secret: SecretState.UNREADABLE }, {})).toContain("테스터 설정을 채워 주세요");
   });
 
   it("자동화를 돌리는 파일의 상태에 따라 버튼을 바꾸고, 없는 파일은 넣을 파일로 잇는다", (): void => {

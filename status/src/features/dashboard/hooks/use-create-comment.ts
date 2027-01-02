@@ -4,7 +4,7 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 import { boardOptions } from "@/lib/github/board";
 import { createComment, issueDetailOptions } from "@/lib/github/issue";
 
-export function useCreateComment(issueNumber: number): UseMutationResult<Comment, Error, string, unknown> {
+export function useCreateComment(issueNumber: number): UseMutationResult<Comment, Error, string> {
   const queryClient: QueryClient = useQueryClient();
 
   async function reloadIssue(): Promise<void> {
