@@ -1,8 +1,8 @@
-import { findRunRole } from "@/features/dashboard/utils/issue-runs";
+import { getRoleRuns } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
 import { WorkflowState, makeWorkflowChecks, type WorkflowCheck } from "@/features/settings/utils/install-workflows";
-import type { InstallCheck } from "@/lib/github/setup";
+import { SecretState, type InstallCheck } from "@/lib/github/setup";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -12,14 +12,14 @@ export interface HomeHeadline {
   text: string;
 }
 
-export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonly IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
+export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonly IssueCard[], isAutomationOff: boolean): HomeHeadline {
   const openCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED);
   const queuedCount: number = openCards.filter((card: IssueCard): boolean => card.state.stage === Stage.QUEUE).length;
 
-  if (isAutomationOn === false && queuedCount === 0) {
+  if (isAutomationOff && queuedCount === 0) {
     return { tone: StatusTone.IDLE, label: "꺼짐", text: "자동화가 꺼져 있어요." };
   }
-  if (isAutomationOn === false) {
+  if (isAutomationOff) {
     return {
       tone: StatusTone.IDLE,
       label: "꺼짐",
@@ -39,8 +39,8 @@ export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonl
   const runningCard: IssueCard | undefined = openCards.find((card: IssueCard): boolean => card.state.progress === Progress.RUNNING);
   if (runningCard !== undefined) {
     const { state }: IssueCard = runningCard;
-    const isInLine: boolean = state.progress === Progress.RUNNING && state.since === null;
-    const runText: "차례를 기다려요" | "돌고 있어요" = isInLine ? "차례를 기다려요" : "돌고 있어요";
+    const isInLine: boolean = state.progress === Progress.RUNNING && state.isInLine;
+    const runText: string = isInLine ? "차례를 기다려요" : "돌고 있어요";
     return {
       tone: StatusTone.RUNNING,
       label: "도는 중",
@@ -81,18 +81,16 @@ export function makeHomeHeadline(cards: readonly IssueCard[], todoCards: readonl
   };
 }
 
-// 꺼진 워크플로는 사람이 일부러 끈 것일 수 있어 세지 않는다
-export function findInstallProblem(install: InstallCheck, runs: readonly WorkflowRun[]): string | null {
+export function makeInstallProblem(install: InstallCheck, runs: readonly WorkflowRun[]): string {
   const checks: WorkflowCheck[] = makeWorkflowChecks(install.workflows);
   const missingChecks: WorkflowCheck[] = checks.filter((check: WorkflowCheck): boolean => check.workflow.isRequired && check.state === WorkflowState.MISSING);
   if (missingChecks.length > 0) {
     return `엔진을 돌리는 데 꼭 필요한 파일 ${missingChecks.length}개가 없어요.`;
   }
-  // 조직 Secret 으로 넣은 로그인 키는 저장소에서 보이지 않는다.
-  // 그래서 로그인 키를 쓰는 역할이 한 번도 돌지 않았을 때만 묻는다
-  const hasRoleRun: boolean = runs.some((run: WorkflowRun): boolean => findRunRole(run) !== null);
-  if (install.hasSecret === false && !hasRoleRun) {
+  // GitHub 은 조직 Secret 으로 넣은 로그인 키를 저장소의 목록에 보여 주지 않는다
+  const hasRoleRun: boolean = getRoleRuns(runs).length > 0;
+  if (install.secret === SecretState.MISSING && !hasRoleRun) {
     return "Claude 로그인 키가 이 저장소에 보이지 않아요. 넣었는지 확인해 주세요.";
   }
-  return null;
+  return "";
 }

@@ -36,8 +36,7 @@ function TesterStatus(): JSX.Element {
     return <></>;
   }
   const missingLabels: string[] = getMissingLabels(settingsQuery.data.values);
-  const paths: string[] | undefined = surveyQuery.data?.paths;
-  const isWorkflowMissing: boolean = paths !== undefined && !paths.includes(TEST_WORKFLOW_FILE);
+  const isWorkflowMissing: boolean = surveyQuery.data?.paths.includes(TEST_WORKFLOW_FILE) === false;
   const isOn: boolean = missingLabels.length === 0 && !isWorkflowMissing;
   return (
     <p className={`${styles.headline} ${styles.body}`} role="status">
@@ -124,7 +123,7 @@ function CommandMeaning({ command }: { command: string }): JSX.Element {
         {readCommandSteps(command).map(
           (step: CommandStep, index: number): JSX.Element => (
             <li key={`${index}-${step.part}`}>
-              {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
+              {step.meaning} <code className="data">{step.part}</code>
             </li>
           ),
         )}

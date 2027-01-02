@@ -52,7 +52,7 @@ function getWorkRounds(detail: IssueDetail): WorkRound[] {
     pullRequestComments: detail.pullRequestComments,
     testRuns: getIssueTestRuns(detail.runs, detail.issue.number, prNumbers),
     isWorkerRunning: state.progress === Progress.RUNNING && state.stage === Stage.WORK,
-    planTime: lastPlan?.created_at ?? null,
+    planTime: lastPlan?.created_at ?? "",
   });
 }
 

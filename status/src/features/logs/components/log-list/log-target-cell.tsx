@@ -32,7 +32,7 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
 
   const issue: LogRowTarget = { kind: "issue", number: row.issue };
   const issueLabel: string = getTargetLabel(issue);
-  const issueName: string = issueTitle === undefined ? issueLabel : `${issueLabel} ${issueTitle}`;
+  const issueName: string = issueTitle === "" ? issueLabel : `${issueLabel} ${issueTitle}`;
   return (
     <span className={listStyles.target}>
       <IssueLink number={row.issue} title={issueTitle} to={makeNextSearch(searchParams, "target", getTargetKey(issue))} isOneLine label={`${issueName} 로그만 보기`} />

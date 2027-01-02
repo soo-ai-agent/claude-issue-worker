@@ -3,11 +3,11 @@ import type { Comment } from "@/types/github";
 import { CommentStart, isPersonComment, isReply } from "@/utils/comment-kind";
 import type { LineRange } from "@/utils/line-range";
 
-// 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
+// 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다
 export const CODE_REQUEST_TITLE: string = "✏️ 코드 수정 요청";
 const TEXT_HEADING: string = "요청:";
 
-// 엔진(dispatch/conversation.py)은 코멘트마다 앞의 2000자만 일꾼에게 넘긴다.
+// 엔진(dispatch/conversation.py)은 코멘트마다 앞의 2000자만 일꾼에게 넘긴다
 const COMMENT_MAX_LENGTH: number = 2000;
 const FENCE_AND_HEADING_MAX_LENGTH: number = 100;
 export const REQUEST_TEXT_MAX: number = 600;
@@ -30,9 +30,8 @@ export function buildCodeRequest(request: CodeRequest): string {
   const text: string = breakCommentMarks(cutText(request.text.trim(), REQUEST_TEXT_MAX));
   const cutNote: string = `_(고른 코드가 길어 앞뒤만 실었어요. 전체는 파일의 ${rangeText}번째 줄이에요.)_`;
 
-  // 요청 글이 잘리지 않게, 다른 글을 먼저 넣고 남은 자리만큼만 코드를 싣는다
-  const usedLength: number = head.length + cutNote.length + text.length + FENCE_AND_HEADING_MAX_LENGTH;
-  const maxCodeLength: number = Math.min(SHORT_CODE_MAX_LENGTH, COMMENT_MAX_LENGTH - usedLength);
+  const lengthWithoutCode: number = head.length + cutNote.length + text.length + FENCE_AND_HEADING_MAX_LENGTH;
+  const maxCodeLength: number = Math.min(SHORT_CODE_MAX_LENGTH, COMMENT_MAX_LENGTH - lengthWithoutCode);
   const shortCode: ShortCode = makeShortCode(request.codeLines.map(breakCommentMarks), maxCodeLength);
   const code: string = shortCode.lines.join("\n");
   const fence: string = makeFence(code, 4);
@@ -76,7 +75,7 @@ function cutLongLine(line: string): string {
   return line.length > CODE_LINE_MAX_LENGTH ? `${cutText(line, CODE_LINE_MAX_LENGTH)}…` : line;
 }
 
-// 이모지는 글자 두 칸을 써서 가운데를 자르면 깨진다.
+// 이모지는 글자 두 칸을 써서 가운데를 자르면 깨진다
 const HALF_EMOJI_AT_END: RegExp = /[\uD800-\uDBFF]$/;
 
 function cutText(text: string, max: number): string {
@@ -87,7 +86,7 @@ function cutText(text: string, max: number): string {
 const BACKTICKS: RegExp = /`+/g;
 const BLANKS: RegExp = /\s+/g;
 
-// 코드 안의 백틱이 코드 블록을 먼저 닫지 못하게 더 길게 친다.
+// 마크다운의 코드 블록은 안의 백틱이 울타리만큼 길면 거기서 닫힌다
 function makeFence(body: string, minLength: number): string {
   let length: number = minLength;
   for (const [backticks] of body.matchAll(BACKTICKS)) {
@@ -96,7 +95,7 @@ function makeFence(body: string, minLength: number): string {
   return "`".repeat(length);
 }
 
-// 엔진이 코드나 요청 글 속의 <!-- claude-… --> 를 제 표식으로 읽지 못하게 한다.
+// 보안: 엔진이 글 속의 <!-- claude-… --> 를 제 표식으로 읽지 못하게 한다
 function breakCommentMarks(text: string): string {
   return text.replaceAll("<!--", "<!\u200b--");
 }
@@ -148,26 +147,24 @@ interface ParsedCodeRequest {
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   const { text } = readPromptOptions(body.replaceAll("\r\n", "\n"));
   const lines: string[] = text.split("\n");
-  if (lines[0] !== CODE_REQUEST_TITLE) {
+  const [title, , pathLine = "", rangeLine = ""] = lines;
+  const path: RegExpExecArray | null = PATH_LINE.exec(pathLine);
+  const range: RegExpExecArray | null = RANGE_LINE.exec(rangeLine);
+  const headingIndex: number = findHeadingAfterFence(lines);
+  if (title !== CODE_REQUEST_TITLE || path === null || range === null || headingIndex === -1) {
     return null;
   }
-  const path: string | undefined = PATH_LINE.exec(lines[2] ?? "")?.[2];
-  const range: RegExpExecArray | null = RANGE_LINE.exec(lines[3] ?? "");
-  const headingIndex: number = findTextHeading(lines);
-  if (path === undefined || range === null || headingIndex === -1) {
-    return null;
-  }
-  const start: number = Number(range[1]);
-  const end: number = Number(range[2] ?? range[1]);
+  const [, startText, endText = startText] = range;
+  const start: number = Number(startText);
+  const end: number = Number(endText);
   if (start < 1 || start > end) {
     return null;
   }
   const textLines: string[] = lines.slice(headingIndex + 1);
-  return { path, range: { start, end }, text: textLines.join("\n").trim() };
+  return { path: path[2], range: { start, end }, text: textLines.join("\n").trim() };
 }
 
-// 고른 코드 안에도 "요청:" 이라는 줄이 있을 수 있어, 코드 블록이 닫힌 뒤부터 찾는다
-function findTextHeading(lines: readonly string[]): number {
+function findHeadingAfterFence(lines: readonly string[]): number {
   const fenceStart: number = lines.findIndex((line: string): boolean => FENCE_LINE.test(line));
   if (fenceStart === -1) {
     return -1;

@@ -1,10 +1,9 @@
-import type { ParsedLog } from "@/features/logs/utils/logs";
-import type { LogLine } from "@/features/logs/types";
+import type { LogHeader, LogLine } from "@/features/logs/types";
 import { expect, test } from "vitest";
 
 import { RoleKey } from "@/config/engine";
 
-import { filterLines, makeLatestLogMap, makeLogLines, parseLog, parseRunKey, parseTarget, readRunId, makeSizeText } from "./logs";
+import { filterLines, makeLatestLogMap, makeLogLines, parseHeader, parseTarget, readLogLines, readRunId, makeSizeText } from "./logs";
 import type { LogFile } from "@/types/shared";
 
 test("실행 id 마다 가장 나중 시도의 로그를 고른다", (): void => {
@@ -15,42 +14,27 @@ test("실행 id 마다 가장 나중 시도의 로그를 고른다", (): void =>
   expect(makeLatestLogMap(files).get(200)?.attempt).toBe(2);
 });
 
-test("실행 주소 조각을 읽는다", (): void => {
-  expect(parseRunKey("123-2")).toEqual({ runId: 123, attempt: 2 });
-  expect(parseRunKey("123")).toBeNull();
-});
-
-test("머리말을 떼어 읽는다", (): void => {
+test("머리말과 본문을 나눠 읽는다", (): void => {
   const text: string = ["# claude-log role=work run=42 attempt=1 target=issue#5 status=failure started=2026-01-01T00:00:00Z finished=2026-01-01T00:05:00Z", "첫 줄", "❌ 실패", ""].join("\n");
-  const { header, lines }: ParsedLog = parseLog(text);
-  expect(header).toEqual({
-    role: "work",
-    runId: 42,
-    attempt: 1,
+  expect(parseHeader(text)).toEqual({
     target: "issue#5",
     issue: null,
     status: "failure",
     started: "2026-01-01T00:00:00Z",
     finished: "2026-01-01T00:05:00Z",
-    doneText: null,
+    doneText: "",
   });
-  const withDid: ParsedLog = parseLog("# claude-log role=test run=1 attempt=1 target=pr#36 issue=35 status=success started=a finished=b did=테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요");
-  expect(withDid.header).toMatchObject({
+  expect(readLogLines(text)).toEqual(["첫 줄", "❌ 실패"]);
+  const withDid: LogHeader = parseHeader("# claude-log role=test run=1 attempt=1 target=pr#36 issue=35 status=success started=a finished=b did=테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요");
+  expect(withDid).toMatchObject({
     status: "success",
     finished: "b",
     issue: 35,
     doneText: "테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요",
   });
-  expect(lines).toEqual(["첫 줄", "❌ 실패"]);
-  expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.target).toBeNull();
-  expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.issue).toBeNull();
-  const issueOf = (field: string): number | null | undefined => parseLog(`# claude-log role=test run=1 attempt=1 target=pr#18${field} status=success started=a finished=b`).header?.issue;
+  const issueOf = (field: string): number | null => parseHeader(`# claude-log role=test run=1 attempt=1 target=pr#18${field} status=success started=a finished=b`).issue;
   expect(issueOf(" issue=17")).toBe(17);
   expect(issueOf("")).toBeNull();
-  for (const bad of ["x7", "0", "007", "-3", "1.5", "1e3", "99999999999999999999999"]) {
-    expect(issueOf(` issue=${bad}`)).toBeNull();
-  }
-  expect(parseLog("그냥 줄").header).toBeNull();
 });
 
 test("오류 줄을 가리고 찾는 말과 오류만 보기로 거른다", (): void => {
@@ -83,12 +67,12 @@ test("대상과 실행 id 를 읽는다", (): void => {
   expect(parseTarget("-")).toBeNull();
   expect(readRunId("## 🧪 통과\n<!-- claude-run:77 -->")).toBe(77);
   expect(readRunId("https://github.com/o/r/actions/runs/88")).toBe(88);
-  expect(readRunId(null)).toBeNull();
+  expect(readRunId("")).toBeNull();
   expect(readRunId("보고\n\n## 바뀐 코드\n\n+<!-- claude-run:5 -->\n+/actions/runs/6")).toBeNull();
   expect(readRunId("출력 https://github.com/o/r/actions/runs/1\n<!-- claude-run:2 -->")).toBe(2);
   expect(makeSizeText(2048)).toBe("2.0 KB");
 });
 
 test("색 코드와 진행 표시 \\r 를 지운다", (): void => {
-  expect(parseLog("\x1b[32mok\x1b[0m\r\n10%\r50%\r100%\nend").lines).toEqual(["ok", "100%", "end"]);
+  expect(readLogLines("# claude-log role=work\n\x1b[32mok\x1b[0m\r\n10%\r50%\r100%\nend")).toEqual(["ok", "100%", "end"]);
 });

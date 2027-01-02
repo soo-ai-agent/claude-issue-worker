@@ -33,7 +33,7 @@ export interface DraftSummary {
   checklistCount: number;
   turnCount: number;
   lastAt: string;
-  issueNumber: number | null;
+  issueNumber: number;
 }
 
 export function getDraftThreadPath(threadId: string): string {
@@ -59,7 +59,7 @@ function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: num
     checklistCount,
     turnCount: thread.turns.length,
     lastAt: lastTurn.at,
-    issueNumber: thread.issue ?? null,
+    issueNumber: thread.issue ?? 0,
   };
 }
 
@@ -88,7 +88,7 @@ export function filterDrafts(drafts: DraftSummary[], filter: DraftFilter): Draft
   return drafts;
 }
 
-// 답하는 중인 대화는 지워도 실행이 끝날 때 기록을 다시 써서 되살아난다
+// 엔진은 실행이 끝날 때 기록을 다시 써서, 답하는 중에 지운 대화는 되살아난다
 export function canRemoveDraft(draft: DraftSummary): boolean {
   return draft.state !== DraftState.ANSWERING;
 }

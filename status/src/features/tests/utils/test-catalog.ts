@@ -5,11 +5,11 @@ import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report
 const CATALOG_FILE_LIMIT: number = 30;
 const CATALOG_REPORT_LIMIT: number = 10;
 
-// 맞는 글의 보기: cart.ts, cart.mjs, cart.jsx (cart.d.ts 는 아니다)
+// 예: cart.ts, cart.mjs, cart.jsx (cart.d.ts 는 아니다)
 const JS_FILE: RegExp = /(?<!\.d)\.[cm]?[jt]sx?$/;
-// 맞는 글의 보기: cart.test.ts, cart.spec.js, test_cart.py, cart_test.py
+// 예: cart.test.ts, cart.spec.js, test_cart.py, cart_test.py
 const TEST_FILE_NAME: RegExp = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]*\.py|_test\.py)$/;
-// 맞는 글의 보기: web/playwright.config.ts
+// 예: web/playwright.config.ts
 const SCREEN_CONFIG: RegExp = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 
 export interface PickedPaths {
@@ -26,13 +26,8 @@ export function pickCatalogPaths(paths: readonly string[], testPaths: string, li
 }
 
 export function getRecentPrs(rows: readonly { pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
-  const prs: Set<number> = new Set<number>();
-  for (const row of rows) {
-    if (row.pr !== null) {
-      prs.add(row.pr);
-    }
-  }
-  return [...prs].slice(0, limit);
+  const prs: number[] = rows.flatMap((row: { pr: number | null }): number[] => (row.pr === null ? [] : [row.pr]));
+  return [...new Set(prs)].slice(0, limit);
 }
 
 export function hasScreenConfig(paths: readonly string[]): boolean {
@@ -49,7 +44,7 @@ export function makeReportSteps(prs: readonly number[], reports: readonly string
 
 export interface CatalogTest extends ParsedTest {
   steps: string[];
-  pr: number | null;
+  pr: number;
 }
 
 export interface CatalogFile {
@@ -77,7 +72,7 @@ export function makeCatalog(texts: readonly [string, string][], steps: readonly 
 }
 
 const NAME_JOINERS: string[] = [" › ", " > ", " "];
-// 맞는 글의 보기: " (통과)"
+// 예: " (통과)"
 const RESULT_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
 const SPACES: RegExp = /\s+/g;
 
@@ -120,7 +115,7 @@ function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueNames: S
   const names: string[] = getPossibleNames(test).filter((name: string): boolean => uniqueNames.has(name));
   const found: ReportStep | undefined = steps.find((step: ReportStep): boolean => hasStepName(step, new Set(names)));
   if (found === undefined) {
-    return { ...test, steps: [], pr: null };
+    return { ...test, steps: [], pr: 0 };
   }
   return { ...test, steps: splitSteps(found), pr: found.pr };
 }

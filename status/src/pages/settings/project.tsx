@@ -55,6 +55,7 @@ function makeBranchFields(defaultBranch: string): SettingField[] {
         { value: "squash", label: "squash — 커밋을 하나로 묶어 합쳐요" },
         { value: "rebase", label: "rebase — 커밋을 한 줄로 이어 붙여요" },
       ],
+      help: "",
     },
   ];
 }

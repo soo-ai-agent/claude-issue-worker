@@ -1,6 +1,5 @@
 import { sortByLinkCount } from "@/features/brain/utils/graph";
-import type { GraphNode } from "@/features/brain/types";
-import type { Point } from "@/types/shared";
+import type { GraphNode, PlacedNode } from "@/features/brain/types";
 
 const MAX_LABELS: number = 15;
 const LAST_NARROW_LETTER: string = "\u2e7f";
@@ -13,7 +12,7 @@ interface LabelBox {
   height: number;
 }
 
-export function pickLabelledIds(nodes: readonly GraphNode[], points: Map<string, Point>, hubId: string | undefined): Set<string> {
+export function pickLabelledIds(nodes: readonly PlacedNode[], hubId: string): Set<string> {
   // brain-graph.module.css 의 .label 글자 크기와 같아야 한다
   const isNarrowScreen: boolean = window.matchMedia("(max-width: 600px)").matches;
   const normalSize: number = isNarrowScreen ? 26 : 12;
@@ -21,17 +20,14 @@ export function pickLabelledIds(nodes: readonly GraphNode[], points: Map<string,
 
   const boxes: LabelBox[] = [];
   for (const node of sortByLinkCount(nodes).slice(0, MAX_LABELS)) {
-    const point: Point | undefined = points.get(node.id);
-    if (point !== undefined) {
-      const fontSize: number = node.id === hubId ? hubSize : normalSize;
-      boxes.push({
-        id: node.id,
-        centerX: point.x,
-        top: getLabelY(node, point) - fontSize,
-        width: guessTextWidth(node.name, fontSize),
-        height: fontSize * 1.3,
-      });
-    }
+    const fontSize: number = node.id === hubId ? hubSize : normalSize;
+    boxes.push({
+      id: node.id,
+      centerX: node.x,
+      top: getLabelY(node) - fontSize,
+      width: guessTextWidth(node.name, fontSize),
+      height: fontSize * 1.3,
+    });
   }
   return pickFreeLabels(boxes);
 }
@@ -40,8 +36,8 @@ export function getNodeRadius(node: GraphNode): number {
   return 4 + Math.sqrt(node.linkCount) * 2.5;
 }
 
-export function getLabelY(node: GraphNode, point: Point): number {
-  return point.y + getNodeRadius(node) + 12;
+export function getLabelY(node: PlacedNode): number {
+  return node.y + getNodeRadius(node) + 12;
 }
 
 export function guessTextWidth(text: string, fontSize: number): number {

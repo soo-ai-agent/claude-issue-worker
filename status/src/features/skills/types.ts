@@ -4,6 +4,8 @@ export type Loaded<T> = { status: "pending" } | { status: "error"; error: Error 
 
 export type SkillsUnavailableView = { status: "pending" } | { status: "error"; error: Error } | { status: "disconnected"; message: string };
 
+export type SkillsRepositoryState = Loaded<SkillsRepository> | { status: "unreadable" };
+
 export interface SkillsRepository {
   repository: Repository;
   headSha: string;
@@ -29,8 +31,7 @@ export enum SkillAction {
 export interface SkillChangeFile {
   path: string;
   text: string;
-  // 고치기 시작할 때의 sha. 새 파일은 null
-  sha: string | null;
+  sha: string;
 }
 
 export interface SkillChange {
@@ -119,7 +120,7 @@ export interface Term {
   parentIds: string[];
   aliases: string[];
   isAlways: boolean;
-  detect: DetectRule | null;
+  detect: DetectRule;
 }
 
 export interface DetectRule {

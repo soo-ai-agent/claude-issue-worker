@@ -44,6 +44,7 @@ test("지금 칸에는 지금 상태를 적는다. 병합만 남은 이슈는 �
     progress: Progress.RUNNING,
     stage: Stage.TEST,
     since: "2026-01-01T00:00:00Z",
+    isInLine: false,
   };
   expect(readCurrentStep(running)).toContain("도는 중");
 

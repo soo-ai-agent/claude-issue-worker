@@ -1,4 +1,4 @@
-import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry, SkillsRepository, SkillsRepositoryState } from "@/features/skills/types";
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
 
@@ -6,8 +6,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createSkillsRepository } from "@/features/skills/api/create-skills-repository";
-import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
 import { VersionPicker } from "@/features/skills/components/version-picker";
+import { useSkillsRepository } from "@/features/skills/hooks/use-skills-connection";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
@@ -26,7 +27,7 @@ interface SkillsRepositoryCheckProps {
 
 export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
+  const state: SkillsRepositoryState = useSkillsRepository(repo);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
   const creating: UseMutationResult<void, Error, string> = useMutation({
@@ -42,13 +43,13 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     creating.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
   }
 
-  if (repositoryQuery.isPending) {
+  if (state.status === "pending") {
     return <></>;
   }
-  if (repositoryQuery.isLoadingError) {
-    return <QueryErrorNotice error={repositoryQuery.error} />;
+  if (state.status === "error") {
+    return <QueryErrorNotice error={state.error} />;
   }
-  if (repositoryQuery.data === null) {
+  if (state.status === "unreadable") {
     return (
       <>
         <div className={styles.row}>
@@ -72,9 +73,9 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     );
   }
 
-  const { repository, headSha }: SkillsRepository = repositoryQuery.data;
+  const { repository, headSha }: SkillsRepository = state.data;
   const defaultBranch: string = repository.default_branch;
-  const canWrite: boolean = repository.permissions?.push === true;
+  const canWrite: boolean = repository.canPush;
   const hasCommits: boolean = headSha !== "";
   return (
     <>

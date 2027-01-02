@@ -1,75 +1,41 @@
-import { CRITERIA, ROUNDING_ERROR, getAverage, getCriterionScore } from "@/features/eval/utils/compare";
-import { isRatio } from "@/features/eval/utils/eval";
+import { makeTrend } from "@/features/eval/utils/chart";
+import { ROUNDING_ERROR } from "@/features/eval/utils/compare";
+import { isRatio, makeDelta, makeValueText } from "@/features/eval/utils/eval";
 import { makeTrendPoints } from "@/features/eval/utils/history";
-import { type EvalPoint, type EvalSummary, type Kpi, KpiKey, MetricUnit, Signal, type Criterion } from "@/features/eval/types";
+import { KpiKey, MetricUnit, Signal } from "@/features/eval/types";
+import type { EvalPoint, EvalScores, EvalSummary, Kpi, ScorePair } from "@/features/eval/types";
 
-interface KpiSpec {
-  key: KpiKey;
-  unit: MetricUnit;
-  isHigherBetter: boolean;
-  getValue: (point: EvalPoint) => number | null;
-}
+type KpiSpec = Pick<Kpi, "key" | "unit" | "isHigherBetter">;
 
 const KPI_SPECS: KpiSpec[] = [
-  {
-    key: KpiKey.ALL_GATES_PASS,
-    unit: MetricUnit.PERCENT,
-    isHigherBetter: true,
-    getValue: (point: EvalPoint): number | null => point.allGatesPass,
-  },
-  {
-    key: KpiKey.GATE_PASS_RATE,
-    unit: MetricUnit.PERCENT,
-    isHigherBetter: true,
-    getValue: (point: EvalPoint): number | null => point.gatePassRate,
-  },
-  {
-    key: KpiKey.CRITERION_SCORE,
-    unit: MetricUnit.SCORE,
-    isHigherBetter: true,
-    getValue: (point: EvalPoint): number | null => getAverage(CRITERIA.map((criterion: Criterion): number | null => getCriterionScore(point.criteria, criterion))),
-  },
-  {
-    key: KpiKey.JUDGE_REPRO,
-    unit: MetricUnit.PERCENT,
-    isHigherBetter: true,
-    getValue: (point: EvalPoint): number | null => point.judgeRepro,
-  },
-  {
-    key: KpiKey.LATENCY,
-    unit: MetricUnit.SECONDS,
-    isHigherBetter: false,
-    getValue: (point: EvalPoint): number | null => point.latencyP50,
-  },
-  {
-    key: KpiKey.COST,
-    unit: MetricUnit.USD,
-    isHigherBetter: false,
-    getValue: (point: EvalPoint): number => point.costUsd,
-  },
+  { key: KpiKey.ALL_GATES_PASS, unit: MetricUnit.PERCENT, isHigherBetter: true },
+  { key: KpiKey.GATE_PASS_RATE, unit: MetricUnit.PERCENT, isHigherBetter: true },
+  { key: KpiKey.CRITERION_SCORE, unit: MetricUnit.SCORE, isHigherBetter: true },
+  { key: KpiKey.JUDGE_REPRO, unit: MetricUnit.PERCENT, isHigherBetter: true },
+  { key: KpiKey.LATENCY, unit: MetricUnit.SECONDS, isHigherBetter: false },
+  { key: KpiKey.COST, unit: MetricUnit.USD, isHigherBetter: false },
 ];
 
-export function makeKpis(candidate: EvalSummary, baseline: EvalSummary | null, history: EvalPoint[]): Kpi[] {
+export function makeKpis(candidate: EvalSummary, baseline: EvalScores, history: EvalPoint[]): Kpi[] {
   const points: EvalPoint[] = makeTrendPoints(history, candidate);
   const canTellNoise: boolean = candidate.runs > 1 || history.length > 1;
-  return KPI_SPECS.map((spec: KpiSpec) => {
-    const candidateValue: number | null = spec.getValue(candidate);
-    const baselineValue: number | null = baseline === null ? null : spec.getValue(baseline);
+  return KPI_SPECS.map(({ key, unit, isHigherBetter }: KpiSpec): Kpi => {
+    const values: ScorePair = { candidate: candidate.metrics[key], baseline: baseline.metrics[key] };
     return {
-      key: spec.key,
-      candidate: candidateValue,
-      baseline: baselineValue,
-      unit: spec.unit,
-      isHigherBetter: spec.isHigherBetter,
-      trend: points.map((point: EvalPoint): number | null => spec.getValue(point)),
-      signal: isRatio(spec.unit) ? getSignal(candidateValue, baselineValue, candidate.margin, canTellNoise) : null,
+      key,
+      unit,
+      isHigherBetter,
+      valueText: makeValueText(values.candidate, unit),
+      delta: makeDelta(values, unit),
+      trend: makeTrend(points, (point: EvalPoint): number | undefined => point.metrics[key]),
+      signal: canTellNoise && isRatio(unit) ? getSignal(values, candidate.margin) : Signal.UNKNOWN,
     };
   });
 }
 
-export function getSignal(candidate: number | null, baseline: number | null, margin: number, canTellNoise: boolean): Signal | null {
-  if (candidate === null || baseline === null || !canTellNoise) {
-    return null;
+export function getSignal({ candidate, baseline }: ScorePair, margin: number): Signal {
+  if (candidate === undefined || baseline === undefined) {
+    return Signal.UNKNOWN;
   }
   const isWithinMargin: boolean = Math.abs(candidate - baseline) <= margin + ROUNDING_ERROR;
   return isWithinMargin ? Signal.NOISE : Signal.SIGNAL;

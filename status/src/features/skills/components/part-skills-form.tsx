@@ -19,7 +19,7 @@ interface PartSkillsFormProps {
 
 export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): JSX.Element {
   const { setting, name: partName }: AgentPartInfo = AGENT_PARTS[part];
-  const savedNames: string[] = getChosenNames(values[setting]);
+  const savedNames: string[] = getChosenNames(values[setting] ?? "");
   const [edited, setEdited] = useState<string[] | null>(null);
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
   const names: string[] = edited ?? savedNames;
@@ -31,11 +31,7 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): J
   }
 
   function saveChanges(): void {
-    save.mutate(
-      { [setting]: names.join(",") },
-      // 저장하는 사이에 더 고른 것은 남긴다
-      { onSuccess: (): void => setEdited((latest: string[] | null): string[] | null => (latest === edited ? null : latest)) },
-    );
+    save.mutate({ [setting]: names.join(",") }, { onSuccess: (): void => setEdited((latest: string[] | null): string[] | null => (latest === edited ? null : latest)) });
   }
 
   function getStatusText(): string {
@@ -59,17 +55,18 @@ export function PartSkillsForm({ part, skills, values }: PartSkillsFormProps): J
             </li>
           ),
         )}
-        {names.map(
-          (name: string): JSX.Element => (
+        {names.map((name: string): JSX.Element => {
+          const skill: SkillRow | undefined = skills.find((row: SkillRow): boolean => row.name === name);
+          return (
             <li key={name} className={styles.chip}>
               <span className={styles.chipName}>{name}</span>
-              <span className={styles.mark}>{getSourceLabel(skills.find((skill: SkillRow): boolean => skill.name === name))}</span>
+              <span className={styles.mark}>{skill === undefined ? "찾지 못함" : getSourceLabel(skill)}</span>
               <Button className={styles.remove} aria-label={`${name} 빼기`} onClick={(): void => changeSkill(name, false)}>
                 ×
               </Button>
             </li>
-          ),
-        )}
+          );
+        })}
       </ul>
       <SkillPicker part={part} skills={skills} names={names} onToggle={changeSkill} />
       <div className={styles.saveBar}>
@@ -159,10 +156,7 @@ function OptionGroup({ title, skills, names, onToggle }: OptionGroupProps): JSX.
   );
 }
 
-function getSourceLabel(row: SkillRow | undefined): string {
-  if (row === undefined) {
-    return "찾지 못함";
-  }
+function getSourceLabel(row: SkillRow): string {
   if (row.source === SkillSource.SHARED) {
     return "공유";
   }

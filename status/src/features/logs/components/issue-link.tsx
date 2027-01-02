@@ -5,7 +5,7 @@ import styles from "./issue-link.module.css";
 
 interface IssueLinkProps {
   number: number;
-  title: string | undefined;
+  title: string;
   to: string;
   label?: string;
   isOneLine?: boolean;
@@ -17,7 +17,7 @@ export function IssueLink({ number, title, to, label, isOneLine }: IssueLinkProp
       <span className={styles.issueNumber}>
         이슈 <span className="data">#{number}</span>
       </span>
-      {title !== undefined ? <span className={`data ${isOneLine ? styles.oneLine : ""}`}>{title}</span> : <></>}
+      {title !== "" ? <span className={`data ${isOneLine ? styles.oneLine : ""}`}>{title}</span> : <></>}
     </Link>
   );
 }

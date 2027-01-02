@@ -1,12 +1,11 @@
 export interface CaseDiff {
   evalCase: EvalCase;
-  baselineCase: EvalCase | null;
+  isNewCase: boolean;
+  baselineOutput: string;
   cells: MatrixCell[];
   regressedCount: number;
   improvedCount: number;
   passedGraderCount: number;
-  graderCount: number;
-  criterionAverage: number | null;
 }
 
 export enum CaseFilter {
@@ -17,10 +16,16 @@ export enum CaseFilter {
 }
 
 export enum CellChange {
+  EMPTY = "empty",
   REGRESSED = "regressed",
   IMPROVED = "improved",
   SAME = "same",
   NEW = "new",
+}
+
+export interface CellScore {
+  value: number;
+  runs: number;
 }
 
 export enum ColumnKind {
@@ -28,12 +33,33 @@ export enum ColumnKind {
   CRITERION = "criterion",
 }
 
-export type CriterionScores = Partial<Record<Criterion, number | null>>;
+export interface ComparedCell {
+  change: CellChange.SAME | CellChange.REGRESSED | CellChange.IMPROVED;
+  column: MatrixColumn;
+  candidate: CellScore;
+  baseline: CellScore;
+}
+
+export type Comparison = { kind: ComparisonKind.NO_BASELINE } | { kind: Exclude<ComparisonKind, ComparisonKind.NO_BASELINE>; baseline: EvalResult };
+
+export enum ComparisonKind {
+  COMPARED = "compared",
+  NO_BASELINE = "no-baseline",
+  PARTIAL = "partial",
+  OTHER_CONDITION = "other-condition",
+}
+
+export type CriterionScores = Partial<Record<Criterion, number>>;
 
 export enum Criterion {
   DETECT = "detect",
   FALSE_POSITIVE = "fp",
   EVIDENCE = "evidence",
+}
+
+export interface Delta {
+  sign: number;
+  text: string;
 }
 
 export interface EvalCase {
@@ -44,7 +70,7 @@ export interface EvalCase {
   allPassed: boolean;
   graders: EvalGrader[];
   output: string;
-  failures: unknown[];
+  hasFailure: boolean;
 }
 
 export interface EvalGrader {
@@ -58,21 +84,29 @@ export interface EvalGrader {
   rubric: string;
 }
 
+export interface EvalMetrics extends Partial<Record<KpiKey, number>> {
+  [KpiKey.COST]: number;
+}
+
 export interface EvalPoint {
   sha: string;
   at: string;
   model: string;
   judgeModel: string;
   runs: number;
-  costUsd: number;
   overall: number;
   criteria: CriterionScores;
-  gatePassRate: number | null;
-  allGatesPass: number | null;
-  judgeRepro: number | null;
-  latencyP50: number | null;
+  metrics: EvalMetrics;
   partial: boolean;
 }
+
+export interface EvalResult {
+  source: EvalSource;
+  label: string;
+  summary: EvalSummary;
+}
+
+export type EvalScores = Pick<EvalSummary, "cases" | "criteria"> & { metrics: Partial<EvalMetrics> };
 
 export enum EvalSourceKind {
   LATEST = "latest",
@@ -84,9 +118,12 @@ export type EvalSource = { kind: EvalSourceKind.LATEST } | { kind: EvalSourceKin
 
 export interface EvalSummary extends EvalPoint {
   margin: number;
-  problems: string[] | null;
+  verdict: Verdict;
+  problems: string[];
   cases: EvalCase[];
 }
+
+export type FilledCell = { change: CellChange.NEW; column: MatrixColumn; candidate: CellScore } | ComparedCell;
 
 export enum Grade {
   STRONG = "S",
@@ -105,28 +142,17 @@ export enum KpiKey {
 
 export interface Kpi {
   key: KpiKey;
-  candidate: number | null;
-  baseline: number | null;
   unit: MetricUnit;
   isHigherBetter: boolean;
-  trend: (number | null)[];
-  signal: Signal | null;
+  valueText: string;
+  delta: Delta;
+  trend: Trend;
+  signal: Signal;
 }
 
-export interface MatrixCell {
-  column: MatrixColumn;
-  candidate: number | null;
-  baseline: number | null;
-  change: CellChange;
-  runs: number;
-  baselineRuns: number;
-}
+export type MatrixCell = { change: CellChange.EMPTY; column: MatrixColumn } | FilledCell;
 
-export interface MatrixColumn {
-  kind: ColumnKind;
-  name: string;
-  criterion: string;
-}
+export type MatrixColumn = { kind: ColumnKind.GRADER; name: string } | { kind: ColumnKind.CRITERION; name: Criterion };
 
 export enum MetricUnit {
   PERCENT = "percent",
@@ -135,13 +161,34 @@ export enum MetricUnit {
   USD = "usd",
 }
 
-export interface RateRow {
-  name: string;
-  candidate: number | null;
-  baseline: number | null;
+export interface RateRow extends ScorePair {
+  key: string;
+  label: string;
+}
+
+export interface ScorePair {
+  candidate?: number;
+  baseline?: number;
 }
 
 export enum Signal {
   SIGNAL = "signal",
   NOISE = "noise",
+  UNKNOWN = "unknown",
+}
+
+export interface Trend {
+  columnCount: number;
+  values: TrendValue[];
+}
+
+export interface TrendValue {
+  index: number;
+  value: number;
+}
+
+export enum Verdict {
+  PASSED = "passed",
+  BLOCKED = "blocked",
+  UNKNOWN = "unknown",
 }

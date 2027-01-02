@@ -4,7 +4,7 @@ import {
   CaptureKind,
   getCaptureKind,
   findCaptureTitle,
-  findRunComment,
+  findRunReport,
   getFrameRatio,
   isCutInFrame,
   findCaptureStep,
@@ -13,7 +13,7 @@ import {
   makeTestRows,
   makeVerdictNote,
   countVerdicts,
-  readCommentVerdict,
+  readReportVerdict,
 } from "@/features/tests/utils/tests";
 import { TestVerdict, type TestRow } from "@/features/tests/types";
 import type { Comment, WorkflowRun } from "@/types/github";
@@ -41,18 +41,18 @@ describe("tests", (): void => {
   });
 
   it("코멘트 제목 줄로 판정한다", (): void => {
-    expect(readCommentVerdict(makeComment("## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n본문 ✅ 통과", ""))).toBe(TestVerdict.FAILED);
-    expect(readCommentVerdict(makeComment("## 🧪 Claude 테스트 — ⚠️ 판정 없음", ""))).toBe(TestVerdict.NONE);
+    expect(readReportVerdict("## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n본문 ✅ 통과")).toBe(TestVerdict.FAILED);
+    expect(readReportVerdict("## 🧪 Claude 테스트 — ⚠️ 판정 없음")).toBe(TestVerdict.NONE);
   });
 
   it("숨은 표시로 짝짓고, 없으면 실행 시간 안의 표시 없는 코멘트로 짝짓는다", (): void => {
     const marked: Comment = makeComment("✅ 통과\n<!-- claude-run:2 -->", "2026-01-01T00:01:00Z");
     const old: Comment = makeComment("❌ 실패", "2026-01-01T00:02:00Z");
-    expect(findRunComment(makeRun({ id: 2 }), [marked, old])).toBe(marked);
+    expect(findRunReport(makeRun({ id: 2 }), [marked, old])).toBe(marked.body);
     const rerun: Comment = makeComment("❌ 실패\n<!-- claude-run:2 -->", "2026-01-01T00:05:00Z");
-    expect(findRunComment(makeRun({ id: 2 }), [marked, old, rerun])).toBe(rerun);
-    expect(findRunComment(makeRun({ id: 3 }), [marked, old])).toBe(old);
-    expect(findRunComment(makeRun({ id: 3, run_started_at: "2026-01-01T00:02:30Z" }), [marked, old])).toBeUndefined();
+    expect(findRunReport(makeRun({ id: 2 }), [marked, old, rerun])).toBe(rerun.body);
+    expect(findRunReport(makeRun({ id: 3 }), [marked, old])).toBe(old.body);
+    expect(findRunReport(makeRun({ id: 3, run_started_at: "2026-01-01T00:02:30Z" }), [marked, old])).toBe("");
   });
 
   it("끝난 실행만 판정별로 센다", (): void => {
@@ -98,7 +98,7 @@ describe("tests", (): void => {
 it("캡처 경로의 폴더 이름을 읽기 쉬운 글로 바꾼다", (): void => {
   expect(findCaptureTitle("cart-장바구니-화면에-제목이-보인다/test-finished-1.png")).toBe("cart 장바구니 화면에 제목이 보인다");
   expect(findCaptureTitle("a/b-c/x.png")).toBe("b c");
-  expect(findCaptureTitle("result.png")).toBeNull();
+  expect(findCaptureTitle("result.png")).toBe("");
 });
 
 it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", (): void => {
@@ -112,11 +112,11 @@ it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", (): 
       steps: "화면을 연다 → 제목과 합계가 보이는지 본다",
     },
   ];
-  expect(findCaptureStep("cart-장바구니-화면에-제목과-합계가-보인다/test-finished-1.png", steps)?.steps).toBe("화면을 연다 → 제목과 합계가 보이는지 본다");
-  expect(findCaptureStep("cart-장바구니-화면에-담긴-상품의-전체-수량이-보인다/test-finished-1.png", steps)?.name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
-  expect(findCaptureStep("cart-장바구니-화면에-담긴-상품-a1b2c/x.png", steps)?.name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
-  expect(findCaptureStep("login-로그인-화면/x.png", steps)).toBeNull();
-  expect(findCaptureStep("result.png", steps)).toBeNull();
+  expect(findCaptureStep("cart-장바구니-화면에-제목과-합계가-보인다/test-finished-1.png", steps).steps).toBe("화면을 연다 → 제목과 합계가 보이는지 본다");
+  expect(findCaptureStep("cart-장바구니-화면에-담긴-상품의-전체-수량이-보인다/test-finished-1.png", steps).name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
+  expect(findCaptureStep("cart-장바구니-화면에-담긴-상품-a1b2c/x.png", steps).name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
+  expect(findCaptureStep("login-로그인-화면/x.png", steps).name).toBe("");
+  expect(findCaptureStep("result.png", steps).name).toBe("");
 });
 
 it("캡처를 실제 크기로 웹 화면과 모바일 화면으로 가른다", (): void => {

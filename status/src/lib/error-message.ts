@@ -14,11 +14,11 @@ function isRateLimit(error: Error): boolean {
   return error.status === 403 && /rate limit/i.test(error.reason);
 }
 
-export function isNotFound(error: Error | null): boolean {
+export function isNotFound(error: Error): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-export function isNoAccess(error: Error | null): boolean {
+export function isNoAccess(error: Error): boolean {
   if (!(error instanceof ApiError) || isRateLimit(error)) {
     return false;
   }
@@ -65,8 +65,8 @@ export function getErrorMessage(error: Error): string {
   return `GitHub 이 요청을 처리하지 못했어요 (${error.status}). 잠시 뒤 다시 해 주세요.`;
 }
 
-function getRateLimitMessage(resetAt: string | null): string {
-  if (resetAt === null) {
+function getRateLimitMessage(resetAt: string): string {
+  if (resetAt === "") {
     return "GitHub 요청 한도에 닿았어요. 잠시 뒤 다시 해 주세요. 길게는 한 시간 걸려요.";
   }
   return `GitHub 요청 한도에 닿았어요. ${getTimeTextWithClock(resetAt)} 에 풀려요. 그 뒤에 다시 해 주세요.`;

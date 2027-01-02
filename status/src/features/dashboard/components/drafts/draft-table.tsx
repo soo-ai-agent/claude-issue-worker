@@ -116,7 +116,7 @@ function DraftRow({ draft, isPicked, onToggle }: DraftRowProps): JSX.Element {
       </td>
       <td>
         <div className={tableStyles.actions}>
-          {draft.issueNumber !== null ? <Link to={`/issues/${draft.issueNumber}/overview`}>#{draft.issueNumber} 보기</Link> : <></>}
+          {draft.issueNumber !== 0 ? <Link to={`/issues/${draft.issueNumber}/overview`}>#{draft.issueNumber} 보기</Link> : <></>}
           <Link to={getDraftThreadPath(draft.id)}>{OPEN_LINK_TEXT[draft.state]}</Link>
         </div>
       </td>

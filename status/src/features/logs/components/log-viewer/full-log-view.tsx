@@ -26,7 +26,7 @@ export function LogBody({ text, limit, compact, wrap }: LogBodyProps): JSX.Eleme
       ) : (
         <></>
       )}
-      <div className={styles.terminal} data-wrap={wrap ? undefined : "false"}>
+      <div className={styles.terminal} data-wrap={wrap}>
         {entries.slice(hiddenCount).map(
           (entry: LogEntry, index: number): JSX.Element => (
             <LogEntryView key={hiddenCount + index} entry={entry} compact={compact} />
@@ -44,7 +44,7 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
   const isTitleCut: boolean = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
   const title: string = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
   return (
-    <div className={styles.entry} data-kind={entry.kind} data-error={entry.isError ? "true" : undefined}>
+    <div className={styles.entry} data-kind={entry.kind} data-error={entry.isError}>
       <div className={styles.head}>
         <span className={styles.dot} aria-hidden="true">
           ⏺
@@ -64,7 +64,7 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }): J
   const hiddenCount: number = canHide ? Math.max(0, lines.length - visibleCount) : 0;
   const shownLines: string[] = lines.slice(0, lines.length - hiddenCount);
   return (
-    <div className={styles.output} data-error={entry.isError ? "true" : undefined}>
+    <div className={styles.output} data-error={entry.isError}>
       <span className={styles.elbow} aria-hidden="true">
         ⎿
       </span>
@@ -74,7 +74,7 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }): J
         ) : (
           shownLines.map(
             (line: string, index: number): JSX.Element => (
-              <div key={index} className={styles.line} data-diff={entry.isDiff ? findDiffKind(line) : undefined}>
+              <div key={index} className={styles.line} data-diff={entry.isDiff && getDiffKind(line)}>
                 {line}
               </div>
             ),
@@ -93,17 +93,17 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }): J
 }
 
 function makeDiffCountText(lines: readonly string[]): string {
-  const addedCount: number = lines.filter((line: string): boolean => findDiffKind(line) === "added").length;
-  const removedCount: number = lines.filter((line: string): boolean => findDiffKind(line) === "removed").length;
+  const addedCount: number = lines.filter((line: string): boolean => getDiffKind(line) === "added").length;
+  const removedCount: number = lines.filter((line: string): boolean => getDiffKind(line) === "removed").length;
   return `+${addedCount} −${removedCount}줄 바꿈`;
 }
 
-function findDiffKind(line: string): string | undefined {
+function getDiffKind(line: string): "added" | "removed" | "same" {
   if (line.startsWith("+ ")) {
     return "added";
   }
   if (line.startsWith("- ")) {
     return "removed";
   }
-  return undefined;
+  return "same";
 }

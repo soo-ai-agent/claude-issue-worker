@@ -24,7 +24,7 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
       path: "",
       display_title: "claude-workspace _issue-draft/q",
       status: "queued",
-      conclusion: null,
+      conclusion: "",
       run_started_at: "",
       updated_at: "",
       html_url: "",
@@ -53,7 +53,7 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
     label: "배송비 추가",
     checklistCount: 2,
     turnCount: 1,
-    issueNumber: null,
+    issueNumber: 0,
   });
   expect(summaries[1].label).toBe("배송비 넣어 주세요");
   expect(summaries[2].issueNumber).toBe(12);

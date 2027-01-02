@@ -1,6 +1,6 @@
-// 엔진이 코멘트 첫머리에 쓰는 글자와 같아야 한다
 import type { Comment } from "@/types/github";
 
+// 엔진이 코멘트 첫머리에 쓰는 글자와 같아야 한다
 export enum CommentStart {
   PLAN = "📝",
   SPEC = "📋",
@@ -22,19 +22,13 @@ export enum CommentStart {
 const ENGINE_LOGIN: string = "github-actions[bot]";
 
 export function isPersonComment(comment: Comment): boolean {
-  return comment.user?.login !== ENGINE_LOGIN;
+  return comment.user.login !== ENGINE_LOGIN;
 }
-
-// 읽기만 하는 협업자도 COLLABORATOR 라서, 쓰기 권한 목록을 받지 못했을 때만 쓴다
-const WRITER_ASSOCIATIONS: string[] = ["OWNER", "MEMBER", "COLLABORATOR"];
 
 // 엔진은 저장소를 고칠 수 있는 사람의 코멘트만 답으로 읽는다
 // ponytail: REST 는 글을 마지막으로 고친 사람을 알려 주지 않아 쓴 사람만 본다. 엔진은 고친 사람을 본다
 export function isReply(comment: Comment): boolean {
-  if (!isPersonComment(comment)) {
-    return false;
-  }
-  return comment.isFromWriter ?? WRITER_ASSOCIATIONS.includes(comment.author_association);
+  return comment.isFromWriter && isPersonComment(comment);
 }
 
 export function hasPersonReply(comments: readonly Comment[]): boolean {

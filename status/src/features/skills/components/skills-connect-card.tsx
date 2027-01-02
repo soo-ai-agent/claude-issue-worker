@@ -4,16 +4,17 @@ import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
+import { useSkillsRepository } from "@/features/skills/hooks/use-skills-connection";
 import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
-import type { SharedSkillEntry, SkillConnection, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry, SkillConnection, SkillsRepositoryState } from "@/features/skills/types";
 
 export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.Element {
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
@@ -23,16 +24,15 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
   const findButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const isOff: boolean = repo === "";
 
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
-  const found: SkillsRepository | null | undefined = repositoryQuery.data;
-  const readableRepo: string = found && found.headSha !== "" ? repo : "";
-  const defaultBranch: string = found?.repository.default_branch ?? "";
+  const repository: SkillsRepositoryState = useSkillsRepository(repo);
+  const readableRepo: string = repository.status === "success" && repository.data.headSha !== "" ? repo : "";
+  const defaultBranch: string = repository.status === "success" ? repository.data.repository.default_branch : "";
   const readRef: string = gitRef === "" ? defaultBranch : gitRef;
   const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useQuery(skillEntriesOptions(readableRepo, readRef));
 
   const isChanged: boolean = !isSameConnection(saved, { repo, ref: gitRef, groups });
-  const isReadable: boolean = isOff || Boolean(found);
-  const check: CheckMessage = makeCheckMessage(repo, repositoryQuery, entriesQuery);
+  const isReadable: boolean = isOff || repository.status === "success";
+  const check: CheckMessage = makeCheckMessage(repo, repository, entriesQuery);
 
   function closeFinder(): void {
     setIsFinding(false);
@@ -48,12 +48,11 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
 
   function saveConnection(ref: string, groupNames: readonly string[]): void {
     save.mutate(makeConnectionSettings(repo, ref, groupNames), {
-      // 저장하는 사이에 더 고친 것은 남긴다
       onSuccess: (): void => setEdited((latest: Partial<SkillConnection>): Partial<SkillConnection> => (latest === edited ? {} : latest)),
     });
   }
 
-  function getSaveHint(): string | null {
+  function getSaveHint(): string {
     if (save.isPending) {
       return "저장하는 중이에요.";
     }
@@ -63,7 +62,7 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
     if (save.isSuccess) {
       return "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
     }
-    return saved.repo === "" ? null : "바뀐 것이 없어요.";
+    return saved.repo === "" ? "" : "바뀐 것이 없어요.";
   }
 
   return (
@@ -143,14 +142,14 @@ interface CheckMessage {
   isWarning: boolean;
 }
 
-function makeCheckMessage(repo: string, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<SharedSkillEntry[], Error>): CheckMessage {
-  if (repo === "" || repositoryQuery.isLoadingError) {
-    return { text: null, isWarning: false };
+function makeCheckMessage(repo: string, repository: SkillsRepositoryState, entriesQuery: UseQueryResult<SharedSkillEntry[], Error>): CheckMessage {
+  if (repo === "" || repository.status === "error") {
+    return { text: "", isWarning: false };
   }
-  if (repositoryQuery.isPending) {
+  if (repository.status === "pending") {
     return { text: "저장소를 확인하는 중이에요.", isWarning: false };
   }
-  if (repositoryQuery.data === null) {
+  if (repository.status === "unreadable") {
     const text: JSX.Element = (
       <>
         <span className="data">{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이 볼 수 없어요. 다시 고르거나 아래에서 새로 만들 수 있어요.
@@ -158,7 +157,7 @@ function makeCheckMessage(repo: string, repositoryQuery: UseQueryResult<SkillsRe
     );
     return { text, isWarning: true };
   }
-  if (repositoryQuery.data.headSha === "") {
+  if (repository.data.headSha === "") {
     const text: string = "저장소를 읽을 수 있지만, 아직 아무것도 올리지 않은 빈 저장소예요.";
     return { text, isWarning: true };
   }
@@ -166,7 +165,7 @@ function makeCheckMessage(repo: string, repositoryQuery: UseQueryResult<SkillsRe
     return { text: "스킬을 찾는 중이에요.", isWarning: false };
   }
   if (entriesQuery.isLoadingError) {
-    return { text: null, isWarning: false };
+    return { text: "", isWarning: false };
   }
   const entries: SharedSkillEntry[] = entriesQuery.data;
   if (entries.length === 0) {

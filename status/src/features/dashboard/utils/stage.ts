@@ -2,7 +2,7 @@ import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import { findRunRole, findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
+import { findUnfinishedRun, getPullRequestNumbers, type RoleRun } from "@/features/dashboard/utils/issue-runs";
 import { findPersonGuide, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { findPullRequest } from "@/lib/github/branch";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
@@ -60,25 +60,22 @@ export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, run
   }
 
   const prNumbers: number[] = getPullRequestNumbers(pullRequest);
-  const run: WorkflowRun | null = findUnfinishedRun(runs, issue.number, prNumbers);
-  const role: Stage | null = run === null ? null : findRunRole(run);
-  if (run !== null && role !== null) {
-    const since: string | null = run.status === "in_progress" ? run.run_started_at : null;
-    return { progress: Progress.RUNNING, stage: role, since };
+  const unfinishedRun: RoleRun | null = findUnfinishedRun(runs, issue.number, prNumbers);
+  if (unfinishedRun !== null) {
+    const { role, run }: RoleRun = unfinishedRun;
+    return { progress: Progress.RUNNING, stage: role, since: run.run_started_at, isInLine: run.status !== "in_progress" };
   }
 
   const state: StageState = getStageByLabels(issue, pullRequest, hasReply);
-  const allLabels: string[] = [...getLabelNames(issue.labels), ...getLabelNames(pullRequest?.labels ?? [])];
+  const allLabels: string[] = [...getLabelNames(issue.labels), ...getPullRequestLabels(pullRequest)];
   if (!allLabels.includes(EngineLabel.LIMIT)) {
     return state;
   }
-  // 한도로 쉬는 이슈는 한도가 풀리면 스스로 이어 가므로 사람을 부르지 않는다.
   const stage: Stage = state.progress === Progress.NEEDS_PERSON ? Stage.WORK : state.stage;
   return { progress: Progress.LIMITED, stage };
 }
 
-// 라벨이 여럿일 수 있어 위에서부터 처음 맞는 줄을 쓴다
-const STAGE_BY_PULL_REQUEST_LABEL: [string, Stage][] = [
+const STAGE_BY_FIRST_MATCHING_LABEL: [string, Stage][] = [
   [EngineLabel.PASSED, Stage.MERGE],
   [EngineLabel.CI, Stage.CI],
   [EngineLabel.TESTING, Stage.TEST],
@@ -86,26 +83,25 @@ const STAGE_BY_PULL_REQUEST_LABEL: [string, Stage][] = [
   [EngineLabel.FIXING, Stage.WORK],
 ];
 
-// 엔진(dispatch, cleanup)이 쓰는 시간과 같아야 한다.
+// 엔진(dispatch, cleanup)이 쓰는 시간과 같아야 한다
 const WORKING_MAX_MINUTES: number = 120;
 
 function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasReply: boolean): StageState {
-  const prLabels: string[] = getLabelNames(pullRequest?.labels ?? []);
+  const prLabels: string[] = getPullRequestLabels(pullRequest);
   if (prLabels.includes(EngineLabel.HALTED)) {
     return makePersonState(PersonCause.HALTED);
   }
   const issueLabels: string[] = getLabelNames(issue.labels);
-  const hasWorkingLabel: boolean = issueLabels.includes(EngineLabel.WORKING);
-  // 통과한 PR 에 새 요청이 오면 PR 의 라벨이 남은 채 일꾼이 다시 고친다. 그때 병합하라고 하지 않는다
+  // 엔진은 통과한 PR 에 새 요청이 와도 PR 의 통과 라벨을 떼지 않는다
   if (isStillWorking(issue)) {
     return { progress: Progress.WAITING, stage: Stage.WORK };
   }
-  for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
+  for (const [label, stage] of STAGE_BY_FIRST_MATCHING_LABEL) {
     if (prLabels.includes(label)) {
       return { progress: Progress.WAITING, stage };
     }
   }
-  if (hasWorkingLabel) {
+  if (issueLabels.includes(EngineLabel.WORKING)) {
     return makePersonState(PersonCause.WORKING_TOO_LONG);
   }
   if (pullRequest !== null) {
@@ -117,9 +113,8 @@ function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasRepl
   return { progress: Progress.WAITING, stage: Stage.QUEUE };
 }
 
-// 죽은 일꾼이 남긴 라벨은 작업 중으로 보지 않는다
 export function isStillWorking(issue: Issue): boolean {
-  // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
+  // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾼다
   const isWorkingTooLong: boolean = countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
   return getLabelNames(issue.labels).includes(EngineLabel.WORKING) && !isWorkingTooLong;
 }
@@ -132,6 +127,10 @@ export function getLabelNames(labels: readonly Label[]): string[] {
   return labels.map((label: Label): string => label.name);
 }
 
+function getPullRequestLabels(pullRequest: PullRequest | null): string[] {
+  return pullRequest === null ? [] : getLabelNames(pullRequest.labels);
+}
+
 export function getDetailStage(detail: IssueDetail): StageState {
   const openPullRequest: PullRequest | null = detail.pullRequest?.state === "open" ? detail.pullRequest : null;
   const hasReply: boolean = hasPersonReply(detail.comments);
@@ -140,7 +139,7 @@ export function getDetailStage(detail: IssueDetail): StageState {
 
 export function makeStageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
-    if (state.since === null) {
+    if (state.isInLine) {
       return `${ROLE_TEXT[state.stage]} 실행이 차례를 기다려요`;
     }
     return `${ROLE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
@@ -162,7 +161,7 @@ export function makeStageSentence(state: StageState): string {
 }
 
 export function makeIssueCards(board: Board): IssueCard[] {
-  return board.issues.map((issue: Issue) => {
+  return board.issues.map((issue: Issue): IssueCard => {
     const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, getIssueBranch(issue.number));
     const hasReply: boolean = board.repliedIssueNumbers.includes(issue.number);
     const state: StageState = getIssueStage(issue, pullRequest, board.runs, hasReply);
@@ -182,7 +181,7 @@ export function getPersonTodoCandidates(cards: readonly IssueCard[]): IssueCard[
 }
 
 export function getPullRequestsWithoutCard(pullRequests: readonly PullRequest[], cards: readonly IssueCard[]): PullRequest[] {
-  const numbersWithCard: (number | undefined)[] = cards.map((card: IssueCard): number | undefined => card.pullRequest?.number);
+  const numbersWithCard: number[] = cards.flatMap((card: IssueCard): number[] => getPullRequestNumbers(card.pullRequest));
   return pullRequests.filter((pullRequest: PullRequest): boolean => {
     const isWorkerBranch: boolean = pullRequest.head.ref.startsWith("claude/issue-");
     return isWorkerBranch && !numbersWithCard.includes(pullRequest.number);

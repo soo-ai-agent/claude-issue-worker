@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import { type PersonGuideWithReason, findGuideWithReason } from "@/features/dashboard/utils/person";
+import { type PersonGuideWithReason, findGuideWithReason, WhyKind } from "@/features/dashboard/utils/person";
 import type { Comment, Issue } from "@/types/github";
 
 const HALTED: StageState = {
@@ -16,11 +16,11 @@ const HALTED: StageState = {
 const NOT_STARTED: StageState = { ...HALTED, cause: PersonCause.NOT_STARTED };
 
 function comment(body: string, createdAt: string): Comment {
-  return { body, created_at: createdAt, author_association: "NONE", user: { login: "github-actions[bot]" } } as Comment;
+  return { body, created_at: createdAt, isFromWriter: false, user: { login: "github-actions[bot]" } } as Comment;
 }
 
 function reply(body: string, createdAt: string): Comment {
-  return { body, created_at: createdAt, author_association: "OWNER", user: { login: "soo" } } as Comment;
+  return { body, created_at: createdAt, isFromWriter: true, user: { login: "soo" } } as Comment;
 }
 
 function findTodo(state: StageState, comments: Comment[]): PersonGuideWithReason {
@@ -34,7 +34,7 @@ function findTodo(state: StageState, comments: Comment[]): PersonGuideWithReason
 function renderTodo(todo: PersonGuideWithReason, isOnOverview: boolean): string {
   return renderToString(
     <MemoryRouter>
-      <PersonTodo guide={todo.guide} issueNumber={7} head={null} reason={todo.reason} reasonComment={todo.reasonComment} isOnOverview={isOnOverview} openPullRequestNumber={null} />
+      <PersonTodo guide={todo.guide} issueNumber={7} head={null} why={todo.why} isOnOverview={isOnOverview} openPullRequestNumber={0} />
     </MemoryRouter>,
   );
 }
@@ -50,7 +50,7 @@ test("개요 탭으로 가는 「전체 보기」는 목록에서만 그리고, 
   const undone: string = ["- 첫째", "- 둘째", "- 셋째", "- 넷째"].join("\n");
   const report: Comment = comment(`🤖 Claude 실행 결과 (노드: code):\n\n## 못 한 것\n${undone}`, "2026-01-01");
   const todo: PersonGuideWithReason = findTodo(NOT_STARTED, [report]);
-  expect(todo.reason?.tab).toBe("overview");
+  expect(todo.why).toMatchObject({ kind: WhyKind.REASON, reason: { tab: "overview" } });
 
   const onList: string = renderTodo(todo, false);
   expect(onList).toContain('href="/issues/7/overview"');

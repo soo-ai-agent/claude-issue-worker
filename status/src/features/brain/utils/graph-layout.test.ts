@@ -12,15 +12,15 @@ const EDGES = [
   { source: "d", target: "e" },
 ];
 
-function distance(points: Map<string, { x: number; y: number }>, left: string, right: string): number {
-  const one = points.get(left)!;
-  const two = points.get(right)!;
+function distance(points: readonly Point[], left: string, right: string): number {
+  const one: Point = points[IDS.indexOf(left)];
+  const two: Point = points[IDS.indexOf(right)];
   return Math.hypot(one.x - two.x, one.y - two.y);
 }
 
 test("이은 노드는 잇지 않은 노드보다 가깝고, 같은 입력은 같은 자리를 낸다", (): void => {
-  const points: Map<string, Point> = makeGraphLayout(IDS, EDGES);
-  for (const point of points.values()) {
+  const points: Point[] = makeGraphLayout(IDS, EDGES);
+  for (const point of points) {
     expect(Number.isFinite(point.x) && Number.isFinite(point.y)).toBe(true);
   }
   expect(distance(points, "a", "b")).toBeLessThan(distance(points, "a", "d"));

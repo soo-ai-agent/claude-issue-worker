@@ -98,7 +98,7 @@ function TestItem({ test }: { test: CatalogTest }): JSX.Element {
   );
 }
 
-export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JSX.Element {
+export function Steps({ steps, pr }: { steps: string[]; pr: number }): JSX.Element {
   return (
     <div className={styles.does}>
       <span className={styles.label}>하는 일</span>
@@ -109,13 +109,9 @@ export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JS
           ),
         )}
       </ol>
-      {pr !== null ? (
-        <span className={styles.source}>
-          PR <span className="data-muted">#{pr}</span> 보고에서
-        </span>
-      ) : (
-        <></>
-      )}
+      <span className={styles.source}>
+        PR <span className="data-muted">#{pr}</span> 보고에서
+      </span>
     </div>
   );
 }

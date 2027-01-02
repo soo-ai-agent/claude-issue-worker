@@ -36,7 +36,7 @@ test("토큰이 없으면 보드를 읽지 않고, 토큰을 넣은 뒤 조회�
 });
 
 test("코멘트가 100개를 넘는 이슈도 마지막 질문 뒤의 답을 찾는다", async (): Promise<void> => {
-  const issue = { number: 1, state: "open", labels: [{ name: "claude" }, { name: "claude-sent" }] };
+  const issue = { number: 1, state: "open", labels: [{ name: "claude" }, { name: "claude-sent" }], body: null, milestone: null };
   const oldComments = Array(100).fill({ body: "🤖", author_association: "NONE", user: { login: "github-actions[bot]" } });
   const newComments = [
     { body: "❓ 무엇을 쓸까요?", author_association: "NONE", user: { login: "github-actions[bot]" } },

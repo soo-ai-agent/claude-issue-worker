@@ -108,13 +108,9 @@ function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
     return depth;
   }
 
-  const rows: (TermRing[] | undefined)[] = [];
-  for (const ring of rings) {
-    const depth: number = getDepth(ring.id);
-    const row: TermRing[] = rows[depth] ?? [];
-    rows[depth] = [...row, ring];
-  }
-  return rows.filter((row: readonly TermRing[] | undefined): row is TermRing[] => row !== undefined);
+  const depths: number[] = rings.map((ring: TermRing): number => getDepth(ring.id));
+  const uniqueDepths: number[] = [...new Set(depths)].sort((left: number, right: number): number => left - right);
+  return uniqueDepths.map((depth: number): TermRing[] => rings.filter((_: TermRing, index: number): boolean => depths[index] === depth));
 }
 
 function placeTerms(rows: readonly TermRing[][]): TermPlaces {

@@ -21,8 +21,9 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard, Stage } from "@/features/dashboard/types";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
+import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
-import { STAGE_TEXT, getPullRequestsWithoutCard, makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
+import { STAGE_TEXT, getPullRequestsWithoutCard, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { boardOptions } from "@/lib/github/board";
 import type { Issue, PullRequest } from "@/types/github";
@@ -49,7 +50,7 @@ export function IssueListRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      {closing.error !== null ? <QueryErrorNotice error={closing.error} /> : <></>}
+      {closing.isError ? <QueryErrorNotice error={closing.error} /> : <></>}
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="이슈 목록">
           <thead>
@@ -69,7 +70,7 @@ export function IssueListRoute(): JSX.Element {
           <tbody>
             {cards.map(
               (card: IssueCard): JSX.Element => (
-                <IssueRow key={card.issue.number} card={card} guide={personGuides.get(card.issue.number)?.guide} onClose={(): void => setAskedIssue(card.issue)} />
+                <IssueRow key={card.issue.number} card={card} personGuides={personGuides} onClose={(): void => setAskedIssue(card.issue)} />
               ),
             )}
           </tbody>
@@ -97,12 +98,13 @@ export function IssueListRoute(): JSX.Element {
 
 interface IssueRowProps {
   card: IssueCard;
-  guide: PersonGuide | undefined;
+  personGuides: Map<number, PersonGuideWithReason>;
   onClose: () => void;
 }
 
-function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
+function IssueRow({ card, personGuides, onClose }: IssueRowProps): JSX.Element {
   const { issue, pullRequest, state }: IssueCard = card;
+  const guide: PersonGuide | undefined = personGuides.get(issue.number)?.guide;
   const isClosed: boolean = state.stage === Stage.CLOSED;
   return (
     <tr>
@@ -115,10 +117,8 @@ function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
       <td>
         <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />
       </td>
-      <td className={`${tableStyles.wrap} ${styles.sentence}`}>{isClosed ? <NoValue /> : (guide?.whatHappened ?? makeStageSentence(state))}</td>
-      <td className={tableStyles.number}>
-        <PullRequestLink pullRequest={pullRequest} />
-      </td>
+      <td className={`${tableStyles.wrap} ${styles.sentence}`}>{isClosed ? <NoValue /> : getCardSentence(card, personGuides)}</td>
+      <td className={tableStyles.number}>{pullRequest === null ? <NoValue /> : <PullRequestLink pullRequest={pullRequest} />}</td>
       <td>
         <DueDate milestone={issue.milestone} isOpen={issue.state === "open"} />
       </td>
@@ -142,10 +142,7 @@ function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
   );
 }
 
-function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }): JSX.Element {
-  if (pullRequest === null) {
-    return <NoValue />;
-  }
+function PullRequestLink({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
   return (
     <a href={pullRequest.html_url} aria-label={`PR #${pullRequest.number} GitHub 에서 보기`}>
       #{pullRequest.number}
@@ -159,7 +156,7 @@ function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumb
     return <></>;
   }
   return (
-    <Link to={link.path} state={link.state}>
+    <Link to={link.path} state={{ toComment: link.toComment }}>
       {link.label}
     </Link>
   );

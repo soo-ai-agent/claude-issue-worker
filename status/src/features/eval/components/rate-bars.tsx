@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import { getCriterionLabel, getDeltaSign, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
+import { makeDelta, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
-import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
+import { ColumnKind, type Delta, type MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface RateBarsProps {
   rows: RateRow[];
@@ -25,7 +25,7 @@ export function RateBars({ rows, unit, isCodeName = false }: RateBarsProps): JSX
       <ul className={styles.rows}>
         {rows.map(
           (row: RateRow): JSX.Element => (
-            <RateBar key={row.name} row={row} unit={unit} isCodeName={isCodeName} />
+            <RateBar key={row.key} row={row} unit={unit} isCodeName={isCodeName} />
           ),
         )}
       </ul>
@@ -40,21 +40,21 @@ interface RateBarProps {
 }
 
 function RateBar({ row, unit, isCodeName }: RateBarProps): JSX.Element {
-  const label: string = isCodeName ? row.name : getCriterionLabel(row.name);
+  const delta: Delta = makeDelta(row, unit);
   const candidateText: string = makeValueText(row.candidate, unit);
   const baselineText: string = makeValueText(row.baseline, unit);
   return (
-    <li className={styles.row} tabIndex={0} title={`${label} · 후보 ${candidateText} · 기준 ${baselineText}`}>
+    <li className={styles.row} tabIndex={0} title={`${row.label} · 후보 ${candidateText} · 기준 ${baselineText}`}>
       <span className={styles.name} data-kind={isCodeName ? ColumnKind.GRADER : ColumnKind.CRITERION}>
-        {label}
+        {row.label}
       </span>
       <span className={styles.track}>
-        {row.candidate !== null ? <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} /> : <></>}
-        {row.baseline !== null ? <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} /> : <></>}
+        {row.candidate !== undefined ? <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} /> : <></>}
+        {row.baseline !== undefined ? <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} /> : <></>}
       </span>
       <span className={styles.value}>{candidateText}</span>
-      <span className={styles.delta} data-sign={getDeltaSign(row.candidate, row.baseline, unit)}>
-        {makeDeltaText(row.candidate, row.baseline, unit)}
+      <span className={styles.delta} data-sign={delta.sign}>
+        {delta.text}
       </span>
     </li>
   );

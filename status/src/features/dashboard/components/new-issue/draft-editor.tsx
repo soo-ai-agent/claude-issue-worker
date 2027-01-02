@@ -21,14 +21,14 @@ const BODY_TEMPLATE: string = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
 
 interface DraftEditorProps {
   threadId: string;
-  threadIssue: number | null;
+  threadIssue: number;
   title: string;
   onChangeTitle: (title: string) => void;
   body: string;
   onChangeBody: (body: string) => void;
   bodyMode: BodyMode;
   onChangeBodyMode: (mode: BodyMode) => void;
-  receivedAt: string | null;
+  receivedAt: string;
   isLoading: boolean;
   isBusy: boolean;
   onRemoveSavedDraft: () => void;
@@ -48,7 +48,7 @@ export function DraftEditor({
   isBusy,
   onRemoveSavedDraft,
 }: DraftEditorProps): JSX.Element {
-  const bodyFieldRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
+  const bodyFieldRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
   const checklistCount: number = readChecklist(body).length;
   const isReady: boolean = title.trim() !== "" && checklistCount > 0;
   const isEmpty: boolean = title === "" && body === "";
@@ -66,9 +66,13 @@ export function DraftEditor({
     onChangeBodyMode(BodyMode.EDIT);
   }
 
+  function saveBodyField(field: HTMLTextAreaElement | null): void {
+    bodyFieldRef.current = field;
+  }
+
   function insertTemplate(): void {
     changeBody(BODY_TEMPLATE);
-    bodyFieldRef.current?.querySelector("textarea")?.focus();
+    bodyFieldRef.current?.focus();
   }
 
   return (
@@ -87,7 +91,7 @@ export function DraftEditor({
             onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChangeTitle(event.target.value)}
           />
         </label>
-        <div ref={bodyFieldRef} className={`${formStyles.field} ${styles.bodyField}`}>
+        <div className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
             {!hasBody && !isBusy ? (
@@ -107,7 +111,11 @@ export function DraftEditor({
               )}
             </div>
           </div>
-          {shownMode === BodyMode.PREVIEW ? <DraftPreview body={body} /> : <MarkdownEditor label="이슈 본문" value={body} onChange={changeBody} height="100%" placeholder="직접 써도 돼요." />}
+          {shownMode === BodyMode.PREVIEW ? (
+            <DraftPreview body={body} />
+          ) : (
+            <MarkdownEditor fieldRef={saveBodyField} label="이슈 본문" value={body} onChange={changeBody} height="100%" placeholder="직접 써도 돼요." />
+          )}
         </div>
       </div>
       <CreateIssueFooter
@@ -133,8 +141,8 @@ function DraftPreview({ body }: { body: string }): JSX.Element {
   );
 }
 
-function getStatusText(isEmpty: boolean, checklistCount: number, receivedAt: string | null): string {
-  if (receivedAt !== null) {
+function getStatusText(isEmpty: boolean, checklistCount: number, receivedAt: string): string {
+  if (receivedAt !== "") {
     return `완료 기준 ${checklistCount}개 · ${getShortTimeText(receivedAt)} 받음`;
   }
   if (isEmpty) {

@@ -53,9 +53,8 @@ interface BranchProps {
 function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
-  const isDefault: boolean = branch === defaultBranch;
-  const issueNumber: number | null = isDefault ? null : findIssueNumber(branch);
-  const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
+  const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], branch);
+  const canPick: boolean = branch === defaultBranch || options.some((option: BranchOption): boolean => option.branch === branch);
 
   function openBranch(nextBranch: string): void {
     void navigate(nextBranch === defaultBranch ? "/files" : `/files?branch=${encodeURIComponent(nextBranch)}`);
@@ -66,12 +65,12 @@ function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
       <label htmlFor="files-branch">어느 코드를 볼까요?</label>
       <select id="files-branch" value={branch} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => openBranch(event.target.value)}>
         <option value={defaultBranch}>기본 코드 ({defaultBranch})</option>
-        {!isDefault && issueNumber === null ? (
+        {canPick ? (
+          <></>
+        ) : (
           <option value={branch} disabled>
             볼 수 없는 코드
           </option>
-        ) : (
-          <></>
         )}
         {options.map(
           (option: BranchOption): JSX.Element => (

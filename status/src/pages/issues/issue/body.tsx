@@ -13,7 +13,7 @@ import { isReply } from "@/utils/comment-kind";
 export function IssueBodyRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const isClosed: boolean = detail.issue.state === "closed";
-  const body: string = (detail.issue.body ?? "").trim();
+  const body: string = detail.issue.body.trim();
   const hasChecklistInBody: boolean = readChecklist(body).length > 0;
   return (
     <>

@@ -10,7 +10,8 @@ import sectionStyles from "./impact-section.module.css";
 
 interface SpreadViewProps {
   graph: ImportGraph;
-  borrowedPr: number | null;
+  pr: number;
+  isBorrowed: boolean;
   codeRef: string;
   paths: string[];
   hasDraft: boolean;
@@ -18,10 +19,10 @@ interface SpreadViewProps {
   getHref: (path: string) => string;
 }
 
-export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownPaths, getHref }: SpreadViewProps): JSX.Element {
+export function SpreadView({ graph, pr, isBorrowed, codeRef, paths, hasDraft, knownPaths, getHref }: SpreadViewProps): JSX.Element {
   const spread: Spread = makeSpread(graph, paths);
   const isAllUnknown: boolean = spread.starts.length === 0;
-  const isOldTable: boolean = graph.sha !== codeRef || hasDraft || borrowedPr !== null;
+  const isOldTable: boolean = graph.sha !== codeRef || hasDraft || isBorrowed;
   return (
     <div className={`${sectionStyles.stack} ${styles.body}`}>
       {paths.length > 1 ? (
@@ -43,7 +44,7 @@ export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownP
         <></>
       )}
       <SpreadSummary spread={spread} isAllUnknown={isAllUnknown} isOldTable={isOldTable} />
-      <OldTableNotice tableSha={graph.sha} codeRef={codeRef} borrowedPr={borrowedPr} />
+      <OldTableNotice tableSha={graph.sha} codeRef={codeRef} pr={pr} isBorrowed={isBorrowed} />
       {hasDraft ? <p className={sectionStyles.notice}>내가 고치는 중인 내용은 이 표에 없어요.</p> : <></>}
       {spread.coverage === ImpactCoverage.PARTIAL ? (
         <div className={sectionStyles.notice}>
@@ -110,14 +111,15 @@ function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps)
 interface OldTableNoticeProps {
   tableSha: string;
   codeRef: string;
-  borrowedPr: number | null;
+  pr: number;
+  isBorrowed: boolean;
 }
 
-function OldTableNotice({ tableSha, codeRef, borrowedPr }: OldTableNoticeProps): JSX.Element {
-  if (borrowedPr !== null) {
+function OldTableNotice({ tableSha, codeRef, pr, isBorrowed }: OldTableNoticeProps): JSX.Element {
+  if (isBorrowed) {
     return (
       <p className={sectionStyles.notice}>
-        PR <span className="data">#{borrowedPr}</span> 을 검사할 때 만든 표라 지금 코드와 다를 수 있어요.
+        PR <span className="data">#{pr}</span> 을 검사할 때 만든 표라 지금 코드와 다를 수 있어요.
       </p>
     );
   }

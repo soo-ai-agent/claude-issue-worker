@@ -27,14 +27,14 @@ function getCommandOrUrl(server: McpServer): string {
   return [command, ...args].join(" ");
 }
 
-export function checkMcpServerName(name: string, servers: McpServers): string | null {
+export function checkMcpServerName(name: string, servers: McpServers): string {
   if (!SERVER_NAME.test(name)) {
     return "이름은 영문, 숫자, -, _ 로 지어 주세요.";
   }
   if (servers[name] !== undefined) {
     return "이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.";
   }
-  return null;
+  return "";
 }
 
 export function addMcpServer(servers: McpServers, name: string, commandOrUrl: string): McpServers {

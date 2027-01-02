@@ -11,25 +11,21 @@ import styles from "./files.module.css";
 interface CommitNoticeProps {
   branch: string;
   detail: IssueDetail | null;
-  committed: string | null;
+  committed: string;
   codeRef: string;
   isFocusedOnShow: boolean;
   onDismiss: () => void;
 }
 
-export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnShow, onDismiss }: CommitNoticeProps): JSX.Element | null {
+export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnShow, onDismiss }: CommitNoticeProps): JSX.Element {
   if (detail === null) {
-    return committed === codeRef ? <DirectNotice branch={branch} sha={committed} isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} /> : null;
+    return committed === codeRef ? <DirectNotice branch={branch} sha={committed} isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} /> : <></>;
   }
-
-  const reviewedSha: string | null = findReviewedSha(detail.pullRequestComments);
-  if (isUnchecked(committed, codeRef, reviewedSha)) {
+  if (isUnchecked(committed, codeRef, findReviewedSha(detail.pullRequestComments))) {
     return <UncheckedNotice detail={detail} sha={committed} isMine isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} />;
   }
-
-  const unreviewedSha: string | null = findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
-  if (unreviewedSha === codeRef) {
-    return <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />;
+  if (findUnreviewedSha(detail.pullRequest, detail.pullRequestComments) === codeRef) {
+    return <UncheckedNotice detail={detail} sha={codeRef} isMine={false} />;
   }
   return <></>;
 }

@@ -18,11 +18,11 @@ describe("findLanguage", (): void => {
     expect(findLanguage("README.MD")).toBe(CodeLanguage.MARKDOWN);
   });
 
-  it("모르는 확장자와 확장자 없는 파일은 null 이다", (): void => {
-    expect(findLanguage("LICENSE")).toBeNull();
-    expect(findLanguage("data.csv")).toBeNull();
-    expect(findLanguage(".gitignore")).toBeNull();
-    expect(findLanguage("dir.js/Makefile")).toBeNull();
-    expect(findLanguage("x.constructor")).toBeNull();
+  it("모르는 확장자와 확장자 없는 파일은 일반 글이다", (): void => {
+    expect(findLanguage("LICENSE")).toBe(CodeLanguage.PLAIN);
+    expect(findLanguage("data.csv")).toBe(CodeLanguage.PLAIN);
+    expect(findLanguage(".gitignore")).toBe(CodeLanguage.PLAIN);
+    expect(findLanguage("dir.js/Makefile")).toBe(CodeLanguage.PLAIN);
+    expect(findLanguage("x.constructor")).toBe(CodeLanguage.PLAIN);
   });
 });

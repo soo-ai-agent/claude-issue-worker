@@ -5,12 +5,12 @@ import styles from "./due-date.module.css";
 import type { Milestone } from "@/types/github";
 
 interface DueDateProps {
-  milestone: Milestone | null | undefined;
+  milestone: Milestone | null;
   isOpen: boolean;
 }
 
 export function DueDate({ milestone, isOpen }: DueDateProps): JSX.Element {
-  if (milestone === null || milestone === undefined) {
+  if (milestone === null) {
     return <NoValue />;
   }
   return (
@@ -18,7 +18,7 @@ export function DueDate({ milestone, isOpen }: DueDateProps): JSX.Element {
       <a className="data" href={milestone.html_url}>
         {milestone.title}
       </a>
-      {milestone.due_on !== null ? <DueDay dueOn={milestone.due_on} isOpen={isOpen} /> : <></>}
+      {milestone.due_on !== "" ? <DueDay dueOn={milestone.due_on} isOpen={isOpen} /> : <></>}
     </span>
   );
 }

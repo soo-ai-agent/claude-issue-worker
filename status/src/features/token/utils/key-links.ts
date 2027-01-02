@@ -1,6 +1,6 @@
 import { REPOSITORY } from "@/config/dashboard";
 
-// 맞는 글의 보기: github_pat_11ABC, ghp_abc123
+// 예: github_pat_11ABC, ghp_abc123
 const GITHUB_TOKEN: RegExp = /^(github_pat_|ghp_)\S+$/;
 
 const GITHUB_PERMISSIONS = {

@@ -6,7 +6,7 @@ export interface StageCount {
   count: number;
 }
 
-export function findFlowStage(name: string | undefined): Stage | null {
+export function findFlowStage(name: string): Stage | null {
   return FLOW_STAGES.find((stage: Stage): boolean => stage === name) ?? null;
 }
 

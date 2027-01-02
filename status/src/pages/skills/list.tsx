@@ -53,14 +53,7 @@ export function SkillListRoute(): JSX.Element {
       {skills.length > 0 && foundSkills.length === 0 ? <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." /> : <></>}
       {groupSkills(foundSkills).map(
         ({ group, skills: groupedSkills }): JSX.Element => (
-          <SkillGroup
-            // 찾기를 시작하거나 끝내면 새로 그려, 손으로 접고 편 것을 처음으로 되돌린다
-            key={`${group}:${isSearching}`}
-            group={group}
-            skills={groupedSkills}
-            localNames={localNames}
-            isOpen={isSearching}
-          />
+          <SkillGroup key={`${group}:${isSearching}`} group={group} skills={groupedSkills} localNames={localNames} isOpen={isSearching} />
         ),
       )}
     </>

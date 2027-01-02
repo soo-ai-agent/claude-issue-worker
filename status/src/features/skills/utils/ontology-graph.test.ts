@@ -8,7 +8,7 @@ import { makeOntologyLayout, SKILL_RADIUS } from "./ontology-layout";
 import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 
 function term(id: string, parentIds: string[] = []): Term {
-  return { id, label: id, description: "", parentIds, aliases: [], isAlways: false, detect: null };
+  return { id, label: id, description: "", parentIds, aliases: [], isAlways: false, detect: { files: [], deps: [], ext: [] } };
 }
 
 function skill(group: string, name: string, appliesTo: string[], hasAppliesTo: boolean): SkillNode {
@@ -52,7 +52,7 @@ test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 �
   const vocabulary: Vocabulary = {
     terms: [term("backend"), term("frontend"), term("spring", ["backend"]), term("kotlin-spring", ["spring"])],
   };
-  const skills: SkillNode[] = Array.from({ length: 12 }, (_: unknown, index: number): SkillNode => skill("kotlin", `s${index}`, ["kotlin-spring"], true));
+  const skills: SkillNode[] = Array.from({ length: 12 }, (_: undefined, index: number): SkillNode => skill("kotlin", `s${index}`, ["kotlin-spring"], true));
   const { points }: OntologyLayout = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
   const at = (id: string): Point => points.get(`term:${id}`)!;
   expect(at("spring").y).toBeGreaterThan(at("backend").y);
@@ -63,7 +63,7 @@ test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 �
 
 test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위와 맨 아래는 용어끼리 잇는 선이 지나게 비운다", (): void => {
   const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
-  const skills: SkillNode[] = Array.from({ length: 5 }, (_: unknown, index: number): SkillNode => skill("kotlin", `s${index}`, ["spring"], true));
+  const skills: SkillNode[] = Array.from({ length: 5 }, (_: undefined, index: number): SkillNode => skill("kotlin", `s${index}`, ["spring"], true));
   const { points, labelY }: OntologyLayout = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
   const center: Point = points.get("term:spring")!;
   const ring: Point[] = skills.map((item: SkillNode): Point => points.get(`skill:kotlin/${item.name}`)!);
@@ -75,7 +75,7 @@ test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위�
 test("스킬이 많은 고리에서도 스킬 점이 용어끼리 잇는 세로선에 얹히지 않고, 점끼리도 겹치지 않는다", (): void => {
   for (const count of [1, 2, 8, 12, 19, 40]) {
     const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
-    const skills: SkillNode[] = Array.from({ length: count }, (_: unknown, index: number): SkillNode => skill("kotlin", `s${index}`, ["spring"], true));
+    const skills: SkillNode[] = Array.from({ length: count }, (_: undefined, index: number): SkillNode => skill("kotlin", `s${index}`, ["spring"], true));
     const { points }: OntologyLayout = makeOntologyLayout(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
     const center: Point = points.get("term:spring")!;
     const ring: Point[] = skills.map((item: SkillNode): Point => points.get(`skill:kotlin/${item.name}`)!);

@@ -70,8 +70,8 @@ export interface RingLayout {
   lines: RingLine[];
   rings: Ring[];
   halfSize: number;
-  omittedCount: number;
-  firstOmittedHop: { hop: number; isPartial: boolean } | null;
+  omittedFiles: SpreadFile[];
+  isLastHopCut: boolean;
 }
 
 export interface RingLine {

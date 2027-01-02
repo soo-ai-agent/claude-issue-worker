@@ -47,7 +47,7 @@ test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", ()
       message: { content: [{ type: "tool_result", tool_use_id: "c", content: "updated" }] },
     }),
     "깨진 줄",
-    JSON.stringify({ type: "result", subtype: "success", num_turns: 3 }),
+    JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 3 }),
   ].join("\n");
 
   expect(readLogEntries(text)).toEqual([

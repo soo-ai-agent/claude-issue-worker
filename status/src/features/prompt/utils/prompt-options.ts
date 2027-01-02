@@ -50,11 +50,9 @@ export function readPromptOptions(sent: string): { text: string; options: Prompt
   };
 }
 
-// 목록을 아직 모르면(null) 적은 대로 센다. 없는 스킬은 엔진이 거른다
-export function findCalledSkills(text: string, skillNames: readonly string[] | null): string[] {
+export function findCalledSkills(text: string): string[] {
   const calledNames: string[] = [...text.matchAll(SKILL_CALL)].map((match: RegExpExecArray): string => match[1]);
-  const uniqueNames: string[] = [...new Set(calledNames)];
-  return skillNames === null ? uniqueNames : uniqueNames.filter((name: string): boolean => skillNames.includes(name));
+  return [...new Set(calledNames)];
 }
 
 export function makeOptionsText(options: PromptOptions): string {

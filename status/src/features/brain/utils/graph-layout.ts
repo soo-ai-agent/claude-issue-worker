@@ -20,23 +20,23 @@ interface MovingNode {
   forceY: number;
 }
 
-interface LinkedPair {
-  source: MovingNode;
-  target: MovingNode;
+interface LinkedPair<Node> {
+  source: Node;
+  target: Node;
 }
 
 // ponytail: 노드 쌍을 모두 비교해 자리를 정하므로 노드가 300개를 넘으면 느려진다
-export function makeGraphLayout(ids: readonly string[], edges: readonly GraphEdge[]): Map<string, Point> {
+export function makeGraphLayout(ids: readonly string[], edges: readonly GraphEdge[]): Point[] {
   const spread: number = LINKED_DISTANCE * Math.sqrt(ids.length + 1);
   const nodes: MovingNode[] = ids.map((id: string): MovingNode => makeStartNode(id, spread));
-  const linkedPairs: LinkedPair[] = findLinkedPairs(nodes, edges);
+  const linkedPairs: LinkedPair<MovingNode>[] = findLinkedPairs(nodes, edges);
   for (let step: number = 0; step < STEP_COUNT; step += 1) {
     const maxMove: number = (spread / 4) * (1 - step / STEP_COUNT) + LAST_STEP_MOVE;
     pushNodesApart(nodes);
     pullLinkedNodes(linkedPairs);
     moveNodes(nodes, maxMove);
   }
-  return new Map(nodes.map((node: MovingNode) => [node.id, { x: node.x, y: node.y }]));
+  return nodes.map(({ x, y }: MovingNode): Point => ({ x, y }));
 }
 
 function makeStartNode(id: string, spread: number): MovingNode {
@@ -60,11 +60,11 @@ function getTextHash(text: string): number {
   return hash >>> 0;
 }
 
-function findLinkedPairs(nodes: readonly MovingNode[], edges: readonly GraphEdge[]): LinkedPair[] {
-  const pairs: LinkedPair[] = [];
+export function findLinkedPairs<Node extends { id: string }>(nodes: readonly Node[], edges: readonly GraphEdge[]): LinkedPair<Node>[] {
+  const pairs: LinkedPair<Node>[] = [];
   for (const edge of edges) {
-    const source: MovingNode | undefined = nodes.find((node: MovingNode): boolean => node.id === edge.source);
-    const target: MovingNode | undefined = nodes.find((node: MovingNode): boolean => node.id === edge.target);
+    const source: Node | undefined = nodes.find((node: Node): boolean => node.id === edge.source);
+    const target: Node | undefined = nodes.find((node: Node): boolean => node.id === edge.target);
     if (source !== undefined && target !== undefined) {
       pairs.push({ source, target });
     }
@@ -90,7 +90,7 @@ function pushNodesApart(nodes: readonly MovingNode[]): void {
   }
 }
 
-function pullLinkedNodes(linkedPairs: readonly LinkedPair[]): void {
+function pullLinkedNodes(linkedPairs: readonly LinkedPair<MovingNode>[]): void {
   for (const { source, target } of linkedPairs) {
     const gapX: number = source.x - target.x;
     const gapY: number = source.y - target.y;
@@ -118,9 +118,9 @@ function moveNodes(nodes: readonly MovingNode[], maxMove: number): void {
   }
 }
 
-export function fitToView(points: Map<string, Point>): Map<string, Point> {
-  const allX: number[] = [...points.values()].map((point: Point): number => point.x);
-  const allY: number[] = [...points.values()].map((point: Point): number => point.y);
+export function fitToView(points: readonly Point[]): Point[] {
+  const allX: number[] = points.map((point: Point): number => point.x);
+  const allY: number[] = points.map((point: Point): number => point.y);
   const left: number = Math.min(...allX);
   const right: number = Math.max(...allX);
   const top: number = Math.min(...allY);
@@ -132,9 +132,5 @@ export function fitToView(points: Map<string, Point>): Map<string, Point> {
   const moveX: number = VIEW_WIDTH / 2 - ((left + right) / 2) * scale;
   const moveY: number = VIEW_HEIGHT / 2 - ((top + bottom) / 2) * scale;
 
-  const fitted: Map<string, Point> = new Map<string, Point>();
-  for (const [id, point] of points) {
-    fitted.set(id, { x: point.x * scale + moveX, y: point.y * scale + moveY });
-  }
-  return fitted;
+  return points.map(({ x, y }: Point): Point => ({ x: x * scale + moveX, y: y * scale + moveY }));
 }

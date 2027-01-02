@@ -6,34 +6,31 @@ import { IssueLink } from "@/features/logs/components/issue-link";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
-import { getTargetHref, getTargetLabel, parseRunTarget, type TargetHref } from "@/features/logs/utils/log-target";
-import { makeSizeText, makeSpentTimeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
-import { makeRunMap } from "@/features/logs/utils/rows";
+import { getTargetHref, getTargetLabel, type TargetHref } from "@/features/logs/utils/log-target";
+import { makeSizeText, makeSpentTimeText, parseHeader } from "@/features/logs/utils/logs";
+import { findRowTarget, makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
 import { getClockText, getFullTimeText } from "@/utils/time";
-import type { LogHeader, LogRowTarget, IssueOfPull, LogTarget } from "@/features/logs/types";
+import type { LogHeader, LogRowTarget, IssueOfPull } from "@/features/logs/types";
 import type { WorkflowRun, Issue } from "@/types/github";
 import type { LogFile, Board } from "@/types/shared";
 
 export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
-  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));
+  const headerQuery: UseQueryResult<LogHeader, Error> = useQuery({ ...logTextOptions(getLogFilePath(file, "log")), select: parseHeader });
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useQuery({ ...logRunsOptions(), select: makeRunMap });
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
 
-  const header: LogHeader | null = textQuery.data === undefined ? null : parseHeader(textQuery.data);
-  const target: LogRowTarget | null = findTarget(header, runsQuery.data?.get(file.runId));
+  const headers: LogHeader[] = headerQuery.data === undefined ? [] : [headerQuery.data];
+  const target: LogRowTarget | null = findRowTarget(headers, runsQuery.data?.get(file.runId) ?? null);
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const issueNumber: number | null = findBaseIssue(header, target, findIssueOfPull);
+  const issueNumber: number | null = findBaseIssue(target, headerQuery.data?.issue ?? null, findIssueOfPull);
 
   const parts: { key: string; node: ReactNode }[] = [];
   if (issueNumber !== null) {
-    const issue: Issue | undefined = boardQuery.data?.issues.find((found: Issue): boolean => found.number === issueNumber);
-    const path: string = `/issues/${issueNumber}/overview`;
-    parts.push({
-      key: "issue",
-      node: <IssueLink number={issueNumber} title={issue?.title} to={path} />,
-    });
+    const issues: Issue[] = boardQuery.data?.issues ?? [];
+    const title: string = issues.find((issue: Issue): boolean => issue.number === issueNumber)?.title ?? "";
+    parts.push({ key: "issue", node: <IssueLink number={issueNumber} title={title} to={`/issues/${issueNumber}/overview`} /> });
     parts.push({
       key: "issueLogs",
       node: <Link to={`/logs?target=issue%23${issueNumber}`}>이 이슈의 다른 로그</Link>,
@@ -42,13 +39,9 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   if (target !== null && target.kind !== "issue") {
     parts.push({ key: "target", node: <TargetLink target={target} /> });
   }
-  if (header !== null && header.status !== "") {
-    parts.push({
-      key: "status",
-      node: <RunBadge run={{ status: "completed", conclusion: header.status }} />,
-    });
-  }
-  if (header !== null && header.started !== "") {
+  if (headerQuery.data !== undefined) {
+    const header: LogHeader = headerQuery.data;
+    parts.push({ key: "status", node: <RunBadge run={{ status: "completed", conclusion: header.status }} /> });
     parts.push({ key: "time", node: <RunTime header={header} /> });
   }
   if (file.attempt > 1) {
@@ -83,14 +76,6 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   );
 }
 
-function findTarget(header: LogHeader | null, run: WorkflowRun | undefined): LogRowTarget | null {
-  const headerTarget: LogTarget | null = header === null ? null : parseTarget(header.target);
-  if (headerTarget !== null) {
-    return headerTarget;
-  }
-  return run === undefined ? null : parseRunTarget(run.display_title);
-}
-
 function TargetLink({ target }: { target: LogRowTarget }): JSX.Element {
   const href: TargetHref = getTargetHref(target);
   const label: string = getTargetLabel(target);
@@ -99,14 +84,10 @@ function TargetLink({ target }: { target: LogRowTarget }): JSX.Element {
 
 function RunTime({ header }: { header: LogHeader }): JSX.Element {
   const { started, finished }: LogHeader = header;
-  let finishedText: string = "";
-  if (finished !== "") {
-    finishedText = ` → ${getClockText(finished)} (${makeSpentTimeText(Date.parse(started), Date.parse(finished))})`;
-  }
+  const spentTime: string = makeSpentTimeText(Date.parse(started), Date.parse(finished));
   return (
     <span className="data" title={getFullTimeText(started)}>
-      {getClockText(started)}
-      {finishedText}
+      {getClockText(started)} → {getClockText(finished)} ({spentTime})
     </span>
   );
 }

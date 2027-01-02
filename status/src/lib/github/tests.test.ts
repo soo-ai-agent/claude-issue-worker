@@ -8,6 +8,7 @@ import { getRepoSurvey, findLatestPr } from "./tests";
 
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn() } }));
 vi.mock("@/lib/github/contents", () => ({
+  NO_FILE: { text: "", sha: "" },
   getContentsPath: vi.fn(),
   getFolderEntries: vi.fn(),
   getTextFile: vi.fn(),

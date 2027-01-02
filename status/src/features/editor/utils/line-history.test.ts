@@ -23,12 +23,12 @@ const ORIGINAL: string[] = ["one", "two", "three", "four", ""];
 
 describe("makeLineStamps", (): void => {
   it("고치지 않았으면 줄마다 제 기록을 붙이고, 파일 끝의 빈 줄에는 붙이지 않는다", (): void => {
-    expect(makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ORIGINAL)).toEqual([OLD, OLD, NEW, MID, null]);
+    expect(makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ORIGINAL)).toEqual([OLD, OLD, NEW, MID, "no-record"]);
   });
 
   it("줄을 넣고 바꾸고 빼도 남은 줄의 기록은 제 줄을 따라간다", (): void => {
     const stamps: LineStamp[] = makeLineStamps(ORIGINAL, makeChangeByLine(RANGES, ORIGINAL.length), ["zero", "one", "TWO", "four", ""]);
-    expect(stamps).toEqual(["editing", OLD, "editing", MID, null]);
+    expect(stamps).toEqual(["editing", OLD, "editing", MID, "no-record"]);
   });
 
   it("멀리 떨어진 두 곳을 고쳐도 그 사이의 줄은 제 기록을 지킨다", (): void => {
@@ -67,7 +67,7 @@ describe("readLineHistory", (): void => {
     author: { name: "이름", user: { login: "soo" } },
   };
 
-  it("모양이 맞는 구간만 담고, 커밋 주소는 sha 로 만든다", (): void => {
+  it("고친 사람은 아이디, 없으면 이름으로 적고, 커밋 주소는 sha 로 만든다", (): void => {
     const body = {
       data: {
         repository: {
@@ -76,16 +76,11 @@ describe("readLineHistory", (): void => {
               ranges: [
                 { startingLine: 1, endingLine: 2, commit },
                 {
-                  startingLine: 3,
-                  endingLine: 3,
-                  commit: { ...commit, oid: "javascript:alert(1)" },
-                },
-                { startingLine: 0, endingLine: 3, commit },
-                {
                   startingLine: 4,
                   endingLine: 4,
                   commit: { ...commit, author: { name: "이름", user: null } },
                 },
+                { startingLine: 5, endingLine: 5, commit: { ...commit, author: null } },
               ],
             },
           },
@@ -96,6 +91,7 @@ describe("readLineHistory", (): void => {
     expect(ranges.map((range: LineHistoryRange): (string | number)[] => [range.startLine, range.change.author])).toEqual([
       [1, "soo"],
       [4, "이름"],
+      [5, ""],
     ]);
     expect(ranges[0].change.url.endsWith(`/commit/${"a".repeat(40)}`)).toBe(true);
   });

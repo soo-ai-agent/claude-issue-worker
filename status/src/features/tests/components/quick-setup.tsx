@@ -52,16 +52,18 @@ interface AdviceProps {
 
 function Advice({ advice, isReadFailed, form, groupName }: AdviceProps): JSX.Element {
   const statusRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
-  const [pickedId, setPickedId] = useState<string>();
+  const isSaveFocusedRef: RefObject<boolean> = useRef<boolean>(false);
+  const [pickedId, setPickedId] = useState<string>("");
   const picked: SetupOption | undefined = advice.options.find((option: SetupOption): boolean => option.id === pickedId) ?? findDefaultOption(advice, form.savedValues);
 
   const isDone: boolean = picked !== undefined && isSameOption(picked, form.savedValues);
   const isFilled: boolean = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
   const canFill: boolean = picked !== undefined && !isDone && !isFilled;
 
-  // 저장 버튼이 사라지면 포커스가 갈 곳을 잃어 결과 문장으로 옮긴다
+  // 포커스를 쥔 채 사라진 버튼은 blur 를 내지 않아, 표시가 남아 있으면 포커스가 갈 곳을 잃은 것이다
   useEffect((): void => {
-    if (form.isSaved && isDone && document.activeElement === document.body) {
+    if (form.isSaved && isDone && isSaveFocusedRef.current) {
+      isSaveFocusedRef.current = false;
       statusRef.current?.focus();
     }
   }, [form.isSaved, isDone]);
@@ -105,18 +107,30 @@ function Advice({ advice, isReadFailed, form, groupName }: AdviceProps): JSX.Ele
           </p>
         ),
       )}
-      {advice.options.length > 1 ? <Choices groupName={groupName} advice={advice} pickedId={picked?.id} onPick={setPickedId} /> : <></>}
+      {advice.options.length > 1 ? <Choices groupName={groupName} advice={advice} pickedId={picked?.id ?? ""} onPick={setPickedId} /> : <></>}
       {picked !== undefined && !isDone ? (
         <>
           <QuickSetupValues option={picked} matchedFiles={advice.matchedFiles} savedValues={form.savedValues} />
-          {picked.caution !== undefined ? <p className={styles.caution}>{picked.caution}</p> : <></>}
+          {picked.caution !== "" ? <p className={styles.caution}>{picked.caution}</p> : <></>}
         </>
       ) : (
         <></>
       )}
       <div className={styles.actions}>
         {isFilled ? (
-          <Button key="save" type="submit" data-variant="primary" aria-disabled={form.isSaving} autoFocus>
+          <Button
+            key="save"
+            type="submit"
+            data-variant="primary"
+            aria-disabled={form.isSaving}
+            autoFocus
+            onFocus={(): void => {
+              isSaveFocusedRef.current = true;
+            }}
+            onBlur={(): void => {
+              isSaveFocusedRef.current = false;
+            }}
+          >
             채운 값 저장
           </Button>
         ) : (
@@ -138,7 +152,7 @@ function Advice({ advice, isReadFailed, form, groupName }: AdviceProps): JSX.Ele
 }
 
 function ProjectNote({ advice, isReadFailed }: { advice: SetupAdvice; isReadFailed: boolean }): JSX.Element {
-  if (advice.project !== null) {
+  if (advice.project !== "") {
     return (
       <p className={styles.lead}>
         이 저장소는 <strong>{advice.project} 프로젝트</strong>로 보여요.{" "}
@@ -162,7 +176,7 @@ function ProjectNote({ advice, isReadFailed }: { advice: SetupAdvice; isReadFail
 interface ChoicesProps {
   groupName: string;
   advice: SetupAdvice;
-  pickedId: string | undefined;
+  pickedId: string;
   onPick: (id: string) => void;
 }
 
@@ -178,13 +192,13 @@ function Choices({ groupName, advice, pickedId, onPick }: ChoicesProps): JSX.Ele
           </label>
         ),
       )}
-      {advice.project === null ? <p className={styles.note}>잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.</p> : <></>}
+      {advice.project === "" ? <p className={styles.note}>잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.</p> : <></>}
     </fieldset>
   );
 }
 
 function findDefaultOption(advice: SetupAdvice, savedValues: Record<string, string>): SetupOption | undefined {
-  if (advice.project === null) {
+  if (advice.project === "") {
     return undefined;
   }
   const savedOption: SetupOption | undefined = advice.options.find((option: SetupOption): boolean => isSameOption(option, savedValues));
@@ -198,8 +212,8 @@ function isSameOption(option: SetupOption, values: Record<string, string>): bool
 function getChangedValues(option: SetupOption, values: Record<string, string>): Record<string, string> {
   const changedValues: Record<string, string> = {};
   for (const { name } of TESTER_SETTINGS) {
-    const next: string | undefined = option.values[name];
-    if (next !== undefined && !isSameSetting(name, next, values[name] ?? "")) {
+    const next: string = option.values[name];
+    if (next !== "" && !isSameSetting(name, next, values[name] ?? "")) {
       changedValues[name] = next;
     }
   }

@@ -52,11 +52,13 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
   const hasSlash: boolean = hasSlashLine(value);
   const { defaultModel, alwaysNames, skills, isPending, error }: PromptSkills = usePromptSkills(props.part, hasSlash || isSkillsOpen);
   const isListKnown: boolean = !isPending && error === null;
-  const calledSkills: string[] = findCalledSkills(value, isListKnown ? skills.map((skill: SkillRow): string => skill.name) : null);
+  const skillNames: string[] = skills.map((skill: SkillRow): string => skill.name);
+  // 목록을 모를 때 적힌 없는 스킬은 엔진이 거른다
+  const calledSkills: string[] = findCalledSkills(value).filter((name: string): boolean => !isListKnown || skillNames.includes(name));
   const usedSkillNames: Set<string> = new Set([...alwaysNames, ...calledSkills]);
   const slashWord: string | null = findSlashWord(value, cursor);
-  const allItems: SlashItem[] = makeSlashItems(skills, props.onClear !== undefined);
-  const items: SlashItem[] = slashWord === null ? [] : filterSlashItems(allItems, slashWord);
+  const canClear: boolean = props.onClear !== undefined;
+  const items: SlashItem[] = slashWord === null ? [] : filterSlashItems(makeSlashItems(skills, canClear), slashWord);
   const isMenuOpen: boolean = items.length > 0 && !isMenuClosed;
   const shownIndex: number = Math.min(activeIndex, items.length - 1);
   const activeItem: SlashItem = items[shownIndex];
@@ -82,18 +84,17 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
   }
 
   function pickItem(item: SlashItem): void {
-    const replacement: string = item.command === null ? `/${item.name} ` : "";
+    const replacement: string = item.kind === "skill" ? `/${item.name} ` : "";
     const changed = replaceSlashWord(value, cursor, replacement);
     nextCursorRef.current = changed.cursor;
-    if (item.command === null) {
+    if (item.kind === "skill") {
       changeText(changed.text, changed.cursor);
     } else {
       changeTextNow(changed.text, changed.cursor);
-      runCommand(item.command, "");
+      runCommand(item.name, "");
     }
   }
 
-  // 커서만 옮겼을 때 목록이 떠 있으면 화살표와 Enter 를 가로챈다
   function moveCursor(newCursor: number): void {
     if (newCursor !== cursor) {
       setCursor(newCursor);
@@ -102,7 +103,6 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
   }
 
   function callSkill(name: string): void {
-    // 줄 맨 앞에 있어야 부른 것으로 센다
     const start: string = `/${name}\n`;
     nextCursorRef.current = start.length + value.length;
     changeText(start + value, nextCursorRef.current);
@@ -127,9 +127,12 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    send();
+  }
+
+  function send(): void {
     const command = readCommand(value);
-    const canRun: boolean = allItems.some((item: SlashItem): boolean => item.command !== null && item.command === command?.name);
-    if (command !== null && canRun) {
+    if (command !== null && (command.name !== CommandName.CLEAR || canClear)) {
       // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃어 칸을 떠난 것으로 보인다
       fieldRef.current?.focus();
       changeTextNow("", 0);
@@ -154,9 +157,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
 
   // Escape 로 닫히는 칸이나 창(dialog) 안에서는 떠 있는 목록만 닫는다
   function closeByEscape(event: KeyboardEvent<HTMLFormElement>): void {
-    const target: Element = event.target as Element;
-    const isInInnerDialog: boolean = target.closest("dialog") !== event.currentTarget.closest("dialog");
-    if (event.key === "Escape" && !isInInnerDialog && (isMenuOpen || isSkillsOpen)) {
+    if (event.key === "Escape" && (isMenuOpen || isSkillsOpen)) {
       event.preventDefault();
       event.stopPropagation();
       setIsMenuClosed(true);
@@ -173,7 +174,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
     const isSendKey: boolean = event.key === "Enter" && (event.metaKey || event.ctrlKey);
     if (isSendKey) {
       event.preventDefault();
-      event.currentTarget.form?.requestSubmit();
+      send();
     } else if (isMenuOpen) {
       moveMenuByKey(event);
     }

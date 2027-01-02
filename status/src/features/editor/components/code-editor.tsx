@@ -2,19 +2,22 @@ import type { ReactNode, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
-import type { LineHistoryRange, LineHistoryView } from "@/features/editor/types";
+import type { LineHistoryView } from "@/features/editor/types";
+import type { LineStamp } from "@/features/editor/utils/line-history";
 import { getErrorMessage } from "@/lib/error-message";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
+import { getFullTimeText } from "@/utils/time";
 import styles from "./code-editor.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 
 export interface CodeEditorProps extends CodeEditorInput {
   canAsk: boolean;
   onAsk: (range: LineRange) => void;
+  onToggleHistory: () => void;
   children: ReactNode;
 }
 
-export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProps): JSX.Element {
+export function CodeEditor({ canAsk, onAsk, onToggleHistory, children, ...input }: CodeEditorProps): JSX.Element {
   const editor = useCodeEditor(input);
   return (
     <div>
@@ -38,7 +41,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
       <p className="sr-only" role="status">
         {editor.isLeaving ? "이제 Tab 을 누르면 편집 칸에서 나가요." : ""}
       </p>
-      {input.lineHistory !== null ? <LineHistoryToggle history={input.lineHistory} /> : <></>}
+      {input.lineHistory.status !== "unavailable" ? <LineHistoryToggle history={input.lineHistory} onToggle={onToggleHistory} /> : <></>}
       {canAsk ? (
         <p className={styles.ask}>
           <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selectedRange)}>
@@ -53,6 +56,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
         <></>
       )}
       <div ref={editor.frameRef} className={styles.frame} onKeyDown={editor.checkLeaveKey} onBlur={editor.stopLeaving} />
+      {input.lineHistory.status === "success" && input.lineHistory.ranges.length > 0 ? <LineStampDetail line={editor.cursor.line} stamp={editor.lineStamp} /> : <></>}
       <p className={styles.status}>
         <span>
           줄 <span className="data">{editor.cursor.line}</span>, 칸 <span className="data">{editor.cursor.column}</span>
@@ -64,31 +68,61 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
   );
 }
 
-function LineHistoryToggle({ history }: { history: LineHistoryView }): JSX.Element {
+function LineHistoryToggle({ history, onToggle }: { history: LineHistoryView; onToggle: () => void }): JSX.Element {
   return (
     <div className={styles.history}>
       <label>
-        <input type="checkbox" checked={history.isOn} onChange={history.onToggle} />
+        <input type="checkbox" checked={history.status !== "off"} onChange={onToggle} />
         줄마다 고친 때 보기
       </label>
-      {history.isOn && history.error !== null ? (
+      {history.status === "error" ? (
         <p role="alert">
           줄마다 고친 때를 읽지 못했어요. {getErrorMessage(history.error)} <Button onClick={history.onRetry}>다시 읽기</Button>
         </p>
       ) : (
         <></>
       )}
-      {history.isOn && history.error === null ? <p role="status">{getHistoryStatusText(history.ranges)}</p> : <></>}
+      {history.status === "pending" ? <p role="status">고친 때를 읽는 중이에요.</p> : <></>}
+      {history.status === "success" ? (
+        <p role="status">
+          {history.ranges.length === 0 ? "이 파일에서는 고친 기록을 찾지 못했어요." : "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요."}
+        </p>
+      ) : (
+        <></>
+      )}
     </div>
   );
 }
 
-function getHistoryStatusText(ranges: readonly LineHistoryRange[] | undefined): string {
-  if (ranges === undefined) {
-    return "고친 때를 읽는 중이에요.";
+function LineStampDetail({ line, stamp }: { line: number; stamp: LineStamp }): JSX.Element {
+  const lineNumber: JSX.Element = <span className="data">{line}</span>;
+  if (stamp === "no-record") {
+    return (
+      <div className={styles.stamp}>
+        <span>{lineNumber}번째 줄에는 고친 기록이 없어요.</span>
+      </div>
+    );
   }
-  if (ranges.length === 0) {
-    return "이 파일에서는 고친 기록을 찾지 못했어요.";
+  if (stamp === "editing") {
+    return (
+      <div className={styles.stamp}>
+        <span>{lineNumber}번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.</span>
+      </div>
+    );
   }
-  return "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요.";
+  return (
+    <div className={styles.stamp}>
+      <span>
+        {lineNumber}번째 줄을 마지막으로 고친 때{" "}
+        <time className="data" dateTime={stamp.committedAt}>
+          {getFullTimeText(stamp.committedAt)}
+        </time>
+      </span>
+      <span>고친 사람 {stamp.author === "" ? "알 수 없음" : <span className="data">{stamp.author}</span>}</span>
+      <span>한 일 {stamp.title === "" ? "적혀 있지 않음" : <span className="data">{stamp.title}</span>}</span>
+      <a href={stamp.url} target="_blank" rel="noopener noreferrer">
+        GitHub 에서 이 고침 보기(새 탭)
+      </a>
+    </div>
+  );
 }

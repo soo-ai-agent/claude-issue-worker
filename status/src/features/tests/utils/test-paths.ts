@@ -7,9 +7,9 @@ export function getFolderPath(path: string): string {
   return lastSlash === -1 ? "" : path.slice(0, lastSlash);
 }
 
-// 맞는 글의 보기: test_cart.py
+// 예: test_cart.py
 const PYTHON_TEST_NAME: RegExp = /^test_.*\.py$/;
-// 맞는 글의 보기: cart.test.ts, cart.spec.js, cart_test.go
+// 예: cart.test.ts, cart.spec.js, cart_test.go
 const TEST_NAME: RegExp = /(\.(test|spec)|_test)\.[^./]+$/;
 
 export function isPythonTest(path: string): boolean {

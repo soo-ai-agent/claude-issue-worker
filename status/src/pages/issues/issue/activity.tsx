@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/issue/issue-activity.module.css";
-import { LiveActivity } from "@/features/dashboard/components/live-activity";
+import { EndedActivity } from "@/features/dashboard/components/live-activity";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
@@ -29,11 +29,7 @@ export function IssueActivityRoute(): JSX.Element {
       <div className={styles.list}>
         {newestFirst.map(
           (comment: Comment): JSX.Element =>
-            isActivityComment(comment) ? (
-              <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
-            ) : (
-              <CommentCard key={comment.html_url} comment={comment} />
-            ),
+            isActivityComment(comment) ? <EndedActivity key={comment.html_url} comment={comment} label={getActivityLabel(comment)} /> : <CommentCard key={comment.html_url} comment={comment} />,
         )}
       </div>
     </Section>

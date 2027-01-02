@@ -1,4 +1,4 @@
-import type { GraphEdge } from "@/types/shared";
+import type { GraphEdge, Point } from "@/types/shared";
 
 export interface BrainEntry {
   path: string;
@@ -37,6 +37,8 @@ export interface GraphNode {
   linkCount: number;
   isGhost: boolean;
 }
+
+export interface PlacedNode extends GraphNode, Point {}
 
 export enum LinkPartKind {
   TEXT = "text",

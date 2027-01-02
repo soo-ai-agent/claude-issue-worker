@@ -61,7 +61,6 @@ export function IssueLayout(): JSX.Element {
   const isCommitTab: boolean = tab === "commits";
   return (
     <>
-      {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
       <IssueTitleRow key={detail.issue.number} issue={detail.issue} />
       <StageFlow state={state} cause={personTodo?.guide.cause} issueNumber={issueNumber} />
       {personTodo === null ? <NowAndNext detail={detail} state={state} pathname={pathname} /> : <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />}
@@ -105,7 +104,7 @@ function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
           )}
         </div>
       </div>
-      {closing.error !== null ? <QueryErrorNotice error={closing.error} /> : <></>}
+      {closing.isError ? <QueryErrorNotice error={closing.error} /> : <></>}
       {isAsking ? <CloseIssueDialog issue={issue} isPending={closing.isPending} onConfirm={(): void => closing.mutate(issue.number, { onSettled: closeDialog })} onClose={closeDialog} /> : <></>}
     </>
   );

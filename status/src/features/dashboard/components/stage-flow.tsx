@@ -28,7 +28,6 @@ const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
   [PersonCause.REVIEW_UNKNOWN]: Stage.REVIEW,
   [PersonCause.CI_ROUNDS]: Stage.CI,
   [PersonCause.MERGE_FAILED]: Stage.MERGE,
-  // 사람이 답하면 착수는 어디서 멈췄든 일꾼을 다시 띄운다
   [PersonCause.REPLIED]: Stage.WORK,
 };
 
@@ -89,6 +88,5 @@ function findCurrentStage(state: StageState, cause: PersonCause | undefined): St
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }
-  const haltedStage: Stage | undefined = STAGE_BY_CAUSE[cause ?? state.cause];
-  return haltedStage ?? state.stage;
+  return STAGE_BY_CAUSE[cause ?? state.cause] ?? state.stage;
 }

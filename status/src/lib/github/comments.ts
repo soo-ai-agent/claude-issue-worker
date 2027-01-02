@@ -23,24 +23,20 @@ interface Collaborator {
 }
 
 const WRITERS_KEEP_MS: number = 60_000;
-let writersRequest: Promise<string[] | null> | null = null;
-// 토큰마다 이 목록을 볼 수 있는지가 다르다
-let writersToken: string | null = null;
+const writersByToken = new Map<string, Promise<string[] | null>>();
 
-function forgetWriters(): void {
-  writersRequest = null;
-}
-
-// 이슈마다, 새로 읽을 때마다 같은 목록을 다시 묻지 않게 잠깐 함께 쓴다
 function getWriterLogins(): Promise<string[] | null> {
-  const token: string | null = loadToken();
-  if (writersRequest === null || writersToken !== token) {
-    writersToken = token;
-    writersRequest = readWriterLogins();
-    writersRequest.catch(forgetWriters);
-    setTimeout(forgetWriters, WRITERS_KEEP_MS);
+  const token: string = loadToken();
+  const sharedRequest: Promise<string[] | null> | undefined = writersByToken.get(token);
+  if (sharedRequest !== undefined) {
+    return sharedRequest;
   }
-  return writersRequest;
+  const request: Promise<string[] | null> = readWriterLogins();
+  const forgetWriters = (): boolean => writersByToken.delete(token);
+  writersByToken.set(token, request);
+  request.catch(forgetWriters);
+  setTimeout(forgetWriters, WRITERS_KEEP_MS);
+  return request;
 }
 
 async function readWriterLogins(): Promise<string[] | null> {
@@ -49,18 +45,28 @@ async function readWriterLogins(): Promise<string[] | null> {
   if (collaborators === null) {
     return null;
   }
-  // 관리자도 push 가 true 로 온다
   const writers: Collaborator[] = collaborators.filter((collaborator: Collaborator): boolean => collaborator.permissions.push);
   return writers.map((writer: Collaborator): string => writer.login);
 }
 
+export interface CommentResponse extends Omit<Comment, "user" | "isFromWriter"> {
+  author_association: string;
+  // 계정을 지운 사람의 코멘트는 null 로 온다
+  user: { login: string } | null;
+}
+
+// 읽기만 하는 협업자도 COLLABORATOR 라서, 쓰기 권한 목록을 받지 못했을 때만 쓴다
+const WRITER_ASSOCIATIONS: string[] = ["OWNER", "MEMBER", "COLLABORATOR"];
+
+export function readComment({ author_association, user, ...comment }: CommentResponse): Comment {
+  return { ...comment, user: { login: user?.login ?? "" }, isFromWriter: WRITER_ASSOCIATIONS.includes(author_association) };
+}
+
 export async function getComments(number: number): Promise<Comment[]> {
-  const [comments, writerLogins] = await Promise.all([getAllPages<Comment>(`/issues/${number}/comments`), getWriterLogins()]);
+  const [responses, writerLogins] = await Promise.all([getAllPages<CommentResponse>(`/issues/${number}/comments`), getWriterLogins()]);
+  const comments: Comment[] = responses.map(readComment);
   if (writerLogins === null) {
     return comments;
   }
-  return comments.map((comment: Comment): Comment => {
-    const isFromWriter: boolean = comment.user !== null && writerLogins.includes(comment.user.login);
-    return { ...comment, isFromWriter };
-  });
+  return comments.map((comment: Comment): Comment => ({ ...comment, isFromWriter: writerLogins.includes(comment.user.login) }));
 }

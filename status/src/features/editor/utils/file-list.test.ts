@@ -27,5 +27,4 @@ it("탭은 연 순서대로 겹치지 않게 둔다", (): void => {
 it("탭을 닫으면 그 자리에 온 탭을, 마지막이었으면 앞 탭을 고른다", (): void => {
   expect(findTabAfterClose(["a", "b", "c"], "b")).toBe("c");
   expect(findTabAfterClose(["a", "b", "c"], "c")).toBe("b");
-  expect(findTabAfterClose(["a"], "a")).toBeNull();
 });

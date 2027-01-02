@@ -38,6 +38,7 @@ function EditorLoading({ height = 320 }: { height?: number | string }): JSX.Elem
 function PlainEditor(props: MarkdownEditorProps): JSX.Element {
   return (
     <textarea
+      ref={props.fieldRef}
       className={styles.fallback}
       id={props.id}
       aria-label={props.label}

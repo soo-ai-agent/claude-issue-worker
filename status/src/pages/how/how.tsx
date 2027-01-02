@@ -197,7 +197,7 @@ function TextWithCode({ text }: { text: string }): (string | JSX.Element)[] {
   });
 }
 
-function getRoleName(key: RoleKey | null): string {
-  const role: Role | undefined = ROLES.find((item: Role): boolean => item.key === key);
+function getRoleName(nextRole: Handoff["nextRole"]): string {
+  const role: Role | undefined = ROLES.find((item: Role): boolean => item.key === nextRole);
   return role?.name ?? "사람";
 }

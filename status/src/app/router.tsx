@@ -11,14 +11,14 @@ function showNotFound(): never {
 }
 
 function checkIssueNumber({ params }: LoaderFunctionArgs): null {
-  if (parseIssueNumber(params.issueNumber) === null) {
+  if (parseIssueNumber(params.issueNumber ?? "") === null) {
     showNotFound();
   }
   return null;
 }
 
 function checkFlowStage({ params }: LoaderFunctionArgs): null {
-  if (findFlowStage(params.stage) === null) {
+  if (findFlowStage(params.stage ?? "") === null) {
     showNotFound();
   }
   return null;

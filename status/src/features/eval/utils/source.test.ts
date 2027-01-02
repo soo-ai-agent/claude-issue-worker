@@ -10,5 +10,5 @@ test("주소 값을 결과 파일 경로로 바꾸고, 경로를 벗어나는 �
   expect(getSourceParam({ kind: EvalSourceKind.PULL, number: 3 })).toBe("pr-3");
   expect(readSource("../latest")).toBeNull();
   expect(readSource("pr-1/../x")).toBeNull();
-  expect(readSource(null)).toBeNull();
+  expect(readSource("")).toBeNull();
 });

@@ -45,7 +45,7 @@ export function TestsOverviewRoute(): JSX.Element {
   return (
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
-      <Headline running={runningRows[0]} lastFinished={newestFirst[0]} />
+      <Headline runningRows={runningRows} newestFinishedRows={newestFirst} />
       <VerdictCounts finishedRows={finishedRows} />
 
       <Section title="지금 도는 테스트">
@@ -70,21 +70,22 @@ export function TestsOverviewRoute(): JSX.Element {
 }
 
 interface HeadlineProps {
-  running: TestRow | undefined;
-  lastFinished: TestRow | undefined;
+  runningRows: TestRow[];
+  newestFinishedRows: TestRow[];
 }
 
-function Headline({ running, lastFinished }: HeadlineProps): JSX.Element {
-  if (running !== undefined) {
+function Headline({ runningRows, newestFinishedRows }: HeadlineProps): JSX.Element {
+  if (runningRows.length > 0) {
     return (
       <p className={styles.headline}>
-        지금 <span className="data">{getRunName(running)}</span> 을 테스트하는 중이에요.
+        지금 <span className="data">{getRunName(runningRows[0])}</span> 을 테스트하는 중이에요.
       </p>
     );
   }
-  if (lastFinished === undefined) {
+  if (newestFinishedRows.length === 0) {
     return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.</p>;
   }
+  const [lastFinished] = newestFinishedRows;
   const { run, pr, verdict }: TestRow = lastFinished;
   const hasReport: boolean = pr !== null && verdict !== TestVerdict.NONE;
   return (
@@ -146,7 +147,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
   const { run, pr }: TestRow = row;
   const status: RunStatus = getRunStatus(run);
   const isStarted: boolean = run.status === "in_progress";
-  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isStarted ? run.id : null));
+  const jobUrlQuery: UseQueryResult<string, Error> = useQuery({ ...jobUrlOptions(run.id), enabled: isStarted });
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const issue: number | null = pr === null ? null : findIssueOfPull(pr);

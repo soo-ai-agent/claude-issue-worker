@@ -18,7 +18,6 @@ import { hasLabel } from "@/utils/claude-label";
 
 export function IssueEditRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
-  // key 를 빼면 고치던 글이 옮겨 간 다른 이슈에 저장될 수 있다
   return <EditForm key={detail.issue.number} issue={detail.issue} />;
 }
 
@@ -26,37 +25,20 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
   const navigate: NavigateFunction = useNavigate();
   const { update } = useChangeIssue();
   const draftKey: string = getWritingKey(REPOSITORY, `issue-edit:${issue.number}`);
-  // 화면을 열어 둔 사이 이슈를 다시 읽어도 고치기 시작했을 때의 값을 쓴다
-  const [startTitle] = useState<string>(issue.title);
-  const [startBody] = useState<string>((): string => readPromptOptions(issue.body ?? "").text);
-  const [optionsLine] = useState<string>((issue.body ?? "").slice(startBody.length));
-  const [storedDraft] = useState<EditDraft | null>((): EditDraft | null => loadEditDraft(draftKey));
-  // 그 사이 이슈가 바뀌었는데 지켜 둔 글을 저장하면 바뀐 이슈를 덮어쓴다
-  const isIssueSame: boolean = storedDraft?.startTitle === startTitle && storedDraft.startBody === startBody;
-  const openedDraft: EditDraft | null = isIssueSame ? storedDraft : null;
-  const [title, setTitle] = useState<string>(openedDraft?.title ?? startTitle);
-  const [body, setBody] = useState<string>(openedDraft?.body ?? startBody);
-  const [leftDraft, setLeftDraft] = useState<EditDraft | null>(isIssueSame ? null : storedDraft);
+  const [start] = useState<EditStart>((): EditStart => readEditStart(issue));
+  const [storedDraft] = useState<EditDraft>((): EditDraft => loadEditDraft(draftKey, start));
+  const isIssueSame: boolean = storedDraft.startTitle === start.title && storedDraft.startBody === start.body;
+  const [title, setTitle] = useState<string>(isIssueSame ? storedDraft.title : start.title);
+  const [body, setBody] = useState<string>(isIssueSame ? storedDraft.body : start.body);
+  const [isOldDraftLeft, setIsOldDraftLeft] = useState<boolean>(!isIssueSame);
   const isClosed: boolean = issue.state === "closed";
   const isSentToClaude: boolean = hasLabel(issue, EngineLabel.SENT);
 
-  function changeTitle(nextTitle: string): void {
+  function changeDraft(nextTitle: string, nextBody: string): void {
     setTitle(nextTitle);
-    setLeftDraft(null);
-    saveEditDraft(draftKey, { title: nextTitle, body, startTitle, startBody });
-  }
-
-  function changeBody(nextBody: string): void {
     setBody(nextBody);
-    setLeftDraft(null);
-    saveEditDraft(draftKey, { title, body: nextBody, startTitle, startBody });
-  }
-
-  function loadLeftDraft(draft: EditDraft): void {
-    setTitle(draft.title);
-    setBody(draft.body);
-    setLeftDraft(null);
-    saveEditDraft(draftKey, { title: draft.title, body: draft.body, startTitle, startBody });
+    setIsOldDraftLeft(false);
+    saveEditDraft(draftKey, { title: nextTitle, body: nextBody, startTitle: start.title, startBody: start.body });
   }
 
   function removeEditDraft(): void {
@@ -66,7 +48,7 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
   function save(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     update.mutate(
-      { issueNumber: issue.number, title: title.trim(), body: body + optionsLine },
+      { issueNumber: issue.number, title: title.trim(), body: body + start.optionsLine },
       {
         onSuccess: (): void => {
           removeEditDraft();
@@ -92,17 +74,17 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
       ) : (
         <></>
       )}
-      {openedDraft !== null ? (
+      {isIssueSame && isEdited(storedDraft) ? (
         <p className={noteStyles.note} role="note">
           저장하지 않은 글이 남아 있어 이어서 보여 드려요. 버리려면 「취소」를 눌러요.
         </p>
       ) : (
         <></>
       )}
-      {leftDraft !== null ? (
+      {isOldDraftLeft ? (
         <p className={noteStyles.note} role="note">
           저장하지 않은 글이 있지만 그 사이 이슈가 바뀌어 불러오지 않았어요. 여기서 새로 고치면 지켜 둔 글은 지워져요.{" "}
-          <Button onClick={(): void => loadLeftDraft(leftDraft)}>지켜 둔 글 불러오기</Button>
+          <Button onClick={(): void => changeDraft(storedDraft.title, storedDraft.body)}>지켜 둔 글 불러오기</Button>
         </p>
       ) : (
         <></>
@@ -110,11 +92,11 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
       <form className={styles.form} onSubmit={save}>
         <label className={styles.field}>
           제목
-          <input required value={title} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => changeTitle(event.target.value)} />
+          <input required value={title} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => changeDraft(event.target.value, body)} />
         </label>
         <div className={styles.field}>
           <span>본문</span>
-          <MarkdownEditor label="본문" value={body} onChange={changeBody} preview="live" height={420} />
+          <MarkdownEditor label="본문" value={body} onChange={(nextBody: string): void => changeDraft(title, nextBody)} preview="live" height={420} />
         </div>
         {update.isError ? <QueryErrorNotice error={update.error} /> : <></>}
         <div className={styles.actions}>
@@ -130,6 +112,17 @@ function EditForm({ issue }: { issue: Issue }): JSX.Element {
   );
 }
 
+interface EditStart {
+  title: string;
+  body: string;
+  optionsLine: string;
+}
+
+function readEditStart(issue: Issue): EditStart {
+  const body: string = readPromptOptions(issue.body).text;
+  return { title: issue.title, body, optionsLine: issue.body.slice(body.length) };
+}
+
 interface EditDraft {
   title: string;
   body: string;
@@ -137,18 +130,18 @@ interface EditDraft {
   startBody: string;
 }
 
-function loadEditDraft(key: string): EditDraft | null {
+function loadEditDraft(key: string, start: EditStart): EditDraft {
+  const unedited: EditDraft = { title: start.title, body: start.body, startTitle: start.title, startBody: start.body };
   const text: string = loadStoredText(key);
   if (text === "") {
-    return null;
+    return unedited;
   }
-  let draft: unknown;
   try {
-    draft = JSON.parse(text);
+    const stored: unknown = JSON.parse(text);
+    return isEditDraft(stored) ? stored : unedited;
   } catch {
-    return null;
+    return unedited;
   }
-  return isEditDraft(draft) ? draft : null;
 }
 
 function isEditDraft(value: unknown): value is EditDraft {
@@ -163,6 +156,9 @@ function isEditDraft(value: unknown): value is EditDraft {
 }
 
 function saveEditDraft(key: string, draft: EditDraft): void {
-  const isChanged: boolean = draft.title !== draft.startTitle || draft.body !== draft.startBody;
-  saveStoredText(key, isChanged ? JSON.stringify(draft) : "");
+  saveStoredText(key, isEdited(draft) ? JSON.stringify(draft) : "");
+}
+
+function isEdited(draft: EditDraft): boolean {
+  return draft.title !== draft.startTitle || draft.body !== draft.startBody;
 }

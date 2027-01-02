@@ -14,14 +14,14 @@ export function getCommitSubject(commit: Commit): string {
 }
 
 export function getCommitTypeLabel(subject: string): string {
-  const type: string | undefined = COMMIT_TYPE.exec(subject)?.[1];
-  const found: [string, string] | undefined = COMMIT_TYPES.find(([name]: [string, string]): boolean => name === type);
-  return found === undefined ? NO_COMMIT_TYPE : found[1];
+  const match: RegExpExecArray | null = COMMIT_TYPE.exec(subject);
+  const labelByType: Map<string, string> = new Map(COMMIT_TYPES);
+  return match === null ? NO_COMMIT_TYPE : (labelByType.get(match[1]) ?? NO_COMMIT_TYPE);
 }
 
-export function findTaskNumberText(message: string): string | null {
+export function findTaskNumberText(message: string): string {
   const match: RegExpExecArray | null = TASK_LINE.exec(getCommitBody(message));
-  return match === null ? null : `${match[1]}/${match[2]}`;
+  return match === null ? "" : `${match[1]}/${match[2]}`;
 }
 
 export function getBodyWithoutTask(message: string): string {
@@ -29,7 +29,6 @@ export function getBodyWithoutTask(message: string): string {
   return body.replace(EXTRA_BLANK_LINES, "\n\n").trim();
 }
 
-// 주소에 적힌 sha 는 앞의 일곱 글자만 있거나 대문자일 수 있다
 export function findCommit(commits: readonly Commit[], sha: string): Commit | undefined {
   if (sha.length < SHORT_SHA_LENGTH) {
     return undefined;
@@ -37,18 +36,23 @@ export function findCommit(commits: readonly Commit[], sha: string): Commit | un
   return commits.find((commit: Commit): boolean => commit.sha.startsWith(sha.toLowerCase()));
 }
 
+interface CommitEntry {
+  commit: Commit;
+  order: number;
+}
+
 export interface CommitGroup {
   label: string;
-  entries: { commit: Commit; order: number }[];
+  entries: CommitEntry[];
 }
 
 export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
-  const entries = commits.map((commit: Commit, index: number) => ({ commit, order: index + 1 }));
-  const entriesByLabel = Map.groupBy(entries, ({ commit }): string => getCommitTypeLabel(getCommitSubject(commit)));
+  const entries: CommitEntry[] = commits.map((commit: Commit, index: number): CommitEntry => ({ commit, order: index + 1 }));
+  const entriesByLabel: Map<string, CommitEntry[]> = Map.groupBy(entries, ({ commit }: CommitEntry): string => getCommitTypeLabel(getCommitSubject(commit)));
   const labels: string[] = [...COMMIT_TYPES.map(([, label]: [string, string]): string => label), NO_COMMIT_TYPE];
   const groups: CommitGroup[] = [];
   for (const label of labels) {
-    const groupEntries = entriesByLabel.get(label);
+    const groupEntries: CommitEntry[] | undefined = entriesByLabel.get(label);
     if (groupEntries !== undefined) {
       groups.push({ label, entries: groupEntries });
     }

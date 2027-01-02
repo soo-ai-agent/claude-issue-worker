@@ -81,7 +81,7 @@ describe("impact", (): void => {
   });
 
   it("엔진의 제한을 넘는 길이는 읽지 않는다", (): void => {
-    const many = <T>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_: unknown, index: number): T => item(index));
+    const many = <T>(count: number, item: (index: number) => T): T[] => [...Array(count).keys()].map((index: number): T => item(index));
     const file = (index: number): Record<string, unknown> => ({
       path: `src/${index}.ts`,
       hop: 1,

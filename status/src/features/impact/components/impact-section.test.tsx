@@ -79,7 +79,7 @@ describe("ImpactSection", (): void => {
 
   it("1단계만 펼치고, 1단계도 파일이 30개를 넘으면 접는다", (): void => {
     const files = (count: number): Record<string, unknown>[] =>
-      Array.from({ length: count }, (_: unknown, index: number) => ({
+      [...Array(count).keys()].map((index: number) => ({
         path: `src/${index}.ts`,
         hop: 1,
         test: false,

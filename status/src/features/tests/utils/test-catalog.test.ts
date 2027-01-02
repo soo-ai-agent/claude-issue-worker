@@ -75,7 +75,7 @@ describe("test-catalog", (): void => {
 
   it("보고를 읽을 PR 은 최근 것부터 겹치지 않게 상한까지 고른다", (): void => {
     expect(getRecentPrs([{ pr: 7 }, { pr: null }, { pr: 5 }, { pr: 7 }, { pr: 3 }], 2)).toEqual([7, 5]);
-    expect(getRecentPrs(Array.from({ length: 20 }, (_: unknown, index: number) => ({ pr: index })))).toHaveLength(10);
+    expect(getRecentPrs([...Array(20).keys()].map((pr: number) => ({ pr })))).toHaveLength(10);
   });
 
   it("JS 에서 test, it, describe 의 첫 문자열을 읽고 묶음과 건너뜀을 붙인다", (): void => {

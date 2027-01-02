@@ -13,10 +13,10 @@ import { LogMetaLine } from "@/features/logs/components/log-viewer/log-meta-line
 import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summary-card";
 import { RunLog } from "@/features/logs/components/log-viewer/run-log";
 import styles from "@/features/logs/components/logs.module.css";
-import { parseRunKey, type RunKey } from "@/features/logs/utils/logs";
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { logFilesOptions } from "@/lib/github/logs";
+import { getRunKey } from "@/utils/log-file";
 
 export function LogViewerRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
@@ -30,20 +30,18 @@ export function LogViewerRoute(): JSX.Element {
     return <QueryErrorNotice error={logsQuery.error} />;
   }
 
-  const runKey: RunKey | null = parseRunKey(params.run ?? "");
-  const file: LogFile | undefined = logsQuery.data.files.find((found: LogFile): boolean => found.role === params.role && found.runId === runKey?.runId && found.attempt === runKey.attempt);
+  const file: LogFile | undefined = logsQuery.data.files.find((found: LogFile): boolean => found.role === params.role && getRunKey(found) === params.run);
   if (file === undefined) {
     return <NoLog />;
   }
 
-  const listSearch: string | null = searchParams.get("back");
   // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다
-  const backParams: URLSearchParams = new URLSearchParams(listSearch ?? { role: file.role });
+  const backParams: URLSearchParams = new URLSearchParams(searchParams.get("back") ?? { role: file.role });
 
   const isClaudeView: boolean = file.hasJsonl && searchParams.get("view") === "claude";
   const tabs: SubMenuItem[] = [
     {
-      to: makeNextSearch(searchParams, "view", null),
+      to: makeNextSearch(searchParams, "view", ""),
       label: "실행 로그",
       isActive: (): boolean => !isClaudeView,
     },

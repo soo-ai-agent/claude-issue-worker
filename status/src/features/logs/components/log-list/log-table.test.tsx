@@ -14,14 +14,14 @@ const ROW: LogRow = {
   run: null,
   isLatestAttempt: true,
   isPeriodic: false,
-  started: null,
-  state: null,
+  started: "2026-01-01T00:00:00Z",
+  state: { status: "completed", conclusion: "success" },
   target: null,
   issue: null,
 };
 
 test("로그 링크는 지금 거른 조건을 주소의 back 에 싣는다", (): void => {
-  const item = { row: ROW, issueTitle: undefined, periodicIssues: [], results: [] };
+  const item = { row: ROW, issueTitle: "", periodicIssues: [], results: [] };
   const html: string = renderToString(
     <MemoryRouter initialEntries={["/logs?target=issue%2317"]}>
       <LogTable days={[{ label: "오늘", items: [item] }]} isCut={false} unreadCount={0} emptyText="" isChanging={false} onChangeRun={(): void => {}} onReadMore={(): void => {}} />

@@ -13,11 +13,11 @@ describe("makeLineDiff", (): void => {
   it("고친 줄을 뺀 줄과 더한 줄로 보여 주고 고친 뒤의 줄 번호를 붙인다", (): void => {
     const diff: LineDiff = makeLineDiff("a\nb\nc\n", "a\nB\nc\n");
     expect(diff.rows).toEqual([
-      { kind: "hunk", text: "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@", line: null },
-      { kind: "ctx", text: " a", line: 1 },
-      { kind: "del", text: "-b", line: null },
-      { kind: "add", text: "+B", line: 2 },
-      { kind: "ctx", text: " c", line: 3 },
+      { kind: "hunk", text: "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@", lineNumber: "" },
+      { kind: "ctx", text: " a", lineNumber: "1" },
+      { kind: "del", text: "-b", lineNumber: "" },
+      { kind: "add", text: "+B", lineNumber: "2" },
+      { kind: "ctx", text: " c", lineNumber: "3" },
     ]);
     expect([diff.added, diff.removed]).toEqual([1, 1]);
   });

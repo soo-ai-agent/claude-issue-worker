@@ -19,24 +19,24 @@ interface CommentFormProps {
   answerTemplate?: string;
 }
 
-export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.Element {
-  // 틀을 상태에 넣으면 질문이 늦게 왔을 때 틀이 빠지거나 쓰던 글을 덮는다
+export function CommentForm({ issue, answerTemplate = "" }: CommentFormProps): JSX.Element {
   const [typed, setTyped] = useState<string | null>(null);
-  const body: string = typed ?? answerTemplate ?? "";
+  const body: string = typed ?? answerTemplate;
+  const hasTemplate: boolean = answerTemplate !== "";
   const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
   const formRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
 
-  // 같은 링크를 또 눌러도 location.key 는 바뀐다
+  // react-router 는 같은 링크를 또 눌러도 location.key 를 바꾼다
   const location = useLocation();
-  const scrollRequestKey: string | undefined = location.state?.toComment === true ? location.key : undefined;
+  const scrollRequestKey: string = location.state?.toComment === true ? location.key : "";
   useEffect((): void => {
-    if (scrollRequestKey !== undefined) {
+    if (scrollRequestKey !== "") {
       formRef.current?.scrollIntoView({ block: "center" });
     }
   }, [scrollRequestKey]);
 
-  const needsChecklist: boolean = answerTemplate !== undefined && readChecklist(body).length === 0;
-  const isTemplateOnly: boolean = body.trim() === answerTemplate?.trim();
+  const needsChecklist: boolean = hasTemplate && readChecklist(body).length === 0;
+  const isTemplateOnly: boolean = hasTemplate && body.trim() === answerTemplate.trim();
 
   function send(options: PromptOptions): void {
     setTyped("");
@@ -59,7 +59,7 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.El
         rows={5}
         value={body}
         onChange={setTyped}
-        placeholder={answerTemplate ?? "예: 2번 할 일은 빼 주세요"}
+        placeholder={hasTemplate ? answerTemplate : "예: 2번 할 일은 빼 주세요"}
         hint={needsChecklist ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요." : "코멘트를 남기면 Claude 가 읽고 이어서 일해요. / 로 명령과 스킬을 불러요."}
         canSend={!creation.isPending && !isTemplateOnly}
         onSend={send}

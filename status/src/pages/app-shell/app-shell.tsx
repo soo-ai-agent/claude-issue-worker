@@ -13,12 +13,6 @@ import { boardOptions } from "@/lib/github/board";
 export function AppShell(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
-
-  let todoCount: number = 0;
-  if (boardQuery.data !== undefined) {
-    const cards: IssueCard[] = makeIssueCards(boardQuery.data);
-    todoCount = makePersonTodoItems(cards, personGuides).length;
-  }
-
-  return <AppLayout todoCount={todoCount} />;
+  const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
+  return <AppLayout todoCount={makePersonTodoItems(cards, personGuides).length} />;
 }

@@ -1,33 +1,33 @@
 import type { ChangeEvent, JSX } from "react";
+
+import type { IssueOfPull } from "@/features/logs/types";
+import type { PrChoice } from "@/features/tests/hooks/use-picked-pr";
 import styles from "./tests.module.css";
 
-interface PrOption {
-  pr: number;
-  issue: number | null;
-}
-
 interface PrPickerProps {
-  options: PrOption[];
-  picked: number | null;
+  prs: number[];
+  choice: PrChoice;
+  findIssueOfPull: IssueOfPull;
   onPick: (pr: number) => void;
 }
 
-export function PrPicker({ options, picked, onPick }: PrPickerProps): JSX.Element {
+export function PrPicker({ prs, choice, findIssueOfPull, onPick }: PrPickerProps): JSX.Element {
+  const pickedValue: string = choice.kind === "picked" ? String(choice.pr) : "";
   return (
     <label className={styles.picker}>
       PR
-      <select value={picked ?? ""} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onPick(Number(event.target.value))}>
-        {picked === null ? (
+      <select value={pickedValue} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onPick(Number(event.target.value))}>
+        {pickedValue === "" ? (
           <option value="" disabled>
             고르기
           </option>
         ) : (
           <></>
         )}
-        {options.map(
-          (option: PrOption): JSX.Element => (
-            <option key={option.pr} value={option.pr}>
-              {makeOptionText(option)}
+        {prs.map(
+          (pr: number): JSX.Element => (
+            <option key={pr} value={pr}>
+              {makeOptionText(pr, findIssueOfPull(pr))}
             </option>
           ),
         )}
@@ -36,6 +36,6 @@ export function PrPicker({ options, picked, onPick }: PrPickerProps): JSX.Elemen
   );
 }
 
-function makeOptionText({ pr, issue }: PrOption): string {
+function makeOptionText(pr: number, issue: number | null): string {
   return issue === null ? `#${pr}` : `#${pr} · 이슈 #${issue}`;
 }

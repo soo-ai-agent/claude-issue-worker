@@ -4,7 +4,7 @@ export const HEADING_MARK: RegExp = /^#+\s+/;
 const COLON_AT_END: RegExp = /\s*[:：]\s*$/;
 const WARNING_MARK: RegExp = /^(?:⚠️|\s)+/u;
 
-const NODE_TEXT: Record<string, string> = {
+const NODE_TEXT: Partial<Record<string, string>> = {
   code: "작업 보고",
   fix: "고친 뒤 보고",
 };

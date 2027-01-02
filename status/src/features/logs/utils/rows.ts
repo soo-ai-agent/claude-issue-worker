@@ -32,7 +32,7 @@ export function makeRunMap(runs: readonly WorkflowRun[]): Map<number, WorkflowRu
 export function makeLogRows(
   files: readonly LogFile[],
   runs: Map<number, WorkflowRun>,
-  findHeader: (file: LogFile) => LogHeader | null,
+  headerByFile: Map<LogFile, LogHeader>,
   isPeriodicMerged: boolean,
   findIssueOfPull: IssueOfPull = (): null => null,
 ): LogRow[] {
@@ -42,14 +42,12 @@ export function makeLogRows(
     const rowFiles: LogFile[] = sortByPeriodicRole(group);
     const { role, runId, attempt }: LogFile = rowFiles[0];
     const run: WorkflowRun | null = runs.get(runId) ?? null;
-    const headers: LogHeader[] = rowFiles.map((file: LogFile): LogHeader | null => findHeader(file)).filter((header: LogHeader | null): header is LogHeader => header !== null);
-    const headerWithStart: LogHeader | undefined = headers.find((header: LogHeader): boolean => header.started !== "");
-    const headerWithIssue: LogHeader | null = headers.find((header: LogHeader): boolean => header.issue !== null) ?? null;
+    const headers: LogHeader[] = rowFiles.flatMap((file: LogFile): LogHeader | [] => headerByFile.get(file) ?? []);
+    const headerIssue: number | null = headers.find((header: LogHeader): boolean => header.issue !== null)?.issue ?? null;
     const target: LogRowTarget | null = findRowTarget(headers, run);
     const isPeriodic: boolean = isPeriodicMerged && isPeriodicRole(role);
     const isLatestAttempt: boolean = latestLogs.get(runId)?.attempt === attempt;
 
-    const headerState: LogRunState | null = findHeaderState(headers);
     // 다시 돌리는 실행은 끝날 때까지 앞 시도의 로그만 있어 GitHub 의 지금 상태를 쓴다
     const isRerunning: boolean = run !== null && run.status !== "completed" && isLatestAttempt;
     const isRunStateFirst: boolean = isPeriodic || isRerunning;
@@ -62,10 +60,10 @@ export function makeLogRows(
       run,
       isLatestAttempt,
       isPeriodic,
-      started: headerWithStart?.started ?? run?.run_started_at ?? null,
-      state: pickRunState(run, headerState, isRunStateFirst),
+      started: findStarted(headers, run),
+      state: findRunState(headers, run, isRunStateFirst),
       target,
-      issue: findBaseIssue(headerWithIssue, target, findIssueOfPull),
+      issue: findBaseIssue(target, headerIssue, findIssueOfPull),
     });
   }
   return fillIssueByPull(rows);
@@ -86,7 +84,7 @@ function sortByPeriodicRole(files: readonly LogFile[]): LogFile[] {
   return files.toSorted((left: LogFile, right: LogFile): number => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
 }
 
-function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
+export function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
   for (const header of headers) {
     const target: LogTarget | null = parseTarget(header.target);
     if (target !== null) {
@@ -96,18 +94,18 @@ function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): 
   return run === null ? null : parseRunTarget(run.display_title);
 }
 
-function findHeaderState(headers: readonly LogHeader[]): LogRunState | null {
-  if (headers.length === 0 || headers[0].status === "") {
-    return null;
+function findStarted(headers: readonly LogHeader[], run: WorkflowRun | null): string {
+  if (headers.length > 0) {
+    return headers[0].started;
   }
-  return { status: "completed", conclusion: headers[0].status };
+  return run === null ? "" : run.run_started_at;
 }
 
-function pickRunState(run: WorkflowRun | null, headerState: LogRunState | null, isRunStateFirst: boolean): LogRunState | null {
-  if (isRunStateFirst) {
-    return run ?? headerState;
+function findRunState(headers: readonly LogHeader[], run: WorkflowRun | null, isRunStateFirst: boolean): LogRunState | null {
+  if (run !== null && (isRunStateFirst || headers.length === 0)) {
+    return run;
   }
-  return headerState ?? run;
+  return headers.length === 0 ? null : { status: "completed", conclusion: headers[0].status };
 }
 
 function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
@@ -145,7 +143,7 @@ export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly 
       started: run.run_started_at,
       state: run,
       target,
-      issue: findBaseIssue(null, target, findIssueOfPull),
+      issue: findBaseIssue(target, null, findIssueOfPull),
     });
   }
   return rows;
@@ -155,30 +153,26 @@ export function mergeRowsByTime(logRows: readonly LogRow[], runRows: readonly Lo
   return [...logRows, ...runRows].toSorted(compareNewestFirst);
 }
 
-// 다시 돌린 실행은 번호가 그대로라 시각을 먼저 견준다
 function compareNewestFirst(left: LogRow, right: LogRow): number {
-  const leftTime: string = left.started ?? "";
-  const rightTime: string = right.started ?? "";
-  if (leftTime !== rightTime) {
-    return rightTime.localeCompare(leftTime);
+  if (left.started !== right.started) {
+    return right.started.localeCompare(left.started);
   }
   return right.runId - left.runId;
 }
 
 export function isUnreadRow(row: LogRow): boolean {
-  return row.started === null && row.state === null && row.target === null;
+  return row.state === null;
 }
 
-export function filterRowsByTarget(rows: LogRow[], targetKey: string | null): LogRow[] {
-  if (targetKey === null) {
+export function filterRowsByTarget(rows: LogRow[], targetKey: string): LogRow[] {
+  if (targetKey === "") {
     return rows;
   }
   return rows.filter((row: LogRow): boolean => isRowOfTarget(row, targetKey));
 }
 
-// 대상을 모르는 줄은 읽어 봐야 그 대상의 줄인지 알 수 있어 함께 넣는다
-export function pickRowsToRead(rows: LogRow[], targetKey: string | null): LogRow[] {
-  if (targetKey === null) {
+export function pickRowsToRead(rows: LogRow[], targetKey: string): LogRow[] {
+  if (targetKey === "") {
     return rows;
   }
   return rows.filter((row: LogRow): boolean => row.target === null || isRowOfTarget(row, targetKey));
@@ -200,7 +194,7 @@ export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()):
   const rowsByLabel: Map<string, LogRow[]> = new Map<string, LogRow[]>();
   const noTimeRows: LogRow[] = [];
   for (const row of rows) {
-    if (row.started === null) {
+    if (row.started === "") {
       noTimeRows.push(row);
       continue;
     }

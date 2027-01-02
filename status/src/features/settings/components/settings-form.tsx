@@ -34,7 +34,6 @@ interface SettingsGroupsFormProps {
   hasQuickSetup?: boolean;
 }
 
-// 묶음마다 폼을 따로 두면 한 묶음만 저장되고 나머지는 남는다
 export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGroupsFormProps): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   if (settingsQuery.isPending) {
@@ -64,7 +63,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
   const changedCount: number = Object.keys(changedValues).length;
   const fields: SettingField[] = groups.flatMap((group: SettingGroup): SettingField[] => group.fields);
   const rows: SettingRow[] = makeSettingRows(fields, editedValues, savedValues, changedValues);
-  const hasProblem: boolean = rows.some((row: SettingRow): boolean => row.problem !== null);
+  const hasProblem: boolean = rows.some((row: SettingRow): boolean => row.problem !== "");
   const canSave: boolean = changedCount > 0 && !hasProblem && !save.isPending;
   const formLabel: string = groups.map((group: SettingGroup): string => group.title).join(", ");
   const isOneGroup: boolean = groups.length === 1;
@@ -77,7 +76,6 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
     setEditedValues({});
   }
 
-  // 저장하는 사이에 고친 값은 남긴다
   function clearSavedValues(): void {
     const newSavedValues = { ...savedValues, ...changedValues };
     setEditedValues((now: Record<string, string>) => getChangedSettings(now, newSavedValues));

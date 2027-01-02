@@ -5,7 +5,7 @@ export interface SetupOption {
   id: string;
   label: string;
   commandHint: string;
-  caution?: string;
+  caution: string;
   values: TesterValues;
 }
 
@@ -38,10 +38,11 @@ export function makeNodeOption(repo: RepoFacts): SetupOption {
     id: "node",
     label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
     commandHint: "필요한 것을 설치하고 테스트를 돌려요",
-    caution: needsIgnoreFile ? NO_IGNORE_FILE_CAUTION : undefined,
+    caution: needsIgnoreFile ? NO_IGNORE_FILE_CAUTION : "",
     values: {
       CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test`,
       CLAUDE_TEST_PATHS: repo.testPaths,
+      CLAUDE_TEST_CAPTURE_DIR: "",
     },
   };
 }
@@ -79,42 +80,37 @@ export function makePytestOption(repo: RepoFacts): SetupOption {
     id: "python-pytest",
     label: "Python — pytest 를 쓰는 프로젝트",
     commandHint: "pytest 라는 도구로 테스트를 돌려요",
+    caution: "",
     values: {
       // 캐시 파일이 남으면 엔진이 그것까지 커밋하려다 멈추므로 -B 와 no:cacheprovider 를 붙인다
       CLAUDE_TEST_COMMAND: "python3 -B -m pytest -p no:cacheprovider",
       CLAUDE_TEST_PATHS: repo.testPaths,
+      CLAUDE_TEST_CAPTURE_DIR: "",
     },
   });
 }
 
-// unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다
-export function findUnittestOption(repo: RepoFacts): SetupOption | null {
-  const folder: string | null = findUnittestFolder(repo.paths);
-  if (folder === null) {
-    return null;
+// unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않고, 찾은 테스트가 0개여도 통과로 끝난다
+export function makeUnittestOptions(repo: RepoFacts): SetupOption[] {
+  const tests: string[] = repo.paths.filter(isPythonTest);
+  const folder: string = tests.length === 0 ? NEW_TEST_FOLDER : getFolderPath(tests[0]);
+  const isKnownFolder: boolean = ["", "tests", "test"].includes(folder);
+  const isEveryTestFound: boolean = tests.every((path: string): boolean => getFolderPath(path) === folder && getFileName(path).startsWith("test_"));
+  if (!isKnownFolder || !isEveryTestFound) {
+    return [];
   }
-  const folderFlags: string = getUnittestFolderFlags(folder, repo.paths);
-  return addPipInstall(repo.paths, {
+  const option: SetupOption = addPipInstall(repo.paths, {
     id: "python-unittest",
     label: "Python — 파이썬에 들어 있는 기본 도구(unittest)",
     commandHint: "파이썬에 들어 있는 기본 도구로 테스트를 돌려요",
+    caution: "",
     values: {
-      CLAUDE_TEST_COMMAND: `python3 -B -m unittest discover${folderFlags}`,
+      CLAUDE_TEST_COMMAND: `python3 -B -m unittest discover${getUnittestFolderFlags(folder, repo.paths)}`,
       CLAUDE_TEST_PATHS: repo.testPaths,
+      CLAUDE_TEST_CAPTURE_DIR: "",
     },
   });
-}
-
-// unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
-function findUnittestFolder(paths: readonly string[]): string | null {
-  const tests: string[] = paths.filter(isPythonTest);
-  if (tests.length === 0) {
-    return NEW_TEST_FOLDER;
-  }
-  const folder: string = getFolderPath(tests[0]);
-  const isEveryTestFound: boolean = tests.every((path: string): boolean => getFolderPath(path) === folder && getFileName(path).startsWith("test_"));
-  const isKnownFolder: boolean = ["", "tests", "test"].includes(folder);
-  return isKnownFolder && isEveryTestFound ? folder : null;
+  return [option];
 }
 
 function getUnittestFolderFlags(folder: string, paths: readonly string[]): string {

@@ -15,7 +15,7 @@ import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
@@ -38,34 +38,34 @@ export function TestReportsRoute(): JSX.Element {
 
 function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JSX.Element {
   const prs: number[] = getReportedPrs(commentsByPr);
-  const { picked, missing, pick }: PickedPr = usePickedPr(prs);
+  const { choice, pick } = usePickedPr(prs);
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
+  const picker: JSX.Element = <PrPicker prs={prs} choice={choice} findIssueOfPull={findIssueOfPull} onPick={pick} />;
   const testLink: JSX.Element = (
     <Link className="button" to="/tests">
       PR 테스트하러 가기
     </Link>
   );
 
-  if (missing !== null) {
+  if (choice.kind === "missing") {
     return (
       <div className={styles.page}>
-        <PrPicker options={options} picked={null} onPick={pick} />
-        <EmptyState title={`PR #${missing} 의 결과 보고가 아직 없어요.`} description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요." action={testLink} />
+        {picker}
+        <EmptyState title={`PR #${choice.pr} 의 결과 보고가 아직 없어요.`} description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요." action={testLink} />
       </div>
     );
   }
-  if (picked === null) {
+  if (choice.kind === "none") {
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
-  const comments: Comment[] = commentsByPr.get(picked) ?? [];
+  const comments: Comment[] = commentsByPr.get(choice.pr) ?? [];
   const [latest, ...earlier] = comments.toReversed();
-  const issue: number | null = findIssueOfPull(picked);
+  const issue: number | null = findIssueOfPull(choice.pr);
 
   return (
     <div className={styles.page}>
-      <PrPicker options={options} picked={picked} onPick={pick} />
+      {picker}
       <p className={styles.muted}>
         {issue !== null ? (
           <>
@@ -75,19 +75,13 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JS
         ) : (
           <></>
         )}
-        <a href={getPullUrl(picked)} target="_blank" rel="noopener noreferrer">
+        <a href={getPullUrl(choice.pr)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 PR 보기(새 탭)
         </a>
       </p>
-      <CommandLog pr={picked} />
-      {latest !== undefined ? (
-        <>
-          <FailedTests report={latest.body} />
-          <ReportCard comment={latest} />
-        </>
-      ) : (
-        <></>
-      )}
+      <CommandLog pr={choice.pr} />
+      <FailedTests report={latest.body} />
+      <ReportCard comment={latest} />
       {earlier.length > 0 ? (
         <details className={styles.earlier}>
           <summary>
@@ -122,8 +116,14 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
 
 function CommandLog({ pr }: { pr: number }): JSX.Element {
   const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
-  const result: TestResult | null = resultQuery.data ?? null;
-  const logQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
+  if (!resultQuery.data) {
+    return <></>;
+  }
+  return <CommandOutput pr={pr} uploadedAt={resultQuery.data.at} />;
+}
+
+function CommandOutput({ pr, uploadedAt }: { pr: number; uploadedAt: string }): JSX.Element {
+  const logQuery: UseQueryResult<string, Error> = useQuery(testFileOptions(pr, uploadedAt, "command.log"));
   if (!logQuery.data) {
     return <></>;
   }

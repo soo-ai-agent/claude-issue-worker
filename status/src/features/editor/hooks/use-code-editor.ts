@@ -4,42 +4,45 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState, type RefObject 
 
 import type { LineHistoryView, LineHistoryRange } from "@/features/editor/types";
 import { hasUserEdit, makeBaseExtensions, makeLineMarks, makeReadOnlyExtension, moveToLine, replaceEditorText } from "@/features/editor/utils/editor-extensions";
-import { findLanguage, LANGUAGE_LABEL, loadLanguage, type CodeLanguage } from "@/features/editor/utils/language";
-import { makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
+import { CodeLanguage, findLanguage, LANGUAGE_LABEL, loadLanguage } from "@/features/editor/utils/language";
+import type { LineStamp } from "@/features/editor/utils/line-history";
+import { getLineStamp, makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
 import { getCursor, getSelectedRange, isSameCursor, isSameRange, type Cursor } from "@/features/editor/utils/selection";
-import type { LineRange } from "@/utils/line-range";
+import { getRangeParam, type LineRange } from "@/utils/line-range";
 
 const READ_ONLY_SLOT: Compartment = new Compartment();
 const LINE_MARKS_SLOT: Compartment = new Compartment();
 const LANGUAGE_SLOT: Compartment = new Compartment();
 const LINE_HISTORY_SLOT: Compartment = new Compartment();
+const NO_RANGES: LineHistoryRange[] = [];
 
 export interface CodeEditorInput {
   label: string;
   path: string;
   value: string;
+  original: string;
   indent: string;
   onChange: (value: string) => void;
   readOnly: boolean;
   markedLines: Set<number>;
   picked: LineRange | null;
-  jumpKey: string | undefined;
-  lineHistory: LineHistoryView | null;
+  jumpKey: string;
+  lineHistory: LineHistoryView;
 }
 
-export function useCodeEditor({ label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, lineHistory }: CodeEditorInput) {
+export function useCodeEditor({ label, path, value, original, indent, onChange, readOnly, markedLines, picked, jumpKey, lineHistory }: CodeEditorInput) {
   const hintId: string = useId();
   const keysId: string = useId();
   const frameRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const askRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const viewRef: RefObject<EditorView | null> = useRef<EditorView | null>(null);
   const [selectedRange, setSelectedRange] = useState<LineRange>(picked ?? { start: 1, end: 1 });
-  const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [cursor, setCursor] = useState<Cursor>({ line: 1, column: 1 });
+  const [lineStamp, setLineStamp] = useState<LineStamp>("no-record");
   const [isColored, setIsColored] = useState<boolean>(false);
-  const language: CodeLanguage | null = findLanguage(path);
-  const tabLeave = useTabLeave(readOnly);
+  const language: CodeLanguage = findLanguage(path);
+  const tabLeave = useTabLeave(readOnly, viewRef);
 
-  // 편집기는 처음 한 번만 만들어서, 그 안의 함수가 가장 최근 값을 보려면 ref 로 읽어야 한다
   const onChangeRef: RefObject<(value: string) => void> = useRef(onChange);
   const valueRef: RefObject<string> = useRef(value);
   const lastSentTextRef: RefObject<string> = useRef(value);
@@ -70,8 +73,12 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
       const newRange: LineRange = getSelectedRange(update.state.doc, from, to);
       const newCursor: Cursor = getCursor(update.state);
       setSelectedRange((old: LineRange): LineRange => (isSameRange(old, newRange) ? old : newRange));
-      setCursor((old) => (isSameCursor(old, newCursor) ? old : newCursor));
+      setCursor((old: Cursor): Cursor => (isSameCursor(old, newCursor) ? old : newCursor));
     }
+  }
+
+  function saveLineStamp(update: ViewUpdate): void {
+    setLineStamp(getLineStamp(update.state, getCursor(update.state).line));
   }
 
   function makeEditorView(parent: HTMLElement): EditorView {
@@ -88,6 +95,7 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
           }),
           EditorView.updateListener.of(sendUserEdit),
           EditorView.updateListener.of(saveSelection),
+          EditorView.updateListener.of(saveLineStamp),
           // 조합이 끝난 바로 뒤에는 CodeMirror 가 글을 정리하고 있어 조금 기다린다
           EditorView.domEventHandlers({
             compositionend: (): void => {
@@ -103,9 +111,6 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
   }
 
   async function loadColors(view: EditorView): Promise<void> {
-    if (language === null) {
-      return;
-    }
     try {
       const support: Extension = await loadLanguage(language);
       if (viewRef.current === view) {
@@ -113,7 +118,7 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
         setIsColored(true);
       }
     } catch {
-      // 색칠 도구를 받지 못해도 글은 고칠 수 있다
+      // 새로 배포하면 예전 화면이 찾는 언어 조각이 지워져 받지 못할 수 있다
     }
   }
 
@@ -140,34 +145,32 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
     });
   }, [readOnly]);
 
-  const pickedStart: number | undefined = picked?.start;
-  const pickedEnd: number | undefined = picked?.end;
+  const pickedParam: string = picked === null ? "" : getRangeParam(picked);
   useEffect((): void => {
     viewRef.current?.dispatch({
       effects: LINE_MARKS_SLOT.reconfigure(makeLineMarks(markedLines, picked)),
     });
-  }, [markedLines, pickedStart, pickedEnd]);
+  }, [markedLines, pickedParam]);
 
-  const historyRanges: LineHistoryRange[] | undefined = lineHistory?.isOn ? lineHistory.ranges : undefined;
-  const historyOriginal: string = lineHistory?.original ?? "";
+  const historyRanges: LineHistoryRange[] = lineHistory.status === "success" ? lineHistory.ranges : NO_RANGES;
   useEffect((): void => {
     viewRef.current?.dispatch({
-      effects: LINE_HISTORY_SLOT.reconfigure(makeLineHistoryGutter(historyOriginal, historyRanges ?? [])),
+      effects: LINE_HISTORY_SLOT.reconfigure(makeLineHistoryGutter(original, historyRanges)),
     });
-  }, [historyRanges, historyOriginal]);
+  }, [historyRanges, original]);
 
   useEffect((): void => {
     const view: EditorView | null = viewRef.current;
-    if (jumpKey === undefined || view === null) {
+    if (jumpKey === "" || view === null) {
       return;
     }
-    if (pickedStart === undefined || pickedEnd === undefined || pickedEnd > view.state.doc.lines) {
+    if (picked === null || picked.end > view.state.doc.lines) {
       frameRef.current?.scrollIntoView({ block: "start" });
       return;
     }
-    moveToLine(view, pickedStart, askRef.current);
-    setSelectedRange({ start: pickedStart, end: pickedEnd });
-  }, [jumpKey, pickedStart, pickedEnd]);
+    moveToLine(view, picked.start, askRef.current);
+    setSelectedRange(picked);
+  }, [jumpKey, pickedParam]);
 
   return {
     frameRef,
@@ -176,7 +179,8 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
     keysId,
     selectedRange,
     cursor,
-    languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
+    lineStamp,
+    languageLabel: LANGUAGE_LABEL[isColored ? language : CodeLanguage.PLAIN],
     ...tabLeave,
   };
 }
@@ -184,19 +188,16 @@ export function useCodeEditor({ label, path, value, indent, onChange, readOnly, 
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS: number = 2000;
 
-function useTabLeave(readOnly: boolean) {
+function useTabLeave(readOnly: boolean, viewRef: RefObject<EditorView | null>) {
   const [isLeaving, setIsLeaving] = useState<boolean>(false);
-  useEffect((): (() => void) | undefined => {
-    if (!isLeaving) {
-      return;
-    }
+  useEffect((): (() => void) => {
     const timer: number = window.setTimeout((): void => setIsLeaving(false), LEAVE_MS);
     return (): void => window.clearTimeout(timer);
   }, [isLeaving]);
 
   function checkLeaveKey(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.key === "Escape") {
-      const isInText: boolean = event.target instanceof Element && event.target.closest(".cm-content") !== null;
+      const isInText: boolean = viewRef.current?.hasFocus ?? false;
       setIsLeaving(isInText && !readOnly && !event.defaultPrevented);
     } else if (event.key !== "Shift") {
       setIsLeaving(false);

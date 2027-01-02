@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { TimelineDay } from "@/features/dashboard/types";
+import type { IssueCard, TimelineDay } from "@/features/dashboard/types";
 import { useOutletContext } from "react-router";
 
 import { Section } from "@/components/ui/section";
@@ -13,7 +13,7 @@ import type { IssueDetail } from "@/types/shared";
 export function IssueTimelineRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const days: TimelineDay[] = groupEventsByDay(makeIssueTimelineEvents(detail));
-  const card = {
+  const card: IssueCard = {
     issue: detail.issue,
     pullRequest: detail.pullRequest,
     state: getDetailStage(detail),

@@ -20,7 +20,7 @@ const PATCH: string = [
   "+y",
 ].join("\n");
 
-function createComment(body: string, createdAt: string = "2026-01-01T00:00:00Z", association: string = "COLLABORATOR", login: string = "soo"): Comment {
+function createComment(body: string, createdAt: string = "2026-01-01T00:00:00Z", isFromWriter: boolean = true, login: string = "soo"): Comment {
   return {
     id: 1,
     body,
@@ -28,7 +28,7 @@ function createComment(body: string, createdAt: string = "2026-01-01T00:00:00Z",
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "",
-    author_association: association,
+    isFromWriter,
     user: { login },
   };
 }
@@ -179,10 +179,10 @@ test("이슈 코멘트에서 저장소 사람의 요청만 골라 최근 것부�
     });
   const requests: SentCodeRequest[] = getSentCodeRequests([
     createComment(request(1, "첫째"), "2026-01-01T00:00:00Z"),
-    createComment(request(9, "지나가던 사람"), "2026-01-01T00:00:30Z", "NONE"),
-    createComment("🤖 착수했어요. 구현 전에", "2026-01-01T00:01:00Z", "NONE", "github-actions[bot]"),
+    createComment(request(9, "지나가던 사람"), "2026-01-01T00:00:30Z", false),
+    createComment("🤖 착수했어요. 구현 전에", "2026-01-01T00:01:00Z", false, "github-actions[bot]"),
     createComment("사람의 다른 코멘트", "2026-01-01T00:02:00Z"),
-    createComment(request(2, "둘째"), "2026-01-01T00:03:00Z", "OWNER"),
+    createComment(request(2, "둘째"), "2026-01-01T00:03:00Z", true),
     createComment("🤖 착수 다시 해 주세요", "2026-01-01T00:04:00Z"),
   ]);
   expect(requests.map((item: SentCodeRequest): (string | number | boolean)[] => [item.text, item.range.start, item.hasStartAfter, item.createdAt])).toEqual([

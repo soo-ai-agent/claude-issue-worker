@@ -24,8 +24,7 @@ export function getGuideByCause(cause: PersonCause): PersonGuide {
   return { cause, ...GUIDE_BY_CAUSE[cause] };
 }
 
-// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
-// 위에서부터 처음 맞는 줄을 쓰므로 차례를 바꾸지 않는다
+// 엔진이 남기는 문구와 같아야 한다. 위에서부터 처음 맞는 줄을 쓰므로 차례를 바꾸면 까닭이 바뀐다
 const STOP_PATTERNS: [RegExp, PersonCause][] = [
   // 「테스트가 3번 통과하지 못해 멈췄어요」, 예전 「테스트가 3회 실패해」
   [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
@@ -57,15 +56,10 @@ export function findStopGuide(body: string): PersonGuide | null {
   const title: string = getStopTitle(body);
   for (const [pattern, cause] of STOP_PATTERNS) {
     const match: RegExpExecArray | null = pattern.exec(title);
-    if (match === null) {
-      continue;
+    if (match !== null) {
+      const guide: PersonGuide = getGuideByCause(cause);
+      return { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${match[1]}번`) };
     }
-    const guide: PersonGuide = getGuideByCause(cause);
-    const count: string = match[1];
-    if (count === undefined) {
-      return guide;
-    }
-    return { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${count}번`) };
   }
   return null;
 }

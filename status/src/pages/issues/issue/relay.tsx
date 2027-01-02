@@ -48,9 +48,9 @@ export function IssueRelayRoute(): JSX.Element {
             <h4>{round}회차</h4>
             <ol className={styles.relay}>
               {cards.map((card: RelayCard): JSX.Element => {
-                const runId: number | undefined = findRunId(card, source.comments, detail.runs);
-                const log: LogFile | undefined = runId === undefined ? undefined : logByRunId.get(runId);
-                return <RoleCard key={card.role} card={card} round={round} log={log} />;
+                const runId: number | null = findRunId(card, source.comments, detail.runs);
+                const logPath: string = runId === null ? "" : makeLogPath(logByRunId, runId);
+                return <RoleCard key={card.role} card={card} round={round} logPath={logPath} />;
               })}
             </ol>
           </div>
@@ -60,24 +60,29 @@ export function IssueRelayRoute(): JSX.Element {
   );
 }
 
-function findRunId(card: RelayCard, comments: readonly Comment[], runs: readonly WorkflowRun[]): number | undefined {
+function findRunId(card: RelayCard, comments: readonly Comment[], runs: readonly WorkflowRun[]): number | null {
   const comment: Comment | undefined = comments.find((candidate: Comment): boolean => candidate.html_url === card.url);
-  const runIdInText: number | null = readRunId(comment?.body ?? null) ?? readRunId(card.url);
+  const runIdInText: number | null = readRunId(comment?.body ?? "") ?? readRunId(card.url);
   if (runIdInText !== null) {
     return runIdInText;
   }
-  return findCardRun(runs, card.role, card.time)?.id;
+  return findCardRun(runs, card.role, card.time)?.id ?? null;
+}
+
+function makeLogPath(logByRunId: Map<number, LogFile>, runId: number): string {
+  const log: LogFile | undefined = logByRunId.get(runId);
+  return log === undefined ? "" : `/logs/${log.role}/${getRunKey(log)}`;
 }
 
 interface RoleCardProps {
   card: RelayCard;
   round: number;
-  log: LogFile | undefined;
+  logPath: string;
 }
 
-function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
+function RoleCard({ card, round, logPath }: RoleCardProps): JSX.Element {
   const roleName: string = ROLE_TEXT[card.role];
-  const hasFooter: boolean = card.time !== null || card.url !== null || log !== undefined;
+  const hasFooter: boolean = card.time !== "" || card.url !== "" || logPath !== "";
   return (
     <li className={styles.card} data-status={card.status}>
       <div className={styles.head}>
@@ -96,16 +101,16 @@ function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
       <p className={styles.line}>{card.nextStepText}</p>
       {hasFooter ? (
         <p className={styles.foot}>
-          {card.time !== null ? <TimeText className="data-muted" time={card.time} /> : <></>}
+          {card.time !== "" ? <TimeText className="data-muted" time={card.time} /> : <></>}
           <span className={styles.links}>
-            {log !== undefined ? (
-              <Link to={`/logs/${log.role}/${getRunKey(log)}`} aria-label={`${round}회차 ${roleName} 로그`}>
+            {logPath !== "" ? (
+              <Link to={logPath} aria-label={`${round}회차 ${roleName} 로그`}>
                 로그
               </Link>
             ) : (
               <></>
             )}
-            {card.url !== null ? (
+            {card.url !== "" ? (
               <a href={card.url} aria-label={`${round}회차 ${roleName} 원본 보기`}>
                 원본 보기
               </a>

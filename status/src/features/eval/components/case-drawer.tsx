@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { MarkdownView } from "@/components/ui/markdown";
 import { ChangedCells, FailedGraders } from "@/features/eval/components/case-reasons";
 import { getColumnLabel, makeCellDetailText, makeCellTitle } from "@/features/eval/utils/cell";
+import { getAverage } from "@/features/eval/utils/compare";
 import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
-import { type CaseDiff, CellChange, ColumnKind, MetricUnit, type MatrixCell } from "@/features/eval/types";
+import { type CaseDiff, CellChange, ColumnKind, type FilledCell, MetricUnit, type MatrixCell } from "@/features/eval/types";
 
 interface CaseDrawerProps {
   diff: CaseDiff;
@@ -20,13 +21,10 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
   const { evalCase }: CaseDiff = diff;
 
   // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 단추로 포커스를 돌려준다
-  useLayoutEffect((): (() => void) | undefined => {
+  useLayoutEffect((): (() => void) => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
-    if (dialog === null) {
-      return undefined;
-    }
-    dialog.showModal();
-    return (): void => dialog.close();
+    dialog?.showModal();
+    return (): void => dialog?.close();
   }, []);
 
   function closeOnCancel(event: SyntheticEvent<HTMLDialogElement>): void {
@@ -66,7 +64,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
             닫기
           </Button>
         </header>
-        {diff.baselineCase === null ? (
+        {diff.isNewCase ? (
           <p className={styles.banner} data-change={CellChange.NEW}>
             기준 결과에 없던 사례예요
           </p>
@@ -75,7 +73,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
         )}
         <Counters diff={diff} />
         <div className={styles.outputs}>
-          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.baselineCase?.output ?? ""} />
+          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.baselineOutput} />
           <CaseOutput label={`후보 ${candidateLabel}의 답`} text={evalCase.output} />
         </div>
         <div className={styles.lists}>
@@ -90,17 +88,18 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
 }
 
 function Counters({ diff }: { diff: CaseDiff }): JSX.Element {
+  const criterionScores: number[] = Object.values(diff.evalCase.criteria);
   return (
     <dl className={styles.counters}>
       <div>
         <dt>채점 통과</dt>
         <dd>
-          {diff.passedGraderCount}/{diff.graderCount}
+          {diff.passedGraderCount}/{diff.evalCase.graders.length}
         </dd>
       </div>
       <div>
         <dt>항목 평균</dt>
-        <dd>{makeValueText(diff.criterionAverage, MetricUnit.SCORE)}</dd>
+        <dd>{criterionScores.length === 0 ? "-" : makeValueText(getAverage(criterionScores), MetricUnit.SCORE)}</dd>
       </div>
       <div>
         <dt>회귀</dt>
@@ -136,20 +135,20 @@ interface CellListProps {
 }
 
 function CellList({ title, diff, kind }: CellListProps): JSX.Element {
-  const cells: MatrixCell[] = diff.cells.filter((cell: MatrixCell): boolean => cell.column.kind === kind && cell.candidate !== null);
+  const cells: FilledCell[] = diff.cells.filter((cell: MatrixCell): cell is FilledCell => cell.column.kind === kind && cell.change !== CellChange.EMPTY);
   return (
     <div>
       <h4>{title}</h4>
       <ul className={styles.cells}>
         {cells.map(
-          (cell: MatrixCell): JSX.Element => (
-            <li key={cell.column.name} data-change={cell.change} data-kind={cell.column.kind} title={makeCellTitle(cell)}>
+          (cell: FilledCell): JSX.Element => (
+            <li key={cell.column.name} data-change={cell.change} data-kind={kind} title={makeCellTitle(cell)}>
               <span className={styles.cellName}>{getColumnLabel(cell.column)}</span>
               <span className={styles.cellValues}>
-                {cell.baseline === null ? "-" : makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns)}
+                {cell.change === CellChange.NEW ? "-" : makeCellDetailText(kind, cell.baseline)}
                 <span aria-hidden="true"> → </span>
                 <span className="sr-only">에서 </span>
-                <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
+                <strong>{makeCellDetailText(kind, cell.candidate)}</strong>
               </span>
             </li>
           ),

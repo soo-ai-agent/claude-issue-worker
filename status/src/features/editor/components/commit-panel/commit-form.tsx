@@ -17,24 +17,23 @@ const TITLE_MAX: number = 72;
 
 interface CommitFormProps {
   branch: string;
-  issueNumber: number | null;
+  isDefault: boolean;
   codeRef: string;
   entries: TreeEntry[];
   drafts: DraftSet;
-  blockedReason: string | null;
+  blockedReason: string;
   onCommitted: (sha: string, uploaded: Record<string, Draft>) => void;
 }
 
-export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, blockedReason, onCommitted }: CommitFormProps): JSX.Element {
-  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, issueNumber, finishUpload);
+export function CommitForm({ branch, isDefault, codeRef, entries, drafts, blockedReason, onCommitted }: CommitFormProps): JSX.Element {
+  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, finishUpload);
   const [type, setType] = useState<string>("fix");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const formId: string = useId();
-  const isDefault: boolean = issueNumber === null;
   const fileCount: number = Object.keys(drafts.files).length;
-  const canSubmit: boolean = blockedReason === null && title.trim() !== "";
+  const canSubmit: boolean = blockedReason === "" && title.trim() !== "";
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -50,14 +49,12 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
 
   function confirmUpload(): void {
     setIsConfirming(false);
-    upload();
+    if (canSubmit) {
+      upload();
+    }
   }
 
   function upload(): void {
-    // 확인 창을 띄워 둔 사이에 올릴 수 없게 됐을 수 있다
-    if (blockedReason !== null || commit.isPending) {
-      return;
-    }
     const message: string = makeCommitMessage(type, title, description);
     commit.mutate({ baseSha: codeRef, message, drafts: drafts.files, entries });
   }
@@ -127,7 +124,7 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
         ) : (
           <></>
         )}
-        {blockedReason !== null ? (
+        {blockedReason !== "" ? (
           <p className={styles.blocked} role="status">
             {blockedReason}
           </p>
@@ -142,7 +139,7 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
         </div>
         {commit.error !== null ? <QueryErrorNotice error={commit.error} /> : <></>}
         {commit.error instanceof BranchRefusedError ? <RefusedNotice reason={commit.error.reason} isDefault={isDefault} /> : <></>}
-        {isNoAccess(commit.error) ? (
+        {commit.isError && isNoAccess(commit.error) ? (
           <p className={styles.blocked} role="status">
             커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.
           </p>

@@ -22,30 +22,37 @@ interface ImpactSectionProps {
   isOpen: boolean;
 }
 
-export function ImpactSection({ pr, headSha, isOpen }: ImpactSectionProps): JSX.Element {
+export function ImpactSection(props: ImpactSectionProps): JSX.Element {
+  return (
+    <Section card={false} divided title="영향 범위" description="이 PR 이 고친 파일을 import 로 가져다 쓰는 파일이에요.">
+      <ImpactBody {...props} />
+    </Section>
+  );
+}
+
+function ImpactBody({ pr, headSha, isOpen }: ImpactSectionProps): JSX.Element {
   const impactQuery: UseQueryResult<Impact | null, Error> = useQuery({
     queryKey: testQueryKeys.impact(pr),
     queryFn: (): Promise<Impact | null> => getImpact(pr),
     refetchInterval: isOpen ? RELOAD_INTERVAL_MS : false,
   });
-  const impact: Impact | null | undefined = impactQuery.data;
-  return (
-    <Section card={false} divided title="영향 범위" description="이 PR 이 고친 파일을 import 로 가져다 쓰는 파일이에요.">
-      {impactQuery.isPending ? <QueryLoading /> : <></>}
-      {impactQuery.isLoadingError ? <QueryErrorNotice error={impactQuery.error} /> : <></>}
-      {impact === null ? (
-        <EmptyState compact title="영향 범위를 계산하지 않았어요." description={isOpen ? "JS/TS 저장소가 아니거나 테스터가 아직 돌지 않았어요." : "JS/TS 저장소가 아니거나 테스터가 돌지 않았어요."} />
-      ) : (
-        <></>
-      )}
-      {impact !== null && impact !== undefined ? <ImpactView impact={impact} headSha={headSha} isOpen={isOpen} /> : <></>}
-    </Section>
-  );
+  if (impactQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (impactQuery.isLoadingError) {
+    return <QueryErrorNotice error={impactQuery.error} />;
+  }
+  if (impactQuery.data === null) {
+    return (
+      <EmptyState compact title="영향 범위를 계산하지 않았어요." description={isOpen ? "JS/TS 저장소가 아니거나 테스터가 아직 돌지 않았어요." : "JS/TS 저장소가 아니거나 테스터가 돌지 않았어요."} />
+    );
+  }
+  return <ImpactView impact={impactQuery.data} headSha={headSha} isOpen={isOpen} />;
 }
 
 async function getImpact(pr: number): Promise<Impact | null> {
-  const text: string | null = await getTestFile(pr, "impact.json");
-  return text === null ? null : parseImpact(text);
+  const text: string = await getTestFile(pr, "impact.json");
+  return text === "" ? null : parseImpact(text);
 }
 
 interface ImpactViewProps {

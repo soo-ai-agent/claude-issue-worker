@@ -1,24 +1,24 @@
 import { CodeView } from "@/features/editor/types";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 
-export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {
-  const params: Record<string, string> = { path };
-  if (range !== null) {
-    params.lines = getRangeParam(range);
-  }
+export function makeFileParams(branch: string, path: string, view: CodeView, isAllEdited: boolean): URLSearchParams {
+  const params: URLSearchParams = new URLSearchParams({ path });
   if (view !== CodeView.CODE) {
-    params.view = view;
+    params.set("view", view);
   }
   if (isAllEdited) {
-    params.scope = "all";
+    params.set("scope", "all");
+  }
+  if (branch !== "") {
+    params.set("branch", branch);
   }
   return params;
 }
 
-export function getCodePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAllEdited: boolean = false): string {
-  const query: URLSearchParams = new URLSearchParams(makeFileParams(path, range, view, isAllEdited));
-  if (branch !== null) {
-    query.set("branch", branch);
-  }
-  return `/files?${query}`;
+export function getCodePath(branch: string, path: string, view: CodeView = CodeView.CODE, isAllEdited: boolean = false): string {
+  return `/files?${makeFileParams(branch, path, view, isAllEdited)}`;
+}
+
+export function getCodeRangePath(branch: string, path: string, range: LineRange): string {
+  return `${getCodePath(branch, path)}&lines=${getRangeParam(range)}`;
 }

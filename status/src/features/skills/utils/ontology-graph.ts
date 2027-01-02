@@ -12,14 +12,23 @@ export enum EdgeKind {
   GROUP = "group",
 }
 
-export interface OntologyGraphNode {
+interface GraphNodeBase {
   id: string;
-  kind: NodeKind;
   label: string;
   title: string;
   isMatched: boolean;
-  skill: SkillNode | null;
 }
+
+interface TermGraphNode extends GraphNodeBase {
+  kind: NodeKind.TERM;
+}
+
+interface SkillGraphNode extends GraphNodeBase {
+  kind: NodeKind.SKILL;
+  skill: SkillNode;
+}
+
+export type OntologyGraphNode = TermGraphNode | SkillGraphNode;
 
 export interface OntologyGraphEdge extends GraphEdge {
   kind: EdgeKind;
@@ -79,7 +88,7 @@ export function buildOntologyGraph(
   return { nodes, edges };
 }
 
-function makeTermGraphNode(term: Term, isMatched: boolean): OntologyGraphNode {
+function makeTermGraphNode(term: Term, isMatched: boolean): TermGraphNode {
   const titleLines: string[] = [`${term.label} (${term.id})`];
   if (term.description !== "") {
     titleLines.push(term.description);
@@ -93,11 +102,10 @@ function makeTermGraphNode(term: Term, isMatched: boolean): OntologyGraphNode {
     label: term.label,
     title: titleLines.join("\n"),
     isMatched,
-    skill: null,
   };
 }
 
-function makeSkillGraphNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
+function makeSkillGraphNode(skill: SkillNode, isMatched: boolean): SkillGraphNode {
   const fullName: string = getFullName(skill);
   return {
     id: `skill:${fullName}`,

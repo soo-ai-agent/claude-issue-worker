@@ -9,12 +9,14 @@ export interface TextFile {
   sha: string;
 }
 
+export const NO_FILE: TextFile = { text: "", sha: "" };
+
 export interface SavedText {
   path: string;
   text: string;
-  sha: string | null;
+  sha: string;
   message: string;
-  branch: string | null;
+  branch?: string;
   repositoryApiUrl?: string;
 }
 
@@ -22,8 +24,8 @@ export function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
-export function getContentsPath(path: string, ref: string | null, repositoryApiUrl: string = ""): string {
-  const query: string = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
+export function getContentsPath(path: string, ref: string = "", repositoryApiUrl: string = ""): string {
+  const query: string = ref === "" ? "" : `?ref=${encodeURIComponent(ref)}`;
   return `${repositoryApiUrl}/contents/${encodePath(path)}${query}`;
 }
 
@@ -65,7 +67,7 @@ async function readTextFile(request: Promise<FileContent>): Promise<TextFile | n
   return { text: readBase64Text(file.content), sha: file.sha };
 }
 
-export async function getTextFile(path: string, ref: string | null, repositoryApiUrl: string = ""): Promise<TextFile | null> {
+export async function getTextFile(path: string, ref: string = "", repositoryApiUrl: string = ""): Promise<TextFile | null> {
   return readTextFile(api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl)));
 }
 
@@ -80,7 +82,7 @@ async function readFolder(request: Promise<FolderContent>): Promise<ContentEntry
   return Array.isArray(content) ? content : [];
 }
 
-export async function getFolderEntries(path: string, ref: string | null): Promise<ContentEntry[]> {
+export async function getFolderEntries(path: string, ref: string = ""): Promise<ContentEntry[]> {
   return readFolder(api.get<FolderContent>(getContentsPath(path, ref)));
 }
 
@@ -93,11 +95,11 @@ export function saveTextFile(saved: SavedText): Promise<void> {
     message: saved.message,
     content: makeBase64Text(saved.text),
   };
-  if (saved.sha !== null) {
+  if (saved.sha !== "") {
     data.sha = saved.sha;
   }
-  if (saved.branch !== null) {
+  if (saved.branch !== undefined) {
     data.branch = saved.branch;
   }
-  return api.put(getContentsPath(saved.path, null, saved.repositoryApiUrl), data);
+  return api.put(getContentsPath(saved.path, "", saved.repositoryApiUrl), data);
 }

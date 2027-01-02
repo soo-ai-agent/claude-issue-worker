@@ -15,7 +15,7 @@ import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
-import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
+import { SecretState, installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/shared";
 
@@ -92,7 +92,7 @@ function PermissionBadge(): JSX.Element {
     }
     return <StatusBadge tone={StatusTone.FAILED} label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요" />;
   }
-  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.secret !== SecretState.UNREADABLE;
   if (!canReadSecrets) {
     return <StatusBadge tone={StatusTone.WAITING} label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요" />;
   }
@@ -117,7 +117,7 @@ function SavedTokenCheck(): JSX.Element {
       </>
     );
   }
-  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.secret !== SecretState.UNREADABLE;
   if (canReadSecrets) {
     return <Navigate to="/" />;
   }
@@ -203,7 +203,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
         </div>
       </form>
       {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
-      {isNoAccess(save.error) ? (
+      {save.isError && isNoAccess(save.error) ? (
         <p className={noticeStyles.warning} role="status">
           이 토큰은 저장하지 않았어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
         </p>

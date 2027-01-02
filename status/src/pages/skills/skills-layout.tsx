@@ -20,7 +20,7 @@ export function SkillsLayout(): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const connection: SkillsConnection = useReadSkillsConnection(settingsQuery.data?.values ?? {});
   const { repository }: SkillsConnection = connection;
-  const canWrite: boolean = repository.status === "success" && repository.data?.repository.permissions?.push === true;
+  const canWrite: boolean = repository.status === "success" && repository.data.repository.canPush;
 
   return (
     <SkillsConnectionContext.Provider value={connection}>

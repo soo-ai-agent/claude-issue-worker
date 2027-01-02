@@ -30,6 +30,6 @@ function isSavedDraft(value: unknown): value is SavedDraft {
   return hasMessage && hasTitle && hasBody && hasRunId;
 }
 
-export function saveDraft(key: string, draft: SavedDraft | null): void {
-  saveStoredText(key, draft === null ? "" : JSON.stringify(draft));
+export function saveDraft(key: string, draft: SavedDraft): void {
+  saveStoredText(key, JSON.stringify(draft));
 }

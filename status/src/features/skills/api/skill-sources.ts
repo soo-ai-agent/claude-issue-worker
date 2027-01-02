@@ -15,8 +15,8 @@ interface RepositoryRow {
   full_name: string;
   description: string | null;
   private: boolean;
-  pushed_at?: string | null;
-  updated_at?: string | null;
+  pushed_at: string | null;
+  updated_at: string;
 }
 
 // ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
@@ -85,7 +85,7 @@ function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
     fullName: row.full_name,
     description: row.description ?? "",
     isPrivate: row.private,
-    updatedAt: row.pushed_at ?? row.updated_at ?? "",
+    updatedAt: row.pushed_at ?? row.updated_at,
   }));
 }
 

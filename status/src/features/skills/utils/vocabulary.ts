@@ -12,38 +12,44 @@ export interface ParsedVocabulary {
 const TERM_ID_PATTERN: RegExp = /^[a-z0-9-]+$/;
 
 export function parseVocabulary(text: string): ParsedVocabulary {
-  let root: unknown;
-  try {
-    root = parse(text);
-  } catch (error) {
-    const problem: string = `vocabulary.yml 을 YAML 로 읽지 못했어요: ${(error as Error).message}`;
-    return { vocabulary: { terms: [] }, problems: [problem] };
+  const root: ParsedYaml = parseYaml(text);
+  if (root.problem !== "") {
+    return { vocabulary: { terms: [] }, problems: [`vocabulary.yml 을 ${root.problem}`] };
   }
-  if (!isRecord(root) || !isRecord(root.terms)) {
+  if (!isRecord(root.value) || !isRecord(root.value.terms)) {
     const problem: string = "vocabulary.yml 에 terms 가 용어 id 를 키로 둔 모양으로 있어야 해요.";
     return { vocabulary: { terms: [] }, problems: [problem] };
   }
 
   const terms: Term[] = [];
   const problems: string[] = [];
-  for (const [id, value] of Object.entries(root.terms)) {
-    const term: Term | null = readTerm(id, value, problems);
-    if (term !== null) {
-      terms.push(term);
+  for (const [id, value] of Object.entries(root.value.terms)) {
+    if (!TERM_ID_PATTERN.test(id)) {
+      problems.push(`용어 id ${id} 는 소문자, 숫자, - 만 쓸 수 있어요.`);
+    } else if (!isRecord(value) || typeof value.label !== "string" || value.label.trim() === "") {
+      problems.push(`용어 ${id} 에 label 이 없어요.`);
+    } else {
+      terms.push(readTerm(id, value.label, value, problems));
     }
   }
   return { vocabulary: { terms }, problems };
 }
 
-function readTerm(id: string, value: unknown, problems: string[]): Term | null {
-  if (!TERM_ID_PATTERN.test(id)) {
-    problems.push(`용어 id ${id} 는 소문자, 숫자, - 만 쓸 수 있어요.`);
-    return null;
+interface ParsedYaml {
+  value: unknown;
+  problem: string;
+}
+
+function parseYaml(text: string): ParsedYaml {
+  try {
+    return { value: parse(text), problem: "" };
+  } catch (error) {
+    const reason: string = error instanceof Error ? error.message : String(error);
+    return { value: null, problem: `YAML 로 읽지 못했어요: ${reason}` };
   }
-  if (!isRecord(value) || typeof value.label !== "string" || value.label.trim() === "") {
-    problems.push(`용어 ${id} 에 label 이 없어요.`);
-    return null;
-  }
+}
+
+function readTerm(id: string, label: string, value: Record<string, unknown>, problems: string[]): Term {
   if (value.description !== undefined && typeof value.description !== "string") {
     problems.push(`용어 ${id} 의 description 은 글자여야 해요.`);
   }
@@ -52,33 +58,24 @@ function readTerm(id: string, value: unknown, problems: string[]): Term | null {
   }
   return {
     id,
-    label: value.label,
+    label,
     description: typeof value.description === "string" ? value.description : "",
     parentIds: readStrings(value["is-a"], `용어 ${id} 의 is-a`, problems),
     aliases: readStrings(value.aliases, `용어 ${id} 의 aliases`, problems),
     isAlways: value.always === true,
-    detect: readDetectRule(value.detect, id, problems),
+    detect: readDetectRule(value.detect ?? {}, id, problems),
   };
 }
 
-function readDetectRule(value: unknown, id: string, problems: string[]): DetectRule | null {
-  if (value === undefined || value === null) {
-    return null;
-  }
+function readDetectRule(value: unknown, id: string, problems: string[]): DetectRule {
   if (!isRecord(value)) {
     problems.push(`용어 ${id} 의 detect 는 files, deps, ext 를 키로 둔 모양이어야 해요.`);
-    return null;
+    return { files: [], deps: [], ext: [] };
   }
   const files: string[] = readStrings(value.files, `용어 ${id} 의 detect.files`, problems);
   const deps: string[] = readStrings(value.deps, `용어 ${id} 의 detect.deps`, problems);
   const ext: string[] = readStrings(value.ext, `용어 ${id} 의 detect.ext`, problems);
-  const rule = {
-    files: files.filter(isNotEmpty),
-    deps: deps.filter(isNotEmpty),
-    ext: ext.filter(isNotEmpty),
-  };
-  const ruleCount: number = rule.files.length + rule.deps.length + rule.ext.length;
-  return ruleCount === 0 ? null : rule;
+  return { files: files.filter(isNotEmpty), deps: deps.filter(isNotEmpty), ext: ext.filter(isNotEmpty) };
 }
 
 // 빈 글자는 모든 경로와 빌드 글에 맞아 버리므로 뺀다
@@ -87,35 +84,30 @@ function isNotEmpty(text: string): boolean {
 }
 
 function readStrings(value: unknown, where: string, problems: string[]): string[] {
-  if (value === undefined || value === null) {
-    return [];
-  }
-  if (!isStringList(value)) {
+  const list: unknown = value ?? [];
+  if (!isStringList(list)) {
     problems.push(`${where} 는 글자 목록이어야 해요.`);
     return [];
   }
-  return value;
+  return list;
 }
 
-export function readAppliesTo(skillMdText: string): string[] | null {
-  const frontmatter: RegExpExecArray | null = FRONTMATTER.exec(skillMdText);
-  if (frontmatter === null) {
-    return null;
+export interface AppliesTo {
+  termIds: string[];
+  problem: string;
+}
+
+export function readAppliesTo(skillMdText: string): AppliesTo {
+  const [, headText = ""] = FRONTMATTER.exec(skillMdText) ?? [];
+  const head: ParsedYaml = parseYaml(headText);
+  if (head.problem !== "") {
+    return { termIds: [], problem: `앞머리를 ${head.problem}` };
   }
-  let head: unknown;
-  try {
-    head = parse(frontmatter[1] ?? "");
-  } catch (error) {
-    throw new Error(`앞머리를 YAML 로 읽지 못했어요: ${(error as Error).message}`);
+  const termIds: unknown = isRecord(head.value) ? (head.value["applies-to"] ?? []) : [];
+  if (!isStringList(termIds)) {
+    return { termIds: [], problem: "applies-to 는 [용어 id, ...] 글자 목록으로 적어요." };
   }
-  const value: unknown = isRecord(head) ? head["applies-to"] : undefined;
-  if (value === undefined || value === null) {
-    return null;
-  }
-  if (!isStringList(value)) {
-    throw new Error("applies-to 는 [용어 id, ...] 글자 목록으로 적어요.");
-  }
-  return value.length === 0 ? null : value;
+  return { termIds, problem: "" };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

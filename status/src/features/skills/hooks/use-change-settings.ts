@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 
-export function useChangeSettings(): UseMutationResult<void, Error, Record<string, string>, unknown> {
+export function useChangeSettings(): UseMutationResult<void, Error, Record<string, string>> {
   const queryClient: QueryClient = useQueryClient();
 
   function reloadSettings(): Promise<void> {

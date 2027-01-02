@@ -7,10 +7,15 @@ const repositoryQueryKeys = {
   repository: ["repository"] as const,
 };
 
-export function getRepository(): Promise<Repository> {
-  return api.get<Repository>("");
+interface RepositoryResponse extends Omit<Repository, "canPush"> {
+  permissions?: { push: boolean };
+}
+
+export async function getRepository(repositoryApiUrl: string = ""): Promise<Repository> {
+  const { permissions, ...repository }: RepositoryResponse = await api.get<RepositoryResponse>(repositoryApiUrl);
+  return { ...repository, canPush: permissions?.push === true };
 }
 
 export function repositoryOptions() {
-  return queryOptions({ queryKey: repositoryQueryKeys.repository, queryFn: getRepository });
+  return queryOptions({ queryKey: repositoryQueryKeys.repository, queryFn: (): Promise<Repository> => getRepository() });
 }

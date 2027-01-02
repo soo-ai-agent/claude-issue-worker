@@ -18,7 +18,7 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {
   threadId: string;
-  threadIssue: number | null;
+  threadIssue: number;
   title: string;
   body: string;
   checklistCount: number;
@@ -42,22 +42,19 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
     },
   });
   const createdIssue: Issue | undefined = creation.data;
-  const issueNumber: number | null = createdIssue?.number ?? threadIssue;
+  const issueNumber: number = createdIssue?.number ?? threadIssue;
   const canCreate: boolean = isReady && !isLoading && !isBusy && !creation.isPending;
 
   // 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때 이슈를 또 만들 수 있다
   function saveIssueToThreadCache(issueNumber: number): void {
     const threadKey: readonly ["workspace-thread", string, string] = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
-    queryClient.setQueryData<Thread | null>(threadKey, (thread: NoInfer<Thread | null> | undefined) => {
-      if (thread === undefined || thread === null) {
-        return thread;
-      }
-      return { ...thread, issue: issueNumber };
-    });
+    const thread: Thread | null = queryClient.getQueryData<Thread | null>(threadKey) ?? null;
+    if (thread !== null) {
+      queryClient.setQueryData<Thread | null>(threadKey, { ...thread, issue: issueNumber });
+    }
   }
 
-  // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
-  // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
+  // ponytail: 대화에 「이슈로 만듦」을 적지 못하면 이 대화를 다시 열 때 맡기기 버튼이 다시 켜진다
   async function markThread(issue: Issue): Promise<void> {
     try {
       await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
@@ -86,7 +83,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
     }
   }
 
-  if (issueNumber === null) {
+  if (issueNumber === 0) {
     return (
       <>
         <footer className={styles.panelFoot}>

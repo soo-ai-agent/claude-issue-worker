@@ -45,7 +45,7 @@ export function Rings({ layout, label, knownPaths, getHref }: RingsProps): JSX.E
         )}
         {layout.dots.map(
           (dot: RingDot): JSX.Element => (
-            <Dot key={dot.path} dot={dot} hasLabel={hasLabels || dot.hop === 0} href={knownPaths.has(dot.path) ? `#${getHref(dot.path)}` : undefined} />
+            <Dot key={dot.path} dot={dot} hasLabel={hasLabels || dot.hop === 0} href={knownPaths.has(dot.path) ? `#${getHref(dot.path)}` : ""} />
           ),
         )}
       </svg>
@@ -56,7 +56,7 @@ export function Rings({ layout, label, knownPaths, getHref }: RingsProps): JSX.E
 interface DotProps {
   dot: RingDot;
   hasLabel: boolean;
-  href: string | undefined;
+  href: string;
 }
 
 function Dot({ dot, hasLabel, href }: DotProps): JSX.Element {
@@ -77,7 +77,7 @@ function Dot({ dot, hasLabel, href }: DotProps): JSX.Element {
       )}
     </>
   );
-  if (href === undefined) {
+  if (href === "") {
     return <g className={styles.dot}>{content}</g>;
   }
   return (

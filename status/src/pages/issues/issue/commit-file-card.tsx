@@ -10,7 +10,7 @@ import type { Commit } from "@/types/github";
 import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
-const FILE_STATUS_TEXT: Record<string, string> = {
+const FILE_STATUS_TEXT: Partial<Record<string, string>> = {
   added: "새 파일",
   removed: "지움",
   renamed: "이름 바꿈",
@@ -21,11 +21,12 @@ interface CommitFileProps {
   commit: Commit;
   file: ChangedFile;
   range: LineRange | null;
-  onRangeChange: (range: LineRange | null) => void;
+  onPick: (range: LineRange) => void;
+  onClear: () => void;
 }
 
-export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
-  const statusText: string = FILE_STATUS_TEXT[file.status];
+export function CommitFileCard({ detail, commit, file, range, onPick, onClear }: CommitFileProps): JSX.Element {
+  const statusText: string = FILE_STATUS_TEXT[file.status] ?? "";
   const wholeFilePath: string = `/files?branch=${getIssueBranch(detail.issue.number)}&path=${encodeURIComponent(file.filename)}`;
   return (
     <section className={styles.file} aria-label={file.filename}>
@@ -40,7 +41,7 @@ export function CommitFileCard({ detail, commit, file, range, onRangeChange }: C
           )}
           <code>{file.filename}</code>
         </h4>
-        {statusText !== undefined ? <span className={styles.status}>{statusText}</span> : <></>}
+        {statusText !== "" ? <span className={styles.status}>{statusText}</span> : <></>}
         {!hasNoChangedLines(file) ? <CommitCounts additions={file.additions} deletions={file.deletions} /> : <></>}
         {file.status !== "removed" ? (
           <Link className={styles.whole} to={wholeFilePath} aria-label={`${file.filename} 파일 전체 보기`}>
@@ -50,12 +51,12 @@ export function CommitFileCard({ detail, commit, file, range, onRangeChange }: C
           <></>
         )}
       </header>
-      <ChangedCode detail={detail} commit={commit} file={file} range={range} onRangeChange={onRangeChange} />
+      <ChangedCode detail={detail} commit={commit} file={file} range={range} onPick={onPick} onClear={onClear} />
     </section>
   );
 }
 
-function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
+function ChangedCode({ detail, commit, file, range, onPick, onClear }: CommitFileProps): JSX.Element {
   if (hasNoChangedLines(file)) {
     return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
   }
@@ -77,7 +78,8 @@ function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileP
       rows={readPatchRows(file.patch)}
       label={`${file.filename} 바뀐 줄`}
       range={range}
-      onRangeChange={onRangeChange}
+      onPick={onPick}
+      onClear={onClear}
     />
   );
 }

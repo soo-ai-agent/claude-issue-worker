@@ -1,15 +1,22 @@
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { PersonAction, type PersonGuide, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
-import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
+import { type PersonReason, hasReason, makePersonReason, makeUndoneReason } from "@/features/dashboard/utils/person-why";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 import { CommentStart, isPersonComment, isReply, isStopComment } from "@/utils/comment-kind";
 
+export enum WhyKind {
+  NONE = "none",
+  REASON = "reason",
+  COMMENT = "comment",
+}
+
+export type PersonWhy = { kind: WhyKind.NONE } | { kind: WhyKind.REASON; reason: PersonReason } | { kind: WhyKind.COMMENT; comment: Comment };
+
 export interface PersonGuideWithReason {
   guide: PersonGuide;
-  reasonComment: Comment | null;
-  reason: PersonReason | null;
+  why: PersonWhy;
 }
 
 export function findPersonGuide(state: StageState): PersonGuide | null {
@@ -38,7 +45,7 @@ export function findGuideWithReason(state: StageState, detail: PersonComments): 
 
   if (guide.cause === PersonCause.LIMIT) {
     const limitComment: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.startsWith(CommentStart.LIMIT));
-    return { guide, reasonComment: limitComment ?? null, reason: null };
+    return limitComment === undefined ? makeGuideOnly(guide) : { guide, why: { kind: WhyKind.COMMENT, comment: limitComment } };
   }
   if (!isCauseInComments(guide.cause)) {
     return makeGuideOnly(guide);
@@ -53,25 +60,21 @@ export function findGuideWithReason(state: StageState, detail: PersonComments): 
       return makeGuideOnly(getGuideByCause(PersonCause.REPLIED));
     }
     const stopGuide: PersonGuide = findStopGuide(causeComment.body) ?? guide;
-    const reason: PersonReason | null = findPersonReason(stopGuide.cause, causeComment, comments);
-    return { guide: stopGuide, reasonComment: causeComment, reason };
+    const reason: PersonReason = makePersonReason(stopGuide.cause, causeComment, comments);
+    return { guide: stopGuide, why: hasReason(reason) ? { kind: WhyKind.REASON, reason } : { kind: WhyKind.COMMENT, comment: causeComment } };
   }
-  // 마지막 코멘트가 멈춤이 아니면 앞의 멈춤 코멘트는 지난 일이라 까닭으로 쓰지 않는다
   if (guide.cause === PersonCause.HALTED) {
     return makeGuideOnly(guide);
   }
   if (causeComment.body.startsWith(CommentStart.QUESTION)) {
     return makeGuideOnly(getGuideByCause(PersonCause.QUESTION));
   }
-  return {
-    guide: getGuideByCause(PersonCause.NO_CHANGE),
-    reasonComment: null,
-    reason: findPersonReason(PersonCause.NO_CHANGE, causeComment, comments),
-  };
+  const reason: PersonReason = makeUndoneReason(causeComment);
+  return { guide: getGuideByCause(PersonCause.NO_CHANGE), why: hasReason(reason) ? { kind: WhyKind.REASON, reason } : { kind: WhyKind.NONE } };
 }
 
 export function makeGuideOnly(guide: PersonGuide): PersonGuideWithReason {
-  return { guide, reasonComment: null, reason: null };
+  return { guide, why: { kind: WhyKind.NONE } };
 }
 
 function findCauseComment(comments: readonly Comment[]): Comment | undefined {
@@ -79,7 +82,7 @@ function findCauseComment(comments: readonly Comment[]): Comment | undefined {
   return engineComments.findLast((comment: Comment): boolean => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
 }
 
-// 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
+// 엔진은 이슈의 코멘트만 답으로 읽고 PR 에 단 글은 읽지 않는다
 function hasReplyAfter(detail: PersonComments, stopComment: Comment): boolean {
   return detail.comments.some((comment: Comment): boolean => isReply(comment) && comment.created_at > stopComment.created_at);
 }
@@ -100,25 +103,27 @@ export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
   [PersonAction.RERUN]: "테스트와 리뷰 다시 돌리기",
 };
 
-const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
-  [PersonAction.REASON]: "overview",
-  [PersonAction.TEST]: "test",
-  [PersonAction.REVIEW]: "review",
-  [PersonAction.PR]: "pr",
-  [PersonAction.MERGE]: "pr",
-  [PersonAction.COMMENT]: "overview",
-};
+export type LinkAction = Exclude<PersonAction, PersonAction.RERUN>;
 
-export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
-  const tab: string | undefined = TAB_BY_ACTION[action];
-  if (tab !== undefined) {
-    return `/issues/${issueNumber}/${tab}`;
+export function isLinkAction(action: PersonAction): action is LinkAction {
+  return action !== PersonAction.RERUN;
+}
+
+export function getPersonActionPath(action: LinkAction, issueNumber: number): string {
+  switch (action) {
+    case PersonAction.REASON:
+    case PersonAction.COMMENT:
+      return `/issues/${issueNumber}/overview`;
+    case PersonAction.TEST:
+      return `/issues/${issueNumber}/test`;
+    case PersonAction.REVIEW:
+      return `/issues/${issueNumber}/review`;
+    case PersonAction.PR:
+    case PersonAction.MERGE:
+      return `/issues/${issueNumber}/pr`;
+    case PersonAction.LOGS:
+      return `/logs?target=issue%23${issueNumber}`;
+    case PersonAction.SETTINGS:
+      return "/tests/settings";
   }
-  if (action === PersonAction.LOGS) {
-    return `/logs?target=issue%23${issueNumber}`;
-  }
-  if (action === PersonAction.SETTINGS) {
-    return "/tests/settings";
-  }
-  return null;
 }

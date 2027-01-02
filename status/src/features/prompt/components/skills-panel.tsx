@@ -93,7 +93,7 @@ interface SkillLineProps {
 
 function SkillLine({ name, skills, onCall }: SkillLineProps): JSX.Element {
   const textId: string = useId();
-  const description: string | undefined = skills.find((skill: SkillRow): boolean => skill.name === name)?.description;
+  const description: string = skills.find((skill: SkillRow): boolean => skill.name === name)?.description ?? "";
   const line: JSX.Element = (
     <>
       <span className={styles.itemName}>{name}</span>

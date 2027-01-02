@@ -16,7 +16,7 @@ export function BundleCard(): JSX.Element {
   const [downloadFile, setDownloadFile] = useState<{ url: string; name: string }>();
   const downloadLinkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
   const [pickedBundle, setPickedBundle] = useState<Bundle>();
-  const [readProblem, setReadProblem] = useState<string | null>(null);
+  const [readProblem, setReadProblem] = useState<string>("");
 
   const exporting: UseMutationResult<Bundle, Error, void> = useMutation({ mutationFn: getBundle });
   const importing: UseMutationResult<string[], Error, Bundle> = useMutation({ mutationFn: saveBundle, onSettled: reloadImported });
@@ -53,9 +53,9 @@ export function BundleCard(): JSX.Element {
   async function readFile(file: File): Promise<void> {
     try {
       const bundle: Bundle = JSON.parse(await file.text());
-      const problem: string | null = checkBundle(bundle);
+      const problem: string = checkBundle(bundle);
       setReadProblem(problem);
-      setPickedBundle(problem === null ? bundle : undefined);
+      setPickedBundle(problem === "" ? bundle : undefined);
     } catch {
       setReadProblem("파일을 읽지 못했어요. 이 화면에서 내려받은 .json 파일인지 확인해 주세요.");
     }
@@ -80,7 +80,7 @@ export function BundleCard(): JSX.Element {
         </span>
       </div>
       {downloadFile !== undefined ? <a ref={downloadLinkRef} href={downloadFile.url} download={downloadFile.name} hidden /> : <></>}
-      {readProblem !== null ? (
+      {readProblem !== "" ? (
         <p className={styles.problem} role="alert">
           {readProblem}
         </p>

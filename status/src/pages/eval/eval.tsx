@@ -24,9 +24,8 @@ export function EvalRoute(): JSX.Element {
   }
 
   const skills: string[] = skillsQuery.data;
-  const askedSkill: string | null = searchParams.get("skill");
   // 주소창의 값이 파일 경로가 되므로 목록에 있는 스킬만 받는다
-  const skill: string | undefined = skills.find((name: string): boolean => name === askedSkill) ?? skills.at(0);
+  const skill: string = skills.find((name: string): boolean => name === searchParams.get("skill")) ?? skills.at(0) ?? "";
 
   return (
     <section className={styles.page}>
@@ -49,7 +48,7 @@ export function EvalRoute(): JSX.Element {
         </Link>
         <RunEvalButton />
       </PageHeader>
-      {skill === undefined ? <NoEval /> : <SkillEval key={skill} skill={skill} />}
+      {skill === "" ? <NoEval /> : <SkillEval key={skill} skill={skill} />}
     </section>
   );
 }

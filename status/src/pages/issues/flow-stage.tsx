@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { Board } from "@/types/shared";
-import type { Stage } from "@/features/dashboard/types";
+import type { IssueCard as IssueCardData, Stage } from "@/features/dashboard/types";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useParams, type Params } from "react-router";
 
@@ -19,7 +19,7 @@ import { boardOptions } from "@/lib/github/board";
 export function FlowStageRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
-  const stage: Stage | null = findFlowStage(params.stage);
+  const stage: Stage | null = findFlowStage(params.stage ?? "");
   if (stage === null) {
     throw new Error("흐름에 없는 단계 주소로 이 화면이 열렸다");
   }
@@ -30,8 +30,8 @@ export function FlowStageRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const allCards = makeIssueCards(boardQuery.data);
-  const stageCards = allCards.filter((card): boolean => card.state.stage === stage);
+  const allCards: IssueCardData[] = makeIssueCards(boardQuery.data);
+  const stageCards: IssueCardData[] = allCards.filter((card: IssueCardData): boolean => card.state.stage === stage);
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -59,7 +59,7 @@ export function FlowStageRoute(): JSX.Element {
           ) : (
             <div className={styles.cards}>
               {stageCards.map(
-                (card): JSX.Element => (
+                (card: IssueCardData): JSX.Element => (
                   <IssueCard key={card.issue.number} card={card} />
                 ),
               )}

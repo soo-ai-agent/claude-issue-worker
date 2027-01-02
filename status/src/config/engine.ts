@@ -36,7 +36,7 @@ export enum RoleKey {
 export interface Handoff {
   when: string;
   labels: EngineLabel[];
-  nextRole: RoleKey | null;
+  nextRole: RoleKey | "person";
 }
 
 export interface Role {
@@ -63,7 +63,7 @@ export const ROLES: Role[] = [
       "`claude-work.yml` 을 띄우고 `🤖 착수했어요` 코멘트를 남겨요.",
     ],
     handoffs: [
-      { when: "완료 기준이 없으면", labels: [EngineLabel.SENT], nextRole: null },
+      { when: "완료 기준이 없으면", labels: [EngineLabel.SENT], nextRole: "person" },
       { when: "착수하면", labels: [EngineLabel.SENT, EngineLabel.WORKING], nextRole: RoleKey.WORK },
     ],
   },
@@ -83,18 +83,18 @@ export const ROLES: Role[] = [
     handoffs: [
       { when: "push 하면", labels: [], nextRole: RoleKey.TEST },
       { when: "테스터를 쓰지 않으면", labels: [], nextRole: RoleKey.REVIEW },
-      { when: "변경이 없으면 넘기지 않고", labels: [], nextRole: null },
+      { when: "변경이 없으면 넘기지 않고", labels: [], nextRole: "person" },
       {
         when: "PR 을 고치다 설정이나 테스트 파일을 건드렸으면 push 하지 않고",
         labels: [EngineLabel.HALTED],
-        nextRole: null,
+        nextRole: "person",
       },
       {
         when: "첫 회차에 설정이나 테스트 파일을 건드렸으면 push 하지 않고 이슈에 ⚠️ 만 남겨요",
         labels: [],
-        nextRole: null,
+        nextRole: "person",
       },
-      { when: "다음 역할을 띄우지 못하면", labels: [EngineLabel.HALTED], nextRole: null },
+      { when: "다음 역할을 띄우지 못하면", labels: [EngineLabel.HALTED], nextRole: "person" },
       { when: "사용량 한도에 걸리면", labels: [EngineLabel.LIMIT], nextRole: RoleKey.WATCH },
     ],
   },
@@ -116,7 +116,7 @@ export const ROLES: Role[] = [
       {
         when: "판정을 못 냈거나, 테스트 밖 파일을 고쳤거나, 고치기를 다 썼으면",
         labels: [EngineLabel.HALTED],
-        nextRole: null,
+        nextRole: "person",
       },
     ],
   },
@@ -138,7 +138,7 @@ export const ROLES: Role[] = [
       {
         when: "판정이 없거나 판정 불가(`BLOCKED`)거나 고치기를 다 썼으면",
         labels: [EngineLabel.HALTED],
-        nextRole: null,
+        nextRole: "person",
       },
     ],
   },
@@ -158,7 +158,7 @@ export const ROLES: Role[] = [
       {
         when: "CI 가 통과하고 관문에 걸리거나 관찰 모드면",
         labels: [EngineLabel.PASSED],
-        nextRole: null,
+        nextRole: "person",
       },
       {
         when: "자동 병합이 켜져 있고 관문을 다 지나면 병합하고",
@@ -168,10 +168,10 @@ export const ROLES: Role[] = [
       {
         when: "`CLAUDE_AUTO_MERGE` 가 off 면 관문 없이, `CLAUDE_AFTER_PR` 가 off 면 CI 도 보지 않고",
         labels: [EngineLabel.PASSED],
-        nextRole: null,
+        nextRole: "person",
       },
       { when: "CI 가 실패하면", labels: [EngineLabel.FIXING], nextRole: RoleKey.WORK },
-      { when: "고치기를 다 썼거나 병합에 실패하면", labels: [EngineLabel.HALTED], nextRole: null },
+      { when: "고치기를 다 썼거나 병합에 실패하면", labels: [EngineLabel.HALTED], nextRole: "person" },
     ],
   },
   {

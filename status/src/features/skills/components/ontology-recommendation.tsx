@@ -27,7 +27,7 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
   const { projectTerms, groups }: Recommendation = recommendation;
   const isSame: boolean = hasSameNames(currentGroups, groups);
   const hasChange: boolean = !isSame && groups.length > 0;
-  const canWrite: boolean = repositoryQuery.data?.permissions?.push === true;
+  const canWrite: boolean = repositoryQuery.data?.canPush === true;
 
   function closeConfirm(): void {
     setIsConfirming(false);
@@ -108,9 +108,9 @@ function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionPro
   );
 }
 
-function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }): JSX.Element | "늘 붙어요" {
+function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }): JSX.Element {
   if (match.reason === MatchReason.ALWAYS) {
-    return "늘 붙어요";
+    return <>늘 붙어요</>;
   }
   if (match.reason === MatchReason.DETECTED) {
     return (

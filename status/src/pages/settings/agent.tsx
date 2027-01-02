@@ -15,13 +15,10 @@ export function SettingsAgentRoute(): JSX.Element {
   if (!agentsQuery.isFetched) {
     return <QueryLoading />;
   }
-  const groups: SettingGroup[] = [MODEL_GROUP];
-  if (agentsQuery.data !== undefined) {
-    groups.push(makeAgentGroup(agentsQuery.data));
-  }
+  const agentGroups: SettingGroup[] = agentsQuery.data === undefined ? [] : [makeAgentGroup(agentsQuery.data)];
   return (
     <>
-      <SettingsGroupsForm groups={groups} />
+      <SettingsGroupsForm groups={[MODEL_GROUP, ...agentGroups]} />
       {agentsQuery.isLoadingError ? <QueryErrorNotice error={agentsQuery.error} /> : <></>}
     </>
   );
@@ -106,7 +103,7 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.SELECT,
       options,
       disabled: !hasAgents,
-      help: hasAgents ? "테스터가 이 역할 파일의 지시를 따라 일해요." : undefined,
+      help: hasAgents ? "테스터가 이 역할 파일의 지시를 따라 일해요." : "",
     },
     {
       name: "CLAUDE_REVIEW_AGENT",
@@ -114,7 +111,7 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.SELECT,
       options,
       disabled: !hasAgents,
-      help: hasAgents ? "리뷰어가 이 역할 파일의 지시를 따라 PR 을 봐요." : undefined,
+      help: hasAgents ? "리뷰어가 이 역할 파일의 지시를 따라 PR 을 봐요." : "",
     },
   ];
 }

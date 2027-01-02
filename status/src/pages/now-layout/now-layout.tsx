@@ -33,7 +33,7 @@ export function NowLayout(): JSX.Element {
 function NowBar(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
-  if (boardQuery.data === undefined) {
+  if (boardQuery.isPending || boardQuery.isLoadingError) {
     return <></>;
   }
 
@@ -70,13 +70,13 @@ function NowBar(): JSX.Element {
 }
 
 function NowText({ line }: { line: NowLine }): JSX.Element {
-  if (line.issueNumber !== null) {
-    return <Link to={`/issues/${line.issueNumber}/overview`}>{line.text}</Link>;
+  if (line.path !== "") {
+    return <Link to={line.path}>{line.text}</Link>;
   }
   return (
     <span>
       {line.text}
-      {line.lastRunTexts !== null ? (
+      {line.lastRunTexts.length > 0 ? (
         <>
           {" "}
           마지막 Claude 실행: <LastRunParts parts={line.lastRunTexts} />

@@ -31,7 +31,7 @@ export function DraftDiff({ path, original, text }: DraftDiffProps): JSX.Element
         {diff.rows.map(
           (row: DiffRow, index: number): JSX.Element => (
             <div key={index} className={codeStyles.row} data-diff={row.kind}>
-              <span className={codeStyles.number}>{row.line}</span>
+              <span className={codeStyles.number}>{row.lineNumber}</span>
               <span className={codeStyles.text}>{row.text}</span>
             </div>
           ),

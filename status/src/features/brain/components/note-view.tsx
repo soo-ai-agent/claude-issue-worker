@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { MouseEvent, JSX } from "react";
+import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -28,14 +28,6 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
   const note: BrainNote | undefined = notes.find((item: BrainNote): boolean => item.path === path);
   const properties: [string, PropertyValue][] = Object.entries(note?.properties ?? {});
 
-  function openLink(event: MouseEvent): void {
-    const link: HTMLElement | null = (event.target as HTMLElement).closest<HTMLElement>("a[data-note]");
-    if (link?.dataset.note !== undefined) {
-      event.preventDefault();
-      onOpen(link.dataset.note);
-    }
-  }
-
   return (
     <article className={styles.note}>
       <h3 className={styles.title}>{name}</h3>
@@ -50,7 +42,6 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
       {bodyQuery.data !== undefined ? (
         <section
           className={styles.markdown}
-          onClick={openLink}
           // GitHub 이 스크립트와 이벤트 속성을 걸러 낸 HTML 이라 그대로 넣어도 안전하다
           dangerouslySetInnerHTML={{
             __html: makeNoteHtml(bodyQuery.data, name, properties.length > 0, notes),

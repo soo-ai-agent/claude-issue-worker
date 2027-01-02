@@ -56,7 +56,7 @@ function NoNotes({ branch }: { branch: string }): JSX.Element {
 
 function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
-  const openPath: string | null = searchParams.get("note");
+  const openPath: string = searchParams.get("note") ?? "";
   const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(folder.notes), [folder.notes]);
   const ghostCount: number = graph.nodes.filter((node: GraphNode): boolean => node.isGhost).length;
 
@@ -91,7 +91,7 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
       <div className={styles.columns}>
         <NoteList folder={folder} openPath={openPath} onOpen={openNote} />
         <div className={styles.main}>
-          {openPath === null ? (
+          {openPath === "" ? (
             <BrainGraphView graph={graph} onOpen={openNote} />
           ) : (
             <OpenNote folder={folder} path={openPath} backlinks={graph.backlinks.get(openPath) ?? []} onOpen={openNote} onClose={closeNote} />
@@ -104,7 +104,7 @@ function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
 
 interface NoteListProps {
   folder: BrainFolder;
-  openPath: string | null;
+  openPath: string;
   onOpen: (path: string) => void;
 }
 

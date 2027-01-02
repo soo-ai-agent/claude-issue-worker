@@ -5,10 +5,7 @@ const PULL_PARAM: RegExp = /^pr-(\d+)$/;
 // 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다. 예: 50bbf2f
 const COMMIT_PARAM: RegExp = /^[0-9a-f]{7,40}$/;
 
-export function readSource(param: string | null): EvalSource | null {
-  if (param === null) {
-    return null;
-  }
+export function readSource(param: string): EvalSource | null {
   if (param === LATEST_PARAM) {
     return { kind: EvalSourceKind.LATEST };
   }

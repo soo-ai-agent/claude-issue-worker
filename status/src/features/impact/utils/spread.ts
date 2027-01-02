@@ -1,6 +1,6 @@
 import { type FileIndex, ImpactCoverage, type ImpactHop, type ImportGraph, type Spread, type SpreadFile } from "@/features/impact/types";
 
-// 아래 정규식은 엔진(shared/impact 의 files.js, find.js)과 같아야 두 결과가 어긋나지 않는다
+// 아래 정규식은 엔진(shared/impact 의 files.ts, find.ts)과 같아야 두 결과가 어긋나지 않는다
 // 예: a.js a.tsx a.mjs a.cts
 const CODE_FILE: RegExp = /\.[cm]?[jt]sx?$/;
 // 예: README.md notes.TXT
@@ -118,7 +118,7 @@ function findPathReasons(graph: ImportGraph, startPaths: readonly string[], unkn
 }
 
 function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>): string[] {
-  const unresolvedCount: number = countUnresolved(graph, reachedPaths);
+  const unresolvedCount: number = countUnresolvedInUnreached(graph, reachedPaths);
   const reasons: string[] = [];
   if (graph.brokenConfigs > 0) {
     reasons.push(`tsconfig ${graph.brokenConfigs}개를 온전히 읽지 못했어요.`);
@@ -135,8 +135,7 @@ function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>): string
   return reasons;
 }
 
-// 이미 닿은 파일의 import 는 풀지 못했어도 결과가 달라지지 않으므로 세지 않는다
-function countUnresolved(graph: ImportGraph, reachedPaths: Set<string>): number {
+function countUnresolvedInUnreached(graph: ImportGraph, reachedPaths: Set<string>): number {
   let count: number = 0;
   for (const [index, misses] of graph.unresolved) {
     if (!reachedPaths.has(graph.files[index])) {

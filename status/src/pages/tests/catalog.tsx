@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import type { RepoSurvey } from "@/types/shared";
-import { useQueries, useQuery, type QueryObserverLoadingErrorResult, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
+import type { RepoSurvey, TestSources } from "@/types/shared";
+import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,19 +18,8 @@ export function TestCatalogRoute(): JSX.Element {
   const tests = useTestRows();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useQuery(repoSurveyOptions());
-  const testPaths: string = settingsQuery.data?.values.CLAUDE_TEST_PATHS ?? "";
-  const repoPaths: string[] = surveyQuery.data?.paths ?? [];
 
-  const picked: PickedPaths = pickCatalogPaths(repoPaths, testPaths);
-  const hasPicked: boolean = picked.paths.length > 0;
-  const sourcesQuery: UseQueryResult<[string, string | null][], Error> = useQuery(testSourcesOptions(picked.paths));
-  const prs: number[] = getRecentPrs(tests.status === "success" ? tests.rows : []);
-  const reportQueries = useQueries({
-    queries: prs.map((pr: number) => testReportOptions(pr, hasPicked)),
-  });
-
-  const isSourcesPending: boolean = hasPicked && sourcesQuery.isPending;
-  if (tests.status === "pending" || settingsQuery.isPending || surveyQuery.isPending || isSourcesPending) {
+  if (tests.status === "pending" || settingsQuery.isPending || surveyQuery.isPending) {
     return <QueryLoading />;
   }
   if (tests.status === "error") {
@@ -42,41 +31,56 @@ export function TestCatalogRoute(): JSX.Element {
   if (surveyQuery.isLoadingError) {
     return <QueryErrorNotice error={surveyQuery.error} />;
   }
-  if (sourcesQuery.isLoadingError) {
-    return <QueryErrorNotice error={sourcesQuery.error} />;
-  }
   if (tests.status === "absent") {
     return <NoTester />;
   }
+  const testPaths: string = settingsQuery.data.values.CLAUDE_TEST_PATHS ?? "";
   if (testPaths.trim() === "") {
     return <NoTestPaths />;
   }
   if (surveyQuery.data === null) {
     return <EmptyState title="저장소의 파일 목록을 읽지 못했어요." description="아직 커밋이 없거나, 파일이 너무 많은 저장소예요." />;
   }
-  if (!hasPicked) {
+  const { paths: repoPaths }: RepoSurvey = surveyQuery.data;
+  const picked: PickedPaths = pickCatalogPaths(repoPaths, testPaths);
+  if (picked.paths.length === 0) {
     return <NoTests testPaths={testPaths} />;
   }
+  const isRefetchError: boolean = tests.isRefetchError || settingsQuery.isRefetchError || surveyQuery.isRefetchError;
+  return <PickedCatalog picked={picked} prs={getRecentPrs(tests.rows)} hasConfig={hasScreenConfig(repoPaths)} isRefetchError={isRefetchError} />;
+}
 
+interface PickedCatalogProps {
+  picked: PickedPaths;
+  prs: number[];
+  hasConfig: boolean;
+  isRefetchError: boolean;
+}
+
+function PickedCatalog({ picked, prs, hasConfig, isRefetchError }: PickedCatalogProps): JSX.Element {
+  const sourcesQuery: UseQueryResult<TestSources, Error> = useQuery(testSourcesOptions(picked.paths));
+  const reportQueries = useQueries({ queries: prs.map((pr: number) => testReportOptions(pr, true)) });
+
+  if (sourcesQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (sourcesQuery.isLoadingError) {
+    return <QueryErrorNotice error={sourcesQuery.error} />;
+  }
+  const { texts, missingPaths }: TestSources = sourcesQuery.data;
   const reports: string[] = reportQueries.map((query): string => query.data ?? "");
   const steps: ReportStep[] = makeReportSteps(prs, reports);
-  const sources: [string, string | null][] = sourcesQuery.data ?? [];
-  const texts: [string, string][] = sources.filter((source: [string, string | null]): source is [string, string] => source[1] !== null);
-  const missingSources: [string, string | null][] = sources.filter(([, text]: [string, string | null]): boolean => text === null);
-
-  const readQueries = [settingsQuery, surveyQuery, sourcesQuery];
-  const isRefetchError: boolean = tests.isRefetchError || readQueries.some((query) => query.isRefetchError);
 
   return (
     <>
-      <RefetchFailure isRefetchError={isRefetchError} />
+      <RefetchFailure isRefetchError={isRefetchError || sourcesQuery.isRefetchError} />
       <CatalogView
-        catalog={makeCatalog(texts, steps, hasScreenConfig(repoPaths))}
+        catalog={makeCatalog(texts, steps, hasConfig)}
         fileCount={picked.count}
-        triedCount={sources.length}
-        missingPaths={missingSources.map(([path]: [string, string | null]): string => path)}
-        isStepsPending={reportQueries.some((query): query is QueryObserverLoadingResult<string | null, Error> | QueryObserverPendingResult<string | null, Error> => query.isPending)}
-        isStepsFailed={reportQueries.some((query): query is QueryObserverLoadingErrorResult<string | null, Error> => query.isLoadingError)}
+        triedCount={texts.length + missingPaths.length}
+        missingPaths={missingPaths}
+        isStepsPending={reportQueries.some((query): boolean => query.isPending)}
+        isStepsFailed={reportQueries.some((query): boolean => query.isLoadingError)}
       />
     </>
   );

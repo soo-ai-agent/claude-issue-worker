@@ -22,20 +22,14 @@ export function IssuesLayout(): JSX.Element {
   const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
 
-  let summary: string = "Claude 에게 맡긴 이슈예요.";
-  let todoCount: number = 0;
-  if (boardQuery.data !== undefined) {
-    const cards: IssueCard[] = makeIssueCards(boardQuery.data);
-    const closedCount: number = cards.filter((card: IssueCard): boolean => card.state.stage === Stage.CLOSED).length;
-    summary = `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
-    todoCount = makePersonTodoItems(cards, personGuides).length;
-  }
+  const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
+  const todoCount: number = makePersonTodoItems(cards, personGuides).length;
   const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
   const openDrafts: DraftSummary[] = filterDrafts(allDrafts, DraftFilter.OPEN);
 
   return (
     <>
-      <PageHeader title="이슈" description={summary}>
+      <PageHeader title="이슈" description={boardQuery.data === undefined ? "Claude 에게 맡긴 이슈예요." : makeCountText(cards)}>
         <Link className="button" data-variant="primary" to="/issues/new">
           새 이슈
         </Link>
@@ -55,6 +49,11 @@ export function IssuesLayout(): JSX.Element {
       <Outlet />
     </>
   );
+}
+
+function makeCountText(cards: readonly IssueCard[]): string {
+  const closedCount: number = cards.filter((card: IssueCard): boolean => card.state.stage === Stage.CLOSED).length;
+  return `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
 }
 
 function addCount(label: string, count: number): string {

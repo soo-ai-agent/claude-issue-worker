@@ -22,9 +22,9 @@ export function findLastMatch(lines: readonly string[], pattern: RegExp): RegExp
   return lastLine === undefined ? null : pattern.exec(lastLine);
 }
 
-export function findLastValue(lines: readonly string[], pattern: RegExp): string | null {
+export function findLastValue(lines: readonly string[], pattern: RegExp): string {
   const match: RegExpExecArray | null = findLastMatch(lines, pattern);
-  return match === null ? null : match[1];
+  return match === null ? "" : match[1];
 }
 
 export function readValues(lines: readonly string[], pattern: RegExp): string[] {

@@ -6,7 +6,7 @@ export interface SettingRow {
   field: SettingField;
   value: string;
   hasDefaultNote: boolean;
-  problem: string | null;
+  problem: string;
   isOpen: boolean;
 }
 
@@ -30,7 +30,7 @@ export function makeSettingRows(fields: readonly SettingField[], edited: Setting
       field,
       value: isEdited ? edited[field.name] : savedValue,
       hasDefaultNote: hasDefaultNote(field, savedValue),
-      problem: isChanged ? findProblem(field, changes[field.name]) : null,
+      problem: isChanged && field.check !== undefined ? field.check(changes[field.name]) : "",
       isOpen: savedValue !== "" || isEdited,
     };
   });
@@ -43,16 +43,9 @@ function hasDefaultNote(field: SettingField, savedValue: string): boolean {
   return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || savedValue !== "";
 }
 
-function findProblem(field: SettingField, value: string): string | null {
-  return field.check === undefined ? null : field.check(value);
-}
-
-export function getPlaceholder(field: SettingField): string | undefined {
+export function getPlaceholder(field: SettingField): string {
   if (field.placeholder !== undefined) {
     return field.placeholder;
   }
-  if (field.engineDefaultText !== undefined) {
-    return `기본 ${field.engineDefaultText}`;
-  }
-  return undefined;
+  return field.engineDefaultText === undefined ? "" : `기본 ${field.engineDefaultText}`;
 }

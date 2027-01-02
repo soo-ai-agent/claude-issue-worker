@@ -14,8 +14,8 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 interface DraftMessagesProps {
   turnRows: DraftTurnRow[];
-  waitingPrompt: string | null;
-  progressText: string | null;
+  waitingPrompt: string;
+  progressText: string;
   lostRuns: WorkflowRun[];
 }
 
@@ -27,9 +27,9 @@ export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns 
           <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
         ),
       )}
-      {waitingPrompt !== null ? <UserMessage text={waitingPrompt} at={null} choice="" /> : <></>}
-      {progressText !== null ? (
-        <ClaudeMessage at={null}>
+      {waitingPrompt !== "" ? <UserMessage text={waitingPrompt} at="" choice="" /> : <></>}
+      {progressText !== "" ? (
+        <ClaudeMessage at="">
           <Typing text={progressText} />
         </ClaudeMessage>
       ) : (
@@ -37,7 +37,7 @@ export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns 
       )}
       {lostRuns.map(
         (run: WorkflowRun): JSX.Element => (
-          <ClaudeMessage key={run.id} at={null} tone="danger">
+          <ClaudeMessage key={run.id} at="" tone="danger">
             실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
           </ClaudeMessage>
         ),
@@ -51,7 +51,7 @@ function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }): 
     <>
       <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} choice={makeOptionsText(readPromptOptions(turn.prompt).options)} />
       {isStopped ? (
-        <ClaudeMessage at={null} tone="danger">
+        <ClaudeMessage at="" tone="danger">
           실행이 중간에 멈췄어요. 다시 보내 주세요.
         </ClaudeMessage>
       ) : (
@@ -63,12 +63,12 @@ function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }): 
 
 function ClaudeAnswer({ turn }: { turn: Turn }): JSX.Element {
   const isRunning: boolean = turn.state === TurnState.RUNNING;
-  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isRunning ? turn.run : null));
+  const jobUrlQuery: UseQueryResult<string, Error> = useQuery({ ...jobUrlOptions(turn.run), enabled: isRunning });
 
   if (isRunning) {
     const lastActivity: string | undefined = turn.activity.trim().split("\n").at(-1);
     return (
-      <ClaudeMessage at={null}>
+      <ClaudeMessage at="">
         <Typing text="4/4 단계 · Claude 가 코드를 읽고 답을 쓰는 중이에요. 몇 분 걸려요." />
         {lastActivity !== "" ? <code className={styles.activity}>{lastActivity}</code> : <></>}
         <a className={styles.liveLog} href={jobUrlQuery.data ?? getRunUrl(turn.run)} target="_blank" rel="noopener noreferrer">
@@ -90,7 +90,7 @@ function ClaudeAnswer({ turn }: { turn: Turn }): JSX.Element {
 
 interface UserMessageProps {
   text: string;
-  at: string | null;
+  at: string;
   choice: string;
 }
 
@@ -107,7 +107,7 @@ function UserMessage({ text, at, choice }: UserMessageProps): JSX.Element {
 }
 
 interface ClaudeMessageProps {
-  at: string | null;
+  at: string;
   tone?: "danger";
   children: ReactNode;
 }
@@ -124,8 +124,8 @@ function ClaudeMessage({ at, tone, children }: ClaudeMessageProps): JSX.Element 
   );
 }
 
-function MessageTime({ at }: { at: string | null }): JSX.Element {
-  if (at === null) {
+function MessageTime({ at }: { at: string }): JSX.Element {
+  if (at === "") {
     return <></>;
   }
   return (

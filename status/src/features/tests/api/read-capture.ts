@@ -2,15 +2,14 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getCapture, testQueryKeys } from "@/lib/github/tests";
 
-export interface ImageSize {
+export interface LoadedImage {
+  isImage: true;
+  blob: Blob;
   width: number;
   height: number;
 }
 
-export interface LoadedCapture {
-  blob: Blob;
-  size: ImageSize | null;
-}
+export type LoadedCapture = LoadedImage | { isImage: false; blob: Blob };
 
 // 비공개 저장소의 그림은 주소만으로 열리지 않아 토큰으로 받는다
 export function captureOptions(pr: number, uploadedAt: string, name: string) {
@@ -36,19 +35,15 @@ const FILE_TYPES: Record<string, string> = {
 
 async function readCapture(pr: number, name: string): Promise<LoadedCapture> {
   const file: Blob = await getCapture(pr, name);
-  const extension: string = name.split(".").at(-1) ?? "";
-  const type: string = FILE_TYPES[extension.toLowerCase()];
-  const blob: Blob = type === undefined ? file : new Blob([file], { type });
-  return { blob, size: await readImageSize(blob) };
-}
-
-async function readImageSize(blob: Blob): Promise<ImageSize | null> {
+  const extension: string = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+  const isKnownType: boolean = Object.hasOwn(FILE_TYPES, extension);
+  const blob: Blob = isKnownType ? new Blob([file], { type: FILE_TYPES[extension] }) : file;
   try {
     const bitmap: ImageBitmap = await createImageBitmap(blob);
-    const size = { width: bitmap.width, height: bitmap.height };
+    const { width, height }: ImageBitmap = bitmap;
     bitmap.close();
-    return size;
+    return { isImage: true, blob, width, height };
   } catch {
-    return null;
+    return { isImage: false, blob };
   }
 }

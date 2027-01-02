@@ -15,7 +15,7 @@ test("실행 이름에서 대상을 읽는다", (): void => {
   expect(parseRunTarget("claude-workspace demo")).toEqual({
     kind: "workspace",
     name: "demo",
-    thread: null,
+    thread: "",
   });
   expect(parseRunTarget("claude-dispatch")).toBeNull();
 });
@@ -27,10 +27,10 @@ test("대상 키를 만들고 다시 읽는다", (): void => {
   expect(parseTargetKey("workspace:demo")).toEqual({
     kind: "workspace",
     name: "demo",
-    thread: null,
+    thread: "",
   });
   expect(parseTargetKey("nope")).toBeNull();
-  expect(parseTargetKey(null)).toBeNull();
+  expect(parseTargetKey("")).toBeNull();
   expect(getTargetLabel({ kind: "issue", number: 9 })).toBe("이슈 #9");
   expect(getTargetLabel({ kind: "pr", number: 10 })).toBe("PR #10");
 });

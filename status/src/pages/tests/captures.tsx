@@ -14,7 +14,7 @@ import { CaptureList } from "@/features/tests/components/capture-list";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow, TestVerdict } from "@/features/tests/types";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
@@ -38,27 +38,22 @@ export function TestCapturesRoute(): JSX.Element {
 }
 
 function getTestedPrs(rows: readonly TestRow[]): number[] {
-  const prs: Set<number> = new Set<number>();
-  for (const row of rows) {
-    if (row.pr !== null) {
-      prs.add(row.pr);
-    }
-  }
-  return [...prs].sort((left: number, right: number): number => right - left);
+  const prs: number[] = rows.flatMap((row: TestRow): number[] => (row.pr === null ? [] : [row.pr]));
+  return [...new Set(prs)].sort((left: number, right: number): number => right - left);
 }
 
 function Captures({ prs }: { prs: number[] }): JSX.Element {
-  const { picked, missing, pick }: PickedPr = usePickedPr(prs);
+  const { choice, pick } = usePickedPr(prs);
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
+  const picker: JSX.Element = <PrPicker prs={prs} choice={choice} findIssueOfPull={findIssueOfPull} onPick={pick} />;
 
-  if (missing !== null) {
+  if (choice.kind === "missing") {
     return (
       <div className={styles.page}>
-        <PrPicker options={options} picked={null} onPick={pick} />
+        {picker}
         <EmptyState
-          title={`PR #${missing} 의 캡처가 아직 없어요.`}
+          title={`PR #${choice.pr} 의 캡처가 아직 없어요.`}
           description="최근에 테스트한 PR 의 캡처만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
           action={
             <Link className="button" to="/tests">
@@ -69,7 +64,7 @@ function Captures({ prs }: { prs: number[] }): JSX.Element {
       </div>
     );
   }
-  if (picked === null) {
+  if (choice.kind === "none") {
     return (
       <div className={styles.page}>
         <NoCaptures title="아직 테스트한 PR 이 없어 볼 캡처가 없어요." />
@@ -78,29 +73,26 @@ function Captures({ prs }: { prs: number[] }): JSX.Element {
   }
   return (
     <div className={styles.page}>
-      <PrPicker options={options} picked={picked} onPick={pick} />
-      <PrCaptures pr={picked} />
+      {picker}
+      <PrCaptures pr={choice.pr} />
     </div>
   );
 }
 
 function PrCaptures({ pr }: { pr: number }): JSX.Element {
   const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
-  const result: TestResult | null = resultQuery.data ?? null;
-  const hasNoCapture: boolean = result === null || result.captures.length === 0;
-
   if (resultQuery.isPending) {
     return <QueryLoading />;
   }
   if (resultQuery.isLoadingError) {
     return <QueryErrorNotice error={resultQuery.error} />;
   }
+  const result: TestResult | null = resultQuery.data;
   return (
     <>
       <RefetchFailure isRefetchError={resultQuery.isRefetchError} />
       {result !== null ? <ResultHead result={result} /> : <></>}
-      {hasNoCapture ? <NoCaptures title="이 PR 에는 볼 캡처가 없어요." /> : <></>}
-      {result !== null ? <CaptureList pr={pr} result={result} /> : <></>}
+      {result === null || result.captures.length === 0 ? <NoCaptures title="이 PR 에는 볼 캡처가 없어요." /> : <CaptureList pr={pr} result={result} />}
     </>
   );
 }

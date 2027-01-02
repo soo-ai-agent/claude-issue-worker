@@ -41,7 +41,7 @@
   stroke-dasharray: 3 3;
 }
 
-.edge[data-matched] {
+.edge[data-matched="true"] {
   stroke: var(--brand);
   stroke-opacity: 0.9;
 }
@@ -51,7 +51,7 @@
   fill-opacity: 0.5;
 }
 
-.arrow[data-matched] {
+.arrow[data-matched="true"] {
   fill: var(--brand);
   fill-opacity: 1;
 }
@@ -65,12 +65,12 @@
   fill-opacity: 0.4;
 }
 
-.node[data-matched] .dot,
+.node[data-matched="true"] .dot,
 .node[data-kind="skill"]:hover .dot {
   opacity: 1;
 }
 
-.node[data-matched] .label {
+.node[data-matched="true"] .label {
   fill-opacity: 1;
 }
 
@@ -93,7 +93,7 @@
   stroke-width: 1.5;
 }
 
-.node[data-matched] .dot {
+.node[data-matched="true"] .dot {
   fill: var(--brand);
 }
 
@@ -107,7 +107,7 @@
   stroke-width: 3px;
 }
 
-.node[data-matched] .label {
+.node[data-matched="true"] .label {
   font-weight: 600;
 }
 
@@ -145,7 +145,7 @@
   opacity: 0.4;
 }
 
-.swatch[data-matched] {
+.swatch[data-matched="true"] {
   background: var(--brand);
   opacity: 1;
 }

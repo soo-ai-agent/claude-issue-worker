@@ -9,6 +9,7 @@ const PADDING: number = 40;
 
 export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
   const drawnFiles: SpreadFile[] = spread.files.slice(0, maxDots);
+  const omittedFiles: SpreadFile[] = spread.files.slice(maxDots);
   const dots: RingDot[] = [];
   const rings: Ring[] = [];
   const angleByPath: Map<string, number> = new Map<string, number>();
@@ -52,8 +53,8 @@ export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
     lines: makeRingLines(drawnFiles, dots),
     rings,
     halfSize: radius + PADDING,
-    omittedCount: spread.files.length - drawnFiles.length,
-    firstOmittedHop: findFirstOmittedHop(spread.files, drawnFiles),
+    omittedFiles,
+    isLastHopCut: omittedFiles.some((file: SpreadFile): boolean => file.hop === drawnFiles.at(-1)?.hop),
   };
 }
 
@@ -112,12 +113,4 @@ function makeRingLines(files: readonly SpreadFile[], dots: readonly RingDot[]): 
     }
   }
   return lines;
-}
-
-function findFirstOmittedHop(files: readonly SpreadFile[], drawnFiles: readonly SpreadFile[]) {
-  if (files.length === drawnFiles.length) {
-    return null;
-  }
-  const { hop }: SpreadFile = files[drawnFiles.length];
-  return { hop, isPartial: drawnFiles.some((file: SpreadFile): boolean => file.hop === hop) };
 }

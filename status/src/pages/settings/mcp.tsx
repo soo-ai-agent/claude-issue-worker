@@ -29,22 +29,22 @@ export function SettingsMcpRoute(): JSX.Element {
 
 function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
   const queryClient: QueryClient = useQueryClient();
-  const [removingName, setRemovingName] = useState<string>();
-  const save: UseMutationResult<void, Error, (servers: McpServers) => McpServers, unknown> = useMutation({
+  const [removingName, setRemovingName] = useState<string>("");
+  const save: UseMutationResult<void, Error, (servers: McpServers) => McpServers> = useMutation({
     mutationFn: saveMcpServers,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: mcpServersOptions().queryKey }),
   });
   const rows: McpServerRow[] = makeMcpServerRows(servers);
 
   function closeConfirm(): void {
-    setRemovingName(undefined);
+    setRemovingName("");
   }
 
   function add(name: string, where: string, onAdded: () => void): void {
     save.mutate(
       (latestServers: McpServers): McpServers => {
-        const problem: string | null = checkMcpServerName(name, latestServers);
-        if (problem !== null) {
+        const problem: string = checkMcpServerName(name, latestServers);
+        if (problem !== "") {
           throw new InputError(problem);
         }
         return addMcpServer(latestServers, name, where);
@@ -83,7 +83,7 @@ function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
         </p>
         {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
       </Section>
-      {removingName !== undefined ? (
+      {removingName !== "" ? (
         <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={save.isPending} onConfirm={(): void => remove(removingName)} onClose={closeConfirm}>
           <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.</p>
         </ConfirmDialog>
@@ -148,9 +148,8 @@ interface AddFormProps {
 function AddForm({ servers, isSaving, onAdd }: AddFormProps): JSX.Element {
   const [name, setName] = useState<string>("");
   const [where, setWhere] = useState<string>("");
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string>("");
 
-  // 저장하는 사이에 적은 다음 서버는 남긴다
   function clearAdded(): void {
     setName((now: string): string => (now === name ? "" : now));
     setWhere((now: string): string => (now === where ? "" : now));
@@ -158,9 +157,9 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps): JSX.Element {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const nameProblem: string | null = checkMcpServerName(name, servers);
+    const nameProblem: string = checkMcpServerName(name, servers);
     setProblem(nameProblem);
-    if (nameProblem === null) {
+    if (nameProblem === "") {
       onAdd(name, where, clearAdded);
     }
   }
@@ -194,7 +193,7 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps): JSX.Element {
         <li id="mcp-name-help">이름은 영문, 숫자, -, _ 만 써요.</li>
         <li id="mcp-where-help">https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.</li>
       </ul>
-      {problem !== null ? (
+      {problem !== "" ? (
         <p className={styles.problemRow} role="alert">
           {problem}
         </p>

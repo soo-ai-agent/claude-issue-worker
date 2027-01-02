@@ -43,7 +43,6 @@ test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", (): void =
   expect(isNotFound(new ApiError(404, "GET", "/contents/a"))).toBe(true);
   expect(isNotFound(new ApiError(403, "GET", "/contents/a"))).toBe(false);
   expect(isNotFound(new Error("다른 오류"))).toBe(false);
-  expect(isNotFound(null)).toBe(false);
   expect(isNoAccess(new ApiError(403, "PUT", "/contents/a"))).toBe(true);
   expect(isNoAccess(new ApiError(404, "PUT", "/contents/a"))).toBe(true);
   expect(isNoAccess(new ApiError(403, "PUT", "/contents/a", "API rate limit exceeded"))).toBe(false);

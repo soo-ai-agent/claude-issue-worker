@@ -33,7 +33,7 @@ function renderIssue(labels: readonly string[], bodies: readonly string[]): stri
       updated_at: time,
       html_url: "",
       issue_url: "",
-      author_association: "NONE",
+      isFromWriter: false,
       user: { login: "github-actions[bot]" },
     };
   });
@@ -47,6 +47,7 @@ function renderIssue(labels: readonly string[], bodies: readonly string[]): stri
       html_url: "https://example.invalid/issues/7",
       body: "",
       labels: labels.map((name: string) => ({ name })),
+      milestone: null,
     },
     comments,
     issueEvents: [],

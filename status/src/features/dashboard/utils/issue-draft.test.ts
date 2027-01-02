@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { removeDraftFromReply, findDraftInReply, removeAttachments, addCurrentDraft, addIssueList, makeIssueList } from "./issue-draft";
+import { makeGuideOnly } from "@/features/dashboard/utils/person";
 import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { Issue } from "@/types/github";
 
@@ -58,7 +59,7 @@ describe("makeIssueList", (): void => {
       steps: [],
       actions: [],
     };
-    const personGuides = new Map([[11, { guide, reasonComment: null, reason: null }]]);
+    const personGuides = new Map([[11, makeGuideOnly(guide)]]);
 
     const lines: string[] = makeIssueList(cards, personGuides).split("\n");
 

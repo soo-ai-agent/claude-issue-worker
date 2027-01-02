@@ -2,7 +2,7 @@
 
 export interface CommandStep {
   part: string;
-  meaning: string | null;
+  meaning: string;
 }
 
 export interface PathMeaning {
@@ -42,7 +42,7 @@ const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
 ];
 
-// 맞는 글의 보기: npm ci && npm test
+// 예: npm ci && npm test
 const COMMAND_JOINER: RegExp = /&&|;/;
 
 export function readCommandSteps(command: string): CommandStep[] {
@@ -51,9 +51,9 @@ export function readCommandSteps(command: string): CommandStep[] {
   return commands.map((part: string) => ({ part, meaning: findCommandMeaning(part) }));
 }
 
-function findCommandMeaning(part: string): string | null {
+function findCommandMeaning(part: string): string {
   const found: CommandMeaning | undefined = COMMAND_MEANINGS.find(({ command }: CommandMeaning): boolean => command.test(part));
-  return found === undefined ? null : found.meaning;
+  return found?.meaning ?? "직접 적은 명령을 돌려요";
 }
 
 export function readPathMeanings(paths: string): PathMeaning[] {
@@ -61,13 +61,13 @@ export function readPathMeanings(paths: string): PathMeaning[] {
   return patterns.map((pattern: string) => ({ pattern, meaning: getPathMeaning(pattern) }));
 }
 
-// 맞는 글의 보기: tests/*, */__tests__/*
+// 예: tests/*, */__tests__/*
 const FOLDER_PATTERN: RegExp = /^(?:\*\/)?([^*]+)\/\*+$/;
-// 맞는 글의 보기: *.test.ts
+// 예: *.test.ts
 const ENDING_PATTERN: RegExp = /^\*([^*/]+)$/;
-// 맞는 글의 보기: *.test.*
+// 예: *.test.*
 const MIDDLE_PATTERN: RegExp = /^\*([^*/]+)\*$/;
-// 맞는 글의 보기: test_*, test_*.py
+// 예: test_*, test_*.py
 const BEGINNING_PATTERN: RegExp = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
 
 export function getPathMeaning(pattern: string): string {

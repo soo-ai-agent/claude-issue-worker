@@ -65,7 +65,7 @@ export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowChec
   }));
 }
 
-function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {
+export function getWorkflowState(workflows: readonly Workflow[], file: EngineWorkflow): WorkflowState {
   const found: Workflow | undefined = workflows.find((workflow: Workflow): boolean => workflow.path.endsWith(`/${file}`));
   if (found === undefined) {
     return WorkflowState.MISSING;

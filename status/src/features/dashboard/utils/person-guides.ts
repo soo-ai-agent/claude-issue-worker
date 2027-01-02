@@ -14,7 +14,7 @@ export function getCardsNeedingComments(cards: readonly IssueCard[]): IssueCard[
 export function makePersonGuides(cards: readonly IssueCard[], commentsByIssue: Map<number, PersonComments>): Map<number, PersonGuideWithReason> {
   const guides: Map<number, PersonGuideWithReason> = new Map<number, PersonGuideWithReason>();
   for (const card of cards) {
-    const guide: PersonGuideWithReason | null = findCardGuide(card, commentsByIssue.get(card.issue.number));
+    const guide: PersonGuideWithReason | null = findCardGuide(card, commentsByIssue);
     if (guide !== null) {
       guides.set(card.issue.number, guide);
     }
@@ -22,7 +22,8 @@ export function makePersonGuides(cards: readonly IssueCard[], commentsByIssue: M
   return guides;
 }
 
-function findCardGuide(card: IssueCard, comments: PersonComments | undefined): PersonGuideWithReason | null {
+function findCardGuide(card: IssueCard, commentsByIssue: Map<number, PersonComments>): PersonGuideWithReason | null {
+  const comments: PersonComments | undefined = commentsByIssue.get(card.issue.number);
   if (comments !== undefined) {
     return findGuideWithReason(card.state, comments);
   }
@@ -31,8 +32,8 @@ function findCardGuide(card: IssueCard, comments: PersonComments | undefined): P
 }
 
 export function getCardSentence(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): string {
-  const guide: PersonGuide | undefined = personGuides.get(card.issue.number)?.guide;
-  return guide?.whatHappened ?? makeStageSentence(card.state);
+  const person: PersonGuideWithReason | undefined = personGuides.get(card.issue.number);
+  return person === undefined ? makeStageSentence(card.state) : person.guide.whatHappened;
 }
 
 export interface PersonTodoItem {

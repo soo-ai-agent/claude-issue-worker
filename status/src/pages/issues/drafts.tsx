@@ -99,9 +99,9 @@ export function DraftsRoute(): JSX.Element {
           </Button>
         </div>
       </div>
-      {removal.error !== null && !isConfirming ? <QueryErrorNotice error={removal.error} /> : <></>}
+      {removal.isError && !isConfirming ? <QueryErrorNotice error={removal.error} /> : <></>}
       <DraftTable drafts={shownDrafts} pickedIds={pickedIds} onPick={setPickedIds} emptyMessage={allDrafts.length === 0 ? <NoDrafts /> : <p>{EMPTY_FILTER_TEXT[filter]}</p>} />
-      {isConfirming ? <RemoveDraftsDialog drafts={pickedDrafts} isPending={removal.isPending} error={removal.error} onConfirm={removePicked} onClose={closeConfirm} /> : <></>}
+      {isConfirming ? <RemoveDraftsDialog drafts={pickedDrafts} removal={removal} onConfirm={removePicked} onClose={closeConfirm} /> : <></>}
     </>
   );
 }
@@ -119,24 +119,23 @@ function NoDrafts(): JSX.Element {
 
 interface RemoveDraftsDialogProps {
   drafts: DraftSummary[];
-  isPending: boolean;
-  error: Error | null;
+  removal: UseMutationResult<void, Error, readonly string[]>;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-function RemoveDraftsDialog(props: RemoveDraftsDialogProps): JSX.Element {
+function RemoveDraftsDialog({ drafts, removal, onConfirm, onClose }: RemoveDraftsDialogProps): JSX.Element {
   return (
-    <ConfirmDialog title={`대화 ${props.drafts.length}개를 지울까요?`} confirmLabel="지우기" isPending={props.isPending} onConfirm={props.onConfirm} onClose={props.onClose}>
+    <ConfirmDialog title={`대화 ${drafts.length}개를 지울까요?`} confirmLabel="지우기" isPending={removal.isPending} onConfirm={onConfirm} onClose={onClose}>
       <ul className={styles.pickedList}>
-        {props.drafts.map(
+        {drafts.map(
           (draft: DraftSummary): JSX.Element => (
             <li key={draft.id}>{draft.label}</li>
           ),
         )}
       </ul>
       <p>대화 기록만 지워요. 이 대화로 만든 이슈는 그대로 남아요.</p>
-      {props.error !== null ? <QueryErrorNotice error={props.error} /> : <></>}
+      {removal.isError ? <QueryErrorNotice error={removal.error} /> : <></>}
     </ConfirmDialog>
   );
 }

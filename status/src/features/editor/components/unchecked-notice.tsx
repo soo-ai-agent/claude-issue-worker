@@ -17,8 +17,8 @@ interface UncheckedNoticeProps {
 
 export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow = false, onDismiss }: UncheckedNoticeProps): JSX.Element {
   const sectionRef: RefObject<HTMLElement | null> = useFocusOnShow(isFocusedOnShow);
-
-  const hasPassedLabel: boolean | undefined = detail.pullRequest?.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
+  const pullRequestLabels: Label[] = detail.pullRequest?.labels ?? [];
+  const hasPassedLabel: boolean = pullRequestLabels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
   return (
     <section ref={sectionRef} className={styles.unchecked} tabIndex={-1} aria-label="검사를 거치지 않은 커밋 안내">
       <p role="status">

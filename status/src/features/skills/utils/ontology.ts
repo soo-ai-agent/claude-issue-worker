@@ -1,10 +1,10 @@
 import { findAliasProblems, findAppliesToProblems, findGroupProblems, findParentProblems, findUnreadProblems } from "@/features/skills/utils/ontology-problems";
-import { parseVocabulary, readAppliesTo, type ParsedVocabulary } from "@/features/skills/utils/vocabulary";
+import { parseVocabulary, readAppliesTo, type AppliesTo, type ParsedVocabulary } from "@/features/skills/utils/vocabulary";
 import { MatchReason } from "@/features/skills/types";
-import type { DetectRule, OntologyInputs, ProjectSignals, Recommendation, RecommendedSkill, SharedSkill, SkillNode, Term, TermMatch, Vocabulary } from "@/features/skills/types";
+import type { DetectRule, ProjectSignals, Recommendation, RecommendedSkill, SharedSkill, SkillNode, Term, TermMatch, Vocabulary } from "@/features/skills/types";
 
 export interface Ontology {
-  vocabulary: Vocabulary | null;
+  vocabulary: Vocabulary;
   skills: SkillNode[];
   problems: string[];
   recommendation: Recommendation;
@@ -12,29 +12,18 @@ export interface Ontology {
 
 const EVIDENCE_LIMIT: number = 3;
 
-export function buildOntologyFromInputs(inputs: OntologyInputs, skills: readonly SharedSkill[]): Ontology {
-  if (inputs.vocabularyText === null) {
-    return buildOntology(null, skills, inputs.signals);
-  }
-  const { vocabulary, problems }: ParsedVocabulary = parseVocabulary(inputs.vocabularyText);
-  const ontology: Ontology = buildOntology(vocabulary, skills, inputs.signals);
+export function buildOntologyFromText(vocabularyText: string, skills: readonly SharedSkill[], signals: ProjectSignals): Ontology {
+  const { vocabulary, problems }: ParsedVocabulary = parseVocabulary(vocabularyText);
+  const ontology: Ontology = buildOntology(vocabulary, skills, signals);
   const allProblems: Set<string> = new Set([...problems, ...ontology.problems]);
   return { ...ontology, problems: [...allProblems] };
 }
 
-export function buildOntology(vocabulary: Vocabulary | null, skills: readonly SharedSkill[], signals: ProjectSignals): Ontology {
-  const terms: Term[] = vocabulary === null ? [] : vocabulary.terms;
+export function buildOntology(vocabulary: Vocabulary, skills: readonly SharedSkill[], signals: ProjectSignals): Ontology {
+  const { terms }: Vocabulary = vocabulary;
   const termById: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));
   const readProblems: string[] = [];
   const nodes: SkillNode[] = skills.map((skill: SharedSkill): SkillNode => makeSkillNode(skill, termById, readProblems));
-  if (vocabulary === null) {
-    return {
-      vocabulary: null,
-      skills: nodes,
-      problems: [],
-      recommendation: { projectTerms: [], skills: [], unclassified: [], groups: [] },
-    };
-  }
   return {
     vocabulary,
     skills: nodes,
@@ -45,23 +34,13 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly Sh
 
 function makeSkillNode(skill: SharedSkill, termById: Map<string, Term>, problems: string[]): SkillNode {
   const { group, name, path, description }: SharedSkill = skill;
-  let writtenIds: string[] | null;
-  try {
-    writtenIds = readAppliesTo(skill.text);
-  } catch (error) {
-    // 잘못 적은 스킬을 그룹 용어로 대신하면 틀린 것이 가려지므로, 맞는 용어가 없는 것으로 둔다
-    problems.push(`스킬 ${group}/${name}: ${(error as Error).message}`);
-    writtenIds = [];
+  const { termIds, problem }: AppliesTo = readAppliesTo(skill.text);
+  if (problem !== "") {
+    problems.push(`스킬 ${group}/${name}: ${problem}`);
   }
   const groupIds: string[] = termById.has(group) ? [group] : [];
-  return {
-    group,
-    name,
-    path,
-    description,
-    appliesTo: writtenIds ?? groupIds,
-    hasAppliesTo: writtenIds !== null,
-  };
+  const hasAppliesTo: boolean = termIds.length > 0 || problem !== "";
+  return { group, name, path, description, appliesTo: hasAppliesTo ? termIds : groupIds, hasAppliesTo };
 }
 
 function findProjectTerms(terms: readonly Term[], termById: Map<string, Term>, signals: ProjectSignals): TermMatch[] {
@@ -72,26 +51,26 @@ function findProjectTerms(terms: readonly Term[], termById: Map<string, Term>, s
       always.push({ termId: term.id, reason: MatchReason.ALWAYS });
       continue;
     }
-    const evidence: string[] | null = term.detect === null ? null : findEvidence(term.detect, signals);
-    if (evidence !== null) {
+    const evidence: string[] = findEvidence(term.detect, signals);
+    if (evidence.length > 0) {
       detected.push({ termId: term.id, reason: MatchReason.DETECTED, evidence });
     }
   }
   return addParentTerms([...always, ...detected], termById);
 }
 
-function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] | null {
+function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] {
   const files: string[] = signals.paths.filter((path: string): boolean => rule.files.includes(getFileName(path)));
   if (rule.files.length > 0 && files.length === 0) {
-    return null;
+    return [];
   }
   const deps: string[] = rule.deps.filter((name: string): boolean => signals.dependencies.includes(name) || signals.buildText.includes(name));
   if (rule.deps.length > 0 && deps.length === 0) {
-    return null;
+    return [];
   }
   const extFiles: string[] = signals.paths.filter((path: string): boolean => rule.ext.some((ext: string): boolean => path.endsWith(ext)));
   if (rule.ext.length > 0 && extFiles.length === 0) {
-    return null;
+    return [];
   }
   return [...files.slice(0, EVIDENCE_LIMIT), ...deps, ...extFiles.slice(0, EVIDENCE_LIMIT)];
 }
@@ -103,16 +82,13 @@ export function getFileName(path: string): string {
 function addParentTerms(matches: readonly TermMatch[], termById: Map<string, Term>): TermMatch[] {
   const allMatches: TermMatch[] = [...matches];
   const addedIds: Set<string> = new Set(matches.map((match: TermMatch): string => match.termId));
-  const waitingIds: string[] = [...addedIds];
-  while (waitingIds.length > 0) {
-    const termId: string = waitingIds.shift()!;
+  for (const termId of addedIds) {
     const parentIds: string[] = termById.get(termId)?.parentIds ?? [];
     for (const parentId of parentIds) {
       if (!termById.has(parentId) || addedIds.has(parentId)) {
         continue;
       }
       addedIds.add(parentId);
-      waitingIds.push(parentId);
       allMatches.push({ termId: parentId, reason: MatchReason.INHERITED, viaTermId: termId });
     }
   }

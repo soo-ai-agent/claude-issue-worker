@@ -13,24 +13,45 @@ export interface LogEntry {
   isDiff: boolean;
 }
 
-interface LogEvent {
-  type: string;
-  subtype?: string;
-  is_error?: boolean;
-  num_turns?: number;
-  message?: { content?: LogPart[] | string };
+interface TextPart {
+  type: "text";
+  text: string;
 }
 
-interface LogPart {
-  type: string;
-  id?: string;
-  tool_use_id?: string;
-  text?: string;
-  name?: string;
-  input?: Record<string, unknown>;
-  content?: unknown;
+interface ToolUsePart {
+  type: "tool_use";
+  id: string;
+  name: string;
+  input: ToolInput;
+}
+
+interface ToolResultPart {
+  type: "tool_result";
+  tool_use_id: string;
+  content?: string | ResultBlock[];
   is_error?: boolean;
 }
+
+interface OtherPart {
+  type: "thinking" | "redacted_thinking" | "image";
+}
+
+type ToolInput = Record<string, unknown>;
+
+type ResultBlock = TextPart | OtherPart;
+
+interface ResultEvent {
+  type: "result";
+  subtype: string;
+  is_error: boolean;
+  num_turns: number;
+}
+
+type AssistantPart = TextPart | ToolUsePart | OtherPart;
+
+type UserPart = TextPart | ToolResultPart | OtherPart;
+
+type LogEvent = { type: "assistant"; message: { content: AssistantPart[] } } | { type: "user"; message: { content: string | UserPart[] } } | { type: "system" | "rate_limit_event" } | ResultEvent;
 
 interface ToolCall {
   name: string;
@@ -41,52 +62,51 @@ export function readLogEntries(text: string): LogEntry[] {
   const entries: LogEntry[] = [];
   const toolCalls: Map<string, ToolCall> = new Map<string, ToolCall>();
 
-  function addSaid(part: LogPart): void {
-    const said: string = part.text ?? "";
-    if (said.trim() !== "") {
-      entries.push(makeEntry(LogKind.SAY, said));
-    }
-  }
-
-  function addToolCall(part: LogPart): void {
+  function addToolCall(part: ToolUsePart): void {
     const entry: LogEntry = makeToolEntry(part);
-    toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
+    toolCalls.set(part.id, { name: part.name, entry });
     entries.push(entry);
   }
 
-  function addToolResult(part: LogPart): void {
-    const call: ToolCall | undefined = toolCalls.get(part.tool_use_id ?? "");
-    const entry: LogEntry | null = makeResultEntry(part, call?.name ?? "");
-    if (entry !== null) {
-      // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 온다
-      const index: number = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
-      entries.splice(index, 0, entry);
+  function addToolResult(part: ToolResultPart): void {
+    const call: ToolCall | undefined = toolCalls.get(part.tool_use_id);
+    // 큰 기록은 엔진이 앞부분을 잘라 올려서 도구를 부른 줄이 없을 수 있다
+    if (call === undefined) {
+      entries.push(makeResultEntry(part, ""));
+      return;
+    }
+    if (DIFF_TOOLS.includes(call.name) && part.is_error !== true) {
+      return;
+    }
+    const indexBelowCall: number = entries.indexOf(call.entry) + 1;
+    entries.splice(indexBelowCall, 0, makeResultEntry(part, call.name));
+  }
+
+  function addAssistantPart(part: AssistantPart): void {
+    if (part.type === "text" && part.text.trim() !== "") {
+      entries.push(makeEntry(LogKind.SAY, part.text));
+    }
+    if (part.type === "tool_use") {
+      addToolCall(part);
+    }
+  }
+
+  function addUserPart(part: UserPart): void {
+    if (part.type === "tool_result") {
+      addToolResult(part);
     }
   }
 
   for (const event of readLogEvents(text)) {
-    if (event.type === "result") {
+    if (event.type === "assistant") {
+      event.message.content.forEach(addAssistantPart);
+    } else if (event.type === "user" && typeof event.message.content !== "string") {
+      event.message.content.forEach(addUserPart);
+    } else if (event.type === "result") {
       entries.push(makeEndEntry(event));
-      continue;
-    }
-    for (const part of getMessageParts(event)) {
-      if (event.type === "assistant" && part.type === "text") {
-        addSaid(part);
-      }
-      if (event.type === "assistant" && part.type === "tool_use") {
-        addToolCall(part);
-      }
-      if (event.type === "user" && part.type === "tool_result") {
-        addToolResult(part);
-      }
     }
   }
   return entries;
-}
-
-function getMessageParts(event: LogEvent): LogPart[] {
-  const content: string | LogPart[] | undefined = event.message?.content;
-  return Array.isArray(content) ? content : [];
 }
 
 function readLogEvents(text: string): LogEvent[] {
@@ -95,7 +115,7 @@ function readLogEvents(text: string): LogEvent[] {
     try {
       events.push(JSON.parse(line));
     } catch {
-      // 빈 줄이나 쓰다 만 줄은 건너뛴다
+      // Claude Code 는 JSON 이 아닌 오류 글도 찍고, 중간에 죽으면 마지막 줄을 쓰다 만다
     }
   }
   return events;
@@ -108,9 +128,7 @@ function makeEntry(kind: LogKind, title: string): LogEntry {
 const TOOL_LABELS: Record<string, string> = { Edit: "Update", MultiEdit: "Update" };
 const DIFF_TOOLS: string[] = ["Edit", "MultiEdit", "Write"];
 
-function makeToolEntry(part: LogPart): LogEntry {
-  const name: string = part.name ?? "";
-  const input: Record<string, unknown> = part.input ?? {};
+function makeToolEntry({ name, input }: ToolUsePart): LogEntry {
   const label: string = TOOL_LABELS[name] ?? name;
   const argument: string = getToolArgument(input);
   const title: string = argument === "" ? label : `${label}(${argument})`;
@@ -122,66 +140,57 @@ function makeToolEntry(part: LogPart): LogEntry {
 
 const ARGUMENT_NAMES: string[] = ["command", "file_path", "path", "pattern", "url", "description", "query"];
 
-function getToolArgument(input: Record<string, unknown>): string {
-  const name: string | undefined = ARGUMENT_NAMES.find((item: string): boolean => typeof input[item] === "string");
-  return name === undefined ? "" : String(input[name]);
+function getToolArgument(input: ToolInput): string {
+  const texts: string[] = ARGUMENT_NAMES.map((name: string): string => readInputText(input, name));
+  return texts.find((text: string): boolean => text !== "") ?? "";
 }
 
-function makeDiff(name: string, input: Record<string, unknown>): string {
+// Claude 가 입력을 빠뜨리거나 다른 모양으로 넣은 도구 호출도 기록에 남는다
+function readInputText(input: ToolInput, name: string): string {
+  const value: unknown = input[name];
+  return typeof value === "string" ? value : "";
+}
+
+function makeDiff(name: string, input: ToolInput): string {
   if (name === "Write") {
-    return addToEachLine("+ ", input.content);
+    return addToEachLine("+ ", readInputText(input, "content"));
   }
-  let edits: Record<string, unknown>[] = [input];
-  if (name === "MultiEdit") {
-    edits = (input.edits as Record<string, unknown>[] | undefined) ?? [];
-  }
-  const diffs: string[] = edits.map((edit: Record<string, unknown>): string => {
-    const removed: string = addToEachLine("- ", edit.old_string);
-    const added: string = addToEachLine("+ ", edit.new_string);
+  const edits: ToolInput[] = Array.isArray(input.edits) ? input.edits : [input];
+  const diffs: string[] = edits.map((edit: ToolInput): string => {
+    const removed: string = addToEachLine("- ", readInputText(edit, "old_string"));
+    const added: string = addToEachLine("+ ", readInputText(edit, "new_string"));
     return `${removed}\n${added}`;
   });
   return diffs.join("\n");
 }
 
-function addToEachLine(start: string, text: unknown): string {
-  const lines: string[] = String(text ?? "").split("\n");
+function addToEachLine(start: string, text: string): string {
+  const lines: string[] = text.split("\n");
   return lines.map((line: string): string => start + line).join("\n");
 }
 
-function makeResultEntry(part: LogPart, toolName: string): LogEntry | null {
-  const text: string = getContentText(part.content);
-  const entry: LogEntry = makeEntry(LogKind.RESULT, "");
+function makeResultEntry(part: ToolResultPart, toolName: string): LogEntry {
+  const text: string = getResultText(part);
+  const entry: LogEntry = { ...makeEntry(LogKind.RESULT, ""), body: text };
   if (part.is_error === true) {
-    return { ...entry, body: text, isError: true };
-  }
-  if (DIFF_TOOLS.includes(toolName)) {
-    return null;
+    return { ...entry, isError: true };
   }
   if (toolName === "Read") {
     return { ...entry, body: `Read ${text.split("\n").length} lines` };
   }
-  return { ...entry, body: text };
+  return entry;
 }
 
-function getContentText(content: unknown): string {
-  if (content === undefined) {
-    return "";
-  }
+function getResultText({ content = "" }: ToolResultPart): string {
   if (typeof content === "string") {
     return content;
   }
-  if (Array.isArray(content)) {
-    return content.map((item) => item.text ?? "").join("\n");
-  }
-  return JSON.stringify(content, null, 2);
+  return content.map((block: ResultBlock): string => (block.type === "text" ? block.text : "")).join("\n");
 }
 
-function makeEndEntry(event: LogEvent): LogEntry {
-  const hasBadEnding: boolean = event.subtype !== undefined && event.subtype !== "success";
-  if (event.is_error === true || hasBadEnding) {
-    const title: string = `실패 ${event.subtype ?? ""}`.trim();
-    return { ...makeEntry(LogKind.END, title), isError: true };
+function makeEndEntry(event: ResultEvent): LogEntry {
+  if (event.is_error || event.subtype !== "success") {
+    return { ...makeEntry(LogKind.END, `실패 ${event.subtype}`), isError: true };
   }
-  const turnText: string = event.num_turns === undefined ? "" : ` (턴 ${event.num_turns})`;
-  return makeEntry(LogKind.END, `완료${turnText}`);
+  return makeEntry(LogKind.END, `완료 (턴 ${event.num_turns})`);
 }

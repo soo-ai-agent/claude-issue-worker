@@ -78,8 +78,8 @@ export function makeDispatchDoneText(lines: readonly string[]): string {
     return sentences.join(" ");
   }
 
-  const checkedCount: string | null = findLastValue(lines, CHECKED_COUNT_PATTERN);
-  if (checkedCount === null) {
+  const checkedCount: string = findLastValue(lines, CHECKED_COUNT_PATTERN);
+  if (checkedCount === "") {
     return "";
   }
   if (checkedCount === "0") {

@@ -27,8 +27,8 @@ const RECENT_DRAFT_COUNT: number = 5;
 interface DraftConversationProps {
   threadId: string;
   turnRows: DraftTurnRow[];
-  waitingPrompt: string | null;
-  progressText: string | null;
+  waitingPrompt: string;
+  progressText: string;
   lostRuns: WorkflowRun[];
   isEmpty: boolean;
   isBusy: boolean;
@@ -46,7 +46,6 @@ interface DraftConversationProps {
 export function DraftConversation(props: DraftConversationProps): JSX.Element {
   const { turnRows, waitingPrompt, progressText, lostRuns, isEmpty }: DraftConversationProps = props;
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
-  // 효과가 상태를 보게 하면 맨 아래 가까이 갈 때마다 끌려 내려가서 ref 에도 둔다
   const isAtBottomRef: RefObject<boolean> = useRef(true);
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const textareaRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);

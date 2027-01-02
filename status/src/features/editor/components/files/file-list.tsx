@@ -11,7 +11,7 @@ interface FileListProps {
   entries: TreeEntry[];
   changedPaths: Set<string>;
   draftPaths: string[];
-  selectedPath: string | null;
+  selectedPath: string;
   isAllFilesShown: boolean;
   isFolded: boolean;
   onSelect: (path: string) => void;
@@ -24,9 +24,8 @@ export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAl
   const selectedButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const isOnlyChanged: boolean = changedPaths.size > 0 && !isAllFilesShown;
 
-  // 파일이 많으면 나무를 그리는 데 오래 걸린다. 글자를 칠 때마다 다시 그리지 않게,
-  // 나무에 넘기는 값(editedPaths, nodes, selectFile)은 내용이 달라질 때만 새로 만든다
-  const editedPaths: Set<string> = useMemo((): Set<string> => new Set(draftPaths), [draftPaths.join("\n")]);
+  const draftPathText: string = draftPaths.join("\n");
+  const editedPaths: Set<string> = useMemo((): Set<string> => new Set(draftPathText.split("\n")), [draftPathText]);
   const shownEntries: TreeEntry[] = useMemo((): TreeEntry[] => {
     if (!isOnlyChanged) {
       return entries;

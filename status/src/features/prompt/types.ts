@@ -14,8 +14,10 @@ export enum CommandName {
   CLEAR = "clear",
 }
 
-export interface SlashItem {
-  name: string;
+export type SlashItem = CommandItem | { kind: "skill"; name: string; description: string };
+
+export interface CommandItem {
+  kind: "command";
+  name: CommandName;
   description: string;
-  command: CommandName | null;
 }

@@ -21,11 +21,11 @@ interface AskDialogProps {
 
 export function AskDialog({ detail, codeRef, path, lines, range, focus, text, onTextChange, onRangeChange, onClose }: AskDialogProps): JSX.Element {
   const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
-  // 안의 요청 칸이 포커스를 잡기 전에 열어야, 닫을 때 포커스가 누른 버튼으로 돌아간다
-  useLayoutEffect((): (() => void | undefined) => {
+  // 안의 요청 칸이 포커스를 잡기 전에 열어야, 닫을 때 브라우저가 포커스를 누른 버튼으로 돌려준다
+  useLayoutEffect((): (() => void) => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
     dialog?.showModal();
-    return (): void | undefined => dialog?.close();
+    return (): void => dialog?.close();
   }, []);
 
   const canGrowUp: boolean = range.start > 1 && range.end <= lines.length;
@@ -59,8 +59,10 @@ export function AskDialog({ detail, codeRef, path, lines, range, focus, text, on
         text={text}
         onTextChange={onTextChange}
         focus={focus}
-        onGrowUp={canGrowUp ? growUp : null}
-        onGrowDown={canGrowDown ? growDown : null}
+        canGrowUp={canGrowUp}
+        onGrowUp={growUp}
+        canGrowDown={canGrowDown}
+        onGrowDown={growDown}
         onClose={onClose}
       />
     </dialog>

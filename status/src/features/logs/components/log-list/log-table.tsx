@@ -113,13 +113,9 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps): JSX.Element {
   return (
     <tr>
       <td className={tableStyles.meta}>
-        {row.started === null ? (
-          <NoValue />
-        ) : (
-          <time dateTime={row.started} title={getFullTimeText(row.started)}>
-            {getClockText(row.started)}
-          </time>
-        )}
+        <time dateTime={row.started} title={getFullTimeText(row.started)}>
+          {getClockText(row.started)}
+        </time>
       </td>
       <td>
         <RoleText row={row} />
@@ -172,7 +168,6 @@ function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
   );
 }
 
-// 새 탭으로 열어도 거른 목록으로 돌아가게 거른 조건을 주소에 싣는다
 function getLogLink(file: LogFile, listSearch: string): string {
   const back: URLSearchParams = new URLSearchParams({ back: listSearch });
   return `/logs/${file.role}/${getRunKey(file)}?${back.toString()}`;

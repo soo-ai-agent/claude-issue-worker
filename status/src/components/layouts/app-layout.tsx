@@ -1,5 +1,5 @@
-import { type MouseEvent, useEffect, useRef, type JSX, type RefObject } from "react";
-import { matchPath, NavLink, Outlet, useLocation, type PathMatch, type PathParam } from "react-router";
+import { type MouseEvent, useRef, type JSX, type Ref, type RefObject } from "react";
+import { matchPath, NavLink, Outlet, useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
@@ -8,7 +8,7 @@ import { ThemeMode } from "@/lib/theme";
 import { useMenuFold, type MenuFold } from "@/stores/menu-fold";
 import { useTheme, type Theme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
-import { scrollToCurrentLink } from "./scroll-to-current-link";
+import { useCurrentLinkInView } from "./use-current-link-in-view";
 
 // index.html 의 <title> 과 같은 글이어야 한다
 const PRODUCT_NAME: string = "Claude 대시보드";
@@ -67,10 +67,9 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
   const { isFolded, toggle }: MenuFold = useMenuFold();
   const { pathname } = useLocation();
   const foldLabel: "메뉴 펴기" | "메뉴 접기" = isFolded ? "메뉴 펴기" : "메뉴 접기";
-  const menuRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const currentItem: MenuItem | undefined = findMenuItem(pathname);
+  const { menuRef, currentLinkRef } = useCurrentLinkInView(currentItem?.to ?? "");
   const mainRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-
-  useEffect((): void => scrollToCurrentLink(menuRef.current), [pathname]);
 
   // 주소가 # 뒤에 있어서 #main 으로 옮기면 화면 주소가 바뀐다
   function focusMain(event: MouseEvent<HTMLAnchorElement>): void {
@@ -81,7 +80,7 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
   return (
     <div className={styles.shell} data-folded={isFolded ? "" : undefined}>
       {/* React 가 <head> 의 index.html 제목 앞에 넣어서 이 제목이 보인다 */}
-      <title>{makeTabTitle(pathname, todoCount)}</title>
+      <title>{makeTabTitle(currentItem, findIssueNumberInPath(pathname), todoCount)}</title>
       <a className={styles.skipLink} href="#main" onClick={focusMain}>
         본문으로 건너뛰기
       </a>
@@ -103,7 +102,8 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
                 )}
                 {group.items.map((item: MenuItem): JSX.Element => {
                   const isHome: boolean = item.to === "/";
-                  return <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={isHome} todoCount={isHome ? todoCount : 0} />;
+                  const linkRef: Ref<HTMLAnchorElement> = item === currentItem ? currentLinkRef : null;
+                  return <MenuLink key={item.to} ref={linkRef} to={item.to} label={item.label} icon={item.icon} isEnd={isHome} todoCount={isHome ? todoCount : 0} />;
                 })}
               </div>
             ),
@@ -131,17 +131,17 @@ interface MenuLinkProps {
   icon: IconName;
   isEnd?: boolean;
   todoCount?: number;
+  ref?: Ref<HTMLAnchorElement>;
 }
 
-function MenuLink({ to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkProps): JSX.Element {
+function MenuLink({ ref, to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkProps): JSX.Element {
   const { isFolded }: MenuFold = useMenuFold();
   return (
-    <NavLink className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
+    <NavLink ref={ref} className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
       {todoCount > 0 ? (
         <>
-          {/* 접힌 띠에서는 .menuText 가 숨으므로 숫자를 그 밖에 그린다 */}
           <span className={styles.menuCount} aria-hidden="true">
             {todoCount}
           </span>
@@ -179,13 +179,11 @@ function ThemeSwitch(): JSX.Element {
   );
 }
 
-function makeTabTitle(pathname: string, todoCount: number): string {
+function makeTabTitle(menuItem: MenuItem | undefined, issueNumber: number | null, todoCount: number): string {
   let title: string = PRODUCT_NAME;
-  const menuItem: MenuItem | undefined = findMenuItem(pathname);
   if (menuItem !== undefined) {
     title = `${menuItem.label} · ${title}`;
   }
-  const issueNumber: number | null = findIssueNumberInPath(pathname);
   if (issueNumber !== null) {
     title = `#${issueNumber} · ${title}`;
   }
@@ -204,6 +202,6 @@ function findMenuItem(pathname: string): MenuItem | undefined {
 }
 
 function findIssueNumberInPath(pathname: string): number | null {
-  const match: PathMatch<PathParam<"/issues/:issueNumber/*">> | null = matchPath(`/issues/:issueNumber/*`, pathname);
-  return parseIssueNumber(match?.params.issueNumber);
+  const issueNumberText: string = matchPath("/issues/:issueNumber/*", pathname)?.params.issueNumber ?? "";
+  return parseIssueNumber(issueNumberText);
 }

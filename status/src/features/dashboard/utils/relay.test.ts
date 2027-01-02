@@ -22,7 +22,7 @@ function createComment(body: string, createdAt: string): Comment {
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "https://example.invalid/issues/10",
-    author_association: "NONE",
+    isFromWriter: false,
     user: { login: "github-actions[bot]" },
   };
 }
@@ -33,7 +33,7 @@ function createSource(overrides: Partial<RelaySource>): RelaySource {
     commits: [],
     testRuns: [],
     running: null,
-    workingLabelTime: null,
+    workingLabelTime: "",
     prLabels: [],
     issueLabels: [],
     isMerged: false,
@@ -215,7 +215,7 @@ test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:04:00Z")?.id).toBe(1);
   expect(findCardRun(runs, Stage.WORK, "2026-01-01T00:09:00Z")?.id).toBe(3);
   expect(findCardRun(runs, Stage.REVIEW, "2026-01-01T00:01:00Z")).toBeNull();
-  expect(findCardRun(runs, Stage.WORK, null)).toBeNull();
+  expect(findCardRun(runs, Stage.WORK, "")).toBeNull();
 });
 
 test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다", (): void => {

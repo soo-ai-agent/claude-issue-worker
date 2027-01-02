@@ -19,9 +19,9 @@ export function isRepositoryName(value: string): boolean {
   return REPOSITORY_PATTERN.test(value) && !isDotName;
 }
 
-export function getRepositoryProblem(value: string): string | null {
+export function getRepositoryProblem(value: string): string {
   if (value === "" || isRepositoryName(value)) {
-    return null;
+    return "";
   }
   return "소유자/저장소 모양으로 적어 주세요.";
 }
@@ -30,9 +30,9 @@ export function isRefName(value: string): boolean {
   return REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/");
 }
 
-export function getRefProblem(value: string): string | null {
+export function getRefProblem(value: string): string {
   if (value === "" || isRefName(value)) {
-    return null;
+    return "";
   }
   return "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
 }
@@ -55,14 +55,14 @@ export function isLoadedSkillName(value: string): boolean {
   return isSkillPathPart(value) && !value.startsWith(".");
 }
 
-export function getNewNameProblem(name: string, names: readonly string[]): string | null {
+export function getNewNameProblem(name: string, names: readonly string[]): string {
   if (!isSkillName(name)) {
     return "이름은 영문 소문자, 숫자, - 로 짓고 영문 소문자나 숫자로 시작해 주세요.";
   }
   if (names.includes(name)) {
     return "이미 있는 이름이에요. 그룹이 달라도 이름은 겹치면 안 돼요.";
   }
-  return null;
+  return "";
 }
 
 export function makeSkillBranchName(action: SkillAction, name: string, now: Date): string {
@@ -70,10 +70,7 @@ export function makeSkillBranchName(action: SkillAction, name: string, now: Date
   return `${SKILL_BRANCH_PREFIX}${action}-${name}-${seconds}`;
 }
 
-export function splitNames(value: string | undefined): string[] {
-  if (value === undefined) {
-    return [];
-  }
+export function splitNames(value: string): string[] {
   const names: string[] = value.split(",").map((name: string): string => name.trim());
   return names.filter((name: string): boolean => name !== "");
 }
@@ -155,10 +152,7 @@ export function groupSkills<T extends { group: string }>(skills: readonly T[]): 
   }));
 }
 
-export function findSkill<T extends { group: string; name: string }>(skills: readonly T[], group: string | undefined, name: string | undefined): T | undefined {
-  if (group === undefined || name === undefined) {
-    return undefined;
-  }
+export function findSkill<T extends { group: string; name: string }>(skills: readonly T[], group: string, name: string): T | undefined {
   if (!isSkillPathPart(group) || !isLoadedSkillName(name)) {
     return undefined;
   }

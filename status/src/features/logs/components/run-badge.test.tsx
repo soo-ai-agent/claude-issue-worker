@@ -11,6 +11,6 @@ test("정상으로 끝난 실행은 「성공」이 아니라 「끝남」으로
   const failed: string = renderToString(<RunBadge run={{ status: "completed", conclusion: "failure" }} />);
   expect(failed).toContain("실패");
 
-  const running: string = renderToString(<RunBadge run={{ status: "in_progress", conclusion: null }} />);
+  const running: string = renderToString(<RunBadge run={{ status: "in_progress", conclusion: "" }} />);
   expect(running).toContain("도는 중");
 });

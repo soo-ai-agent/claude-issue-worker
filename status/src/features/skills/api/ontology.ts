@@ -1,7 +1,7 @@
 import type { Repository } from "@/types/github";
 import { queryOptions } from "@tanstack/react-query";
 
-import { getTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, getTextFile, type TextFile } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
 import { getSkillFile, getTreeFiles, type TreeFile } from "@/features/skills/api/shared-skills";
 import { getFileName } from "@/features/skills/utils/ontology";
@@ -59,8 +59,8 @@ function compareDepth(left: string, right: string): number {
 function getFileTexts(paths: readonly string[], branch: string): Promise<string[]> {
   return Promise.all(
     paths.map(async (path: string): Promise<string> => {
-      const file: TextFile | null = await getTextFile(path, branch);
-      return file === null ? "" : file.text;
+      const file: TextFile = (await getTextFile(path, branch)) ?? NO_FILE;
+      return file.text;
     }),
   );
 }

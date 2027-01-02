@@ -38,7 +38,7 @@ export function SkillDetailRoute(): JSX.Element {
   if (skill === undefined) {
     return <SkillNotFound />;
   }
-  const editPath: string | undefined = canWrite ? `${getSkillPath(skill.group, skill.name)}/edit` : undefined;
+  const editPath: string = canWrite ? `${getSkillPath(skill.group, skill.name)}/edit` : "";
 
   return (
     <>
@@ -51,7 +51,7 @@ export function SkillDetailRoute(): JSX.Element {
           그룹 <code className="data">{skill.group}</code>
         </span>
       </div>
-      {editPath === undefined ? (
+      {editPath === "" ? (
         <p className={styles.note}>
           읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to="/token">토큰 바꾸기</Link>
         </p>
@@ -117,7 +117,7 @@ interface SkillFileProps {
   readRef: string;
   folder: string;
   fileName: string;
-  editPath: string | undefined;
+  editPath: string;
 }
 
 function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps): JSX.Element {
@@ -133,7 +133,7 @@ function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps
     return <MarkdownFile text={file.text} />;
   }
   const title: string = file === null ? `${fileName} 파일이 없어요.` : `${fileName} 파일이 비어 있어요.`;
-  if (editPath === undefined) {
+  if (editPath === "") {
     return <EmptyState compact title={title} description="스킬 저장소에서 이 파일을 채우면 여기에 보여요." />;
   }
   return (

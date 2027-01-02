@@ -11,7 +11,7 @@ const WORKSPACE_KEY_START: string = "workspace:";
 export function parseRunTarget(title: string): LogRowTarget | null {
   const workspace: RegExpExecArray | null = WORKSPACE_TITLE_PATTERN.exec(title.trim());
   if (workspace !== null) {
-    return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? null };
+    return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? "" };
   }
   return parseTarget(title);
 }
@@ -23,13 +23,10 @@ export function getTargetKey(target: LogRowTarget): string {
   return `${target.kind}#${target.number}`;
 }
 
-export function parseTargetKey(key: string | null): LogRowTarget | null {
-  if (key === null) {
-    return null;
-  }
+export function parseTargetKey(key: string): LogRowTarget | null {
   if (key.startsWith(WORKSPACE_KEY_START)) {
     const name: string = key.slice(WORKSPACE_KEY_START.length);
-    return name === "" ? null : { kind: "workspace", name, thread: null };
+    return name === "" ? null : { kind: "workspace", name, thread: "" };
   }
   return TARGET_KEY_PATTERN.test(key) ? parseTarget(key) : null;
 }
@@ -50,12 +47,12 @@ export interface TargetHref {
   to: string;
 }
 
-function getThreadHref(name: string, thread: string | null): TargetHref {
+function getThreadHref(name: string, thread: string): TargetHref {
   if (name !== ISSUE_DRAFT_WORKSPACE) {
     const folderUrl: string = `https://github.com/${REPOSITORY}/tree/${WORKSPACE_LOG_BRANCH}/threads/${name}`;
     return { isInApp: false, to: folderUrl };
   }
-  if (thread === null) {
+  if (thread === "") {
     return { isInApp: true, to: "/issues/drafts" };
   }
   return { isInApp: true, to: `/issues/new?thread=${encodeURIComponent(thread)}` };

@@ -94,15 +94,6 @@ export const THEME: Extension = EditorView.theme({
   ".cm-line-stamp-tone-2": { backgroundColor: "color-mix(in srgb, var(--brand) 10%, transparent)" },
   ".cm-line-stamp-tone-3": { backgroundColor: "color-mix(in srgb, var(--brand) 15%, transparent)" },
   ".cm-line-stamp-tone-4": { backgroundColor: "color-mix(in srgb, var(--brand) 20%, transparent)" },
-  ".cm-panels-bottom": { borderTop: "1px solid var(--line)", borderBottom: "0" },
-  ".cm-line-stamp-detail": {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "0 16px",
-    padding: "6px 12px",
-    fontSize: "13px",
-    overflowWrap: "anywhere",
-  },
   ".cm-activeLineGutter": { backgroundColor: "var(--ed-active-line)", color: "var(--ed-fg)" },
   ".cm-lineNumbers .cm-gutterElement.cm-line-mark": {
     backgroundColor: "var(--ok-soft)",

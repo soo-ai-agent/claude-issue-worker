@@ -34,7 +34,7 @@ async function createLogBranch(): Promise<void> {
     tree: tree.sha,
     parents: [],
   });
-  await api.post<unknown>("/git/refs", {
+  await api.postOnly("/git/refs", {
     ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`,
     sha: commit.sha,
   });
@@ -91,7 +91,7 @@ export async function deleteThread(name: string, id: string): Promise<void> {
   if (file === null) {
     return;
   }
-  await api.delete(getContentsPath(path, null), {
+  await api.delete(getContentsPath(path), {
     message: "chore:대화 기록 지우기",
     sha: file.sha,
     branch: WORKSPACE_LOG_BRANCH,

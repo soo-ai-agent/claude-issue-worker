@@ -32,8 +32,8 @@ export interface RelayCard {
   status: RelayStatus;
   doneLines: RelayLine[];
   nextStepText: string;
-  time: string | null;
-  url: string | null;
+  time: string;
+  url: string;
 }
 
 export interface RelayLine {
@@ -49,51 +49,64 @@ export function makePlainLine(text: string): RelayLine {
   return { text, isFromRecord: false };
 }
 
-export function findQueueCard(comments: readonly Comment[], workingLabelTime: string | null): RelayCard | null {
+export function makeQueueCards(comments: readonly Comment[], workingLabelTime: string): RelayCard[] {
   const startComment: Comment | undefined = comments.findLast(isStartOrQuestion);
-  if (startComment === undefined && workingLabelTime === null) {
-    return null;
+  if (startComment === undefined) {
+    return workingLabelTime === "" ? [] : [makeStartedCard(workingLabelTime, "")];
   }
-  if (startComment?.body.startsWith(CommentStart.QUESTION)) {
-    return {
-      role: Stage.QUEUE,
-      status: RelayStatus.HALTED,
-      doneLines: [makePlainLine("완료 기준이 없어 질문했어요")],
-      nextStepText: "질문 → 사람 답 기다림",
-      time: startComment.created_at,
-      url: startComment.html_url,
-    };
+  const { body, created_at, html_url }: Comment = startComment;
+  if (!body.startsWith(CommentStart.QUESTION)) {
+    return [makeStartedCard(created_at, html_url)];
   }
+  const questionCard: RelayCard = {
+    role: Stage.QUEUE,
+    status: RelayStatus.HALTED,
+    doneLines: [makePlainLine("완료 기준이 없어 질문했어요")],
+    nextStepText: "질문 → 사람 답 기다림",
+    time: created_at,
+    url: html_url,
+  };
+  return [questionCard];
+}
+
+function makeStartedCard(time: string, url: string): RelayCard {
   return {
     role: Stage.QUEUE,
     status: RelayStatus.DONE,
     doneLines: [makePlainLine("이슈를 읽고 일꾼 실행을 띄웠어요")],
     nextStepText: "착수 → 일꾼에게",
-    time: startComment?.created_at ?? workingLabelTime,
-    url: startComment?.html_url ?? null,
+    time,
+    url,
   };
 }
 
 export function makeWorkCard(commits: readonly Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
   const lastCommit: Commit | undefined = commits.at(-1);
   const doneLines: RelayLine[] = [makeDataLine(`커밋 ${commits.length}개`)];
+  let time: string = "";
+  let url: string = "";
   if (lastCommit !== undefined) {
     doneLines.push(makeDataLine(getCommitSubject(lastCommit)));
+    time = lastCommit.commit.committer.date;
+    url = lastCommit.html_url;
+  }
+  if (report !== undefined) {
+    time = report.created_at;
+    url = report.html_url;
   }
   return {
     role: Stage.WORK,
     status: RelayStatus.DONE,
     doneLines,
     nextStepText,
-    time: report?.created_at ?? lastCommit?.commit.committer.date ?? null,
-    url: report?.html_url ?? lastCommit?.html_url ?? null,
+    time,
+    url,
   };
 }
 
-// 예: 「(1/3)」. 사람이 올린 변경의 테스트에는 없다
+// 예: 「(1/3)」. 엔진은 사람이 올린 변경의 테스트에는 적지 않는다
 const ROUND_COUNT: RegExp = /\(\d+\/\d+\)/;
 
-// 테스터가 쓴 보고에도 「종료 코드」가 나오므로 엔진이 쓴 줄만 읽는다.
 // 예: 「## 테스트 명령」, 빈 줄, 「`npm test` 종료 코드 1.」
 const EXIT_CODE: RegExp = /^## 테스트 명령\n\n`[^\n]*` 종료 코드 (\d+)\./m;
 
@@ -169,7 +182,6 @@ const BLOCKED_GATE_LINE: RegExp = /^- ❌/gm;
 
 export function makeCiCard(comment: Comment): RelayCard {
   if (isCiFailedComment(comment)) {
-    // 목록 뒤에 붙은 로그에도 같은 모양의 줄이 있을 수 있다
     const checkList: string = comment.body.split(CI_LOG_HEADING)[0];
     const failedCount: number = countMatches(checkList, FAILED_CHECK_LINE);
     const failedText: string = `실패한 검사 ${failedCount}개`;

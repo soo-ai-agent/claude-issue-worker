@@ -1,13 +1,15 @@
 import type { ContentEntry, Repository } from "@/types/github";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
+import { CRITERIA, getAverage } from "@/features/eval/utils/compare";
 import { removeRepeatedCommits } from "@/features/eval/utils/history";
-import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
+import { getResultPath, getSourceLabel, getSourceParam } from "@/features/eval/utils/source";
 import { api } from "@/lib/api-client";
 import { getOrNull } from "@/lib/api-error";
 import { getFolderEntries, getRawText } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import type { EvalCase, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
+import { KpiKey, Verdict } from "@/features/eval/types";
+import type { CriterionScores, EvalCase, EvalGrader, EvalMetrics, EvalPoint, EvalResult, EvalSource, EvalSummary } from "@/features/eval/types";
 
 export const EVAL_BRANCH: string = "claude-eval";
 const DEFAULT_MARGIN: number = 0.1;
@@ -39,8 +41,8 @@ export function evalHistoryOptions(skill: string) {
 }
 
 async function getEvalHistory(skill: string): Promise<EvalPoint[]> {
-  const text: string | null = await getEvalFile(`results/${skill}/history.json`);
-  if (text === null) {
+  const text: string = await getEvalFile(`results/${skill}/history.json`);
+  if (text === "") {
     return [];
   }
   const rawPoints: RawPoint[] = JSON.parse(text);
@@ -69,48 +71,110 @@ async function getEvalPulls(skill: string): Promise<number[]> {
 export function evalResultOptions(skill: string, source: EvalSource | null) {
   return queryOptions({
     queryKey: source === null ? ["eval-none"] : ["eval-result", skill, getSourceParam(source)],
-    queryFn: source === null ? skipToken : (): Promise<EvalSummary | null> => getEvalResult(skill, source),
+    queryFn: source === null ? skipToken : (): Promise<EvalResult | null> => getEvalResult(skill, source),
   });
 }
 
-async function getEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const text: string | null = await getEvalFile(getResultPath(skill, source));
-  return text === null ? null : makeEvalSummary(JSON.parse(text));
+async function getEvalResult(skill: string, source: EvalSource): Promise<EvalResult | null> {
+  const text: string = await getEvalFile(getResultPath(skill, source));
+  if (text === "") {
+    return null;
+  }
+  const summary: EvalSummary = makeEvalSummary(JSON.parse(text));
+  return { source, label: getSourceLabel(source, summary.sha), summary };
 }
 
-export async function getEvalFailures(skill: string): Promise<string> {
-  const text: string | null = await getEvalFile(`results/${skill}/failures.md`);
+export function getEvalFailures(skill: string): Promise<string> {
+  return getEvalFile(`results/${skill}/failures.md`);
+}
+
+async function getEvalFile(path: string): Promise<string> {
+  const text: string | null = await getOrNull(getRawText(path, EVAL_BRANCH), [404]);
   return text ?? "";
 }
 
-function getEvalFile(path: string): Promise<string | null> {
-  return getOrNull(getRawText(path, EVAL_BRANCH), [404]);
+// 예전에 쌓인 결과에는 나중에 생긴 지표가 없고, 잴 것이 없던 지표는 null 이다
+const LATER_METRICS = [KpiKey.ALL_GATES_PASS, KpiKey.GATE_PASS_RATE, KpiKey.JUDGE_REPRO, KpiKey.LATENCY] as const;
+
+interface RawPoint extends Partial<Record<(typeof LATER_METRICS)[number], number | null>> {
+  sha: string;
+  at: string;
+  model: string;
+  judgeModel: string;
+  runs: number;
+  costUsd: number;
+  overall: number;
+  criteria: Record<string, number>;
+  partial?: boolean;
 }
 
-// 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다
-type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
-type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "criteria" | "failures">;
-type RawSummary = RawPoint & Partial<EvalSummary> & { cases: RawCase[] };
+interface RawSummary extends RawPoint {
+  margin?: number;
+  problems?: string[];
+  cases: RawCase[];
+}
+
+interface RawCase {
+  name: string;
+  criteria: Record<string, number>;
+  failures: { grader: string }[];
+  description?: string;
+  tags?: string[];
+  allPassed?: boolean;
+  graders?: EvalGrader[];
+  output?: string;
+}
 
 function makeEvalPoint(raw: RawPoint): EvalPoint {
+  const criteria: CriterionScores = readCriteria(raw.criteria);
   return {
-    ...raw,
-    gatePassRate: raw.gatePassRate ?? null,
-    allGatesPass: raw.allGatesPass ?? null,
-    judgeRepro: raw.judgeRepro ?? null,
-    latencyP50: raw.latencyP50 ?? null,
+    sha: raw.sha,
+    at: raw.at,
+    model: raw.model,
+    judgeModel: raw.judgeModel,
+    runs: raw.runs,
+    overall: raw.overall,
+    criteria,
+    metrics: readMetrics(raw, Object.values(criteria)),
     partial: raw.partial ?? false,
   };
 }
 
+function readCriteria(rawScores: Record<string, number>): CriterionScores {
+  const scores: CriterionScores = {};
+  for (const criterion of CRITERIA) {
+    if (criterion in rawScores) {
+      scores[criterion] = rawScores[criterion];
+    }
+  }
+  return scores;
+}
+
+function readMetrics(raw: RawPoint, criterionScores: number[]): EvalMetrics {
+  const metrics: EvalMetrics = { [KpiKey.COST]: raw.costUsd };
+  for (const key of LATER_METRICS) {
+    const value: number | null = raw[key] ?? null;
+    if (value !== null) {
+      metrics[key] = value;
+    }
+  }
+  if (criterionScores.length > 0) {
+    metrics[KpiKey.CRITERION_SCORE] = getAverage(criterionScores);
+  }
+  return metrics;
+}
+
 function makeEvalCase(raw: RawCase): EvalCase {
+  const hasFailure: boolean = raw.failures.length > 0;
   return {
-    ...raw,
+    name: raw.name,
     description: raw.description ?? "",
     tags: raw.tags ?? [],
-    allPassed: raw.allPassed ?? raw.failures.length === 0,
+    criteria: readCriteria(raw.criteria),
+    allPassed: raw.allPassed ?? !hasFailure,
     graders: raw.graders ?? [],
     output: raw.output ?? "",
+    hasFailure,
   };
 }
 
@@ -118,7 +182,15 @@ function makeEvalSummary(raw: RawSummary): EvalSummary {
   return {
     ...makeEvalPoint(raw),
     margin: raw.margin ?? DEFAULT_MARGIN,
-    problems: raw.problems ?? null,
+    verdict: readVerdict(raw),
+    problems: raw.problems ?? [],
     cases: raw.cases.map(makeEvalCase),
   };
+}
+
+function readVerdict({ problems }: RawSummary): Verdict {
+  if (problems === undefined) {
+    return Verdict.UNKNOWN;
+  }
+  return problems.length === 0 ? Verdict.PASSED : Verdict.BLOCKED;
 }

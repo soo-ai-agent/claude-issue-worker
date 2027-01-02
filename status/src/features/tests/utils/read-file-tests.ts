@@ -47,8 +47,7 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
   return tests;
 }
 
-// 맞는 글의 보기: test("합계를 더한다", () => {
-//                 describe.skip('쿠폰', () => {
+// 예: test("합계를 더한다", () => {   describe.skip('쿠폰', () => {
 const JS_TEST_CALL: RegExp = /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
 const ENDS_WITH_OPEN_PAREN: RegExp = /\(\s*$/;
 const ESCAPED_CHAR: RegExp = /\\(.)/g;
@@ -69,7 +68,6 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
   const tailWords: string[] = tail.split(".").filter((word: string): boolean => word !== "");
   const isGroup: boolean = caller === "describe" || tailWords.includes("describe");
   const isTest: boolean = tailWords.every((word: string): boolean => RUN_WORDS.includes(word) || SKIP_WORDS.includes(word));
-  // test.step, test.use 같은 것은 테스트가 아니다
   if (!isGroup && !isTest) {
     return null;
   }
@@ -81,13 +79,11 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
   };
 }
 
-// 맞는 글의 보기: def test_total():
-//                 class CartTest(unittest.TestCase):
+// 예: def test_total():   class CartTest(unittest.TestCase):
 // JS 의 \w 는 영문만 맞아 한글 이름은 \p{L} 로 받는다
 const PYTHON_TEST_DEF: RegExp = /^(\s*)(?:async\s+)?(def|class)\s+([\p{L}\p{N}_]+)\s*[(:]/u;
 
-// 맞는 글의 보기: @pytest.mark.skip(reason="고치는 중")
-//                 @unittest.skip("고치는 중")
+// 예: @pytest.mark.skip(reason="고치는 중")   @unittest.skip("고치는 중")
 const PYTHON_SKIP_MARK: RegExp = /^\s*@(?:\w+\.)*skip\b/;
 
 function findPythonTest(lines: readonly string[], index: number): FoundLine | null {
@@ -106,15 +102,14 @@ function findPythonTest(lines: readonly string[], index: number): FoundLine | nu
 
 // ponytail: 조건이 붙은 skipif 와 파일 전체를 끄는 pytestmark 는 건너뜀으로 보지 않는다
 function hasPythonSkipMark(lines: readonly string[], defIndex: number): boolean {
-  // @ 표시는 여러 줄일 수 있어 앞의 def, class 까지 거슬러 찾는다
-  const nearest: string | undefined = lines.slice(0, defIndex).findLast((line: string): boolean => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line));
-  return nearest !== undefined && PYTHON_SKIP_MARK.test(nearest);
+  const isMarkOrDef = (line: string): boolean => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line);
+  const nearestLine: string = lines.slice(0, defIndex).findLast(isMarkOrDef) ?? "";
+  return PYTHON_SKIP_MARK.test(nearestLine);
 }
 
-// 맞는 글의 보기: import { test } from "@playwright/test";
-//                 const { chromium } = require("playwright");
+// 예: import { test } from "@playwright/test";   const { chromium } = require("playwright");
 const JS_SCREEN_IMPORT: RegExp = /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
-// 맞는 글의 보기: from playwright.sync_api import Page
+// 예: from playwright.sync_api import Page
 const PYTHON_SCREEN_IMPORT: RegExp = /^\s*(?:from|import)\s+playwright\b/;
 
 // ponytail: Playwright 를 다른 파일에서 다시 내보내 쓰면 기본 테스트로 보인다
@@ -133,19 +128,18 @@ const PYTHON_OPENERS: string[] = ['"""', "'''", "#", '"', "'"];
 const JS_OPENERS: string[] = ["/*", "//", "`", '"', "'"];
 const MULTILINE_CLOSERS: string[] = ["*/", "`", '"""', "'''"];
 const LINE_END: string = "\n";
-// 이 글자 뒤의 / 는 나누기가 아니라 정규식의 시작이다
 const CHARS_BEFORE_REGEXP: string = "(,=:[!&|?{};+-*%~^";
 
 interface ReadState {
-  closingMark: string | null;
+  closingMark: string;
   previousChar: string;
 }
 
 function getCodeLines(text: string, isPython: boolean): string[] {
   const codeLines: string[] = [];
-  let state: ReadState = { closingMark: null, previousChar: "" };
+  let state: ReadState = { closingMark: "", previousChar: "" };
   for (const line of text.split("\n")) {
-    codeLines.push(state.closingMark === null ? line : "");
+    codeLines.push(state.closingMark === "" ? line : "");
     state = readLine(line, state, isPython);
   }
   return codeLines;
@@ -157,30 +151,30 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
   let index: number = 0;
   while (index < line.length) {
     const char: string = line[index];
-    if (closingMark === null) {
-      const opener: string | null = findOpener(line, index, previousChar, isPython);
-      if (opener !== null) {
+    if (closingMark === "") {
+      const opener: string = findOpener(line, index, previousChar, isPython);
+      if (opener !== "") {
         closingMark = getClosingMark(opener);
       }
       if (char.trim() !== "") {
         previousChar = char;
       }
-      index += opener === null ? 1 : opener.length;
+      index += Math.max(opener.length, 1);
     } else if (line.startsWith(closingMark, index)) {
       index += closingMark.length;
-      closingMark = null;
+      closingMark = "";
     } else {
       const isEscape: boolean = char === "\\" && closingMark !== "*/";
       index += isEscape ? 2 : 1;
     }
   }
-  if (closingMark !== null && MULTILINE_CLOSERS.includes(closingMark)) {
+  if (MULTILINE_CLOSERS.includes(closingMark)) {
     return { closingMark, previousChar };
   }
-  return { closingMark: null, previousChar };
+  return { closingMark: "", previousChar };
 }
 
-function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string | null {
+function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string {
   const openers: string[] = isPython ? PYTHON_OPENERS : JS_OPENERS;
   const opener: string | undefined = openers.find((mark: string): boolean => line.startsWith(mark, index));
   if (opener !== undefined) {
@@ -189,7 +183,7 @@ function findOpener(line: string, index: number, previousChar: string, isPython:
   if (!isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar)) {
     return "/";
   }
-  return null;
+  return "";
 }
 
 function getClosingMark(opener: string): string {

@@ -15,16 +15,14 @@ import { boardOptions } from "@/lib/github/board";
 export function NewIssueRoute(): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
   const [newThreadId, setNewThreadId] = useState<string>((): string => makeDraftThreadId(Date.now()));
-  const urlThreadId: string | null = readDraftThreadId(searchParams.get("thread"));
-  const threadId: string = urlThreadId ?? newThreadId;
-  // 주소로는 글을 받지 않고 정해 둔 이름만 받는다
+  const urlThreadId: string = readDraftThreadId(searchParams.get("thread") ?? "");
+  const isThreadInUrl: boolean = urlThreadId !== "";
+  const threadId: string = isThreadInUrl ? urlThreadId : newThreadId;
+  // 보안: 주소에 적힌 글이 요청에 들어가지 않게 정해 둔 이름만 받는다
   const isAskingRecommend: boolean = searchParams.get("ask") === "recommend";
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
-  let issueList: string = "";
-  if (boardQuery.data !== undefined) {
-    issueList = makeIssueList(makeIssueCards(boardQuery.data), personGuides);
-  }
+  const issueList: string = boardQuery.data === undefined ? "" : makeIssueList(makeIssueCards(boardQuery.data), personGuides);
 
   function saveThreadToUrl(): void {
     setSearchParams({ thread: threadId }, { replace: true });
@@ -45,7 +43,7 @@ export function NewIssueRoute(): JSX.Element {
       <DraftChat
         key={threadId}
         threadId={threadId}
-        isThreadInUrl={urlThreadId !== null}
+        isThreadInUrl={isThreadInUrl}
         isAskingRecommend={isAskingRecommend}
         issueList={issueList}
         onStarted={saveThreadToUrl}

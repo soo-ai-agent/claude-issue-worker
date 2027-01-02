@@ -13,10 +13,10 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps): JSX.El
   const { field }: SettingRow = row;
   const inputId: string = useId();
   const notesId: string = `${inputId}-notes`;
-  const hasNotes: boolean = field.help !== undefined || row.hasDefaultNote || row.problem !== null;
+  const hasNotes: boolean = field.help !== "" || row.hasDefaultNote || row.problem !== "";
   const isCheckbox: boolean = field.kind === FieldKind.CHECKBOX;
 
-  const input: JSX.Element = <SettingInput field={field} id={inputId} value={row.value} describedBy={hasNotes ? notesId : undefined} onChange={(value: string): void => onChange(field.name, value)} />;
+  const input: JSX.Element = <SettingInput field={field} id={inputId} value={row.value} describedBy={hasNotes ? notesId : ""} onChange={(value: string): void => onChange(field.name, value)} />;
   const content: JSX.Element = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
@@ -45,7 +45,7 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }): JSX.Element
   const { field }: SettingRow = row;
   return (
     <span id={id} className={styles.notes}>
-      {field.help !== undefined ? <span className={styles.help}>{field.help}</span> : <></>}
+      {field.help !== "" ? <span className={styles.help}>{field.help}</span> : <></>}
       {row.hasDefaultNote ? (
         <span className={styles.default}>
           기본값{" "}
@@ -57,7 +57,7 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }): JSX.Element
       ) : (
         <></>
       )}
-      {row.problem !== null ? (
+      {row.problem !== "" ? (
         <span className={styles.problem} role="alert">
           {row.problem}
         </span>
@@ -72,28 +72,25 @@ interface SettingInputProps {
   field: SettingField;
   id: string;
   value: string;
-  describedBy: string | undefined;
+  describedBy: string;
   onChange: (value: string) => void;
 }
 
 function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps): JSX.Element {
   if (field.kind === FieldKind.CHECKBOX) {
-    const checkedValue: string = field.checkedValue ?? "";
-    const uncheckedValue: string = field.uncheckedValue ?? "";
     return (
       <input
         type="checkbox"
         id={id}
         aria-describedby={describedBy}
-        checked={value === checkedValue}
-        onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChange(event.target.checked ? checkedValue : uncheckedValue)}
+        checked={value === field.checkedValue}
+        onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChange(event.target.checked ? field.checkedValue : field.uncheckedValue)}
       />
     );
   }
 
   if (field.kind === FieldKind.SELECT) {
-    const options: SettingOption[] = field.options ?? [];
-    const isInOptions: boolean = options.some((option: SettingOption): boolean => option.value === value);
+    const isInOptions: boolean = field.options.some((option: SettingOption): boolean => option.value === value);
     return (
       <select
         className={styles.select}
@@ -104,7 +101,7 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
         onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onChange(event.target.value)}
       >
         {!isInOptions ? <option value={value}>{value} (파일에 적힌 값)</option> : <></>}
-        {options.map(
+        {field.options.map(
           (option: SettingOption): JSX.Element => (
             <option key={option.value} value={option.value}>
               {option.label}

@@ -34,7 +34,7 @@ export function makeClaudeSummary(lines: readonly string[]): RoleSummary {
   if (commitTitles.length > 0) {
     results.push(`커밋 ${commitTitles.length}개`);
   }
-  const lastSaidText: string = makeShortText(findLastValue(lines, SAID_PATTERN) ?? "");
+  const lastSaidText: string = makeShortText(findLastValue(lines, SAID_PATTERN));
   if (lastSaidText !== "") {
     results.push(lastSaidText);
   }
@@ -61,8 +61,8 @@ export function makeEvalDoneText(lines: readonly string[]): string {
     return "";
   }
   const sentences: string[] = [`스킬 ${skills.join(", ")} 을 채점했어요.`];
-  const score: string | null = skills.length === 1 ? findLastValue(lines, EVAL_TOTAL_SCORE_PATTERN) : null;
-  if (score !== null) {
+  const score: string = findLastValue(lines, EVAL_TOTAL_SCORE_PATTERN);
+  if (skills.length === 1 && score !== "") {
     sentences.push(`점수는 ${score} 예요.`);
   }
   const hasFailed: boolean = lines.some((line: string): boolean => line.startsWith("❌"));

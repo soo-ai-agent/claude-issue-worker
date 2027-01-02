@@ -8,7 +8,7 @@ const TASKS_TITLE: RegExp = /^할 일$/;
 const CHECKLIST_ITEM: RegExp = /^\s*(?!--|\*\*)[-*]\s*(?:\[.\])?\s*(.*)$/;
 // 예: "1. 모델 고치기" 에서 "모델 고치기"
 const NUMBERED_ITEM: RegExp = /^\s*\d+\.\s+(.+)$/;
-// 예: "할 일: 2/3". 엔진 shared/diff-report.js 가 읽는 줄과 모양이 같아야 한다.
+// 예: "할 일: 2/3". 엔진 shared/diff-report.ts 가 읽는 줄과 모양이 같아야 한다
 export const TASK_LINE: RegExp = /^할 일: *(\d+)\/(\d+) *$/m;
 
 export function readChecklist(body: string): string[] {
@@ -38,12 +38,12 @@ function getSectionLines(text: string, titlePattern: RegExp): string[] {
 function readItems(lines: readonly string[], itemPattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
-    const item: string | undefined = itemPattern.exec(line)?.[1].trim();
-    if (item !== undefined && item !== "") {
-      items.push(item);
+    const match: RegExpExecArray | null = itemPattern.exec(line);
+    if (match !== null) {
+      items.push(match[1].trim());
     }
   }
-  return items;
+  return items.filter((item: string): boolean => item !== "");
 }
 
 export function getCommitBody(message: string): string {

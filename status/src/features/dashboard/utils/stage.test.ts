@@ -45,6 +45,7 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
     html_url: "",
     body: "",
     labels: labels("claude", "claude-sent", "claude-limit"),
+    milestone: null,
   };
   const pullRequest: PullRequest = {
     number: 10,
@@ -52,9 +53,10 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
     state: "open",
     html_url: "",
     updated_at: "",
-    merged_at: null,
+    merged_at: "",
     draft: false,
-    head: { ref: "", sha: "" },
+    hasConflict: false,
+    head: { ref: "", sha: "", repo: { full_name: "" } },
     base: { ref: "" },
     labels: labels("claude-reviewing", "claude-limit"),
   };
@@ -80,6 +82,7 @@ test("리뷰를 통과한 PR 은 CI 단계다", (): void => {
     html_url: "",
     body: "",
     labels: [],
+    milestone: null,
   };
   const pullRequest: PullRequest = {
     number: 10,
@@ -87,9 +90,10 @@ test("리뷰를 통과한 PR 은 CI 단계다", (): void => {
     state: "open",
     html_url: "",
     updated_at: "",
-    merged_at: null,
+    merged_at: "",
     draft: false,
-    head: { ref: "", sha: "" },
+    hasConflict: false,
+    head: { ref: "", sha: "", repo: { full_name: "" } },
     base: { ref: "" },
     labels: labels("claude-ci"),
   };
@@ -110,6 +114,7 @@ test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사�
     html_url: "",
     body: "",
     labels: labels("claude", "claude-sent", "claude-working"),
+    milestone: null,
   };
   const sent: Issue = { ...issue, labels: labels("claude", "claude-sent") };
 
@@ -135,11 +140,11 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
     ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"),
     status: "queued",
   };
-  expect(findUnfinishedRun([done, other, review], 5, [9])).toBe(review);
+  expect(findUnfinishedRun([done, other, review], 5, [9])?.run).toBe(review);
   expect(findUnfinishedRun([done, other, review], 5, [])).toBeNull();
   const working: WorkflowRun = { ...done, id: 2, status: "in_progress" };
   const waiting: WorkflowRun = { ...done, id: 3, status: "queued" };
-  expect(findUnfinishedRun([waiting, working], 5, [])).toBe(working);
+  expect(findUnfinishedRun([waiting, working], 5, [])?.run).toBe(working);
 });
 
 test("차례를 기다리는 실행은 돈다고 적지 않고, 도는 실행이 함께 있으면 그것을 적는다", (): void => {
@@ -164,6 +169,7 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     html_url: "",
     body: "",
     labels: [],
+    milestone: null,
   };
   const pullRequestOf = (number: number, ref: string): PullRequest => ({
     number,
@@ -171,9 +177,10 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     state: "open",
     html_url: "",
     updated_at: "",
-    merged_at: null,
+    merged_at: "",
     draft: false,
-    head: { ref, sha: "" },
+    hasConflict: false,
+    head: { ref, sha: "", repo: { full_name: "" } },
     base: { ref: "main" },
     labels: [],
   });
@@ -199,7 +206,7 @@ test("내가 할 일은 멈춘 이슈를 앞에, 병합만 남은 이슈를 뒤�
     card(2, { progress: Progress.LIMITED, stage: Stage.MERGE }),
     card(3, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED }),
     card(4, { progress: Progress.WAITING, stage: Stage.QUEUE }),
-    card(5, { progress: Progress.RUNNING, stage: Stage.WORK, since: "2026-01-01T00:00:00Z" }),
+    card(5, { progress: Progress.RUNNING, stage: Stage.WORK, since: "2026-01-01T00:00:00Z", isInLine: false }),
   ];
 
   expect(getPersonTodoCandidates(cards).map((item: IssueCard): number => item.issue.number)).toEqual([3, 1]);
@@ -215,6 +222,7 @@ test("통과한 PR 이라도 일꾼이 새 요청을 작업하고 있으면 병�
     html_url: "",
     body: "",
     labels: labels("claude", "claude-sent", "claude-working"),
+    milestone: null,
   };
   const pullRequest: PullRequest = {
     number: 10,
@@ -222,9 +230,10 @@ test("통과한 PR 이라도 일꾼이 새 요청을 작업하고 있으면 병�
     state: "open",
     html_url: "",
     updated_at: "",
-    merged_at: null,
+    merged_at: "",
     draft: false,
-    head: { ref: "", sha: "" },
+    hasConflict: false,
+    head: { ref: "", sha: "", repo: { full_name: "" } },
     base: { ref: "" },
     labels: labels("claude-passed"),
   };

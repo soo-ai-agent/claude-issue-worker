@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 import { makePersonTodoItems } from "./person-guides";
 import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { makeGuideOnly, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import type { Issue } from "@/types/github";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
@@ -11,8 +11,7 @@ function card(number: number, state: IssueCard["state"]): IssueCard {
 }
 
 function guideOf(cause: PersonCause): PersonGuideWithReason {
-  const guide = { cause, whatHappened: "", steps: [], actions: [] };
-  return { guide, reasonComment: null, reason: null };
+  return makeGuideOnly({ cause, whatHappened: "", steps: [], actions: [] });
 }
 
 test("내가 할 일은 멈춘 이슈와 병합 대기만 담고, 답을 남겨 기다리는 이슈는 뺀다", (): void => {

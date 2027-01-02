@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState, type JSX, type RefObject } from "react";
+import { type PointerEvent, type ReactNode, useCallback, useRef, useState, type JSX, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/utils/graph-layout";
@@ -24,17 +24,12 @@ interface GraphCanvasProps {
 }
 
 export function GraphCanvas({ label, legend, children }: GraphCanvasProps): JSX.Element {
-  const svgRef: RefObject<SVGSVGElement | null> = useRef<SVGSVGElement>(null);
   const [position, setPosition] = useState<GraphPosition>(START_POSITION);
-  const dragPointRef: RefObject<Point | undefined> = useRef<Point>(undefined);
+  const dragPointRef: RefObject<Point | null> = useRef<Point>(null);
   const hasMouse: boolean = window.matchMedia("(pointer: fine)").matches;
 
   // React 의 onWheel 은 passive 라 화면 스크롤을 막지 못해 휠 이벤트를 직접 단다
-  useEffect((): (() => void) | undefined => {
-    const svg: SVGSVGElement | null = svgRef.current;
-    if (svg === null) {
-      return;
-    }
+  const listenToWheel = useCallback((svg: SVGSVGElement): (() => void) => {
     const zoom = (event: WheelEvent): void => {
       const screenToGraph: DOMMatrix | undefined = svg.getScreenCTM()?.inverse();
       if (screenToGraph === undefined) {
@@ -55,24 +50,23 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps): JSX.
   }
 
   function drag(event: PointerEvent<SVGRectElement>): void {
-    const svg: SVGSVGElement | null = svgRef.current;
-    if (dragPointRef.current === undefined || svg === null) {
+    if (dragPointRef.current === null) {
       return;
     }
-    const unitPerPixel: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
+    const unitPerPixel: number = VIEW_WIDTH / event.currentTarget.getBoundingClientRect().width;
     const moveX: number = (event.clientX - dragPointRef.current.x) * unitPerPixel;
     const moveY: number = (event.clientY - dragPointRef.current.y) * unitPerPixel;
     dragPointRef.current = { x: event.clientX, y: event.clientY };
-    setPosition((old: GraphPosition) => ({ scale: old.scale, x: old.x + moveX, y: old.y + moveY }));
+    setPosition((old: GraphPosition): GraphPosition => ({ scale: old.scale, x: old.x + moveX, y: old.y + moveY }));
   }
 
   function endDrag(): void {
-    dragPointRef.current = undefined;
+    dragPointRef.current = null;
   }
 
   return (
     <div className={styles.wrap}>
-      <svg ref={svgRef} className={styles.graph} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="group" aria-label={label}>
+      <svg ref={listenToWheel} className={styles.graph} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="group" aria-label={label}>
         <rect className={styles.background} width={VIEW_WIDTH} height={VIEW_HEIGHT} onPointerDown={startDrag} onPointerMove={drag} onPointerUp={endDrag} onPointerCancel={endDrag} />
         <g transform={`translate(${position.x} ${position.y}) scale(${position.scale})`}>{children}</g>
       </svg>

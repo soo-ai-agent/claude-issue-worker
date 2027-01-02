@@ -20,11 +20,8 @@ export function findIssueNumber(branch: string): number | null {
   return parseIssueNumber(branch.slice(ISSUE_BRANCH_START.length));
 }
 
-export function parseIssueNumber(text: string | undefined): number | null {
-  if (text === undefined || !ISSUE_NUMBER.test(text)) {
-    return null;
-  }
-  return Number(text);
+export function parseIssueNumber(text: string): number | null {
+  return ISSUE_NUMBER.test(text) ? Number(text) : null;
 }
 
 export function getRunUrl(runId: number): string {

@@ -14,11 +14,10 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }): JSX.Elem
     <PersonTodo
       guide={item.person.guide}
       issueNumber={item.card.issue.number}
-      reason={item.person.reason}
-      reasonComment={null}
+      why={item.person.why}
       isOnOverview={false}
       head={<PersonIssueHead issue={item.card.issue} guide={item.person.guide} />}
-      openPullRequestNumber={item.card.pullRequest?.number ?? null}
+      openPullRequestNumber={item.card.pullRequest?.number ?? 0}
     />
   );
 }

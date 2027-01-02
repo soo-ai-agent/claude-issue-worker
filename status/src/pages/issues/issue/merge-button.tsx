@@ -13,7 +13,7 @@ import type { PullRequest, CheckRun } from "@/types/github";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;
-  remainingWork: RemainingWork | null;
+  remainingWork: RemainingWork;
   isUnreviewed: boolean;
   isIssueClosedToo: boolean;
   onMerged: () => void;
@@ -27,12 +27,12 @@ export function MergeButton({ pullRequest, remainingWork, isUnreviewed, isIssueC
   const merging: UseMutationResult<void, Error, Merge> = useMutation({
     mutationFn: mergePullRequest,
     // 병합되면 이 버튼이 화면에서 빠져, mutate 에 넘긴 onSuccess 는 불리지 않는다
-    onSuccess: (): void => onMerged(),
+    onSuccess: onMerged,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
   });
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const method: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
-  const blockReason: string | null = findMergeBlock(pullRequest, checksQuery.data);
+  const blockReason: string = findMergeBlock(pullRequest, checksQuery.data);
 
   function merge(): void {
     merging.mutate({ number: pullRequest.number, sha: head.sha, method }, { onSettled: (): void => setIsConfirming(false) });
@@ -40,8 +40,8 @@ export function MergeButton({ pullRequest, remainingWork, isUnreviewed, isIssueC
 
   return (
     <>
-      {blockReason !== null ? <span className={styles.block}>{blockReason}</span> : <></>}
-      <Button data-variant="primary" disabled={blockReason !== null} onClick={(): void => setIsConfirming(true)}>
+      {blockReason !== "" ? <span className={styles.block}>{blockReason}</span> : <></>}
+      <Button data-variant="primary" disabled={blockReason !== ""} onClick={(): void => setIsConfirming(true)}>
         병합
       </Button>
       {merging.isError ? <QueryErrorNotice error={merging.error} /> : <></>}

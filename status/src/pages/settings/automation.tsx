@@ -8,8 +8,7 @@ import { AUTOMATION_GROUPS, type AutomationGroup } from "@/pages/settings/automa
 
 export function SettingsAutomationRoute(): JSX.Element {
   const [searchParams] = useSearchParams();
-  const part: string | null = searchParams.get("part");
-  const openGroup: AutomationGroup | undefined = AUTOMATION_GROUPS.find((group: AutomationGroup): boolean => group.part === part);
+  const openGroup: AutomationGroup | undefined = AUTOMATION_GROUPS.find((group: AutomationGroup): boolean => group.part === searchParams.get("part"));
 
   const flowTab = { to: "?part=flow", label: "흐름", isActive: (): boolean => openGroup === undefined };
   const groupTabs = AUTOMATION_GROUPS.map((group: AutomationGroup) => ({
@@ -21,17 +20,7 @@ export function SettingsAutomationRoute(): JSX.Element {
   return (
     <>
       <SubMenu items={[flowTab, ...groupTabs]} label="자동화 설정 하위 탭" level={2} />
-      {openGroup === undefined ? (
-        <AutomationFlow />
-      ) : (
-        <SettingsForm
-          // key 가 없으면 앞 탭에서 고치다 만 값이 다음 탭의 폼에 남는다
-          key={openGroup.part}
-          title={openGroup.title}
-          description={openGroup.description}
-          fields={openGroup.fields}
-        />
-      )}
+      {openGroup === undefined ? <AutomationFlow /> : <SettingsForm key={openGroup.part} title={openGroup.title} description={openGroup.description} fields={openGroup.fields} />}
     </>
   );
 }

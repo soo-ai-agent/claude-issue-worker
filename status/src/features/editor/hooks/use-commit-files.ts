@@ -3,9 +3,10 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 import { branchHeadOptions, COMMIT_MUTATION_KEY, type CommitFileInput, commitFiles } from "@/features/editor/api/commit";
 import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { type Draft, findEditBlock, makeFileText, type FileSource } from "@/features/editor/utils/drafts";
+import { findFileEntry } from "@/features/editor/utils/file-list";
 import { InputError } from "@/lib/api-error";
 import { boardOptions } from "@/lib/github/board";
-import { issueDetailOptions } from "@/lib/github/issue";
+import { issueQueryKeys } from "@/lib/github/issue";
 import type { TreeEntry } from "@/types/shared";
 
 export interface CommitRequest {
@@ -15,28 +16,23 @@ export interface CommitRequest {
   entries: TreeEntry[];
 }
 
-export function useCommitFiles(
-  branch: string,
-  issueNumber: number | null,
-  onCommitted: (sha: string, uploaded: Record<string, Draft>) => void,
-): UseMutationResult<string, Error, CommitRequest, unknown> {
+export function useCommitFiles(branch: string, onCommitted: (sha: string, uploaded: Record<string, Draft>) => void): UseMutationResult<string, Error, CommitRequest> {
   const queryClient: QueryClient = useQueryClient();
 
-  async function makeCommitFile(path: string, draft: Draft, request: CommitRequest) {
-    const mode: string | undefined = request.entries.find((entry: TreeEntry): boolean => entry.path === path)?.mode;
-    if (mode === undefined) {
+  async function makeCommitFile(path: string, draft: Draft, request: CommitRequest): Promise<CommitFileInput> {
+    const entry: TreeEntry | null = findFileEntry(request.entries, path);
+    if (entry === null) {
       throw makeBlockedError(path, "파일 목록에 없어요.");
     }
     const original: FileSource = await queryClient.fetchQuery({
       ...fileSourceOptions(request.baseSha, path),
       staleTime: Infinity,
     });
-    // 브라우저에 남은 옛 수정이 파일을 망가뜨리지 않게 올리기 전에 다시 본다
-    const editBlock: string | null = findEditBlock(mode, original);
-    if (editBlock !== null) {
+    const editBlock: string = findEditBlock(entry.mode, original);
+    if (editBlock !== "") {
       throw makeBlockedError(path, editBlock);
     }
-    return { path, text: makeFileText(draft.text, original.text), mode };
+    return { path, text: makeFileText(draft.text, original.text), mode: entry.mode };
   }
 
   async function commit(request: CommitRequest): Promise<string> {
@@ -48,12 +44,11 @@ export function useCommitFiles(
   }
 
   async function reload(): Promise<void> {
-    const reloads: Promise<void>[] = [queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }), queryClient.invalidateQueries({ queryKey: boardOptions().queryKey })];
-    if (issueNumber !== null) {
-      const { queryKey } = issueDetailOptions(issueNumber);
-      reloads.push(queryClient.invalidateQueries({ queryKey }));
-    }
-    await Promise.all(reloads);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }),
+      queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
+      queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
+    ]);
   }
 
   return useMutation({

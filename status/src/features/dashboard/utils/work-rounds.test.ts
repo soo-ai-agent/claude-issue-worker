@@ -20,7 +20,7 @@ function createComment(body: string, createdAt: string): Comment {
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "https://example.invalid/issues/10",
-    author_association: "NONE",
+    isFromWriter: false,
     user: { login: "github-actions[bot]" },
   };
 }
@@ -32,7 +32,7 @@ function createSource(overrides: Partial<WorkRoundSource>): WorkRoundSource {
     pullRequestComments: [],
     testRuns: [],
     isWorkerRunning: false,
-    planTime: null,
+    planTime: "",
     ...overrides,
   };
 }
@@ -124,7 +124,7 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
     path: ".github/workflows/claude-work.yml",
     display_title: "",
     status: "in_progress",
-    conclusion: null,
+    conclusion: "",
     run_started_at: startedAt,
     updated_at: startedAt,
     html_url: "",
@@ -134,7 +134,6 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
   expect(getActivityLines(work)).toEqual(["→ Read  a.ts"]);
   expect(findActivityMark(work)).toEqual({ run: 1, total: 41 });
   expect(findRunActivity([work, review], run(1, "2026-01-01T00:00:00Z"))).toBe(work);
-  expect(findRunActivity([work, review], null)).toBe(review);
   const old: Comment = note(null, "2026-01-01T00:00:20Z");
   expect(findRunActivity([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
   expect(findRunActivity([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);

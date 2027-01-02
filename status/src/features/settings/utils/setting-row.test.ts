@@ -7,8 +7,9 @@ const COUNT: SettingField = {
   name: "COUNT",
   label: "횟수",
   kind: FieldKind.NUMBER,
+  help: "",
   engineDefaultText: "3",
-  check: (value: string): "1 이상이어야 해요." | null => (value === "0" ? "1 이상이어야 해요." : null),
+  check: (value: string): string => (value === "0" ? "1 이상이어야 해요." : ""),
 };
 
 describe("getChangedSettings", (): void => {
@@ -26,7 +27,7 @@ describe("makeSettingRows", (): void => {
       isOpen: true,
       hasDefaultNote: true,
     });
-    expect(makeSettingRows([COUNT], {}, { COUNT: "0" }, {})[0].problem).toBeNull();
+    expect(makeSettingRows([COUNT], {}, { COUNT: "0" }, {})[0].problem).toBe("");
   });
 
   it("비어 있는 칸은 기본값을 흐린 글로만 알리고 접어 둔다", (): void => {

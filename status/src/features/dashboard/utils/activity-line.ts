@@ -1,4 +1,4 @@
-// 엔진(shared/claude-log.js)이 Claude 의 말 앞에 붙이는 글자와 같아야 한다
+// 엔진(shared/claude-log.ts)이 Claude 의 말 앞에 붙이는 글자와 같아야 한다
 const SAY_MARK: string = "💬";
 
 // 맞는 예: "## ", "- ", "> ", "1. "

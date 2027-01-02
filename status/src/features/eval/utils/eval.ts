@@ -1,4 +1,5 @@
 import { Criterion, MetricUnit } from "@/features/eval/types";
+import type { Delta, ScorePair } from "@/features/eval/types";
 import type { NewIssue } from "@/types/shared";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
@@ -7,16 +8,12 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.EVIDENCE]: "근거 정확성",
 };
 
-export function getCriterionLabel(criterion: string): string {
-  return CRITERION_LABELS[criterion as Criterion] ?? criterion;
-}
-
 export function isRatio(unit: MetricUnit): boolean {
   return unit === MetricUnit.PERCENT || unit === MetricUnit.SCORE;
 }
 
-export function makeValueText(value: number | null, unit: MetricUnit): string {
-  return value === null ? "-" : makeAmount(value, unit).text;
+export function makeValueText(value: number | undefined, unit: MetricUnit): string {
+  return value === undefined ? "-" : makeAmount(value, unit).text;
 }
 
 const DELTA_SUFFIX: Record<MetricUnit, string> = {
@@ -26,25 +23,18 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
-export function getDeltaSign(candidate: number | null, baseline: number | null, unit: MetricUnit): number {
-  if (candidate === null || baseline === null) {
-    return 0;
-  }
-  const { amount }: Amount = makeAmount(Math.abs(candidate - baseline), unit);
-  return amount === 0 ? 0 : Math.sign(candidate - baseline);
-}
+const NO_DELTA: Delta = { sign: 0, text: "" };
 
-export function makeDeltaText(candidate: number | null, baseline: number | null, unit: MetricUnit): string {
-  if (candidate === null || baseline === null) {
-    return "";
+export function makeDelta({ candidate, baseline }: ScorePair, unit: MetricUnit): Delta {
+  if (candidate === undefined || baseline === undefined) {
+    return NO_DELTA;
   }
-  const sign: number = getDeltaSign(candidate, baseline, unit);
-  if (sign === 0) {
-    return "±0";
+  const { amount, text }: Amount = makeAmount(Math.abs(candidate - baseline), unit);
+  if (amount === 0) {
+    return { sign: 0, text: "±0" };
   }
-  const { text }: Amount = makeAmount(Math.abs(candidate - baseline), unit);
-  const arrow: "▲" | "▼" = sign > 0 ? "▲" : "▼";
-  return `${arrow}${text}${DELTA_SUFFIX[unit]}`;
+  const isHigher: boolean = candidate > baseline;
+  return { sign: isHigher ? 1 : -1, text: `${isHigher ? "▲" : "▼"}${text}${DELTA_SUFFIX[unit]}` };
 }
 
 interface Amount {
@@ -73,19 +63,19 @@ function makeAmount(value: number, unit: MetricUnit): Amount {
   }
 }
 
-export function makePercentText(score: number | null): string {
-  return score === null ? "-" : `${Math.round(score * 100)}%`;
+export function makePercentText(score: number): string {
+  return `${Math.round(score * 100)}%`;
 }
 
-export function makeChangeText(now: number | null, before: number | null | undefined): string {
-  if (now === null || before === null || before === undefined) {
-    return "";
+export function makePointDelta({ candidate, baseline }: ScorePair): Delta {
+  if (candidate === undefined || baseline === undefined) {
+    return NO_DELTA;
   }
-  const points: number = Math.round((now - before) * 100);
+  const points: number = Math.round((candidate - baseline) * 100);
   if (points === 0) {
-    return "±0";
+    return { sign: 0, text: "±0" };
   }
-  return points > 0 ? `+${points}%p` : `${points}%p`;
+  return { sign: Math.sign(points), text: points > 0 ? `+${points}%p` : `${points}%p` };
 }
 
 // GitHub 이슈 본문은 65536자까지 받는다

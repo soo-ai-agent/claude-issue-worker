@@ -44,10 +44,10 @@ const LIST_ITEM: RegExp = /^\s*-\s+(.*)$/;
 // ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
 function readProperties(text: string): Properties {
   const properties: Properties = {};
-  let openList: string[] | undefined;
+  let openList: string[] = [];
   for (const line of text.split(/\r?\n/)) {
     const item: RegExpMatchArray | null = line.match(LIST_ITEM);
-    if (item !== null && openList !== undefined) {
+    if (item !== null) {
       openList.push(removeQuotes(item[1]));
       continue;
     }
@@ -61,7 +61,7 @@ function readProperties(text: string): Properties {
       openList = [];
       properties[name] = openList;
     } else {
-      openList = undefined;
+      openList = [];
       properties[name] = readPropertyValue(value);
     }
   }
@@ -95,7 +95,7 @@ function readLinkedNames(body: string): string[] {
   return [...names];
 }
 
-type LinkPart = { kind: LinkPartKind.TEXT; text: string } | { kind: LinkPartKind.LINK; target: string; label: string };
+export type LinkPart = { kind: LinkPartKind.TEXT; text: string } | { kind: LinkPartKind.LINK; target: string; label: string };
 
 // 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;

@@ -11,7 +11,7 @@ interface LogDownloadButtonProps {
 }
 
 export function LogDownloadButton({ name, text, isTool = false }: LogDownloadButtonProps): JSX.Element {
-  const [url, setUrl] = useState<string | null>(null);
+  const [url, setUrl] = useState<string>("");
   const linkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
 
   function download(): void {
@@ -21,7 +21,7 @@ export function LogDownloadButton({ name, text, isTool = false }: LogDownloadBut
     // 주소를 바로 없애면 일부 브라우저가 내려받기를 취소한다
     setTimeout((): void => {
       URL.revokeObjectURL(blobUrl);
-      setUrl(null);
+      setUrl("");
     }, 0);
   }
 
@@ -30,7 +30,7 @@ export function LogDownloadButton({ name, text, isTool = false }: LogDownloadBut
       <Button className={isTool ? styles.foldAll : undefined} onClick={download}>
         다운로드
       </Button>
-      {url !== null ? <a ref={linkRef} href={url} download={name} hidden /> : <></>}
+      {url !== "" ? <a ref={linkRef} href={url} download={name} hidden /> : <></>}
     </>
   );
 }

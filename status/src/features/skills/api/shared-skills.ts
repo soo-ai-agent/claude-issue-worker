@@ -2,7 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
+import { readPullRequest, type PullRequestResponse } from "@/lib/github/branch";
 import { encodePath, getTextFile, type TextFile } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
 import { getSkillDescription } from "@/lib/github/setup";
 import { findSkillEntries, isRepositoryName, SKILL_BRANCH_PREFIX } from "@/features/skills/utils/shared-skills";
 import type { SharedSkill, SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
@@ -79,7 +81,7 @@ export function makeRepositoryUrl(repo: string): string {
 
 async function getSkillsRepository(repo: string): Promise<SkillsRepository | null> {
   const url: string = makeRepositoryUrl(repo);
-  const repository: Repository | null = await getOrNull(api.get<Repository>(url), [404]);
+  const repository: Repository | null = await getOrNull(getRepository(url), [404]);
   if (repository === null) {
     return null;
   }
@@ -128,8 +130,8 @@ async function getSkillTexts(repo: string, ref: string, entries: readonly Shared
   const query: string = makeSkillTextsQuery(aliases);
 
   // ponytail: 토큰 권한이나 네트워크로 GraphQL 이 막히면 설명 없이 목록만 보여 준다
-  const answer: SkillTextsAnswer | null = await api.post<SkillTextsAnswer>(`${GITHUB_API}/graphql`, { query, variables }).catch((): null => null);
-  const files = answer?.data?.repository;
+  const answer: SkillTextsAnswer = await api.post<SkillTextsAnswer>(`${GITHUB_API}/graphql`, { query, variables }).catch((): SkillTextsAnswer => ({}));
+  const files = answer.data?.repository;
   return aliases.map((alias: string): string => files?.[alias]?.text ?? "");
 }
 
@@ -153,6 +155,6 @@ async function getSkillChanges(repo: string, base: string, head: string): Promis
 }
 
 async function getSkillPulls(repo: string): Promise<PullRequest[]> {
-  const pulls: PullRequest[] = await api.get<PullRequest[]>(`${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`);
-  return pulls.filter((pull: PullRequest): boolean => pull.head.ref.startsWith(SKILL_BRANCH_PREFIX));
+  const pulls: PullRequestResponse[] = await api.get<PullRequestResponse[]>(`${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`);
+  return pulls.map(readPullRequest).filter((pull: PullRequest): boolean => pull.head.ref.startsWith(SKILL_BRANCH_PREFIX));
 }

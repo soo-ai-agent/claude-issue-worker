@@ -39,6 +39,7 @@ function createDetail(issueNumber: number, runs: WorkflowRun[]): IssueDetail {
       html_url: "",
       body: "",
       labels: [],
+      milestone: null,
     },
     comments: [],
     issueEvents: [],

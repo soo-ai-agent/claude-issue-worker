@@ -13,7 +13,7 @@ import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { type RemainingWork, findRemainingWork, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
+import { RemainingWork, findRemainingWork, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
@@ -85,7 +85,7 @@ export function IssuePullRequestRoute(): JSX.Element {
 }
 
 function getPhase(pullRequest: PullRequest): Phase {
-  if (pullRequest.merged_at !== null) {
+  if (pullRequest.merged_at !== "") {
     return "merged";
   }
   return pullRequest.state === "closed" ? "closed" : "open";
@@ -110,11 +110,11 @@ interface LinkedPullRequestProps {
 
 function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProps): JSX.Element {
   const { badge }: PhaseText = TEXT_BY_PHASE[phase];
-  const mergedAt: string | null = pullRequest.merged_at;
-  const unreviewedSha: string | null = findUnreviewedSha(pullRequest, detail.pullRequestComments);
+  const mergedAt: string = pullRequest.merged_at;
+  const unreviewedSha: string = findUnreviewedSha(pullRequest, detail.pullRequestComments);
   const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
-  const remainingWork: RemainingWork | null = findRemainingWork(detail);
-  const isIssueClosedToo: boolean = detail.issue.state === "open" && remainingWork === null;
+  const remainingWork: RemainingWork = findRemainingWork(detail);
+  const isIssueClosedToo: boolean = detail.issue.state === "open" && remainingWork === RemainingWork.NONE;
 
   // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
   function closeMergedIssue(): void {
@@ -132,7 +132,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         <StatusBadge tone={badge.tone} label={badge.label} />
         <span className={styles.branch}>
           <code>{pullRequest.head.ref}</code> → <code>{pullRequest.base.ref}</code>
-          {mergedAt !== null ? (
+          {mergedAt !== "" ? (
             <span className={styles.merged}>
               {" · "}
               <TimeText time={mergedAt} />
@@ -145,7 +145,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         {phase === "open" ? (
           <div className={styles.action}>
             <Link to={`/issues/${detail.issue.number}/commits`}>바뀐 코드 보기</Link>
-            <MergeButton pullRequest={pullRequest} remainingWork={remainingWork} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
+            <MergeButton pullRequest={pullRequest} remainingWork={remainingWork} isUnreviewed={unreviewedSha !== ""} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
           </div>
         ) : (
           <></>
@@ -159,7 +159,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
       ) : (
         <></>
       )}
-      {unreviewedSha !== null ? (
+      {unreviewedSha !== "" ? (
         <div className={styles.unchecked}>
           <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />
         </div>

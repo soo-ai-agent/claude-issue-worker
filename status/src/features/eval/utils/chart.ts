@@ -1,3 +1,4 @@
+import type { EvalPoint, Trend, TrendValue } from "@/features/eval/types";
 import type { Point } from "@/types/shared";
 
 export interface ValueRange {
@@ -7,45 +8,50 @@ export interface ValueRange {
 
 export const RATIO_RANGE: ValueRange = { min: 0, max: 1 };
 
-export function getValueRange(values: readonly (number | null)[]): ValueRange {
-  const numbers: number[] = values.filter((value: number | null): value is number => value !== null);
-  if (numbers.length === 0) {
-    return RATIO_RANGE;
-  }
+export function getValueRange(values: readonly TrendValue[]): ValueRange {
+  const numbers: number[] = values.map((found: TrendValue): number => found.value);
   const min: number = Math.min(...numbers);
   const max: number = Math.max(...numbers);
   return min === max ? { min: min - 1, max: max + 1 } : { min, max };
 }
 
-export function makeLinePoints(values: readonly (number | null)[], width: number, height: number, range: ValueRange, inset: number): (Point | null)[] {
+export function makeTrend(points: readonly EvalPoint[], getValue: (point: EvalPoint) => number | undefined): Trend {
+  const values: TrendValue[] = [];
+  for (const [index, point] of points.entries()) {
+    const value: number | undefined = getValue(point);
+    if (value !== undefined) {
+      values.push({ index, value });
+    }
+  }
+  return { columnCount: points.length, values };
+}
+
+interface LineBox {
+  width: number;
+  height: number;
+  inset: number;
+}
+
+export interface LinePoint extends Point, TrendValue {
+  isLastColumn: boolean;
+}
+
+export function makeLinePoints({ columnCount, values }: Trend, range: ValueRange, { width, height, inset }: LineBox): LinePoint[] {
   const innerWidth: number = width - inset * 2;
   const innerHeight: number = height - inset * 2;
-  return values.map((value: number | null, index: number) => {
-    if (value === null) {
-      return null;
-    }
+  const step: number = innerWidth / (columnCount - 1);
+  return values.map(({ index, value }: TrendValue): LinePoint => {
     const ratio: number = (value - range.min) / (range.max - range.min);
-    const y: number = inset + (1 - ratio) * innerHeight;
-    if (values.length === 1) {
-      return { x: width / 2, y };
-    }
-    const step: number = innerWidth / (values.length - 1);
-    return { x: inset + step * index, y };
+    return { index, value, x: inset + step * index, y: inset + (1 - ratio) * innerHeight, isLastColumn: index === columnCount - 1 };
   });
 }
 
-export function makeLinePath(points: readonly (Point | null)[]): string {
-  const parts: string[] = [];
-  let isDrawing: boolean = false;
-  for (const point of points) {
-    if (point === null) {
-      isDrawing = false;
-      continue;
-    }
-    const command: "L" | "M" = isDrawing ? "L" : "M";
-    parts.push(`${command}${round(point.x)} ${round(point.y)}`);
-    isDrawing = true;
-  }
+export function makeLinePath(points: readonly LinePoint[]): string {
+  const indexes: number[] = points.map((point: LinePoint): number => point.index);
+  const parts: string[] = points.map(({ index, x, y }: LinePoint): string => {
+    const command: "L" | "M" = indexes.includes(index - 1) ? "L" : "M";
+    return `${command}${round(x)} ${round(y)}`;
+  });
   return parts.join(" ");
 }
 
@@ -57,9 +63,9 @@ export function getRadarPoint(index: number, count: number, value: number, cente
   };
 }
 
-export function makeRadarPolygon(values: readonly (number | null)[], center: Point, radius: number): string {
-  const corners: string[] = values.map((value: number | null, index: number): string => {
-    const point: Point = getRadarPoint(index, values.length, value ?? 0, center, radius);
+export function makeRadarPolygon(values: readonly number[], center: Point, radius: number): string {
+  const corners: string[] = values.map((value: number, index: number): string => {
+    const point: Point = getRadarPoint(index, values.length, value, center, radius);
     return `${point.x},${point.y}`;
   });
   return corners.join(" ");

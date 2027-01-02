@@ -23,7 +23,7 @@ export function TabBar({ isListFolded, onToggleList, ...tabsProps }: TabBarProps
 
 interface OpenTabsProps {
   tabs: string[];
-  selectedPath: string | null;
+  selectedPath: string;
   draftPaths: string[];
   onSelect: (path: string) => void;
   onClose: (path: string) => void;
@@ -55,7 +55,7 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
       return;
     }
     const nextIndex: number = Math.min(closedIndexRef.current, tabs.length - 1);
-    tabButtonsRef.current.get(tabs[nextIndex] ?? "")?.focus();
+    tabButtonsRef.current.get(tabs[nextIndex])?.focus();
     closedIndexRef.current = null;
   }, [tabs.length]);
 
@@ -64,12 +64,11 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
     onClose(path);
   }
 
-  function rememberButton(path: string, button: HTMLButtonElement | null): void {
-    if (button === null) {
+  function rememberButton(path: string, button: HTMLButtonElement): () => void {
+    tabButtonsRef.current.set(path, button);
+    return (): void => {
       tabButtonsRef.current.delete(path);
-    } else {
-      tabButtonsRef.current.set(path, button);
-    }
+    };
   }
 
   return (
@@ -86,7 +85,7 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
               hasDraft={hasDraft}
               canClose={!hasDraft && tabs.length > 1}
               itemRef={isSelected ? selectedTabRef : null}
-              buttonRef={(button: HTMLButtonElement | null): void => rememberButton(path, button)}
+              buttonRef={(button: HTMLButtonElement): (() => void) => rememberButton(path, button)}
               onSelect={(): void => onSelect(path)}
               onClose={(): void => closeTab(path, index)}
             />

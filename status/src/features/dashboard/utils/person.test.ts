@@ -2,7 +2,7 @@ import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { expect, test } from "vitest";
 
-import { findPersonActionPath, findPersonGuide, findGuideWithReason } from "./person";
+import { findPersonGuide, findGuideWithReason, getPersonActionPath, WhyKind } from "./person";
 import { PersonAction, findStopGuide } from "./person-guide-text";
 import { makeStageSentence } from "./stage";
 import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
@@ -10,11 +10,11 @@ import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
-  return { body, created_at: createdAt, author_association: "NONE", user: { login: "github-actions[bot]" } } as Comment;
+  return { body, created_at: createdAt, isFromWriter: false, user: { login: "github-actions[bot]" } } as Comment;
 }
 
 function reply(body: string, createdAt: string): Comment {
-  return { body, created_at: createdAt, author_association: "OWNER", user: { login: "soo" } } as Comment;
+  return { body, created_at: createdAt, isFromWriter: true, user: { login: "soo" } } as Comment;
 }
 
 function onIssue(comments: Comment[]): PersonComments {
@@ -55,7 +55,7 @@ test("라벨만 아는 화면은 까닭마다 무슨 일, 할 일, 버튼을 같
 
 test("사람이 할 일이 없는 상태에는 안내가 없다", (): void => {
   expect(findPersonGuide({ progress: Progress.WAITING, stage: Stage.TEST })).toBeNull();
-  expect(findPersonGuide({ progress: Progress.RUNNING, stage: Stage.MERGE, since: "" })).toBeNull();
+  expect(findPersonGuide({ progress: Progress.RUNNING, stage: Stage.MERGE, since: "", isInLine: false })).toBeNull();
 });
 
 test("문장에는 괄호 덧말과 라벨 이름이 없고, 할 일은 세 단계를 넘지 않는다", (): void => {
@@ -129,7 +129,7 @@ test("이슈 화면은 마지막 멈춤 코멘트로 까닭을 좁히고 그 코
   const detail: PersonGuideWithReason | null = findGuideWithReason(HALTED, onIssue([comment("🤖 Claude 실행 결과 (노드: code):", "2026-01-01T01:00:00Z"), stop]));
   expect(detail?.guide.cause).toBe(PersonCause.TEST_UNKNOWN);
   expect(detail?.guide.actions).toEqual([PersonAction.TEST, PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN]);
-  expect(detail?.reasonComment).toBe(stop);
+  expect(detail?.why).toEqual({ kind: WhyKind.COMMENT, comment: stop });
 });
 
 test("실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 이유로 쓰지 않는다", (): void => {
@@ -137,7 +137,7 @@ test("실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 이
     HALTED,
     onIssue([comment("⚠️ 테스트가 3회 실패해 자동 재작업을 멈춰요.", "2026-01-01T01:00:00Z"), comment("🤖 Claude 실행 결과 (노드: fix):", "2026-01-01T02:00:00Z")]),
   );
-  expect(detail).toEqual({ guide: findPersonGuide(HALTED), reasonComment: null, reason: null });
+  expect(detail).toEqual({ guide: findPersonGuide(HALTED), why: { kind: WhyKind.NONE } });
 });
 
 test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 코멘트로 가린다", (): void => {
@@ -148,21 +148,20 @@ test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 
       whatHappened: "무엇을 만들면 끝인지 적혀 있지 않아 시작하지 않았어요.",
       steps: ["코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
     },
-    reasonComment: null,
+    why: { kind: WhyKind.NONE },
   });
   const failed: Comment = comment("⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: failure).");
   expect(findGuideWithReason(NOT_STARTED, onIssue([question, failed]))).toMatchObject({
     guide: { cause: PersonCause.WORK_FAILED },
-    reasonComment: failed,
+    why: { kind: WhyKind.REASON, reason: { text: "실행이 도중에 끊겼어요(잡 상태: failure)." } },
   });
   expect(findGuideWithReason(NOT_STARTED, onIssue([comment("🤖 Claude 실행 결과 (노드: code):")]))).toMatchObject({
     guide: { cause: PersonCause.NO_CHANGE, whatHappened: "일꾼이 바꾼 것 없이 끝냈어요." },
-    reasonComment: null,
+    why: { kind: WhyKind.NONE },
   });
   expect(findGuideWithReason(NOT_STARTED, onIssue([]))).toEqual({
     guide: findPersonGuide(NOT_STARTED),
-    reasonComment: null,
-    reason: null,
+    why: { kind: WhyKind.NONE },
   });
 });
 
@@ -170,10 +169,9 @@ test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 �
   const limit: Comment = comment("⏸ 사용량 한도에 걸려 멈췄어요. 12/25 10:00 뒤 이 실행을 다시 돌려요.");
   expect(findGuideWithReason(MERGE, onIssue([limit]))).toEqual({
     guide: findPersonGuide(MERGE),
-    reasonComment: null,
-    reason: null,
+    why: { kind: WhyKind.NONE },
   });
-  expect(findGuideWithReason(LIMITED, onIssue([limit]))?.reasonComment).toBe(limit);
+  expect(findGuideWithReason(LIMITED, onIssue([limit]))?.why).toEqual({ kind: WhyKind.COMMENT, comment: limit });
   expect(findGuideWithReason({ progress: Progress.WAITING, stage: Stage.REVIEW }, onIssue([limit]))).toBeNull();
 });
 
@@ -188,8 +186,7 @@ test("멈춘 뒤 이슈에 사람이 답을 남겼으면 할 일 없이 기다�
       steps: ["할 일은 없어요. 일꾼이 다른 이슈를 작업 중이면 그 일이 끝난 뒤에 시작해요."],
       actions: [],
     },
-    reasonComment: null,
-    reason: null,
+    why: { kind: WhyKind.NONE },
   });
 });
 
@@ -203,7 +200,7 @@ test("저장소를 고칠 수 없는 사람이 단 글은 엔진이 읽지 않�
   const stop: Comment = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
   const outsiderReply = {
     ...reply("저도 같은 문제가 있어요", "2026-01-01T03:00:00Z"),
-    author_association: "NONE",
+    isFromWriter: false,
   };
   const guide: PersonGuide | undefined = findGuideWithReason(HALTED, onIssue([stop, outsiderReply]))?.guide;
   expect(guide?.cause).toBe(PersonCause.TEST_ROUNDS);
@@ -221,11 +218,10 @@ test("PR 에 단 글과 멈추기 전에 남긴 글은 답으로 세지 않는�
   expect(beforeStop?.guide.cause).toBe(PersonCause.TEST_ROUNDS);
 });
 
-test("버튼은 이미 있는 화면으로 가고, 다시 돌리기는 가는 곳 없이 버튼으로 그린다", (): void => {
-  expect(findPersonActionPath(PersonAction.REASON, 31)).toBe("/issues/31/overview");
-  expect(findPersonActionPath(PersonAction.MERGE, 31)).toBe("/issues/31/pr");
-  expect(findPersonActionPath(PersonAction.TEST, 31)).toBe("/issues/31/test");
-  expect(findPersonActionPath(PersonAction.LOGS, 31)).toBe("/logs?target=issue%2331");
-  expect(findPersonActionPath(PersonAction.SETTINGS, 31)).toBe("/tests/settings");
-  expect(findPersonActionPath(PersonAction.RERUN, 31)).toBeNull();
+test("버튼은 이미 있는 화면으로 간다", (): void => {
+  expect(getPersonActionPath(PersonAction.REASON, 31)).toBe("/issues/31/overview");
+  expect(getPersonActionPath(PersonAction.MERGE, 31)).toBe("/issues/31/pr");
+  expect(getPersonActionPath(PersonAction.TEST, 31)).toBe("/issues/31/test");
+  expect(getPersonActionPath(PersonAction.LOGS, 31)).toBe("/logs?target=issue%2331");
+  expect(getPersonActionPath(PersonAction.SETTINGS, 31)).toBe("/tests/settings");
 });

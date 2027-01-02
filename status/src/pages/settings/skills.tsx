@@ -24,9 +24,7 @@ export function SettingsSkillsRoute(): JSX.Element {
   const part: AgentPart | undefined = AGENT_PART_LIST.find((name: AgentPart): boolean => name === searchParams.get("part"));
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
   const values: Record<string, string> = settingsQuery.data?.values ?? {};
-  // undefined 를 넘기면 로컬 스킬을 아직 묻지 않는다
-  const addDirs: string | undefined = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
-  const localQuery: UseQueryResult<Skill[], Error> = useQuery(localSkillsOptions(addDirs));
+  const localQuery: UseQueryResult<Skill[], Error> = useQuery({ ...localSkillsOptions(values.CLAUDE_ADD_DIRS ?? ""), enabled: settingsQuery.isSuccess });
   const { repo, groups, repository, shared }: SkillsConnection = useReadSkillsConnection(values);
   const [isSharedReady, setIsSharedReady] = useState<boolean>(false);
 
@@ -42,9 +40,7 @@ export function SettingsSkillsRoute(): JSX.Element {
   if (localQuery.isLoadingError) {
     return <QueryErrorNotice error={localQuery.error} />;
   }
-  const isFound: boolean = repository.status === "success" && repository.data !== null;
-  const isUnreadable: boolean = repository.status === "success" && repository.data === null;
-  const isSharedPending: boolean = isFound && shared.status === "pending";
+  const isSharedPending: boolean = repository.status === "success" && shared.status === "pending";
   if (!isSharedReady) {
     if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
       return <QueryLoading />;
@@ -58,7 +54,7 @@ export function SettingsSkillsRoute(): JSX.Element {
 
   const tabs = AGENT_PART_LIST.map((tabPart: AgentPart) => {
     const { name, setting }: AgentPartInfo = AGENT_PARTS[tabPart];
-    const count: number = getChosenNames(values[setting]).length;
+    const count: number = getChosenNames(values[setting] ?? "").length;
     return {
       to: `?part=${tabPart}`,
       label: count === 0 ? name : `${name} ${count}`,
@@ -76,7 +72,7 @@ export function SettingsSkillsRoute(): JSX.Element {
             <Link to="/skills/repo">공유 스킬 저장소</Link>를 확인해 주세요.
           </p>
           {repository.status === "error" ? <QueryErrorNotice error={repository.error} /> : <></>}
-          {isUnreadable ? (
+          {repository.status === "unreadable" ? (
             <p className={styles.warning} role="note">
               {repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.
             </p>
@@ -88,7 +84,6 @@ export function SettingsSkillsRoute(): JSX.Element {
         {skills.length === 0 ? (
           <EmptyState title="아직 고를 스킬이 없어요." description="이 저장소의 .claude/skills 나 공유 스킬 저장소에 스킬이 생기면 여기서 골라요." />
         ) : (
-          // key 가 없으면 앞 탭에서 고르다 만 스킬이 다음 탭에 남는다
           <PartSkillsForm key={part} part={part} skills={skills} values={values} />
         )}
       </Section>

@@ -1,6 +1,5 @@
-// 라우터는 useBlocker 를 한 번에 하나만 받으므로 한 화면에 하나만 둔다
-import { useEffect, type JSX } from "react";
-import { type BlockerFunction, useBlocker, type Blocker } from "react-router";
+import type { JSX } from "react";
+import { type BlockerFunction, useBeforeUnload, useBlocker, type Blocker } from "react-router";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -8,6 +7,7 @@ interface LeaveConfirmProps {
   unsavedCount: number;
 }
 
+// 라우터는 useBlocker 를 한 번에 하나만 받으므로 한 화면에 하나만 둔다
 export function LeaveConfirm({ unsavedCount }: LeaveConfirmProps): JSX.Element {
   const hasUnsaved: boolean = unsavedCount > 0;
   const isLeaving: BlockerFunction = ({ currentLocation, nextLocation }): boolean => {
@@ -17,16 +17,11 @@ export function LeaveConfirm({ unsavedCount }: LeaveConfirmProps): JSX.Element {
   };
   const blocker: Blocker = useBlocker(isLeaving);
 
-  useEffect((): (() => void) | undefined => {
-    if (!hasUnsaved) {
-      return;
-    }
-    function askBeforeClose(event: BeforeUnloadEvent): void {
+  useBeforeUnload((event: BeforeUnloadEvent): void => {
+    if (hasUnsaved) {
       event.preventDefault();
     }
-    window.addEventListener("beforeunload", askBeforeClose);
-    return (): void => window.removeEventListener("beforeunload", askBeforeClose);
-  }, [hasUnsaved]);
+  });
 
   if (blocker.state !== "blocked") {
     return <></>;

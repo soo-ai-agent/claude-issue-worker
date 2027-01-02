@@ -10,10 +10,10 @@ export interface Draft {
 export interface DraftSet {
   base: string;
   files: Record<string, Draft>;
-  committed: string | null;
+  committed: string;
 }
 
-export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: null };
+export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: "" };
 
 export function getDraftPaths(set: DraftSet): string[] {
   return Object.keys(set.files).toSorted();
@@ -26,9 +26,12 @@ export function getDraftKey(repository: string, branch: string): string {
   return getWritingKey(repository, name);
 }
 
-export function getIssueDraftKey(repository: string, threadId: string | null): string {
-  const name: string = threadId === null ? "new" : `thread:${threadId}`;
-  return getWritingKey(repository, `new-issue:${name}`);
+export function getNewIssueDraftKey(repository: string): string {
+  return getWritingKey(repository, "new-issue:new");
+}
+
+export function getThreadDraftKey(repository: string, threadId: string): string {
+  return getWritingKey(repository, `new-issue:thread:${threadId}`);
 }
 
 export function isRepositoryDraftKey(repository: string, key: string): boolean {
@@ -43,10 +46,10 @@ function isDraft(value: unknown): value is Draft {
   return isObject(value) && typeof value.text === "string" && typeof value.blobSha === "string";
 }
 
-export function parseDraftSet(text: string | null): DraftSet {
+export function parseDraftSet(text: string): DraftSet {
   let value: unknown;
   try {
-    value = JSON.parse(text ?? "null");
+    value = JSON.parse(text);
   } catch {
     return EMPTY_DRAFTS;
   }
@@ -60,13 +63,21 @@ export function parseDraftSet(text: string | null): DraftSet {
     }
     files[path] = { text: draft.text, blobSha: draft.blobSha };
   }
-  const committed: string | null = typeof value.committed === "string" ? value.committed : null;
+  const committed: string = typeof value.committed === "string" ? value.committed : "";
   return { base: value.base, files, committed };
+}
+
+export function makeDraftSetJson(set: DraftSet): string {
+  return JSON.stringify({ ...set, committed: set.committed === "" ? null : set.committed });
+}
+
+export function findDraft(set: DraftSet, path: string): Draft | null {
+  return Object.hasOwn(set.files, path) ? set.files[path] : null;
 }
 
 export interface FileSource {
   text: string;
-  editBlock: string | null;
+  editBlock: string;
 }
 
 const BOM: number[] = [0xef, 0xbb, 0xbf];
@@ -84,7 +95,7 @@ export function readFileSource(bytes: Uint8Array): FileSource {
   return { text, editBlock: findEditBlockByBytes(bytes, text) };
 }
 
-function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
+function findEditBlockByBytes(bytes: Uint8Array, text: string): string {
   if (text.includes("\0")) {
     return "글이 아닌 파일이에요.";
   }
@@ -98,7 +109,7 @@ function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
   if (hasOldMacLineEnd(text) || hasMixedLineEnds) {
     return "줄 끝을 나타내는 방식이 섞여 있어요. 여기서 고쳐 올리면 고치지 않은 줄까지 바뀐 것으로 올라가요.";
   }
-  return null;
+  return "";
 }
 
 function isUtf8(bytes: Uint8Array): boolean {
@@ -113,15 +124,15 @@ function isUtf8(bytes: Uint8Array): boolean {
 const NORMAL_FILE_MODE: string = "100644";
 const RUNNABLE_FILE_MODE: string = "100755";
 
-export function findEditBlockByMode(mode: string | undefined): string | null {
+export function findEditBlockByMode(mode: string): string {
   if (mode === NORMAL_FILE_MODE || mode === RUNNABLE_FILE_MODE) {
-    return null;
+    return "";
   }
   return "다른 파일을 가리키는 바로 가기(심볼릭 링크)라 여기서 고치면 깨져요.";
 }
 
-export function findEditBlock(mode: string | undefined, source: FileSource | undefined): string | null {
-  return findEditBlockByMode(mode) ?? source?.editBlock ?? null;
+export function findEditBlock(mode: string, source: FileSource): string {
+  return findEditBlockByMode(mode) || source.editBlock;
 }
 
 // 편집 칸은 줄 끝을 "\n" 으로만 다룬다
@@ -139,8 +150,7 @@ export function updateDraft(set: DraftSet, path: string, text: string, original:
     return others;
   }
   const isFirstDraft: boolean = Object.keys(set.files).length === 0;
-  const oldDraft: Draft | undefined = set.files[path];
-  const newDraft = { text, blobSha: oldDraft?.blobSha ?? blobSha };
+  const newDraft: Draft = { text, blobSha: findDraft(set, path)?.blobSha ?? blobSha };
   return {
     ...set,
     base: isFirstDraft ? base : set.base,
@@ -157,25 +167,25 @@ export function removeDrafts(set: DraftSet, paths: readonly string[]): DraftSet 
   return filterDrafts(set, (path: string): boolean => !paths.includes(path));
 }
 
-// 올리는 사이 더 고친 글이 사라지지 않게, 올린 글과 같은 수정만 지운다
 export function removeUploadedDrafts(set: DraftSet, uploaded: Record<string, Draft>): DraftSet {
   return filterDrafts(set, (path: string, draft: Draft): boolean => uploaded[path]?.text !== draft.text);
 }
 
-function findBlobSha(entries: readonly TreeEntry[], path: string): string | undefined {
-  return entries.find((entry: TreeEntry): boolean => entry.path === path)?.sha;
+function makeShaByPath(entries: readonly TreeEntry[]): Map<string, string> {
+  return new Map(entries.map((entry: TreeEntry): [string, string] => [entry.path, entry.sha]));
 }
 
 export function getConflictPaths(set: DraftSet, entries: readonly TreeEntry[]): string[] {
+  const shaByPath: Map<string, string> = makeShaByPath(entries);
   const paths: string[] = Object.keys(set.files);
-  return paths.filter((path: string): boolean => findBlobSha(entries, path) !== set.files[path].blobSha);
+  return paths.filter((path: string): boolean => shaByPath.get(path) !== set.files[path].blobSha);
 }
 
 export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
+  const shaByPath: Map<string, string> = makeShaByPath(entries);
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
-    const blobSha: string = findBlobSha(entries, path) ?? draft.blobSha;
-    files[path] = { text: draft.text, blobSha };
+    files[path] = { text: draft.text, blobSha: shaByPath.get(path) ?? draft.blobSha };
   }
   return { ...set, base, files };
 }

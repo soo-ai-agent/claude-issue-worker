@@ -47,15 +47,7 @@ export function SkillEditRoute(): JSX.Element {
       />
     );
   }
-  return (
-    <SkillEditor
-      // 다른 스킬로 옮겨 가면 적던 글을 버리고 새로 시작한다
-      key={skill.path}
-      repo={connected.repo}
-      defaultBranch={connected.defaultBranch}
-      skill={skill}
-    />
-  );
+  return <SkillEditor key={skill.path} repo={connected.repo} defaultBranch={connected.defaultBranch} skill={skill} />;
 }
 
 interface SkillEditorProps {

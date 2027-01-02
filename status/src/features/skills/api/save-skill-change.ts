@@ -1,10 +1,11 @@
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { getTextFile, getContentsPath, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { NO_FILE, getTextFile, getContentsPath, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
 import { getHeadSha, getTreeFiles, makeRepositoryUrl, type TreeFile } from "@/features/skills/api/shared-skills";
 import { findSkillEntries, isGroupName, isLoadedSkillName, isSkillName, isSkillPathPart, makeSkillBranchName } from "@/features/skills/utils/shared-skills";
 import { SkillAction, type SkillChange, type SkillChangeFile, type SharedSkillEntry } from "@/features/skills/types";
-import type { PullRequest, Repository } from "@/types/github";
+import type { Repository } from "@/types/github";
 
 // 폴더를 벗어나는 / 가 없고 . 으로 시작하지 않는 이름. 예: SKILL.md
 const FILE_NAME_PATTERN: RegExp = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
@@ -18,7 +19,7 @@ const ACTION_LABELS: Record<SkillAction, string> = {
 export async function openSkillPull(change: SkillChange): Promise<string> {
   checkSkillName(change);
   const url: string = makeRepositoryUrl(change.repo);
-  const repository: Repository = await api.get<Repository>(url);
+  const repository: Repository = await getRepository(url);
   const folder: string = `skills/${change.group}/${change.name}/`;
   checkFilePaths(change.files, folder);
 
@@ -63,7 +64,7 @@ async function commitFiles(change: SkillChange, oldFiles: readonly TreeFile[], u
 async function createPull(change: SkillChange, changedPaths: readonly string[], url: string, branch: string, baseBranch: string): Promise<string> {
   const label: string = ACTION_LABELS[change.action];
   const fileLines: string[] = changedPaths.map((path: string): string => `- ${label}: \`${path}\``);
-  const pull: PullRequest = await api.post<PullRequest>(`${url}/pulls`, {
+  const pull = await api.post<{ html_url: string }>(`${url}/pulls`, {
     title: `스킬 ${change.name} ${label}`,
     head: branch,
     base: baseBranch,
@@ -110,18 +111,18 @@ function checkNameIsFree(name: string, baseFiles: readonly TreeFile[]): void {
 
 async function deleteFiles(files: readonly TreeFile[], url: string, branch: string, message: string): Promise<void> {
   for (const file of files) {
-    await api.delete(getContentsPath(file.path, null, url), { message, sha: file.sha, branch });
+    await api.delete(getContentsPath(file.path, "", url), { message, sha: file.sha, branch });
   }
 }
 
 async function saveFiles(files: readonly SkillChangeFile[], url: string, branch: string, message: string): Promise<void> {
   for (const file of files) {
     // 있는 파일을 덮어쓰려면 GitHub 에 지금 파일의 sha 를 함께 보내야 한다
-    const oldFile: TextFile | null = await getTextFile(file.path, branch, url);
+    const oldFile: TextFile = (await getTextFile(file.path, branch, url)) ?? NO_FILE;
     await saveTextFile({
       path: file.path,
       text: file.text,
-      sha: oldFile === null ? null : oldFile.sha,
+      sha: oldFile.sha,
       message,
       branch,
       repositoryApiUrl: url,

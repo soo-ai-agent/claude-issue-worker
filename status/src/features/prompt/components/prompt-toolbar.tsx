@@ -17,7 +17,6 @@ interface PromptToolbarProps {
 
 export function PromptToolbar({ defaultModel, usedSkillCount, isSkillsOpen, onToggleSkills, modelRef, effortRef }: PromptToolbarProps): JSX.Element {
   const { model, effort }: PromptChoice = usePromptChoice();
-  // 「/model 이름」으로 고른 모델은 목록에 없을 수 있다
   const isListedModel: boolean = CLAUDE_MODELS.some((item): boolean => item.value === model);
   return (
     <div className={styles.toolbar}>

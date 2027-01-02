@@ -16,7 +16,7 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
     mutationFn: startTest,
     onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey }),
   });
-  const hasNoTester: boolean = isNotFound(start.error);
+  const hasNoTester: boolean = start.isError && isNotFound(start.error);
   return (
     <div className={styles.run}>
       <p className={styles.before}>테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.</p>
