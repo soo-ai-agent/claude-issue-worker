@@ -11,7 +11,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { MarkdownFile } from "@/components/ui/markdown-file";
 import { Section } from "@/components/ui/section";
-import { getSkillPath, SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/paths";
 import { skillTextOptions } from "@/features/skills/api/shared-skills";
 import styles from "@/features/skills/components/skill-detail.module.css";
 import documentStyles from "@/features/skills/components/skill-document.module.css";
@@ -25,6 +24,7 @@ import { useSkillsConnection, type SkillsConnection } from "@/features/skills/ho
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
 import type { SharedSkill, SkillChange, SkillsUnavailableView } from "@/features/skills/types";
+import { getSkillPath } from "@/features/skills/utils/skill-source";
 
 export function SkillDetailRoute(): JSX.Element {
   const { group = "", name = "" }: Readonly<Params<string>> = useParams();
@@ -38,12 +38,12 @@ export function SkillDetailRoute(): JSX.Element {
   if (skill === undefined) {
     return <SkillNotFound />;
   }
-  const editPath: string | undefined = canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
+  const editPath: string | undefined = canWrite ? `${getSkillPath(skill.group, skill.name)}/edit` : undefined;
 
   return (
     <>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={SKILLS_LIST_PATH} aria-label="스킬 목록으로">
+        <Link className={styles.back} to="/skills/list" aria-label="스킬 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{skill.name}</h2>
@@ -53,7 +53,7 @@ export function SkillDetailRoute(): JSX.Element {
       </div>
       {editPath === undefined ? (
         <p className={styles.note}>
-          읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to={TOKEN_PATH}>토큰 바꾸기</Link>
+          읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to="/token">토큰 바꾸기</Link>
         </p>
       ) : (
         <div className={styles.actions}>

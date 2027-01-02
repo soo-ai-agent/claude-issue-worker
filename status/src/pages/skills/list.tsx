@@ -4,13 +4,12 @@ import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getSkillPath } from "@/config/paths";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { filterSkills, groupSkills } from "@/features/skills/utils/shared-skills";
-import { shortenRef } from "@/features/skills/utils/skill-source";
+import { getSkillPath, shortenRef } from "@/features/skills/utils/skill-source";
 import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 import { localSkillsOptions, type Skill } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";

@@ -13,7 +13,6 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
-import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
@@ -95,9 +94,9 @@ function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }): JSX.Elem
         </p>
       )}
       <p className={styles.more}>
-        <Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link>
+        <Link to="/issues/flow">단계별 흐름 보기</Link>
         {" · "}
-        <Link to={SETTINGS_AUTOMATION_PATH}>멈추기까지의 실패 횟수, 자동 병합 바꾸기</Link>
+        <Link to="/settings/automation">멈추기까지의 실패 횟수, 자동 병합 바꾸기</Link>
       </p>
     </Section>
   );
@@ -105,7 +104,7 @@ function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }): JSX.Elem
 
 function DispatchRuns({ runs }: { runs: WorkflowRun[] }): JSX.Element {
   return (
-    <Section title="최근 착수 실행" actions={<Link to={`${LOGS_PATH}?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>} card={false}>
+    <Section title="최근 착수 실행" actions={<Link to={`/logs?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>} card={false}>
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="최근 착수 실행">
           <thead>

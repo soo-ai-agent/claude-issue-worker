@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import { SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { TEST_CAPTURE_FIELD, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import meaningStyles from "@/features/tests/components/tester-settings-meaning.module.css";
@@ -65,7 +64,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }): JSX.E
         넣을 파일 보기(새 탭)
       </a>
       {" · "}
-      <Link to={SETTINGS_SYSTEM_PATH}>무엇이 빠졌는지 점검하기</Link>
+      <Link to="/settings/system">무엇이 빠졌는지 점검하기</Link>
     </>
   );
 }

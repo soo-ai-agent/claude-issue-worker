@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link } from "react-router";
 
-import { getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-steps.module.css";
 import type { Stage } from "@/features/dashboard/types";
 import type { StageCount } from "@/features/dashboard/utils/flow-stage";
@@ -19,7 +18,7 @@ export function StageSteps({ stageCounts, currentStage }: StageStepsProps): JSX.
         {stageCounts.map(
           ({ stage, count }: StageCount): JSX.Element => (
             <li key={stage}>
-              <Link className={styles.step} to={getFlowStagePath(stage)} data-busy={count > 0} aria-current={stage === currentStage ? "page" : undefined}>
+              <Link className={styles.step} to={`/issues/flow/${stage}`} data-busy={count > 0} aria-current={stage === currentStage ? "page" : undefined}>
                 <span className={styles.name}>{STAGE_TEXT[stage]} </span>
                 <span className={styles.count}>
                   {count}

@@ -6,7 +6,6 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
-import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
@@ -165,7 +164,7 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Ele
     <section className={styles.past} aria-label="이어 할 대화">
       <header className={styles.pastHead}>
         <h4>이어 할 대화</h4>
-        <Link to={DRAFTS_PATH}>모두 보기 ({pastDrafts.length})</Link>
+        <Link to="/issues/drafts">모두 보기 ({pastDrafts.length})</Link>
       </header>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
       <ul>

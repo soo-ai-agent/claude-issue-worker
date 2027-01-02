@@ -15,7 +15,6 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
 import { findIssueNumber } from "@/config/dashboard";
-import { NEW_ISSUE_PATH, getIssuePath } from "@/config/paths";
 import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue-list/issue-list.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
@@ -79,7 +78,7 @@ export function IssueListRoute(): JSX.Element {
           <div className={tableStyles.empty}>
             <p>아직 이슈가 없어요.</p>
             <p>
-              <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+              <Link to="/issues/new">새 이슈 맡기기</Link>
             </p>
           </div>
         ) : (
@@ -109,7 +108,7 @@ function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
     <tr>
       <td className={tableStyles.number}>#{issue.number}</td>
       <td className={tableStyles.wrap}>
-        <Link className={tableStyles.title} to={getIssuePath(issue.number, "overview")}>
+        <Link className={tableStyles.title} to={`/issues/${issue.number}/overview`}>
           {issue.title}
         </Link>
       </td>
@@ -129,7 +128,7 @@ function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
       <td>
         <div className={tableStyles.actions}>
           {guide !== undefined ? <FirstActionLink guide={guide} issueNumber={issue.number} /> : <></>}
-          <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
+          <Link to={`/issues/${issue.number}/edit`}>고치기</Link>
           {!isClosed ? (
             <Button data-variant="danger" onClick={onClose}>
               닫기
@@ -204,7 +203,7 @@ function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Elem
           {pullRequest.title}
         </a>
       </td>
-      <td>{issueNumber === null ? <NoValue /> : <Link to={getIssuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>}</td>
+      <td>{issueNumber === null ? <NoValue /> : <Link to={`/issues/${issueNumber}/overview`}>이슈 #{issueNumber}</Link>}</td>
       <td className={tableStyles.code}>
         {pullRequest.head.ref} → {pullRequest.base.ref}
       </td>

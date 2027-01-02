@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link, useOutletContext } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
@@ -60,7 +59,7 @@ function NowSection({ detail, comments }: NowSectionProps): JSX.Element {
       {openStop !== undefined ? (
         <p className={styles.stop} role="note">
           <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong> <span className="data">{getFirstLineText(openStop)}</span>{" "}
-          <Link to={getIssuePath(detail.issue.number, "activity")}>자세히 보기</Link>
+          <Link to={`/issues/${detail.issue.number}/activity`}>자세히 보기</Link>
         </p>
       ) : (
         <></>
@@ -85,7 +84,7 @@ function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps): JSX.E
       <CommentCard comment={shownResult} />
       {hasCode ? (
         <p className={styles.more}>
-          <Link to={getIssuePath(issueNumber, "commits")}>바뀐 코드 보기</Link>
+          <Link to={`/issues/${issueNumber}/commits`}>바뀐 코드 보기</Link>
         </p>
       ) : (
         <></>

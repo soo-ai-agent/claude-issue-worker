@@ -8,7 +8,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
-import { LOGS_PATH } from "@/config/paths";
 import { ClaudeLog } from "@/features/logs/components/log-viewer/claude-log";
 import { LogMetaLine } from "@/features/logs/components/log-viewer/log-meta-line";
 import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summary-card";
@@ -60,7 +59,7 @@ export function LogViewerRoute(): JSX.Element {
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={`${LOGS_PATH}?${backParams.toString()}`} />
+        <BackLink to={`/logs?${backParams.toString()}`} />
         <h2>{getRoleName(file.role)} 로그</h2>
         <span className="data-muted">실행 {file.runId}</span>
       </div>
@@ -84,13 +83,13 @@ function NoLog(): JSX.Element {
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={LOGS_PATH} />
+        <BackLink to="/logs" />
         <h2>로그</h2>
       </div>
       <EmptyState
         title="이 실행의 로그가 없어요."
         action={
-          <Link className="button" data-variant="primary" to={LOGS_PATH}>
+          <Link className="button" data-variant="primary" to="/logs">
             로그 목록으로
           </Link>
         }

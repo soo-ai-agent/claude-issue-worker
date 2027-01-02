@@ -6,7 +6,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { COMMIT_TYPES } from "@/config/engine";
-import { NEW_ISSUE_PATH } from "@/config/paths";
 import { BranchRefusedError } from "@/features/editor/api/commit";
 import styles from "@/features/editor/components/commit-panel.module.css";
 import { useCommitFiles, type CommitRequest } from "@/features/editor/hooks/use-commit-files";
@@ -123,7 +122,7 @@ export function CommitForm({ branch, issueNumber, codeRef, entries, drafts, bloc
         </p>
         {isDefault ? (
           <p className={styles.blocked}>
-            <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> 검사를 거치려면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡겨 주세요.
+            <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> 검사를 거치려면 <Link to="/issues/new">이슈를 만들어</Link> Claude 에게 맡겨 주세요.
           </p>
         ) : (
           <></>
@@ -179,7 +178,7 @@ function RefusedNotice({ reason, isDefault }: { reason: string; isDefault: boole
       )}{" "}
       {isDefault ? (
         <>
-          이럴 때는 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.
+          이럴 때는 <Link to="/issues/new">이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.
         </>
       ) : (
         "GitHub 의 저장소 설정에서 이 브랜치의 규칙을 확인해 주세요."

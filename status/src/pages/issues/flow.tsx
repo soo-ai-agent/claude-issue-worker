@@ -6,7 +6,6 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
-import { ISSUES_PERSON_PATH, getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/flow/flow-board.module.css";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
@@ -50,7 +49,7 @@ interface FlowColumnProps {
 
 function FlowColumn({ stage, cards, personGuides }: FlowColumnProps): JSX.Element {
   const shownCards: IssueCardData[] = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
-  const listPath: string = stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage);
+  const listPath: string = stage === Stage.PERSON ? "/issues/person" : `/issues/flow/${stage}`;
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
       <h3>
@@ -63,7 +62,7 @@ function FlowColumn({ stage, cards, personGuides }: FlowColumnProps): JSX.Elemen
         ),
       )}
       {shownCards.length < cards.length ? (
-        <Link className={styles.more} to={getFlowStagePath(stage)}>
+        <Link className={styles.more} to={`/issues/flow/${stage}`}>
           모두 보기 (<span className="data">{cards.length}</span>)
         </Link>
       ) : (

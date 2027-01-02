@@ -9,7 +9,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { findIssueNumber, getIssueBranch } from "@/config/dashboard";
-import { FILES_PATH, getFilesPath } from "@/config/paths";
 import styles from "@/features/editor/components/files/files.module.css";
 import { Workbench } from "@/features/editor/components/files/workbench";
 import { makeBranchOptions, type BranchOption } from "@/features/editor/utils/branch-options";
@@ -59,7 +58,7 @@ function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
   const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
 
   function openBranch(nextBranch: string): void {
-    void navigate(getFilesPath(nextBranch === defaultBranch ? null : nextBranch));
+    void navigate(nextBranch === defaultBranch ? "/files" : `/files?branch=${encodeURIComponent(nextBranch)}`);
   }
 
   return (
@@ -105,7 +104,7 @@ function BranchFiles({ defaultBranch, branch }: BranchProps): JSX.Element {
         </>
       }
       action={
-        <Link className="button" to={FILES_PATH}>
+        <Link className="button" to="/files">
           기본 코드 보기
         </Link>
       }

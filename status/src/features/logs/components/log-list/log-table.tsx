@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { getRunUrl } from "@/config/dashboard";
-import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { getRoleName } from "@/features/logs/utils/role-name";
@@ -176,7 +175,7 @@ function LogLinks({ row }: { row: LogRow }): JSX.Element | JSX.Element[] {
 // 새 탭으로 열어도 거른 목록으로 돌아가게 거른 조건을 주소에 싣는다
 function getLogLink(file: LogFile, listSearch: string): string {
   const back: URLSearchParams = new URLSearchParams({ back: listSearch });
-  return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;
+  return `/logs/${file.role}/${getRunKey(file)}?${back.toString()}`;
 }
 
 interface ChangeRunButtonProps {

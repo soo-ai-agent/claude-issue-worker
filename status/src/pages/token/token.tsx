@@ -11,7 +11,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import styles from "@/components/ui/form.module.css";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
-import { HOME_PATH } from "@/config/paths";
 import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
@@ -113,18 +112,18 @@ function SavedTokenCheck(): JSX.Element {
       <>
         <QueryErrorNotice error={installQuery.error} />
         <p className={noticeStyles.warning} role="status">
-          {checkText} <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+          {checkText} <Link to="/">그래도 홈으로 가기</Link>
         </p>
       </>
     );
   }
   const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
   if (canReadSecrets) {
-    return <Navigate to={HOME_PATH} />;
+    return <Navigate to="/" />;
   }
   return (
     <p className={noticeStyles.warning} role="status">
-      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to="/">그래도 홈으로 가기</Link>
     </p>
   );
 }

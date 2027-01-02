@@ -4,7 +4,6 @@ import { useNavigate, type NavigateFunction } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { getIssuePath } from "@/config/paths";
 import { getEvalFailures } from "@/features/eval/api/eval";
 import { makeFixIssue } from "@/features/eval/utils/eval";
 import { InputError } from "@/lib/api-error";
@@ -20,7 +19,7 @@ export function FixSkillButton({ skill }: { skill: string }): JSX.Element {
 
   function openIssue(issue: Issue): void {
     if (hasClaudeLabel(issue)) {
-      void navigate(getIssuePath(issue.number, "overview"));
+      void navigate(`/issues/${issue.number}/overview`);
     }
   }
 

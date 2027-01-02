@@ -6,7 +6,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 import { type GitHubTest, githubTestOptions } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";
@@ -49,7 +48,7 @@ export function ConnectionCard(): JSX.Element {
         </span>
       </div>
       <p className={styles.description}>
-        「쓰기 가능」은 계정의 권한이에요. 토큰에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>
+        「쓰기 가능」은 계정의 권한이에요. 토큰에 준 권한은 <Link to="/token">토큰 화면</Link>
         에서 확인해 주세요.
       </p>
       {isFailed && testQuery.isError ? <QueryErrorNotice error={testQuery.error} /> : <></>}

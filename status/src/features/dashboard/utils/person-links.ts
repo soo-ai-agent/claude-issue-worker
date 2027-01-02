@@ -1,4 +1,3 @@
-import { getIssuePath } from "@/config/paths";
 import { PERSON_ACTION_TEXT, findPersonActionPath } from "@/features/dashboard/utils/person";
 import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import type { Comment } from "@/types/github";
@@ -24,7 +23,7 @@ export function makeIssuePersonLinks(actions: readonly PersonAction[], issueNumb
   if (!actions.includes(PersonAction.REASON) || reasonComment !== null) {
     return links;
   }
-  const relayPath: string = getIssuePath(issueNumber, "relay");
+  const relayPath: string = `/issues/${issueNumber}/relay`;
   return [{ label: "역할별 기록 보기", path: relayPath, state: null }, ...links];
 }
 
@@ -36,7 +35,7 @@ export function findFirstPersonLink(guide: PersonGuide, issueNumber: number): Pe
   if (link !== null) {
     return link;
   }
-  return { label: "할 일 보기", path: getIssuePath(issueNumber, "overview"), state: null };
+  return { label: "할 일 보기", path: `/issues/${issueNumber}/overview`, state: null };
 }
 
 function findPersonLink(action: PersonAction, issueNumber: number): PersonLink | null {

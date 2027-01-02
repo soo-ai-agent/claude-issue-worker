@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { Link } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-flow.module.css";
 import stepStyles from "@/features/dashboard/components/stage-steps.module.css";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
@@ -63,7 +62,7 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.El
             <li key={stage}>
               <Link
                 className={stepStyles.step}
-                to={getIssuePath(issueNumber, TAB_BY_STAGE[stage])}
+                to={`/issues/${issueNumber}/${TAB_BY_STAGE[stage]}`}
                 data-busy={isCurrent}
                 data-progress={isCurrent ? progress : undefined}
                 aria-current={isCurrent ? "step" : undefined}

@@ -7,7 +7,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import { getAutomationSettingsPath, SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { evalSkillsOptions } from "@/features/eval/api/eval";
 import styles from "@/features/eval/components/eval-board.module.css";
 import { RunEvalButton } from "@/features/eval/components/run-eval-button";
@@ -45,7 +44,7 @@ export function EvalRoute(): JSX.Element {
         ) : (
           <></>
         )}
-        <Link className="button" to={getAutomationSettingsPath("eval")}>
+        <Link className="button" to="/settings/automation?part=eval">
           채점 설정
         </Link>
         <RunEvalButton />
@@ -66,7 +65,7 @@ function NoEval(): JSX.Element {
       }
       action={
         <>
-          <Link className="button" to={SETTINGS_SYSTEM_PATH}>
+          <Link className="button" to="/settings/system">
             설치 점검 보기
           </Link>
           <a className="button" href={`${ENGINE_REPOSITORY_URL}/tree/main/template/.claude/evals/code-reviewer`} target="_blank" rel="noreferrer">

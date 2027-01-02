@@ -1,4 +1,3 @@
-import { getBrainNotePath } from "@/config/paths";
 import styles from "@/features/brain/components/note-view.module.css";
 import { findNotePath } from "@/features/brain/utils/graph";
 import { splitWikilinks } from "@/features/brain/utils/note";
@@ -72,7 +71,7 @@ function makeWikilink(label: string, path: string | undefined): HTMLElement {
   const link: HTMLAnchorElement = document.createElement("a");
   link.textContent = label;
   link.className = styles.wikilink;
-  link.setAttribute("href", `#${getBrainNotePath(path)}`);
+  link.setAttribute("href", `#/brain?note=${encodeURIComponent(path)}`);
   link.dataset.note = path;
   return link;
 }

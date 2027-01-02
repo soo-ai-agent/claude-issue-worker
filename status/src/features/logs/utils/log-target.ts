@@ -1,5 +1,4 @@
 import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
-import { DRAFTS_PATH, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { parseTarget } from "@/features/logs/utils/logs";
 import type { LogRowTarget } from "@/features/logs/types";
 import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
@@ -57,9 +56,9 @@ function getThreadHref(name: string, thread: string | null): TargetHref {
     return { isInApp: false, to: folderUrl };
   }
   if (thread === null) {
-    return { isInApp: true, to: DRAFTS_PATH };
+    return { isInApp: true, to: "/issues/drafts" };
   }
-  return { isInApp: true, to: `${NEW_ISSUE_PATH}?thread=${encodeURIComponent(thread)}` };
+  return { isInApp: true, to: `/issues/new?thread=${encodeURIComponent(thread)}` };
 }
 
 export function getTargetHref(target: LogRowTarget): TargetHref {
@@ -67,7 +66,7 @@ export function getTargetHref(target: LogRowTarget): TargetHref {
     return getThreadHref(target.name, target.thread);
   }
   if (target.kind === "issue") {
-    return { isInApp: true, to: getIssuePath(target.number, "overview") };
+    return { isInApp: true, to: `/issues/${target.number}/overview` };
   }
   return { isInApp: false, to: getPullUrl(target.number) };
 }

@@ -14,7 +14,6 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { TimeText } from "@/components/ui/time-text";
 import { LABEL_INFOS, type LabelInfo } from "@/config/engine";
-import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
@@ -46,7 +45,7 @@ export function IssueLayout(): JSX.Element {
           </>
         }
         action={
-          <Link className="button" to={ISSUES_PATH}>
+          <Link className="button" to="/issues">
             이슈 목록으로
           </Link>
         }
@@ -89,14 +88,14 @@ function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
   return (
     <>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
+        <Link className={styles.back} to="/issues" aria-label="이슈 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>
           <a href={issue.html_url}>#{issue.number}</a> <span className="data">{issue.title}</span>
         </h2>
         <div className={`${tableStyles.actions} ${styles.titleActions}`}>
-          <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
+          <Link to={`/issues/${issue.number}/edit`}>고치기</Link>
           {issue.state === "open" ? (
             <Button data-variant="danger" disabled={closing.isPending} onClick={(): void => setIsAsking(true)}>
               이슈 닫기
@@ -156,7 +155,7 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps): JSX.Element 
         <dd>{commits.length}개</dd>
         <dt>로그</dt>
         <dd>
-          <Link to={getIssueLogsPath(issue.number)}>이 이슈의 실행 로그</Link>
+          <Link to={`/logs?target=issue%23${issue.number}`}>이 이슈의 실행 로그</Link>
         </dd>
         <dt>만든 때</dt>
         <dd>

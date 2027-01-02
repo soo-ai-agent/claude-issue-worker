@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { TimeText } from "@/components/ui/time-text";
-import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
@@ -154,7 +153,7 @@ function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }): JSX.Element {
   if (!isIssueOpen) {
     return (
       <p className={styles.howTo}>
-        닫힌 이슈라 고쳐 달라고 요청할 수 없어요. <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+        닫힌 이슈라 고쳐 달라고 요청할 수 없어요. <Link to="/issues/new">새 이슈 맡기기</Link>
       </p>
     );
   }
@@ -177,7 +176,7 @@ function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps): JSX.El
     return <span />;
   }
   return (
-    <Link to={getIssuePath(issueNumber, `commits/${commit.sha}`)}>
+    <Link to={`/issues/${issueNumber}/commits/${commit.sha}`}>
       <span className={styles.neighborLabel}>{label}</span>
       <span className="data">{getCommitSubject(commit)}</span>
     </Link>

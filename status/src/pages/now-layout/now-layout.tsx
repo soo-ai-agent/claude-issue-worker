@@ -5,7 +5,6 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DRAFTS_PATH, HOME_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/now-bar.module.css";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { Stage, type IssueCard } from "@/features/dashboard/types";
@@ -16,13 +15,13 @@ import { boardOptions } from "@/lib/github/board";
 
 // 예: /issues/31/overview
 const ONE_ISSUE_PATH: RegExp = /^\/issues\/\d+(\/|$)/;
-const ISSUE_TAB_PATHS: string[] = [ISSUES_PATH, ISSUES_FLOW_PATH, ISSUES_PERSON_PATH, DRAFTS_PATH];
+const ISSUE_TAB_PATHS: string[] = ["/issues", "/issues/flow", "/issues/person", "/issues/drafts"];
 
 export function NowLayout(): JSX.Element {
   const { pathname } = useLocation();
-  const isHome: boolean = pathname === HOME_PATH;
+  const isHome: boolean = pathname === "/";
   const isOneIssue: boolean = ONE_ISSUE_PATH.test(pathname);
-  const isIssueTab: boolean = ISSUE_TAB_PATHS.includes(pathname) || pathname.startsWith(`${ISSUES_FLOW_PATH}/`);
+  const isIssueTab: boolean = ISSUE_TAB_PATHS.includes(pathname) || pathname.startsWith("/issues/flow/");
   return (
     <>
       {!isHome && !isOneIssue && !isIssueTab ? <NowBar /> : <></>}
@@ -55,12 +54,12 @@ function NowBar(): JSX.Element {
           <div className={styles.more}>
             {todoCount > 0 ? (
               <>
-                <Link to={ISSUES_PERSON_PATH}>내가 할 일 {todoCount}개</Link> ·{" "}
+                <Link to="/issues/person">내가 할 일 {todoCount}개</Link> ·{" "}
               </>
             ) : (
               <></>
             )}
-            <Link to={ISSUES_PATH}>열린 이슈 {openCards.length}개 모두 보기</Link>
+            <Link to="/issues">열린 이슈 {openCards.length}개 모두 보기</Link>
           </div>
         ) : (
           <></>
@@ -72,7 +71,7 @@ function NowBar(): JSX.Element {
 
 function NowText({ line }: { line: NowLine }): JSX.Element {
   if (line.issueNumber !== null) {
-    return <Link to={getIssuePath(line.issueNumber, "overview")}>{line.text}</Link>;
+    return <Link to={`/issues/${line.issueNumber}/overview`}>{line.text}</Link>;
   }
   return (
     <span>

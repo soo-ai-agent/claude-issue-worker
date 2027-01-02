@@ -4,7 +4,6 @@ import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/paths";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/skills-card.module.css";
@@ -34,7 +33,7 @@ export function NewSkillRoute(): JSX.Element {
         title="지금 토큰으로는 새 스킬을 올릴 수 없어요."
         description="스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 올릴 수 있어요."
         action={
-          <Link className="button" to={TOKEN_PATH}>
+          <Link className="button" to="/token">
             토큰 바꾸기
           </Link>
         }
@@ -103,7 +102,7 @@ export function NewSkillRoute(): JSX.Element {
       <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
       {nameProblem !== null ? <p role="alert">{nameProblem}</p> : <></>}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <Link className="button" to={SKILLS_LIST_PATH}>
+        <Link className="button" to="/skills/list">
           {saving.isSuccess ? "목록으로 돌아가기" : "취소"}
         </Link>
         <Button type="submit" data-variant="primary" disabled={saving.isPending || saving.isSuccess}>

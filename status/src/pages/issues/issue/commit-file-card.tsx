@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { getIssueBranch } from "@/config/dashboard";
-import { getFilesPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 import { readPatchRows } from "@/features/dashboard/utils/code-rows";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
@@ -27,7 +26,7 @@ interface CommitFileProps {
 
 export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
   const statusText: string = FILE_STATUS_TEXT[file.status];
-  const wholeFilePath: string = getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename });
+  const wholeFilePath: string = `/files?branch=${getIssueBranch(detail.issue.number)}&path=${encodeURIComponent(file.filename)}`;
   return (
     <section className={styles.file} aria-label={file.filename}>
       <header>

@@ -9,7 +9,6 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
-import { TESTS_PATH } from "@/config/paths";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { CaptureList } from "@/features/tests/components/capture-list";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -62,7 +61,7 @@ function Captures({ prs }: { prs: number[] }): JSX.Element {
           title={`PR #${missing} 의 캡처가 아직 없어요.`}
           description="최근에 테스트한 PR 의 캡처만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
           action={
-            <Link className="button" to={TESTS_PATH}>
+            <Link className="button" to="/tests">
               PR 테스트하러 가기
             </Link>
           }
@@ -141,7 +140,7 @@ function NoCaptures({ title }: { title: string }): JSX.Element {
       title={title}
       description="화면 테스트가 캡처 폴더에 남긴 그림이 여기에 나와요."
       action={
-        <Link className="button" to={`${TESTS_PATH}/settings`}>
+        <Link className="button" to="/tests/settings">
           캡처 폴더 정하기
         </Link>
       }

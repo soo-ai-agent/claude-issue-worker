@@ -4,7 +4,6 @@ import { matchPath, NavLink, Outlet, useLocation, type PathMatch, type PathParam
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
 import { parseIssueNumber, REPOSITORY } from "@/config/dashboard";
-import { AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, SETTINGS_PATH, SKILLS_PATH, TESTS_PATH, TIMELINE_PATH, TOKEN_PATH } from "@/config/paths";
 import { ThemeMode } from "@/lib/theme";
 import { useMenuFold, type MenuFold } from "@/stores/menu-fold";
 import { useTheme, type Theme } from "@/stores/theme";
@@ -29,33 +28,33 @@ const MENU: MenuGroup[] = [
   {
     label: "작업",
     items: [
-      { to: HOME_PATH, label: "홈", icon: IconName.HOME },
-      { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
-      { to: FILES_PATH, label: "파일", icon: IconName.FILES },
+      { to: "/", label: "홈", icon: IconName.HOME },
+      { to: "/issues", label: "이슈", icon: IconName.ISSUES },
+      { to: "/files", label: "파일", icon: IconName.FILES },
     ],
   },
   {
     label: "기록",
     items: [
-      { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
-      { to: TIMELINE_PATH, label: "타임라인", icon: IconName.TIMELINE },
+      { to: "/logs", label: "로그", icon: IconName.LOGS },
+      { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
     ],
   },
   {
     label: "품질과 지식",
     items: [
-      { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
-      { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
-      { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
-      { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
+      { to: "/tests", label: "E2E 테스트", icon: IconName.TESTS },
+      { to: "/eval", label: "Eval", icon: IconName.EVAL },
+      { to: "/skills", label: "스킬", icon: IconName.SKILLS },
+      { to: "/brain", label: "브레인", icon: IconName.BRAIN },
     ],
   },
   {
     label: "관리",
     items: [
-      { to: AUTOMATION_PATH, label: "자동화", icon: IconName.AUTOMATION },
-      { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
-      { to: HOW_PATH, label: "동작 방식", icon: IconName.HOW },
+      { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
+      { to: "/settings", label: "설정", icon: IconName.SETTINGS },
+      { to: "/how", label: "동작 방식", icon: IconName.HOW },
     ],
   },
 ];
@@ -103,7 +102,7 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
                   <></>
                 )}
                 {group.items.map((item: MenuItem): JSX.Element => {
-                  const isHome: boolean = item.to === HOME_PATH;
+                  const isHome: boolean = item.to === "/";
                   return <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={isHome} todoCount={isHome ? todoCount : 0} />;
                 })}
               </div>
@@ -112,7 +111,7 @@ export function AppLayout({ todoCount }: AppLayoutProps): JSX.Element {
         </nav>
         <div className={styles.bottom}>
           <ThemeSwitch />
-          <MenuLink to={TOKEN_PATH} label="토큰" icon={IconName.TOKEN} />
+          <MenuLink to="/token" label="토큰" icon={IconName.TOKEN} />
           <Button className={styles.foldButton} aria-expanded={!isFolded} aria-controls="main-menu" title={isFolded ? foldLabel : undefined} onClick={toggle}>
             <Icon name={isFolded ? IconName.UNFOLD : IconName.FOLD} />
             <span className={styles.menuText}>{foldLabel}</span>
@@ -199,12 +198,12 @@ function makeTabTitle(pathname: string, todoCount: number): string {
 function findMenuItem(pathname: string): MenuItem | undefined {
   const items: MenuItem[] = MENU.flatMap((group: MenuGroup): MenuItem[] => group.items);
   return items.find((item: MenuItem): boolean => {
-    const isEnd: boolean = item.to === HOME_PATH;
+    const isEnd: boolean = item.to === "/";
     return matchPath({ path: item.to, end: isEnd }, pathname) !== null;
   });
 }
 
 function findIssueNumberInPath(pathname: string): number | null {
-  const match: PathMatch<PathParam<"/issues/:issueNumber/*">> | null = matchPath(`${ISSUES_PATH}/:issueNumber/*`, pathname);
+  const match: PathMatch<PathParam<"/issues/:issueNumber/*">> | null = matchPath(`/issues/:issueNumber/*`, pathname);
   return parseIssueNumber(match?.params.issueNumber);
 }

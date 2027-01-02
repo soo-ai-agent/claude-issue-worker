@@ -9,7 +9,6 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
-import { HOW_PATH, ISSUES_FLOW_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/flow/flow-stage-panel.module.css";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
@@ -39,10 +38,10 @@ export function FlowStageRoute(): JSX.Element {
       <StageSteps stageCounts={countIssuesByStage(allCards)} currentStage={stage} />
 
       <div className={styles.body}>
-        <Section title={`${STAGE_TEXT[stage]} 단계`} description={<>담당: {ROLE_TEXT[stage]}</>} actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}>
+        <Section title={`${STAGE_TEXT[stage]} 단계`} description={<>담당: {ROLE_TEXT[stage]}</>} actions={<Link to="/issues/flow">모든 단계 보기</Link>}>
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>
           <p className={styles.more}>
-            <Link to={HOW_PATH}>동작 방식 보기</Link>
+            <Link to="/how">동작 방식 보기</Link>
           </p>
         </Section>
 

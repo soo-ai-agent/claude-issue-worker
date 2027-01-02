@@ -11,7 +11,6 @@ import noticeStyles from "@/components/query/query-notice.module.css";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { AUTOMATION_PATH, NEW_ISSUE_PATH, RECOMMEND_ISSUE_PATH, SETTINGS_SYSTEM_PATH, getIssuePath } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/home/home-board.module.css";
 import { ReasonItems } from "@/features/dashboard/components/person-todo";
@@ -55,7 +54,7 @@ export function HomeRoute(): JSX.Element {
   return (
     <section>
       <PageHeader title="홈">
-        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
+        <Link className="button" data-variant="primary" to="/issues/new">
           새 이슈
         </Link>
       </PageHeader>
@@ -99,7 +98,7 @@ export function HomeRoute(): JSX.Element {
       )}
 
       <p className={styles.next}>
-        다음에 무엇을 개발할까요? <Link to={RECOMMEND_ISSUE_PATH}>Claude 에게 추천받기</Link>
+        다음에 무엇을 개발할까요? <Link to="/issues/new?ask=recommend">Claude 에게 추천받기</Link>
       </p>
     </section>
   );
@@ -117,7 +116,7 @@ function Headline({ cards, todoCards, isAutomationOn }: HeadlineProps): JSX.Elem
     <div className={styles.headline} aria-live="polite" data-tone={headline.tone}>
       <StatusBadge tone={headline.tone} label={headline.label} />
       <p className={styles.headlineText}>{headline.text}</p>
-      <Link className={styles.automation} to={AUTOMATION_PATH}>
+      <Link className={styles.automation} to="/automation">
         자동화 {getAutomationText(isAutomationOn)}
       </Link>
     </div>
@@ -142,7 +141,7 @@ function InstallNotice({ runs }: { runs: WorkflowRun[] }): JSX.Element {
   }
   return (
     <p className={noticeStyles.warning} role="status">
-      {problem} <Link to={SETTINGS_SYSTEM_PATH}>설치 점검 열기</Link>
+      {problem} <Link to="/settings/system">설치 점검 열기</Link>
     </p>
   );
 }
@@ -188,7 +187,7 @@ function makeActiveSentence(card: IssueCard, personGuides: Map<number, PersonGui
 
 function IssueLink({ issue }: { issue: Issue }): JSX.Element {
   return (
-    <Link to={getIssuePath(issue.number, "overview")}>
+    <Link to={`/issues/${issue.number}/overview`}>
       #{issue.number} <span className="data">{issue.title}</span>
     </Link>
   );

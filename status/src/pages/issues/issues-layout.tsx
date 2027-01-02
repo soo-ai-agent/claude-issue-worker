@@ -7,7 +7,6 @@ import { Link, Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";
-import { DRAFTS_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH } from "@/config/paths";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { Stage, type IssueCard } from "@/features/dashboard/types";
@@ -37,20 +36,20 @@ export function IssuesLayout(): JSX.Element {
   return (
     <>
       <PageHeader title="이슈" description={summary}>
-        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
+        <Link className="button" data-variant="primary" to="/issues/new">
           새 이슈
         </Link>
       </PageHeader>
       <SubMenu
         items={[
-          { to: ISSUES_PATH, label: "목록" },
+          { to: "/issues", label: "목록" },
           {
-            to: ISSUES_FLOW_PATH,
+            to: "/issues/flow",
             label: "단계별 흐름",
-            isActive: (pathname: string): boolean => pathname.startsWith(ISSUES_FLOW_PATH),
+            isActive: (pathname: string): boolean => pathname.startsWith("/issues/flow"),
           },
-          { to: ISSUES_PERSON_PATH, label: addCount("내가 할 일", todoCount) },
-          { to: DRAFTS_PATH, label: addCount("초안 대화", openDrafts.length) },
+          { to: "/issues/person", label: addCount("내가 할 일", todoCount) },
+          { to: "/issues/drafts", label: addCount("초안 대화", openDrafts.length) },
         ]}
       />
       <Outlet />

@@ -7,7 +7,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { SKILLS_LIST_PATH } from "@/config/paths";
 import { skillPullsOptions } from "@/features/skills/api/shared-skills";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
@@ -36,7 +35,7 @@ export function SkillPullsRoute(): JSX.Element {
         title="검토 중인 스킬 PR 이 없어요."
         description="스킬을 만들거나 고치면 여기에 모여요."
         action={
-          <Link className="button" to={SKILLS_LIST_PATH}>
+          <Link className="button" to="/skills/list">
             스킬 목록 보기
           </Link>
         }

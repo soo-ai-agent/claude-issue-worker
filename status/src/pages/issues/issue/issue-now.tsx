@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import type { FailedTest } from "@/features/tests/types";
 import { Link } from "react-router";
 
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { Stage, type StageState } from "@/features/dashboard/types";
@@ -107,7 +106,7 @@ export function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps)
             {hasTodoElsewhere(personTodo, issue.number, pathname) ? (
               <>
                 {" "}
-                <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
+                <Link to={`/issues/${issue.number}/overview`}>할 일 보기</Link>
               </>
             ) : (
               <></>

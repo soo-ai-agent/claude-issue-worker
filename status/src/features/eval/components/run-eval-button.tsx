@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
-import { SETTINGS_SYSTEM_PATH, TOKEN_PATH } from "@/config/paths";
 import { runEval } from "@/features/eval/api/eval";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import styles from "./eval-board.module.css";
@@ -49,8 +48,8 @@ export function RunEvalButton(): JSX.Element {
           </p>
           {run.isError ? (
             <p role="alert">
-              Eval 을 띄우지 못했어요. 작업 저장소에 {workflow} 가 있는지는 <Link to={SETTINGS_SYSTEM_PATH}>설치 점검</Link>에서, 토큰에 Actions 쓰기 권한이 있는지는 <Link to={TOKEN_PATH}>토큰</Link>{" "}
-              화면에서 확인해 주세요.
+              Eval 을 띄우지 못했어요. 작업 저장소에 {workflow} 가 있는지는 <Link to="/settings/system">설치 점검</Link>에서, 토큰에 Actions 쓰기 권한이 있는지는 <Link to="/token">토큰</Link> 화면에서
+              확인해 주세요.
             </p>
           ) : (
             <></>

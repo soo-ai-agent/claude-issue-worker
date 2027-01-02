@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { FormFocus } from "@/features/dashboard/components/code-request-form";
 import { lineHistoryOptions } from "@/features/editor/api/line-history";
 import type { CodeEditorProps } from "@/features/editor/components/code-editor";
@@ -169,7 +168,7 @@ function EditorNotes({ issueState, readOnlyReason, hasDraft, hasSameLineNumbers,
           {isIssueClosed ? (
             <>
               {" "}
-              <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+              <Link to="/issues/new">새 이슈 맡기기</Link>
             </>
           ) : (
             <></>

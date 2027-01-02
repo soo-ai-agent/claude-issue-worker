@@ -8,7 +8,6 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
-import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 import { countUnready, makeWorkflowChecks, type WorkflowCheck, WorkflowState, type WorkflowInfo } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
@@ -63,7 +62,7 @@ export function InstallCard(): JSX.Element {
           name="claude 라벨"
           detail={
             <>
-              이 라벨이 붙은 이슈만 엔진이 집어요. <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡기면 함께 생겨요. GitHub 에서 직접 이슈를 만들 거면 먼저 만들어 주세요.{" "}
+              이 라벨이 붙은 이슈만 엔진이 집어요. <Link to="/issues/new">새 이슈</Link>로 맡기면 함께 생겨요. GitHub 에서 직접 이슈를 만들 거면 먼저 만들어 주세요.{" "}
               <NewTabLink href={`${REPOSITORY_URL}/labels`}>GitHub 에서 라벨 만들기</NewTabLink>
             </>
           }
@@ -129,7 +128,7 @@ function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps): JSX.Elemen
         name={role}
         detail={
           <>
-            이대로면 PR 이 올라와도 테스터가 테스트하지 못하고 멈춰요. <Link to={`${TESTS_PATH}/settings`}>빠른 설정으로 채우기</Link>
+            이대로면 PR 이 올라와도 테스터가 테스트하지 못하고 멈춰요. <Link to="/tests/settings">빠른 설정으로 채우기</Link>
           </>
         }
         isOptional={!isRequired}
@@ -189,7 +188,7 @@ function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
         path={path}
         detail={
           <>
-            토큰에 Secrets 읽기 권한이 없어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 더하면 확인할 수 있어요.
+            토큰에 Secrets 읽기 권한이 없어요. <Link to="/token">토큰 화면</Link>에서 더하면 확인할 수 있어요.
           </>
         }
         tone={StatusTone.IDLE}

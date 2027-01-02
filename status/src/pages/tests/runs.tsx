@@ -12,7 +12,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -109,7 +108,7 @@ export function TestRunsRoute(): JSX.Element {
           <div className={tableStyles.empty}>
             <p>아직 테스트 실행이 없어요.</p>
             <p>
-              <Link to={TESTS_PATH}>개요 탭에서 첫 테스트 돌리기</Link>
+              <Link to="/tests">개요 탭에서 첫 테스트 돌리기</Link>
             </p>
           </div>
         ) : (
@@ -162,7 +161,7 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps): JSX
       <td>
         {pr === null ? <NoValue /> : <span className={tableStyles.title}>PR #{pr}</span>}{" "}
         {issue !== null ? (
-          <Link className={tableStyles.rowLink} to={getIssuePath(issue, "test")}>
+          <Link className={tableStyles.rowLink} to={`/issues/${issue}/test`}>
             이슈 #{issue}
           </Link>
         ) : (
@@ -207,7 +206,7 @@ function Verdict({ row }: { row: TestRow }): JSX.Element {
       <div className={styles.verdict}>
         <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
         {hasReport ? (
-          <Link className={tableStyles.rowLink} to={`${TESTS_PATH}/reports?pr=${pr}`}>
+          <Link className={tableStyles.rowLink} to={`/tests/reports?pr=${pr}`}>
             보고 보기
           </Link>
         ) : (

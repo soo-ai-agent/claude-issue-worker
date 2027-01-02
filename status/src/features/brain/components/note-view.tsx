@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
-import { getFilesPath } from "@/config/paths";
 import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
 import { getFileView } from "@/lib/github/workspace";
@@ -43,7 +42,7 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
       <p className={styles.path}>
         {path}
         {" · "}
-        <Link to={getFilesPath(null, { path })}>파일에서 고치기</Link>
+        <Link to={`/files?path=${encodeURIComponent(path)}`}>파일에서 고치기</Link>
       </p>
       {properties.length > 0 ? <Properties properties={properties} /> : <></>}
       {bodyQuery.isPending ? <QueryLoading /> : <></>}

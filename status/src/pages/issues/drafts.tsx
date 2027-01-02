@@ -10,7 +10,6 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DraftTable } from "@/features/dashboard/components/drafts/draft-table";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
@@ -112,7 +111,7 @@ function NoDrafts(): JSX.Element {
     <>
       <p>아직 초안 대화가 없어요.</p>
       <p>
-        <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+        <Link to="/issues/new">새 이슈 맡기기</Link>
       </p>
     </>
   );

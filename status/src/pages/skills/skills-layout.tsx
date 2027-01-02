@@ -6,15 +6,14 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { NEW_SKILL_PATH, SETTINGS_SKILLS_PATH, SKILLS_PATH } from "@/config/paths";
 import { SkillsConnectionContext, useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 
 const TABS: SubMenuItem[] = [
-  { to: `${SKILLS_PATH}/list`, label: "목록", isActive: isListTab },
-  { to: `${SKILLS_PATH}/ontology`, label: "분류" },
-  { to: `${SKILLS_PATH}/pulls`, label: "검토 중인 PR" },
-  { to: `${SKILLS_PATH}/repo`, label: "저장소" },
+  { to: "/skills/list", label: "목록", isActive: isListTab },
+  { to: "/skills/ontology", label: "분류" },
+  { to: "/skills/pulls", label: "검토 중인 PR" },
+  { to: "/skills/repo", label: "저장소" },
 ];
 
 export function SkillsLayout(): JSX.Element {
@@ -27,11 +26,11 @@ export function SkillsLayout(): JSX.Element {
     <SkillsConnectionContext.Provider value={connection}>
       <section>
         <PageHeader title="스킬" description="여러 저장소가 함께 쓰는 공유 스킬이에요.">
-          <Link className="button" to={SETTINGS_SKILLS_PATH}>
+          <Link className="button" to="/settings/skills">
             늘 읽을 스킬 고르기
           </Link>
           {canWrite ? (
-            <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>
+            <Link className="button" data-variant="primary" to="/skills/new">
               새 스킬
             </Link>
           ) : (

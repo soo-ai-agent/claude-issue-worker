@@ -6,7 +6,6 @@ import { Link, useNavigate, type NavigateFunction } from "react-router";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
 import { addPromptOptions, makeOptionsText } from "@/features/prompt/utils/prompt-options";
@@ -83,7 +82,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
   function openIssue(issue: Issue): void {
     // 라벨이 빠진 이슈는 Claude 가 맡지 않으므로 이 화면에 남아 고치는 법을 보여 준다
     if (hasClaudeLabel(issue)) {
-      navigate(getIssuePath(issue.number, "overview"));
+      navigate(`/issues/${issue.number}/overview`);
     }
   }
 
@@ -95,7 +94,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
             {getCreateHint(title, body, checklistCount, isBusy)}
             {canCreate && choiceText !== "" && ` (${choiceText})`}
           </span>
-          <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
+          <Link className="button" to="/issues" onClick={onRemoveSavedDraft}>
             취소
           </Link>
           <Button data-variant="primary" disabled={!canCreate} onClick={create}>
@@ -113,7 +112,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
           <span ref={focusNotice} className={styles.hint} tabIndex={-1} role="status">
             #<span className="data">{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
           </span>
-          <Link className="button" data-variant="primary" to={TOKEN_PATH}>
+          <Link className="button" data-variant="primary" to="/token">
             토큰 바꾸기
           </Link>
         </footer>
@@ -131,7 +130,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
       <span className={styles.hint} role="status">
         #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해 주세요.
       </span>
-      <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
+      <Link className="button" data-variant="primary" to={`/issues/${issueNumber}/overview`}>
         진행 상황 보기
       </Link>
     </footer>

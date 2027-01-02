@@ -1,4 +1,3 @@
-import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { PersonAction, type PersonGuide, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
@@ -113,13 +112,13 @@ const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
 export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
   const tab: string | undefined = TAB_BY_ACTION[action];
   if (tab !== undefined) {
-    return getIssuePath(issueNumber, tab);
+    return `/issues/${issueNumber}/${tab}`;
   }
   if (action === PersonAction.LOGS) {
-    return getIssueLogsPath(issueNumber);
+    return `/logs?target=issue%23${issueNumber}`;
   }
   if (action === PersonAction.SETTINGS) {
-    return `${TESTS_PATH}/settings`;
+    return "/tests/settings";
   }
   return null;
 }

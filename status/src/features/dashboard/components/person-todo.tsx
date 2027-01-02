@@ -2,7 +2,6 @@ import type { ReactNode, JSX } from "react";
 import { Link } from "react-router";
 
 import { MarkdownView } from "@/components/ui/markdown";
-import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/person-todo.module.css";
 import { PERSON_ACTION_TEXT } from "@/features/dashboard/utils/person";
@@ -106,7 +105,7 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps): JSX.Element
             <></>
           )}
           {hasMore && hasFullLink && " · "}
-          {hasFullLink ? <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link> : <></>}
+          {hasFullLink ? <Link to={`/issues/${issueNumber}/${reason.tab}`}>전체 보기</Link> : <></>}
         </p>
       ) : (
         <></>

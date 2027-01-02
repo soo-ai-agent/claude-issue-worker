@@ -9,7 +9,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
-import { getAutomationSettingsPath, getIssuePath } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
@@ -67,7 +66,7 @@ export function IssuePullRequestRoute(): JSX.Element {
   const ciFixes: Comment[] = pullRequestComments.filter(isCiFailedComment);
   const gates: Comment[] = pullRequestComments.filter(isGateComment);
   const isLeftToPerson: boolean = phase === "open" && gates.length > 0;
-  const mergeSettingsLink: JSX.Element = <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>;
+  const mergeSettingsLink: JSX.Element = <Link to="/settings/automation?part=merge">자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
@@ -145,7 +144,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         </span>
         {phase === "open" ? (
           <div className={styles.action}>
-            <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
+            <Link to={`/issues/${detail.issue.number}/commits`}>바뀐 코드 보기</Link>
             <MergeButton pullRequest={pullRequest} remainingWork={remainingWork} isUnreviewed={unreviewedSha !== null} isIssueClosedToo={isIssueClosedToo} onMerged={closeMergedIssue} />
           </div>
         ) : (

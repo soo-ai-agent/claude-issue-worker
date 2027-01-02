@@ -13,7 +13,6 @@ import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
-import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { getPullUrl } from "@/features/logs/utils/log-target";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -63,7 +62,7 @@ export function TestsOverviewRoute(): JSX.Element {
         )}
       </Section>
 
-      <Section title="PR 테스트하기" description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요." actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}>
+      <Section title="PR 테스트하기" description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요." actions={<Link to="/tests/settings">설정 보기</Link>}>
         <StartTestForm />
       </Section>
     </div>
@@ -97,7 +96,7 @@ function Headline({ running, lastFinished }: HeadlineProps): JSX.Element {
       </time>
       <span>— {makeVerdictNote(lastFinished)}.</span>
       {hasReport ? (
-        <Link to={`${TESTS_PATH}/reports?pr=${pr}`}>보고 보기</Link>
+        <Link to={`/tests/reports?pr=${pr}`}>보고 보기</Link>
       ) : (
         <a href={run.html_url} target="_blank" rel="noopener noreferrer">
           GitHub 에서 보기(새 탭)
@@ -121,7 +120,7 @@ function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }): JSX.Eleme
         </>
       }
       card={false}
-      actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
+      actions={<Link to="/tests/runs">실행 기록 보기</Link>}
     >
       <div className={styles.stats}>
         {Object.values(TestVerdict).map(
@@ -163,7 +162,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }): JSX.Element {
           PR #{pr}
         </a>
       )}
-      {issue !== null ? <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link> : <></>}
+      {issue !== null ? <Link to={`/issues/${issue}/test`}>이슈 #{issue}</Link> : <></>}
       <span className={styles.muted}>
         <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>

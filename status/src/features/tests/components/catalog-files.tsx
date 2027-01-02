@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
-import { TESTS_PATH } from "@/config/paths";
 import styles from "@/features/tests/components/test-catalog.module.css";
 import { TestKind } from "@/features/tests/utils/read-file-tests";
 import type { CatalogFile, CatalogTest } from "@/features/tests/utils/test-catalog";
@@ -36,7 +35,7 @@ function FileGroup({ title, description, hasCaptureLink = false, files }: FileGr
   if (files.length === 0) {
     return <></>;
   }
-  const captureLink: JSX.Element = <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link>;
+  const captureLink: JSX.Element = <Link to="/tests/captures">캡처 보기</Link>;
   return (
     <Section title={title} description={description} card={false} actions={hasCaptureLink ? captureLink : undefined}>
       <div className={styles.files}>

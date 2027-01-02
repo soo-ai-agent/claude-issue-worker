@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
-import { getLogPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 import { findCardRun, makeRelayRounds, makeRelaySource, type RelayRound, type RelaySource } from "@/features/dashboard/utils/relay";
 import { RELAY_STATUS_TEXT, type RelayCard, RelayStatus, type RelayLine } from "@/features/dashboard/utils/relay-card";
@@ -100,7 +99,7 @@ function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
           {card.time !== null ? <TimeText className="data-muted" time={card.time} /> : <></>}
           <span className={styles.links}>
             {log !== undefined ? (
-              <Link to={getLogPath(log.role, getRunKey(log))} aria-label={`${round}회차 ${roleName} 로그`}>
+              <Link to={`/logs/${log.role}/${getRunKey(log)}`} aria-label={`${round}회차 ${roleName} 로그`}>
                 로그
               </Link>
             ) : (

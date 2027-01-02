@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { PersonCause } from "@/features/dashboard/types";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
@@ -29,7 +28,7 @@ export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonG
   return (
     <>
       <StatusBadge tone={badge.tone} label={badge.label} />
-      <Link to={getIssuePath(issue.number, "overview")}>
+      <Link to={`/issues/${issue.number}/overview`}>
         #{issue.number} <span className="data">{issue.title}</span>
       </Link>
     </>

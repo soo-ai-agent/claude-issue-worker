@@ -7,7 +7,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { buildCodeRequest, makeShortCode, REQUEST_TEXT_MAX, type ShortCode } from "@/features/dashboard/utils/code-request";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
@@ -96,10 +95,10 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           요청을 남겼어요. {getNextStepText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
-          <Link className="button" to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>
+          <Link className="button" to={`/files?branch=${getIssueBranch(issueNumber)}`} onClick={onClose}>
             보낸 요청 보기
           </Link>
-          <Link className="button" to={getIssuePath(issueNumber, "overview")}>
+          <Link className="button" to={`/issues/${issueNumber}/overview`}>
             진행 상황 보기
           </Link>
           <Button onClick={onClose}>닫기</Button>
@@ -115,7 +114,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
         </p>
         <div className={styles.actions}>
           {detail.issue.state !== "open" ? (
-            <Link className="button" to={NEW_ISSUE_PATH}>
+            <Link className="button" to="/issues/new">
               새 이슈 맡기기
             </Link>
           ) : (

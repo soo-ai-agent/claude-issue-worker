@@ -7,7 +7,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
-import { TESTS_PATH } from "@/config/paths";
 import { CatalogView } from "@/features/tests/components/catalog-view";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
@@ -103,7 +102,7 @@ function NoTests({ testPaths }: { testPaths: string }): JSX.Element {
 
 function SettingsLink({ text }: { text: string }): JSX.Element {
   return (
-    <Link className="button" to={`${TESTS_PATH}/settings`}>
+    <Link className="button" to="/tests/settings">
       {text}
     </Link>
   );

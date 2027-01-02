@@ -1,21 +1,7 @@
 import { createHashRouter, type LoaderFunctionArgs, redirect, type RouteObject, type DataRouter } from "react-router";
 
 import { RouteError } from "@/components/errors/error-boundaries";
-import { parseIssueNumber } from "@/config/dashboard";
-import {
-  AUTOMATION_PATH,
-  ISSUES_FLOW_PATH,
-  ISSUES_PATH,
-  ISSUES_PERSON_PATH,
-  LOGS_PATH,
-  NEW_ISSUE_PATH,
-  SETTINGS_SYSTEM_PATH,
-  SKILLS_LIST_PATH,
-  TIMELINE_PATH,
-  TOKEN_PATH,
-  getIssueCodePath,
-  getIssuePath,
-} from "@/config/paths";
+import { getIssueBranch, parseIssueNumber } from "@/config/dashboard";
 import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { checkToken } from "@/lib/auth";
 import { AppShell } from "@/pages/app-shell/app-shell";
@@ -49,6 +35,12 @@ function makeRedirectWithQuery(path: string): (args: LoaderFunctionArgs) => Resp
   };
 }
 
+function redirectToIssueFiles({ params, request }: LoaderFunctionArgs): Response {
+  const query: URLSearchParams = new URL(request.url).searchParams;
+  query.set("branch", getIssueBranch(Number(params.issueNumber)));
+  return redirect(`/files?${query}`);
+}
+
 const oneIssueRoutes: RouteObject = {
   path: ":issueNumber",
   loader: checkIssueNumber,
@@ -58,7 +50,7 @@ const oneIssueRoutes: RouteObject = {
   children: [
     {
       index: true,
-      loader: ({ params }): Response => redirect(getIssuePath(Number(params.issueNumber), "overview")),
+      loader: ({ params }): Response => redirect(`/issues/${Number(params.issueNumber)}/overview`),
     },
     {
       path: "overview",
@@ -116,7 +108,7 @@ const oneIssueRoutes: RouteObject = {
     },
     {
       path: "code",
-      loader: ({ params, request }): Response => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
+      loader: redirectToIssueFiles,
     },
     {
       path: "test",
@@ -265,7 +257,7 @@ const skillRoutes: RouteObject = {
     Component: (await import("@/pages/skills/skills-layout")).SkillsLayout,
   }),
   children: [
-    { index: true, loader: makeRedirect(SKILLS_LIST_PATH) },
+    { index: true, loader: makeRedirect("/skills/list") },
     {
       path: "list",
       lazy: async () => ({
@@ -317,7 +309,7 @@ const settingsRoutes: RouteObject = {
     Component: (await import("@/pages/settings/settings-layout")).SettingsLayout,
   }),
   children: [
-    { index: true, loader: makeRedirect(SETTINGS_SYSTEM_PATH) },
+    { index: true, loader: makeRedirect("/settings/system") },
     {
       path: "system",
       lazy: async () => ({
@@ -358,21 +350,21 @@ const settingsRoutes: RouteObject = {
 };
 
 const oldAddressRoutes: RouteObject[] = [
-  { path: "board", loader: makeRedirect(ISSUES_PATH) },
-  { path: "board/flow", loader: makeRedirect(ISSUES_FLOW_PATH) },
-  { path: "board/person", loader: makeRedirect(ISSUES_PERSON_PATH) },
+  { path: "board", loader: makeRedirect("/issues") },
+  { path: "board/flow", loader: makeRedirect("/issues/flow") },
+  { path: "board/person", loader: makeRedirect("/issues/person") },
   {
     path: "board/issue/:issueNumber/:tab?",
-    loader: ({ params }): Response => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
+    loader: ({ params }): Response => redirect(`/issues/${Number(params.issueNumber)}/${params.tab ?? "overview"}`),
   },
-  { path: "board/timeline", loader: makeRedirect(TIMELINE_PATH) },
-  { path: "control", loader: makeRedirect(AUTOMATION_PATH) },
-  { path: "control/automation", loader: makeRedirect(AUTOMATION_PATH) },
-  { path: "control/new-issue", loader: makeRedirect(NEW_ISSUE_PATH) },
-  { path: "control/token", loader: makeRedirect(TOKEN_PATH) },
-  { path: "platform", loader: makeRedirect(SETTINGS_SYSTEM_PATH) },
-  { path: "runs/*", loader: makeRedirectWithQuery(LOGS_PATH) },
-  { path: "pulls/*", loader: makeRedirectWithQuery(ISSUES_PATH) },
+  { path: "board/timeline", loader: makeRedirect("/timeline") },
+  { path: "control", loader: makeRedirect("/automation") },
+  { path: "control/automation", loader: makeRedirect("/automation") },
+  { path: "control/new-issue", loader: makeRedirect("/issues/new") },
+  { path: "control/token", loader: makeRedirect("/token") },
+  { path: "platform", loader: makeRedirect("/settings/system") },
+  { path: "runs/*", loader: makeRedirectWithQuery("/logs") },
+  { path: "pulls/*", loader: makeRedirectWithQuery("/issues") },
 ];
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않아 화면 주소를 # 뒤에 둔다

@@ -8,7 +8,6 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { REQUIRED_SKILLS } from "@/config/claude";
-import { getSkillSettingsPath, NEW_SKILL_PATH, SKILLS_REPO_PATH } from "@/config/paths";
 import { PartSkillsForm } from "@/features/skills/components/part-skills-form";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { AgentPart, type SharedSkill, type SkillRow } from "@/features/skills/types";
@@ -32,7 +31,7 @@ export function SettingsSkillsRoute(): JSX.Element {
   const [isSharedReady, setIsSharedReady] = useState<boolean>(false);
 
   if (part === undefined) {
-    return <Navigate to={getSkillSettingsPath(AgentPart.ISSUE)} replace />;
+    return <Navigate to={`/settings/skills?part=${AgentPart.ISSUE}`} replace />;
   }
   if (settingsQuery.isLoadingError) {
     return <QueryErrorNotice error={settingsQuery.error} />;
@@ -73,8 +72,8 @@ export function SettingsSkillsRoute(): JSX.Element {
       <Section title={`${AGENT_PARTS[part].name} · 늘 읽을 스킬`} description={AGENT_PARTS[part].when}>
         <div className={styles.sources}>
           <p className={styles.description}>
-            로컬은 이 저장소의 스킬, 공유는 연결한 저장소의 스킬이에요. 이름이 같으면 로컬을 써요. 원하는 스킬이 없으면 <Link to={NEW_SKILL_PATH}>새로 만들거나</Link>{" "}
-            <Link to={SKILLS_REPO_PATH}>공유 스킬 저장소</Link>를 확인해 주세요.
+            로컬은 이 저장소의 스킬, 공유는 연결한 저장소의 스킬이에요. 이름이 같으면 로컬을 써요. 원하는 스킬이 없으면 <Link to="/skills/new">새로 만들거나</Link>{" "}
+            <Link to="/skills/repo">공유 스킬 저장소</Link>를 확인해 주세요.
           </p>
           {repository.status === "error" ? <QueryErrorNotice error={repository.error} /> : <></>}
           {isUnreadable ? (

@@ -2,13 +2,13 @@ import { useMemo, useState, type ChangeEvent, type JSX } from "react";
 import { Link, useNavigate, type NavigateFunction } from "react-router";
 
 import tableStyles from "@/components/ui/data-table.module.css";
-import { getSkillPath } from "@/config/paths";
 import { OntologyPicture } from "@/features/skills/components/ontology-picture";
 import { makeOntologyDrawing, makeOntologyTermRows, type OntologyTermRow, type OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, EdgeKind, type OntologyGraphData } from "@/features/skills/utils/ontology-graph";
 import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
 import type { Recommendation, SkillNode, Vocabulary, RecommendedSkill, TermMatch } from "@/features/skills/types";
+import { getSkillPath } from "@/features/skills/utils/skill-source";
 
 const MAX_NODES: number = 300;
 

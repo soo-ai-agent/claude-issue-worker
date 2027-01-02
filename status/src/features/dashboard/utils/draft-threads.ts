@@ -1,4 +1,3 @@
-import { NEW_ISSUE_PATH } from "@/config/paths";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { findLastDraft, removeAttachments, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
@@ -38,7 +37,7 @@ export interface DraftSummary {
 }
 
 export function getDraftThreadPath(threadId: string): string {
-  return `${NEW_ISSUE_PATH}?thread=${threadId}`;
+  return `/issues/new?thread=${threadId}`;
 }
 
 export function makeDraftSummaries(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {

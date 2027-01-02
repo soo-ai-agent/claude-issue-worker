@@ -8,7 +8,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
-import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeCommentTitle } from "@/features/dashboard/utils/comment-title";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { getPullUrl } from "@/features/logs/utils/log-target";
@@ -44,7 +43,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JS
   const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
   const testLink: JSX.Element = (
-    <Link className="button" to={TESTS_PATH}>
+    <Link className="button" to="/tests">
       PR 테스트하러 가기
     </Link>
   );
@@ -70,7 +69,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JS
       <p className={styles.muted}>
         {issue !== null ? (
           <>
-            <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>
+            <Link to={`/issues/${issue}/test`}>이슈 #{issue}</Link>
             {" · "}
           </>
         ) : (

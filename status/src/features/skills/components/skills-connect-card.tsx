@@ -4,7 +4,6 @@ import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { SETTINGS_SKILLS_PATH } from "@/config/paths";
 import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
@@ -71,7 +70,7 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.El
     <section className={styles.card}>
       <h3>연결</h3>
       <p className={styles.intro}>
-        연결하면 Claude 가 일할 때마다 이 저장소의 스킬을 받아 와요. 늘 읽게 하려면 <Link to={SETTINGS_SKILLS_PATH}>설정 › 스킬</Link>에서 기능마다 골라요.
+        연결하면 Claude 가 일할 때마다 이 저장소의 스킬을 받아 와요. 늘 읽게 하려면 <Link to="/settings/skills">설정 › 스킬</Link>에서 기능마다 골라요.
       </p>
       <div className={pickerStyles.chosen}>
         <p className={pickerStyles.chosenName}>

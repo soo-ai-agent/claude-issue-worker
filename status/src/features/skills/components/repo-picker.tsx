@@ -4,7 +4,6 @@ import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
-import { TOKEN_PATH } from "@/config/paths";
 import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
 import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import { cleanSearchTerm, filterCandidates, readRepoName, shouldSearchMore, sortCandidates } from "@/features/skills/utils/skill-source";
@@ -76,7 +75,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     <div className={styles.picker} onKeyDown={closeOnEscape}>
       {listQuery.isLoadingError ? (
         <p className={styles.problem} role="alert">
-          지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이 볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
+          지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이 볼 수 있는 저장소는 <Link to="/token">토큰 화면</Link>에서 확인해요.
         </p>
       ) : (
         <>

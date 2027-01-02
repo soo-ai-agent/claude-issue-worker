@@ -3,7 +3,6 @@ import { type RefObject, useEffect, useRef, useState, type JSX, type ToggleEvent
 import { Link, useOutletContext, useParams, type Params } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
 import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
@@ -32,7 +31,7 @@ export function IssueCommitsRoute(): JSX.Element {
             title="이 이슈의 커밋이 아니에요."
             description="커밋을 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
             action={
-              <Link className="button" to={getIssuePath(issueNumber, "commits")}>
+              <Link className="button" to={`/issues/${issueNumber}/commits`}>
                 커밋 목록으로
               </Link>
             }
@@ -130,7 +129,7 @@ function CommitLink({ issueNumber, commit, order, isBig, isOpen, listRef }: Comm
 
   return (
     <li>
-      <Link ref={linkRef} className={styles.entry} to={getIssuePath(issueNumber, `commits/${commit.sha}`)} aria-current={isOpen ? "page" : undefined}>
+      <Link ref={linkRef} className={styles.entry} to={`/issues/${issueNumber}/commits/${commit.sha}`} aria-current={isOpen ? "page" : undefined}>
         <span className={styles.order} aria-label={`${order}번째 커밋`}>
           {order}
         </span>

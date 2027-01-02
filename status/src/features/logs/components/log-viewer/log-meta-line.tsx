@@ -2,7 +2,6 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Fragment, type ReactNode, type JSX } from "react";
 import { Link } from "react-router";
 
-import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
 import { RunBadge } from "@/features/logs/components/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
@@ -30,14 +29,14 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   const parts: { key: string; node: ReactNode }[] = [];
   if (issueNumber !== null) {
     const issue: Issue | undefined = boardQuery.data?.issues.find((found: Issue): boolean => found.number === issueNumber);
-    const path: string = getIssuePath(issueNumber, "overview");
+    const path: string = `/issues/${issueNumber}/overview`;
     parts.push({
       key: "issue",
       node: <IssueLink number={issueNumber} title={issue?.title} to={path} />,
     });
     parts.push({
       key: "issueLogs",
-      node: <Link to={getIssueLogsPath(issueNumber)}>이 이슈의 다른 로그</Link>,
+      node: <Link to={`/logs?target=issue%23${issueNumber}`}>이 이슈의 다른 로그</Link>,
     });
   }
   if (target !== null && target.kind !== "issue") {

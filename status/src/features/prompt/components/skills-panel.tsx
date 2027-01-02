@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { getSkillSettingsPath } from "@/config/paths";
 import type { AgentPart, SkillRow } from "@/features/skills/types";
 import { AGENT_PARTS, isHelpfulSkill } from "@/features/skills/utils/skill-settings";
 import styles from "./prompt.module.css";
@@ -28,7 +27,7 @@ export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending,
     // 목록 안의 글을 눌러도 초점이 칸 밖으로 나가지 않게 초점을 받는다
     <div className={styles.skills} role="region" aria-label="스킬" tabIndex={-1}>
       {/* 같은 탭에서 열면 쓰던 글이 사라지는 칸이 있다 */}
-      <Link className={styles.settings} to={getSkillSettingsPath(part)} target="_blank">
+      <Link className={styles.settings} to={`/settings/skills?part=${part}`} target="_blank">
         늘 읽을 스킬 바꾸기 ↗<span className="sr-only"> (새 탭)</span>
       </Link>
       <SkillGroup title={`${partName} · 늘 읽어요`}>
