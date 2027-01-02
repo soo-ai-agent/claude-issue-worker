@@ -12,11 +12,11 @@ import styles from "@/components/ui/form.module.css";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
-import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
 import { SecretState, installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
+import { getGithubTokenUrl, hasGithubTokenShape } from "@/pages/token/key-links";
 import { StatusTone } from "@/types/shared";
 
 export function TokenRoute(): JSX.Element {
