@@ -157,7 +157,6 @@ export function commitFilesOptions(sha: string) {
   return queryOptions({
     queryKey: issueQueryKeys.commitFiles(sha),
     queryFn: (): Promise<ChangedFile[]> => getCommitFiles(sha),
-    enabled: sha !== "",
     staleTime: Infinity,
   });
 }

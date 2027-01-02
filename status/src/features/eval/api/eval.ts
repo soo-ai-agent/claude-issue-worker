@@ -42,10 +42,7 @@ export function evalHistoryOptions(skill: string) {
 
 async function getEvalHistory(skill: string): Promise<EvalPoint[]> {
   const text: string = await getEvalFile(`results/${skill}/history.json`);
-  if (text === "") {
-    return [];
-  }
-  const rawPoints: RawPoint[] = JSON.parse(text);
+  const rawPoints: RawPoint[] = JSON.parse(text || "[]");
   return removeRepeatedCommits(rawPoints.map(makeEvalPoint));
 }
 

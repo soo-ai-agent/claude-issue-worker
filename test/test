@@ -55,10 +55,7 @@ read_test_settings() {
 
   AGENT_MODEL="${CLAUDE_TEST_MODEL:-$CLAUDE_MODEL}"
   DIFF_MAX_BYTES="${DIFF_MAX_BYTES:-100000}"
-  COMMIT_RULE="$CLAUDE_COMMIT_RULE"
-  if [ -z "$COMMIT_RULE" ]; then
-    COMMIT_RULE="메시지는 <type>:<제목> 형식으로 쓴다 (테스트만 담은 커밋의 type 은 test)."
-  fi
+  COMMIT_RULE="${CLAUDE_COMMIT_RULE:-메시지는 <type>:<제목> 형식으로 쓴다 (테스트만 담은 커밋의 type 은 test).}"
 }
 
 read_options() {
@@ -154,13 +151,8 @@ run_claude() {
 }
 
 list_allowed_tools() {
-  local tools="$COMMIT_TOOLS"
-  if [ -n "$CLAUDE_ALLOWED_TOOLS" ]; then
-    tools="$tools,$CLAUDE_ALLOWED_TOOLS"
-  else
-    tools="$tools,$INSTALL_AND_BUILD_TOOLS"
-    tools="$tools,Bash(python3 -m unittest:*),Bash(python3 -m pytest:*),Bash(npm test:*),Bash(npm run test:*)"
-  fi
+  local run_test_tools="Bash(python3 -m unittest:*),Bash(python3 -m pytest:*),Bash(npm test:*),Bash(npm run test:*)"
+  local tools="$COMMIT_TOOLS,${CLAUDE_ALLOWED_TOOLS:-$INSTALL_AND_BUILD_TOOLS,$run_test_tools}"
   # 허용하지 않으면 실행마다 승인 대기로 막혀 턴을 버린다
   tools="$tools$(list_test_command_tools)"
   tools="$tools$(list_mcp_tools)"

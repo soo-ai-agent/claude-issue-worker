@@ -37,7 +37,7 @@ export function CommentForm({ issue, answerTemplate = "" }: CommentFormProps): J
   }, [scrollRequestKey]);
 
   const isChecklistMissing: boolean = hasTemplate && readChecklist(body).length === 0;
-  const isTemplateOnly: boolean = hasTemplate && body.trim() === answerTemplate.trim();
+  const isTemplateOnly: boolean = body.trim() === answerTemplate.trim();
 
   function send(options: PromptOptions): void {
     setTypedText("");

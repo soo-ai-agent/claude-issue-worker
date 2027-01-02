@@ -60,10 +60,7 @@ export function hasAnsweringDraft(threads: readonly Thread[], runs: readonly Wor
 
 export function isAnsweringDraft(turns: readonly Turn[], runs: readonly WorkflowRun[], now: number): boolean {
   const lastTurn: Turn | undefined = turns.at(-1);
-  if (lastTurn === undefined || lastTurn.state !== TurnState.RUNNING) {
-    return false;
-  }
-  return !isStoppedDraftTurn(lastTurn, runs, now);
+  return lastTurn?.state === TurnState.RUNNING && !isStoppedDraftTurn(lastTurn, runs, now);
 }
 
 export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now: number): boolean {

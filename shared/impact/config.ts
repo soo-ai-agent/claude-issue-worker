@@ -141,7 +141,7 @@ function listAliases(root: string, options: CompilerOptions): PathAlias[] {
   const base: string = options.baseUrl ?? options.pathsBasePath ?? root;
   return Object.entries(options.paths ?? {}).map(([pattern, places]: [string, string[]]): PathAlias => {
     const hasStar: boolean = pattern.includes("*");
-    const [head, tail]: string[] = hasStar ? pattern.split("*") : [pattern, ""];
+    const [head, tail = ""]: string[] = pattern.split("*");
     const targets: string[] = places.map((place: string): string => path.resolve(base, place));
     return { head, tail, hasStar, targets };
   });
@@ -211,16 +211,13 @@ export function makeConfigReader(ts: Typescript, root: string, files: Set<string
     const owner: ModuleConfig | undefined = [nearest, ...referenced].find((config: ModuleConfig): boolean =>
       config.files.has(absolutePath),
     );
-    if (owner !== undefined) {
-      return owner;
-    }
     const samePackageConfigs: ModuleConfig[] = referenced.filter(
       (config: ModuleConfig): boolean => config.dir === nearest.dir,
     );
     const configWithAliases: ModuleConfig | undefined = [nearest, ...samePackageConfigs].find(
       (config: ModuleConfig): boolean => config.aliases.length > 0,
     );
-    return configWithAliases ?? nearest;
+    return owner ?? configWithAliases ?? nearest;
   }
 
   return { getConfig, brokenConfigs };

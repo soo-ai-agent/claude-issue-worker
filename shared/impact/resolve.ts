@@ -26,7 +26,7 @@ function getModuleTarget(repo: Repo, resolvedModule: ResolvedModule): ImportTarg
   if (NODE_MODULES_DIR.test(file)) {
     return EXTERNAL;
   }
-  return repo.files.has(file) ? { kind: "file", path: file } : MISSING;
+  return findListedFile(repo, [realPath]);
 }
 
 function findModule(repo: Repo, spec: string, file: string, lookup: ModuleLookup): ResolvedModule | undefined {
@@ -86,14 +86,9 @@ function findByName(repo: Repo, spec: string, file: string, aliases: PathAlias[]
   }
 
   const packageName: string = getPackageName(spec);
-  if (repo.workspaceNames.has(packageName)) {
-    return MISSING;
-  }
   const isNodeModule: boolean = spec.startsWith("node:") || builtinModules.includes(spec);
-  if (isNodeModule || repo.getDependencies(dir).has(packageName)) {
-    return EXTERNAL;
-  }
-  return MISSING;
+  const isInstalled: boolean = isNodeModule || repo.getDependencies(dir).has(packageName);
+  return isInstalled && !repo.workspaceNames.has(packageName) ? EXTERNAL : MISSING;
 }
 
 export function findImportTargets(repo: Repo, rawSpec: string, file: string, config: ModuleConfig): ImportTarget[] {

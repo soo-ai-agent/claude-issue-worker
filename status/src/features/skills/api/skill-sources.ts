@@ -38,6 +38,8 @@ export interface SkillsVersions {
   tags: VersionTag[];
 }
 
+export const NO_VERSIONS: SkillsVersions = { branches: [], tags: [] };
+
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: ["skill-sources", "candidates", owner],
@@ -59,7 +61,6 @@ export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: ["skill-sources", "versions", repo],
     queryFn: (): Promise<SkillsVersions> => getSkillsVersions(repo),
-    enabled: repo !== "",
     staleTime: STALE_MS.skillVersions,
   });
 }

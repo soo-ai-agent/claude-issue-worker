@@ -79,7 +79,7 @@ function Chips({ name, values }: { name: string; values: string[] }): JSX.Elemen
     <ul className={styles.chips}>
       {values.map(
         (value: string): JSX.Element => (
-          <li key={value} className={styles.chip} data-tag={isTags ? "true" : undefined}>
+          <li key={value} className={styles.chip} data-tag={isTags}>
             {isTags ? `#${value}` : value}
           </li>
         ),

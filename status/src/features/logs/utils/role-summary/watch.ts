@@ -6,6 +6,8 @@ import { StatusTone } from "@/types/shared";
 const CI_RESULT_PATTERN: RegExp = /^PR #(\d+):? CI (\w+)/;
 // 예: 「한도 라벨 1건, CI 대기(claude-ci) 2건을 봐요 — PR 뒤 자동화 on」
 const START_PATTERN: RegExp = /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/;
+// 예: 「한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — PR 뒤 자동화 on」
+const NOTHING_TO_WATCH_PATTERN: RegExp = /^한도 라벨 0건, CI 대기\S* 0건을 봐요/;
 // 예: 「PR #9: 고치기 요청을 남겼어요」, 「⚠ PR #9: 병합하지 못했어요(405)」
 const PULL_LINE_PATTERN: RegExp = /^(?:⚠ )?PR #(\d+)/;
 // 예: 「#17: 한도 리셋 시각 12-20 09:00 전이라 기다려요」. 이슈일 수도 PR 일 수도 있다
@@ -93,9 +95,8 @@ function getNoActionHandoff(lines: readonly string[], ciResults: readonly string
   if (start === null) {
     return getLastLine(lines);
   }
-  const limitCount: string = start[1];
-  const ciCount: string = start[2];
-  if (limitCount === "0" && ciCount === "0") {
+  const [startText, limitCount, ciCount]: string[] = start;
+  if (NOTHING_TO_WATCH_PATTERN.test(startText)) {
     return "자동 검사 대기 없음";
   }
   return `한도 라벨 ${limitCount}건 · 자동 검사 대기 ${ciCount}건`;
@@ -118,31 +119,21 @@ export function makeWatchDoneText(lines: readonly string[]): string {
     return [...sentenceByPull.values()].join(" ");
   }
 
-  const hasNothingToWatch: boolean = lines.some((line: string): boolean => {
-    const start: RegExpExecArray | null = START_PATTERN.exec(line);
-    return start !== null && start[1] === "0" && start[2] === "0";
-  });
+  const hasNothingToWatch: boolean = lines.some((line: string): boolean => NOTHING_TO_WATCH_PATTERN.test(line));
   return hasNothingToWatch ? "지켜볼 PR 이 없었어요." : "";
 }
 
+// 앞에서부터 견준다
+const ACTION_SENTENCES: [RegExp, string][] = [
+  [/병합했어요/, "이 자동 검사를 통과해 병합했어요."],
+  [/병합하지 못했어요/, "을 병합하지 못해 사람에게 넘겼어요."],
+  [/멈춤/, "은 자동 검사가 계속 실패해 사람에게 넘겼어요."],
+  [/고치기 요청/, "의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요."],
+  [/claude-passed 를 붙여요/, "이 자동 검사를 통과해 사람이 병합하도록 넘겼어요."],
+  [/CI pending|다음에 봐요/, "의 자동 검사가 끝나기를 기다렸어요."],
+];
+
 function makeActionSentence(line: string, pullNumber: string): string {
-  if (line.includes("병합했어요")) {
-    return `PR #${pullNumber} 이 자동 검사를 통과해 병합했어요.`;
-  }
-  if (line.includes("병합하지 못했어요")) {
-    return `PR #${pullNumber} 을 병합하지 못해 사람에게 넘겼어요.`;
-  }
-  if (line.includes("멈춤")) {
-    return `PR #${pullNumber} 은 자동 검사가 계속 실패해 사람에게 넘겼어요.`;
-  }
-  if (line.includes("고치기 요청")) {
-    return `PR #${pullNumber} 의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요.`;
-  }
-  if (line.includes("claude-passed 를 붙여요")) {
-    return `PR #${pullNumber} 이 자동 검사를 통과해 사람이 병합하도록 넘겼어요.`;
-  }
-  if (line.includes("CI pending") || line.includes("다음에 봐요")) {
-    return `PR #${pullNumber} 의 자동 검사가 끝나기를 기다렸어요.`;
-  }
-  return "";
+  const found: [RegExp, string] | undefined = ACTION_SENTENCES.find(([pattern]: [RegExp, string]): boolean => pattern.test(line));
+  return found === undefined ? "" : `PR #${pullNumber} ${found[1]}`;
 }

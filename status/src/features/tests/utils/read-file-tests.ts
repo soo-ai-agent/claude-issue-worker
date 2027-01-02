@@ -153,9 +153,7 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
     const char: string = line[index];
     if (closingMark === "") {
       const opener: string = findOpener(line, index, previousChar, isPython);
-      if (opener !== "") {
-        closingMark = getClosingMark(opener);
-      }
+      closingMark = getClosingMark(opener);
       if (char.trim() !== "") {
         previousChar = char;
       }
@@ -176,22 +174,13 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
 
 function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string {
   const openers: string[] = isPython ? PYTHON_OPENERS : JS_OPENERS;
-  const opener: string | undefined = openers.find((mark: string): boolean => line.startsWith(mark, index));
-  if (opener !== undefined) {
-    return opener;
-  }
-  if (!isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar)) {
-    return "/";
-  }
-  return "";
+  const opener: string = openers.find((mark: string): boolean => line.startsWith(mark, index)) ?? "";
+  const isRegExp: boolean = opener === "" && !isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar);
+  return isRegExp ? "/" : opener;
 }
 
+const CLOSING_MARKS: Record<string, string> = { "/*": "*/", "//": LINE_END, "#": LINE_END };
+
 function getClosingMark(opener: string): string {
-  if (opener === "/*") {
-    return "*/";
-  }
-  if (opener === "//" || opener === "#") {
-    return LINE_END;
-  }
-  return opener;
+  return CLOSING_MARKS[opener] ?? opener;
 }

@@ -53,7 +53,7 @@ export function FileList({ entries, changedPaths, draftPaths, selectedPath, isAl
   }, [address.path, isOnlyChanged, isFolded]);
 
   return (
-    <nav ref={listRef} id="files-list" className={styles.tree} data-short={isOnlyChanged ? "" : undefined} aria-label="파일 목록">
+    <nav ref={listRef} id="files-list" className={styles.tree} data-short={isOnlyChanged} aria-label="파일 목록">
       {changedPaths.size > 0 ? (
         <label className={styles.filter}>
           <input type="checkbox" checked={isOnlyChanged} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onAllFilesShownChange(!event.target.checked)} />

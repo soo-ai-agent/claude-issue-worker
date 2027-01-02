@@ -37,10 +37,8 @@ export function makeSettingRows(fields: readonly SettingField[], edited: Setting
 }
 
 function hasDefaultNote(field: SettingField, savedValue: string): boolean {
-  if (field.engineDefaultText === undefined) {
-    return false;
-  }
-  return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || savedValue !== "";
+  const isPlaceholderHidden: boolean = field.kind === FieldKind.CHECKBOX || savedValue !== "";
+  return field.engineDefaultText !== undefined && isPlaceholderHidden;
 }
 
 export function getPlaceholder(field: SettingField): string {

@@ -30,8 +30,8 @@ export function TestRunsRoute(): JSX.Element {
   const tests: TestRows = useTestRows();
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
   const queryClient: QueryClient = useQueryClient();
-  const [rerunId, setRerunId] = useState<number>();
-  const [cancelId, setCancelId] = useState<number>();
+  const [rerunId, setRerunId] = useState<number>(0);
+  const [cancelId, setCancelId] = useState<number>(0);
 
   const rerunning: UseMutationResult<void, Error, TestRow> = useMutation({
     mutationFn: (row: TestRow): Promise<void> => rerunRun(row.run.id),
@@ -120,8 +120,8 @@ export function TestRunsRoute(): JSX.Element {
           title={`${getRunName(rerunRow)} 테스트를 다시 돌릴까요?`}
           confirmLabel="다시 돌리기"
           isPending={rerunning.isPending}
-          onConfirm={(): void => rerunning.mutate(rerunRow, { onSettled: (): void => setRerunId(undefined) })}
-          onClose={(): void => setRerunId(undefined)}
+          onConfirm={(): void => rerunning.mutate(rerunRow, { onSettled: (): void => setRerunId(0) })}
+          onClose={(): void => setRerunId(0)}
         >
           <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
         </ConfirmDialog>
@@ -133,8 +133,8 @@ export function TestRunsRoute(): JSX.Element {
           title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
           isPending={canceling.isPending}
-          onConfirm={(): void => canceling.mutate(cancelRow, { onSettled: (): void => setCancelId(undefined) })}
-          onClose={(): void => setCancelId(undefined)}
+          onConfirm={(): void => canceling.mutate(cancelRow, { onSettled: (): void => setCancelId(0) })}
+          onClose={(): void => setCancelId(0)}
         >
           <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
         </ConfirmDialog>

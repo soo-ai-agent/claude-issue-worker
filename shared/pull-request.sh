@@ -6,10 +6,7 @@ read_pr() {
   fi
   head_repository=$(read_pr_field head_repository)
   if [ "$head_repository" != "$GITHUB_REPOSITORY" ]; then
-    if [ -z "$head_repository" ]; then
-      head_repository="지워진 저장소"
-    fi
-    echo "포크에서 온 PR 이에요 (${head_repository}) — ${skipped_work}하지 않아요"
+    echo "포크에서 온 PR 이에요 (${head_repository:-지워진 저장소}) — ${skipped_work}하지 않아요"
     exit 0
   fi
   TARGET_BRANCH=$(read_pr_field target_branch)

@@ -40,13 +40,7 @@ export interface OntologyGraphData {
   edges: OntologyGraphEdge[];
 }
 
-export function buildOntologyGraph(
-  vocabulary: Vocabulary,
-  skills: readonly SkillNode[],
-  projectTermIds: Set<string>,
-  recommended: readonly RecommendedSkill[],
-  isTermsOnly: boolean,
-): OntologyGraphData {
+export function buildOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillNode[], projectTermIds: Set<string>, recommended: readonly RecommendedSkill[]): OntologyGraphData {
   const nodes: OntologyGraphNode[] = [];
   const edges: OntologyGraphEdge[] = [];
   const termIds: string[] = vocabulary.terms.map((term: Term): string => term.id);
@@ -68,9 +62,6 @@ export function buildOntologyGraph(
         isMatched: isMatched && projectTermIds.has(parentId),
       });
     }
-  }
-  if (isTermsOnly) {
-    return { nodes, edges };
   }
 
   for (const skill of skills) {

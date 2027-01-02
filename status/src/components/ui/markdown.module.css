@@ -355,20 +355,20 @@
   margin-right: 6px !important;
 }
 
-.view[data-compact] :global(.wmde-markdown) {
+.view[data-compact="true"] :global(.wmde-markdown) {
   font-size: 13.5px;
   line-height: 1.6;
 }
 
-.view[data-compact] :global(.wmde-markdown) :is(h1, h2, h3, h4, h5, h6) {
+.view[data-compact="true"] :global(.wmde-markdown) :is(h1, h2, h3, h4, h5, h6) {
   margin: 12px 0 6px;
   padding-bottom: 0;
   border-bottom: 0;
   font-size: 14px;
 }
 
-.view[data-compact] :global(.wmde-markdown) :is(p, ul, ol, blockquote, table, pre, details),
-.view[data-compact] :global(.wmde-markdown) :global(.markdown-alert) {
+.view[data-compact="true"] :global(.wmde-markdown) :is(p, ul, ol, blockquote, table, pre, details),
+.view[data-compact="true"] :global(.wmde-markdown) :global(.markdown-alert) {
   margin-bottom: 8px;
 }
 
@@ -380,9 +380,9 @@
   margin-bottom: 0;
 }
 
-.view[data-inline],
-.view[data-inline] :global(.wmde-markdown),
-.view[data-inline] :global(.wmde-markdown) > :is(p, h1, h2, h3, h4, h5, h6) {
+.view[data-inline="true"],
+.view[data-inline="true"] :global(.wmde-markdown),
+.view[data-inline="true"] :global(.wmde-markdown) > :is(p, h1, h2, h3, h4, h5, h6) {
   display: inline;
   margin: 0;
   padding: 0;
@@ -392,8 +392,8 @@
   line-height: inherit;
 }
 
-.view[data-inline] :global(.wmde-markdown)::before,
-.view[data-inline] :global(.wmde-markdown)::after {
+.view[data-inline="true"] :global(.wmde-markdown)::before,
+.view[data-inline="true"] :global(.wmde-markdown)::after {
   display: none;
 }
 

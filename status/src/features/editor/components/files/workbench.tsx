@@ -49,13 +49,12 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
 
   const isBranchOpen: boolean = detail === null || detail.issue.state === "open";
   const headQuery: UseQueryResult<string, Error> = useQuery({ ...branchHeadOptions(branch), enabled: isBranchOpen });
-  const issueRef: string = detail === null ? "" : getIssueCodeRef(detail);
-  const loadedRef: string = detail === null ? (headQuery.data ?? "") : issueRef;
+  const loadedRef: string = detail === null ? (headQuery.data ?? "") : getIssueCodeRef(detail);
   const codeRef: string = uploaded.previousRef === loadedRef ? uploaded.sha : loadedRef;
 
   const treeQuery: UseQueryResult<CodeTree, Error> = useQuery(codeTreeOptions(codeRef));
   // 앞 목록을 지우면 새 커밋을 읽는 동안 화면이 모두 사라져 쓰던 커밋 글을 잃는다
-  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery({ ...issueChangedFilesOptions(detail, issueRef), placeholderData: keepPreviousData });
+  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery({ ...issueChangedFilesOptions(detail, loadedRef), placeholderData: keepPreviousData });
   const entries: TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
   const changes: ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
   const knownPaths: Set<string> = useMemo((): Set<string> => getFilePaths(entries), [entries]);
@@ -148,7 +147,7 @@ export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
       ) : (
         <></>
       )}
-      <div className={styles.columns} data-list-folded={isListFolded ? "" : undefined}>
+      <div className={styles.columns} data-list-folded={isListFolded}>
         <FileList
           entries={entries}
           changedPaths={changedPaths}

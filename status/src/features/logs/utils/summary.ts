@@ -11,55 +11,40 @@ import { makeWorkerDoneText, makeWorkerSummary } from "@/features/logs/utils/rol
 import { isPeriodicRole } from "@/features/logs/utils/rows";
 import type { LogSummary } from "@/features/logs/types";
 
+const SUMMARY_MAKERS: Record<RoleKey, (lines: readonly string[]) => RoleSummary> = {
+  [RoleKey.WORK]: makeWorkerSummary,
+  [RoleKey.TEST]: makeTesterSummary,
+  [RoleKey.REVIEW]: makeReviewerSummary,
+  [RoleKey.DISPATCH]: makeDispatchSummary,
+  [RoleKey.WATCH]: makeWatchSummary,
+  [RoleKey.CLEANUP]: makeCleanupSummary,
+  [RoleKey.EVAL]: makeClaudeSummary,
+  [RoleKey.WORKSPACE]: makeClaudeSummary,
+};
+
+const DONE_TEXT_MAKERS: Record<RoleKey, (lines: readonly string[]) => string> = {
+  [RoleKey.WORK]: makeWorkerDoneText,
+  [RoleKey.TEST]: makeTesterDoneText,
+  [RoleKey.REVIEW]: makeReviewerDoneText,
+  [RoleKey.DISPATCH]: makeDispatchDoneText,
+  [RoleKey.WATCH]: makeWatchDoneText,
+  [RoleKey.CLEANUP]: makeCleanupDoneText,
+  [RoleKey.EVAL]: makeEvalDoneText,
+  [RoleKey.WORKSPACE]: makeWorkspaceDoneText,
+};
+
 export function readLogSummary(text: string, role: RoleKey): LogSummary {
   const lines: string[] = readLogLines(text);
   return { ...makeLogSummary(role, lines), doneText: parseHeader(text).doneText || makeDoneText(role, lines) };
 }
 
 export function makeLogSummary(role: RoleKey, lines: readonly string[]): Omit<LogSummary, "doneText"> {
-  const { facts, handoff }: RoleSummary = makeRoleSummary(role, lines);
+  const { facts, handoff }: RoleSummary = SUMMARY_MAKERS[role](lines);
   return { facts, handoff, isLastLogLine: handoff !== "" && handoff === getLastLine(lines) };
 }
 
-function makeRoleSummary(role: RoleKey, lines: readonly string[]): RoleSummary {
-  switch (role) {
-    case RoleKey.WORK:
-      return makeWorkerSummary(lines);
-    case RoleKey.TEST:
-      return makeTesterSummary(lines);
-    case RoleKey.REVIEW:
-      return makeReviewerSummary(lines);
-    case RoleKey.DISPATCH:
-      return makeDispatchSummary(lines);
-    case RoleKey.WATCH:
-      return makeWatchSummary(lines);
-    case RoleKey.CLEANUP:
-      return makeCleanupSummary(lines);
-    case RoleKey.EVAL:
-    case RoleKey.WORKSPACE:
-      return makeClaudeSummary(lines);
-  }
-}
-
 export function makeDoneText(role: RoleKey, lines: readonly string[]): string {
-  switch (role) {
-    case RoleKey.WORK:
-      return makeWorkerDoneText(lines);
-    case RoleKey.TEST:
-      return makeTesterDoneText(lines);
-    case RoleKey.REVIEW:
-      return makeReviewerDoneText(lines);
-    case RoleKey.DISPATCH:
-      return makeDispatchDoneText(lines);
-    case RoleKey.WATCH:
-      return makeWatchDoneText(lines);
-    case RoleKey.CLEANUP:
-      return makeCleanupDoneText(lines);
-    case RoleKey.EVAL:
-      return makeEvalDoneText(lines);
-    case RoleKey.WORKSPACE:
-      return makeWorkspaceDoneText(lines);
-  }
+  return DONE_TEXT_MAKERS[role](lines);
 }
 
 // 예: 「issue #17: 착수해요」, 「PR #9: 이슈 #3 가 닫혀 닫고 브랜치 claude/issue-3 를 지웠어요」

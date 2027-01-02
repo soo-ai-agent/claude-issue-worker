@@ -21,11 +21,11 @@ export function sortCandidates(candidates: readonly RepoCandidate[], connected: 
     seenNames.add(fullName);
     const repoName: string = fullName.slice(fullName.indexOf("/") + 1);
     if (fullName === connected.toLowerCase()) {
-      connectedRows.push({ ...candidate, isConnected: true, isLikelySkillRepo: true });
+      connectedRows.push({ ...candidate, tag: "지금 연결됨" });
     } else if (repoName.includes("skill")) {
-      likelyRows.push({ ...candidate, isConnected: false, isLikelySkillRepo: true });
+      likelyRows.push({ ...candidate, tag: "스킬 저장소로 보여요" });
     } else {
-      otherRows.push({ ...candidate, isConnected: false, isLikelySkillRepo: false });
+      otherRows.push({ ...candidate, tag: "" });
     }
   }
   return [...connectedRows, ...likelyRows, ...otherRows];
@@ -77,8 +77,7 @@ export function getVersionKind(value: string, defaultBranch: string, branches: r
 }
 
 export function isPinnedToCommit(ref: string, sha: string, tags: readonly VersionTag[]): boolean {
-  const pinnedTag: VersionTag | undefined = tags.find((tag: VersionTag): boolean => tag.name === ref);
-  return ref === sha || pinnedTag?.sha === sha;
+  return ref === sha || tags.some((tag: VersionTag): boolean => tag.name === ref && tag.sha === sha);
 }
 
 interface VersionInputs {

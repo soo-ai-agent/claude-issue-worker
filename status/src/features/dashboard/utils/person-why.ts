@@ -234,9 +234,6 @@ function getListItems(section: string): string[] {
 
 function readFirstSentence(section: string): string {
   const lines: string[] = section.split("\n").map((line: string): string => line.trim());
-  const firstLine: string | undefined = lines.find((line: string): boolean => line !== "" && !line.startsWith("|"));
-  if (firstLine === undefined || isNothing(firstLine)) {
-    return "";
-  }
-  return firstLine;
+  const firstLine: string = lines.find((line: string): boolean => line !== "" && !line.startsWith("|")) ?? "";
+  return isNothing(firstLine) ? "" : firstLine;
 }

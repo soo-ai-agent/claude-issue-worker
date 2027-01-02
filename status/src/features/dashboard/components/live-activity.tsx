@@ -20,7 +20,7 @@ export function EndedActivity({ comment, label }: { comment: Comment; label: str
         {label}
         <LastChange comment={comment}>{getShortTimeText(comment.updated_at)}</LastChange>
       </h4>
-      <ActivityLog comment={comment} label={label} emptyText="남은 기록이 없어요." />
+      <ActivityLog body={comment.body} label={label} emptyText="남은 기록이 없어요." />
     </section>
   );
 }
@@ -49,7 +49,7 @@ export function LiveActivity({ comment, run }: LiveActivityProps): JSX.Element {
           </LastChange>
         )}
       </h4>
-      <ActivityLog comment={latestComment} label="활동" emptyText="막 시작했어요. 곧 한 일이 나와요." />
+      <ActivityLog body={latestComment?.body ?? ""} label="활동" emptyText="막 시작했어요. 곧 한 일이 나와요." />
       <LiveLogLink run={run} />
     </section>
   );
@@ -95,12 +95,12 @@ function SecondsAgo({ time }: { time: string }): string {
 }
 
 interface ActivityLogProps {
-  comment: Comment | null;
+  body: string;
   label: string;
   emptyText: string;
 }
 
-function ActivityLog({ comment, label, emptyText }: ActivityLogProps): JSX.Element {
+function ActivityLog({ body, label, emptyText }: ActivityLogProps): JSX.Element {
   const logRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const isAtBottomRef: RefObject<boolean> = useRef(true);
 
@@ -109,7 +109,7 @@ function ActivityLog({ comment, label, emptyText }: ActivityLogProps): JSX.Eleme
     if (log !== null && isAtBottomRef.current) {
       log.scrollTop = log.scrollHeight;
     }
-  }, [comment?.updated_at]);
+  }, [body]);
 
   function saveIsAtBottom(event: UIEvent<HTMLDivElement>): void {
     const log: HTMLDivElement = event.currentTarget;
@@ -117,9 +117,9 @@ function ActivityLog({ comment, label, emptyText }: ActivityLogProps): JSX.Eleme
     isAtBottomRef.current = hiddenBelow < NEAR_BOTTOM_PX;
   }
 
-  const lines: string[] = comment === null ? [] : getActivityLines(comment);
+  const lines: string[] = getActivityLines({ body });
   // 엔진이 앞줄을 지우면 index 가 밀려, 화면 낭독기가 읽은 줄을 또 읽는다
-  const totalCount: number = comment === null ? 0 : (findActivityMark(comment)?.total ?? lines.length);
+  const totalCount: number = findActivityMark({ body })?.total ?? lines.length;
   const removedCount: number = totalCount - lines.length;
 
   return (

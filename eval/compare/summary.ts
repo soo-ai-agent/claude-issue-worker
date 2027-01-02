@@ -259,9 +259,7 @@ function isUnanimous(grader: Grader): boolean {
 
 function getMedian(numbers: number[]): number {
   const sorted: number[] = numbers.toSorted((left: number, right: number): number => left - right);
-  const middle: number = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) {
-    return sorted[middle];
-  }
-  return (sorted[middle - 1] + sorted[middle]) / 2;
+  const lower: number = sorted[Math.floor((sorted.length - 1) / 2)];
+  const upper: number = sorted[Math.floor(sorted.length / 2)];
+  return (lower + upper) / 2;
 }

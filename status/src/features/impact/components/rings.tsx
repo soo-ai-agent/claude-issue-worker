@@ -69,7 +69,7 @@ function Dot({ dot, hasLabel, href }: DotProps): JSX.Element {
       <circle className={styles.hit} cx={dot.x} cy={dot.y} r={DOT_RADIUS + 6} />
       <DotShape dot={dot} />
       {hasLabel ? (
-        <text className={styles.label} data-start={isStart ? "" : undefined} x={dot.x} y={dot.y + DOT_RADIUS + 16}>
+        <text className={styles.label} data-start={isStart} x={dot.x} y={dot.y + DOT_RADIUS + 16}>
           {dot.path.slice(dot.path.lastIndexOf("/") + 1)}
         </text>
       ) : (

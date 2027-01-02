@@ -19,12 +19,8 @@ export function buildTree(entries: readonly Pick<TreeEntry, "path" | "type">[], 
     const pathInFolder: string = entry.path.slice(folderStart.length);
     const names: string[] = pathInFolder.split("/");
     const name: string = names[names.length - 1];
-    const siblings: TreeNode[] | undefined = childrenByFolder.get(names.slice(0, -1).join("/"));
-    if (siblings === undefined) {
-      continue;
-    }
     const node: TreeNode = { name, path: entry.path, isFolder: entry.type === "tree", children: [] };
-    siblings.push(node);
+    childrenByFolder.get(names.slice(0, -1).join("/"))?.push(node);
     if (node.isFolder) {
       childrenByFolder.set(pathInFolder, node.children);
     }

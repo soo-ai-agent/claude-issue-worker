@@ -10,8 +10,5 @@ say_did() {
 
 write_summary() {
   local line="$1"
-  if [ -z "$GITHUB_STEP_SUMMARY" ]; then
-    return 0
-  fi
-  printf '%s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
+  printf '%s\n' "$line" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }

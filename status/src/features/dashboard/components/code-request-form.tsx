@@ -9,7 +9,7 @@ import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { buildCodeRequest, makeShortCode, REQUEST_TEXT_MAX, type ShortCode } from "@/features/dashboard/utils/code-request";
-import { getLabelNames } from "@/features/dashboard/utils/stage";
+import { getLabelNames, getPullRequestLabels } from "@/features/dashboard/utils/stage";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import type { PromptOptions } from "@/features/prompt/types";
@@ -198,7 +198,7 @@ function findBlockReason(detail: IssueDetail): string {
 
 function getNextStepText(detail: IssueDetail): string {
   const issueLabels: string[] = getLabelNames(detail.issue.labels);
-  const pullRequestLabels: string[] = getLabelNames(detail.pullRequest?.labels ?? []);
+  const pullRequestLabels: string[] = getPullRequestLabels(detail.pullRequest);
   if (issueLabels.includes(EngineLabel.WORKING)) {
     return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }

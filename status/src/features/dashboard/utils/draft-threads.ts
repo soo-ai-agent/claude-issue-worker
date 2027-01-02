@@ -57,7 +57,7 @@ function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: num
     checklistCount,
     turnCount: thread.turns.length,
     lastAt: lastTurn.at,
-    issueNumber: thread.issue ?? 0,
+    issueNumber: thread.issue,
   };
 }
 
@@ -66,7 +66,7 @@ function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number
   if (hasUnfinishedRun || isAnsweringDraft(thread.turns, runs, now)) {
     return DraftState.ANSWERING;
   }
-  if (thread.issue !== undefined) {
+  if (thread.issue !== 0) {
     return DraftState.HAS_ISSUE;
   }
   const lastTurn: Turn = thread.turns[thread.turns.length - 1];

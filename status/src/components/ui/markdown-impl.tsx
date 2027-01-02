@@ -63,7 +63,7 @@ function getSafeUrl(url: string, attribute: string): string | null {
 
 export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): JSX.Element {
   return (
-    <div className={styles.view} data-compact={compact ? "" : undefined} data-inline={inline ? "" : undefined}>
+    <div className={styles.view} data-compact={compact} data-inline={inline}>
       <MDEditor.Markdown source={text} {...SAFE_PREVIEW} />
     </div>
   );

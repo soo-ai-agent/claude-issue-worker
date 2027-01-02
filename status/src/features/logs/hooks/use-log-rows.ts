@@ -118,7 +118,7 @@ function makeRowsOfShownRoles({ files, runs, shownRole, isPeriodicShown }: LogRo
 }
 
 function readPeriodicIssues(row: LogRow, textByFile: Map<LogFile, string>): number[] {
-  if (!row.isPeriodic || row.target !== null) {
+  if (!row.isPeriodic) {
     return [];
   }
   return readIssueNumbers(row.files.flatMap((file: LogFile): string[] => readLogLines(textByFile.get(file) ?? "")));

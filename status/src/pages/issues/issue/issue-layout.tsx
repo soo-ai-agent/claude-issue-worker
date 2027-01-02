@@ -66,7 +66,7 @@ export function IssueLayout(): JSX.Element {
       {personTodo === null ? <NowAndNext detail={detail} state={state} pathname={pathname} /> : <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />}
       <IssueTabs issueNumber={issueNumber} tab={tab} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
-      <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
+      <div className={styles.columns} data-wide={isCommitTab}>
         <div className={styles.main}>
           <Outlet context={detail} />
         </div>

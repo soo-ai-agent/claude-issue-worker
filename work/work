@@ -69,15 +69,10 @@ read_work_settings() {
   PUSH_INTERVAL_SECONDS=10
   COMMIT_MAX_LINES=200
 
-  COMMIT_RULE="$CLAUDE_COMMIT_RULE"
-  if [ -z "$COMMIT_RULE" ]; then
-    COMMIT_RULE="리팩터링과 기능 변경은 같은 커밋에 섞지 말고, 메시지는 <type>:<제목> 형식으로 쓴다
-(type 소문자, 콜론 뒤 공백 없음: feat/fix/refactor/test/docs/chore 등)."
-  fi
-  FIX_INSTRUCTION="$CLAUDE_NODE_FIX"
-  if [ -z "$FIX_INSTRUCTION" ]; then
-    FIX_INSTRUCTION=$(cat "$WORK_DIR/fix-prompt.md")
-  fi
+  COMMIT_RULE="${CLAUDE_COMMIT_RULE:-리팩터링과 기능 변경은 같은 커밋에 섞지 말고, 메시지는 <type>:<제목> 형식으로 쓴다
+(type 소문자, 콜론 뒤 공백 없음: feat/fix/refactor/test/docs/chore 등).}"
+  # 설정의 CLAUDE_NODE_<노드> 처럼 prompt.sh 가 환경 변수로 읽는다
+  export CLAUDE_NODE_FIX="${CLAUDE_NODE_FIX:-$(cat "$WORK_DIR/fix-prompt.md")}"
 }
 
 stop_if_no_claude() {
@@ -119,10 +114,7 @@ read_options() {
 }
 
 remember_task_tag_and_issue_number() {
-  TASK_TAG=""
-  if [ -n "$CLAUDE_TASK_CODE" ]; then
-    TASK_TAG="[$CLAUDE_TASK_CODE] "
-  fi
+  TASK_TAG="${CLAUDE_TASK_CODE:+[$CLAUDE_TASK_CODE] }"
 
   ISSUE_NUMBER=""
   if [ "$CLAUDE_CONTEXT_TYPE" = "issue" ]; then
@@ -156,11 +148,7 @@ choose_role() {
     AGENT_ROLE=""
   fi
 
-  if [ -n "$AGENT_ROLE" ]; then
-    echo "노드: ${NODE} (역할 ${AGENT_ROLE})"
-  else
-    echo "노드: ${NODE} (역할 없음)"
-  fi
+  echo "노드: ${NODE} (역할 ${AGENT_ROLE:-없음})"
 }
 
 # CLAUDE_NODE_AGENTS 의 예: code=lead fix=fixer
@@ -242,11 +230,7 @@ run_claude() {
 
 list_allowed_tools() {
   local tools="$COMMIT_TOOLS,Bash(git -C:*),Bash(node /tmp/agent-run/shared/impact.ts:*)"
-  if [ -n "$CLAUDE_ALLOWED_TOOLS" ]; then
-    tools="$tools,$CLAUDE_ALLOWED_TOOLS"
-  else
-    tools="$tools,$INSTALL_AND_BUILD_TOOLS,Bash(python3 -m py_compile:*),Bash(python3 -m compileall:*)"
-  fi
+  tools="$tools,${CLAUDE_ALLOWED_TOOLS:-$INSTALL_AND_BUILD_TOOLS,Bash(python3 -m py_compile:*),Bash(python3 -m compileall:*)}"
   tools="$tools$(list_test_command_tools)"
   tools="$tools$(list_mcp_tools)"
   printf '%s' "$tools"

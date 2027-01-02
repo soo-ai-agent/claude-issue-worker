@@ -23,7 +23,7 @@ interface PromptComposerProps {
   onSend: (options: PromptOptions) => void;
   submitLabel?: string;
   placeholder: string;
-  hint?: ReactNode;
+  hint: string;
   rows?: number;
   maxLength?: number;
   autoFocus?: boolean;
@@ -198,7 +198,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
       <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
-      <div className={styles.box} data-inline={props.isInsideClippingBox ? "" : undefined}>
+      <div className={styles.box} data-inline={props.isInsideClippingBox}>
         {isMenuOpen ? <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} /> : <></>}
         <textarea
           ref={fieldRef}
@@ -243,7 +243,7 @@ export function PromptComposer(props: PromptComposerProps): JSX.Element {
         </div>
       </div>
       <p id={`${fieldId}-hint`} className={styles.hint}>
-        {props.hint ?? "/ 로 명령과 스킬 · Ctrl+Enter 로 보내기"}
+        {props.hint}
       </p>
     </form>
   );

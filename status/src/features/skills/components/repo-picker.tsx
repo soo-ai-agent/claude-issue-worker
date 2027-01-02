@@ -142,13 +142,12 @@ interface RepoButtonProps {
 }
 
 function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps): JSX.Element {
-  const { fullName, description, isPrivate, updatedAt, isConnected, isLikelySkillRepo }: RankedCandidate = candidate;
+  const { fullName, description, isPrivate, updatedAt, tag }: RankedCandidate = candidate;
   return (
     <Button ref={buttonRef} className={styles.repoRow} onClick={(): void => onPick(fullName)} onKeyDown={onKeyDown}>
       <span className={styles.repoName}>
         <span className="data">{fullName}</span>
-        {isConnected ? <span className={styles.tag}>지금 연결됨</span> : <></>}
-        {isLikelySkillRepo && !isConnected ? <span className={styles.tag}>스킬 저장소로 보여요</span> : <></>}
+        {tag !== "" ? <span className={styles.tag}>{tag}</span> : <></>}
       </span>
       <span className={styles.repoMeta}>
         {isPrivate ? "비공개" : "공개"} · 마지막으로 고친 때{" "}

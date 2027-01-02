@@ -78,7 +78,7 @@ a.dot:hover .test {
   stroke-width: 3px;
 }
 
-.label[data-start] {
+.label[data-start="true"] {
   font-weight: 700;
 }
 

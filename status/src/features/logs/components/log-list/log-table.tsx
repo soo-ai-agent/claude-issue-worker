@@ -3,7 +3,6 @@ import { Link, useLocation, type Location } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
-import { NoValue } from "@/components/ui/no-value";
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/logs/components/logs.module.css";
 import { RunBadge } from "@/features/logs/components/run-badge";
@@ -118,7 +117,9 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps): JSX.Element {
       <td>
         <LogTargetCell item={item} />
       </td>
-      <td>{row.state === null ? <NoValue /> : <RunBadge run={row.state} />}</td>
+      <td>
+        <RunBadge run={row.state} />
+      </td>
       <td>
         <LogResultCell item={item} />
       </td>

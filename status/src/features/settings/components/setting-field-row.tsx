@@ -20,7 +20,7 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps): JSX.El
   const content: JSX.Element = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
-        <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${field.name}`}>
+        <label className={styles.label} htmlFor={inputId} title={`설정 파일의 이름: ${field.name}`}>
           {isCheckbox && input}
           {field.label}
         </label>

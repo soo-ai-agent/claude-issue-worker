@@ -7,6 +7,8 @@ import { type CodeRow, getCodeInRange, getPickedRange } from "@/features/dashboa
 import type { IssueDetail } from "@/types/shared";
 import { getRangeLabel, getRangeParam, type LineRange } from "@/utils/line-range";
 
+const STEP_BY_ARROW_KEY: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
+
 interface SelectableCodeProps {
   detail: IssueDetail;
   path: string;
@@ -42,7 +44,7 @@ export function SelectableCode({ detail, path, codeVersion, rows, label, range, 
   }
 
   function moveFocusByArrow(event: KeyboardEvent, line: number): void {
-    const step: number = getArrowStep(event.key);
+    const step: number = STEP_BY_ARROW_KEY[event.key] ?? 0;
     if (step === 0) {
       return;
     }
@@ -80,7 +82,7 @@ export function SelectableCode({ detail, path, codeVersion, rows, label, range, 
         const isPicked: boolean = foundRange !== null && isRowInRange(row, foundRange);
         return (
           <Fragment key={index}>
-            <div className={styles.row} data-diff={row.kind} data-picked={isPicked ? "" : undefined}>
+            <div className={styles.row} data-diff={row.kind} data-picked={isPicked}>
               {row.lineNumber === null || !canPick ? (
                 <span className={styles.number} data-line={row.lineNumber}>
                   {row.lineNumber}
@@ -156,14 +158,4 @@ function hasRange(lineNumbers: readonly number[], range: LineRange): boolean {
 
 function isRowInRange(row: CodeRow, range: LineRange): boolean {
   return row.lineNumber !== null && range.start <= row.lineNumber && row.lineNumber <= range.end;
-}
-
-function getArrowStep(key: string): number {
-  if (key === "ArrowDown") {
-    return 1;
-  }
-  if (key === "ArrowUp") {
-    return -1;
-  }
-  return 0;
 }

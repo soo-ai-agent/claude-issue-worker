@@ -217,5 +217,5 @@ function getVerdict(title: string): string {
 }
 
 function countMatches(text: string, pattern: RegExp): number {
-  return (text.match(pattern) ?? []).length;
+  return [...text.matchAll(pattern)].length;
 }

@@ -30,7 +30,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function loadChoice(): PromptChoice {
-  const [model = "", effort = ""]: string[] = loadStoredText(CHOICE_KEY).split(" ");
+  const [model, effort = ""]: string[] = loadStoredText(CHOICE_KEY).split(" ");
   return {
     model: isModelName(model) ? model : NO_CHOICE.model,
     effort: isEffort(effort) ? effort : NO_CHOICE.effort,

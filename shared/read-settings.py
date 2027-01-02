@@ -9,24 +9,18 @@ def main() -> None:
         variables = settings.get("variables") or settings
         for name, value in variables.items():
             # 셸은 「이름」 같은 한글 변수 이름을 읽지 못한다
-            if not (name.isascii() and name.isidentifier()):
-                continue
-            if isinstance(value, (dict, list)):
-                continue
-            print_export(name, value)
+            if name.isascii() and name.isidentifier() and isinstance(value, str):
+                print_export(name, value)
 
 
 # safe_load 는 on 을 True 로 바꿔 "on" 비교가 어긋난다
 def read_file(path: str) -> dict:
     try:
         with open(path) as file:
-            settings = yaml.load(file, Loader=yaml.BaseLoader)
+            return yaml.load(file, Loader=yaml.BaseLoader) or {}
     except OSError:
         print(f"설정 파일 없음({path}) — 엔진 기본값으로 돌아요", file=sys.stderr)
         return {}
-    if not settings:
-        return {}
-    return settings
 
 
 def print_export(name: str, value: str) -> None:

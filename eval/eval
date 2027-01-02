@@ -100,10 +100,6 @@ build_plugin() {
 }
 
 run_eval() {
-  local cost_limit=()
-  if [ -n "$CLAUDE_EVAL_MAX_COST" ]; then
-    cost_limit=(--max-cost-usd "$CLAUDE_EVAL_MAX_COST")
-  fi
   # 점수로 막는 일은 compare.ts 가 하므로 threshold 는 0 으로 둔다. 플러그인 없이 도는 비교는 비용만 들어 끈다
   claude plugin eval "$OUT/plugin" \
     --trust-plugin \
@@ -114,7 +110,7 @@ run_eval() {
     --runs "$RUNS" \
     --threshold 0 \
     --concurrency "${CLAUDE_EVAL_CONCURRENCY:-3}" \
-    "${cost_limit[@]}" \
+    ${CLAUDE_EVAL_MAX_COST:+--max-cost-usd "$CLAUDE_EVAL_MAX_COST"} \
     --json "$OUT/result.json" \
     --report "$OUT/report.html"
   local exit_code=$?
@@ -141,17 +137,12 @@ load_baseline() {
   if ! git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
     return 0
   fi
-  if ! git show "FETCH_HEAD:results/${SKILL}/latest.json" > "$OUT/baseline.json" 2>/dev/null; then
-    : > "$OUT/baseline.json"
-  fi
+  git show "FETCH_HEAD:results/${SKILL}/latest.json" > "$OUT/baseline.json" 2>/dev/null
 }
 
 tell_changed_cases() {
   # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다
-  if [[ "$CASES_DIR" != .claude/* ]]; then
-    return 0
-  fi
-  if [ -z "$GITHUB_BASE_REF" ]; then
+  if [[ "$CASES_DIR" != .claude/* || -z "$GITHUB_BASE_REF" ]]; then
     return 0
   fi
   if ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
@@ -163,9 +154,7 @@ tell_changed_cases() {
 }
 
 publish_report() {
-  if [ -n "$GITHUB_STEP_SUMMARY" ]; then
-    cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
-  fi
+  cat "$OUT/report.md" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
   if [ -z "$CLAUDE_PR_NUMBER" ] || [ -z "$GITHUB_TOKEN" ]; then
     return 0
   fi
@@ -240,13 +229,9 @@ open_log_branch() {
 
 commit_and_push_log_branch() {
   local message="$1"
-  if ! git -C "$LOG_DIR" add -A; then
-    return 1
-  fi
-  if ! git -C "$LOG_DIR" commit -qm "$message"; then
-    return 1
-  fi
-  git -C "$LOG_DIR" push -q origin "HEAD:refs/heads/${LOG_BRANCH}"
+  git -C "$LOG_DIR" add -A \
+    && git -C "$LOG_DIR" commit -qm "$message" \
+    && git -C "$LOG_DIR" push -q origin "HEAD:refs/heads/${LOG_BRANCH}"
 }
 
 main "$@"

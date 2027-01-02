@@ -15,19 +15,11 @@ make_claude_options() {
       options="$options --add-dir $extra_folder"
     fi
   done
-  if [ -n "$AGENT_ROLE" ]; then
-    options="$options --agent $AGENT_ROLE"
-  fi
+  options="$options ${AGENT_ROLE:+--agent $AGENT_ROLE}"
   options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS,$AREA_SKILLS,$REQUEST_SKILLS,$REQUIRED_SKILLS")"
-  if [ -n "$CLAUDE_MAX_TURNS" ]; then
-    options="$options --max-turns $CLAUDE_MAX_TURNS"
-  fi
-  if [ -n "$model" ]; then
-    options="$options --model $model"
-  fi
-  if [ -n "$REQUEST_EFFORT" ]; then
-    options="$options --effort $REQUEST_EFFORT"
-  fi
+  options="$options ${CLAUDE_MAX_TURNS:+--max-turns $CLAUDE_MAX_TURNS}"
+  options="$options ${model:+--model $model}"
+  options="$options ${REQUEST_EFFORT:+--effort $REQUEST_EFFORT}"
   if [ -f "$mcp_config" ]; then
     options="$options --mcp-config $mcp_config"
   fi
@@ -64,13 +56,7 @@ list_mcp_tools() {
 }
 
 is_role_file_missing() {
-  if [ -z "$AGENT_ROLE" ]; then
-    return 1
-  fi
-  if [ -f ".claude/agents/${AGENT_ROLE}.md" ]; then
-    return 1
-  fi
-  return 0
+  [ -n "$AGENT_ROLE" ] && [ ! -f ".claude/agents/${AGENT_ROLE}.md" ]
 }
 
 stop_if_role_file_is_missing() {

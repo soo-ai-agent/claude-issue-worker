@@ -9,8 +9,7 @@ import type { LogListItem, LogSummary, SummaryState, LogFileResult } from "@/fea
 export function LogResultCell({ item }: { item: LogListItem }): JSX.Element {
   const { row, results }: LogListItem = item;
   if (results.length === 0) {
-    const isFinished: boolean = row.run !== null && getRunStatus(row.run).isFinished;
-    return <span className={styles.hint}>{isFinished ? "로그 없음" : "끝나면 올라와요"}</span>;
+    return <span className={styles.hint}>{getRunStatus(row.state).isFinished ? "로그 없음" : "끝나면 올라와요"}</span>;
   }
   if (!row.isPeriodic) {
     return <SummaryStateText state={results[0].summaryState} isHandoffShown />;

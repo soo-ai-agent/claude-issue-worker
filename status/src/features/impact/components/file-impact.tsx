@@ -87,8 +87,7 @@ export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, k
 }
 
 async function getImportGraph(pr: number): Promise<ImportGraph | null> {
-  const text: string = await getTestGraph(pr);
-  return text === "" ? null : parseImportGraph(text);
+  return parseImportGraph(await getTestGraph(pr));
 }
 
 function NoGraph({ description, action }: { description: ReactNode; action?: ReactNode }): JSX.Element {

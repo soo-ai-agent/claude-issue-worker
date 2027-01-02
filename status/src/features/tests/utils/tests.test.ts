@@ -55,11 +55,11 @@ describe("tests", (): void => {
     expect(findRunReport(makeRun({ id: 3, run_started_at: "2026-01-01T00:02:30Z" }), [marked, old])).toBe("");
   });
 
-  it("끝난 실행만 판정별로 센다", (): void => {
+  it("끝난 실행을 판정별로 센다", (): void => {
     const comments: Map<number, Comment[]> = new Map([[12, [makeComment("✅ 통과", "2026-01-01T00:01:00Z")]]]);
-    const rows: TestRow[] = makeTestRows([makeRun({}), makeRun({ id: 2, status: "in_progress" })], comments);
+    const rows: TestRow[] = makeTestRows([makeRun({}), makeRun({ id: 2, display_title: "claude-test PR #13" })], comments);
     expect(rows[0].verdict).toBe(TestVerdict.PASSED);
-    expect(countVerdicts(rows)[TestVerdict.PASSED]).toBe(1);
+    expect(countVerdicts(rows)).toEqual({ [TestVerdict.PASSED]: 1, [TestVerdict.FAILED]: 0, [TestVerdict.BLOCKED]: 0, [TestVerdict.NONE]: 1 });
   });
 
   it("실패한 실행은 보고에 적힌 실패한 테스트의 이름을, 이름이 없으면 통과하지 못한 완료 기준을, 그것도 없으면 판정의 풀이를 알린다", (): void => {

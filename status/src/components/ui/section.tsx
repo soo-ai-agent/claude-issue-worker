@@ -16,9 +16,9 @@ interface SectionProps {
 
 export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, isTitleHidden = false, children }: SectionProps): JSX.Element {
   const titleId: string = useId();
-  const Heading: "h4" | "h3" = headingLevel === 4 ? "h4" : "h3";
+  const Heading: "h3" | "h4" = `h${headingLevel}`;
   return (
-    <section id={id} className={styles.section} aria-labelledby={titleId} data-card={card ? "" : undefined} data-divided={divided ? "" : undefined} data-level={headingLevel}>
+    <section id={id} className={styles.section} aria-labelledby={titleId} data-card={card} data-divided={divided} data-level={headingLevel}>
       <header className={styles.header}>
         <div className={styles.heading}>
           <Heading id={titleId} className={isTitleHidden ? "sr-only" : styles.title}>

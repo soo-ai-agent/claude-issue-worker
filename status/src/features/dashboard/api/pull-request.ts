@@ -45,21 +45,16 @@ function readCheckRun(response: CheckRunResponse): CheckRun {
   return { ...response, conclusion: response.conclusion ?? "" };
 }
 
+const CONCLUSION_BY_STATE: Partial<Record<string, string>> = { pending: "", success: "success" };
+
 export function makeCheckFromStatus(status: CommitStatus): CheckRun {
   return {
     id: status.id,
     name: status.context,
     status: status.state === "pending" ? "in_progress" : "completed",
-    conclusion: findConclusion(status.state),
+    conclusion: CONCLUSION_BY_STATE[status.state] ?? "failure",
     html_url: status.target_url ?? "",
   };
-}
-
-function findConclusion(state: string): string {
-  if (state === "pending") {
-    return "";
-  }
-  return state === "success" ? "success" : "failure";
 }
 
 export interface Merge {

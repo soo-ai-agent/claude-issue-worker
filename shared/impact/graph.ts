@@ -33,12 +33,8 @@ export interface FullGraph extends GraphCounts {
 }
 
 function countNumbers(numbers: number[]): [number, number][] {
-  const counts: Map<number, number> = new Map();
-  for (const number of numbers) {
-    const count: number = counts.get(number) ?? 0;
-    counts.set(number, count + 1);
-  }
-  return [...counts];
+  const groups: Map<number, number[]> = Map.groupBy(numbers, (number: number): number => number);
+  return [...groups].map(([number, group]: [number, number[]]): [number, number] => [number, group.length]);
 }
 
 export function makeImportGraph(

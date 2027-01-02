@@ -41,7 +41,7 @@ export function skillEntriesOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "entries", ref],
     queryFn: (): Promise<SharedSkillEntry[]> => getSkillEntries(repo, ref),
-    enabled: repo !== "" && ref !== "",
+    enabled: repo !== "",
   });
 }
 
@@ -49,7 +49,7 @@ export function sharedSkillsOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "list", ref],
     queryFn: (): Promise<SharedSkill[]> => getSharedSkills(repo, ref),
-    enabled: repo !== "" && ref !== "",
+    enabled: repo !== "",
   });
 }
 
@@ -64,7 +64,7 @@ export function skillChangesOptions(repo: string, base: string, head: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "changes", base, head],
     queryFn: (): Promise<ChangedFile[]> => getSkillChanges(repo, base, head),
-    enabled: base !== "" && head !== "" && base !== head,
+    enabled: base !== head,
   });
 }
 

@@ -110,8 +110,8 @@ interface OpenTabProps {
 function OpenTab({ path, isSelected, hasDraft, canClose, itemRef, buttonRef, onSelect, onClose }: OpenTabProps): JSX.Element {
   const fileName: string = path.slice(path.lastIndexOf("/") + 1);
   return (
-    <li ref={itemRef} data-current={isSelected ? "" : undefined}>
-      <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected ? "true" : undefined} onClick={onSelect}>
+    <li ref={itemRef} data-current={isSelected}>
+      <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected} onClick={onSelect}>
         <span className="data">{fileName}</span>
         {hasDraft ? <span className={styles.editing}>고치는 중</span> : <></>}
       </Button>

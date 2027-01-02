@@ -30,13 +30,13 @@
   transition: stroke-opacity 120ms;
 }
 
-.edge[data-active] {
+.edge[data-active="true"] {
   stroke: var(--brand);
   stroke-opacity: 1;
   stroke-width: 1.6;
 }
 
-.edge[data-dimmed] {
+.edge[data-dimmed="true"] {
   stroke-opacity: 0.12;
 }
 
@@ -46,7 +46,7 @@
   transition: opacity 120ms;
 }
 
-.node[data-dimmed] {
+.node[data-dimmed="true"] {
   opacity: 0.15;
 }
 
@@ -85,7 +85,7 @@
   stroke-width: 3px;
 }
 
-.node[data-hub] .label {
+.node[data-hub="true"] .label {
   font-size: 13px;
   font-weight: 600;
 }
@@ -136,7 +136,7 @@
   background: #db2777;
 }
 
-.dot[data-ghost] {
+.dot[data-ghost="true"] {
   fill: var(--surface);
   stroke: var(--line-strong);
   stroke-dasharray: 2 2;
@@ -193,7 +193,7 @@
     stroke-width: 6px;
   }
 
-  .node[data-hub] .label {
+  .node[data-hub="true"] .label {
     font-size: 28px;
   }
 

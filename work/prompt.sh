@@ -62,10 +62,6 @@ read_task_text() {
 }
 
 read_node_instruction() {
-  if [ "$NODE" = "fix" ]; then
-    NODE_INSTRUCTION="$FIX_INSTRUCTION"
-    return 0
-  fi
   local node_in_capitals
   node_in_capitals=$(printf '%s' "$NODE" | tr '[:lower:]' '[:upper:]')
   NODE_INSTRUCTION=$(printenv "CLAUDE_NODE_${node_in_capitals}")

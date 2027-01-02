@@ -64,14 +64,10 @@ export function makeLogRows(files: readonly LogFile[], runs: Map<number, Workflo
 }
 
 function groupFilesByRun(files: readonly LogFile[], isPeriodicMerged: boolean): Map<string, LogFile[]> {
-  const groups: Map<string, LogFile[]> = new Map<string, LogFile[]>();
-  for (const file of files) {
+  return Map.groupBy(files, (file: LogFile): string => {
     const groupName: RoleKey | "periodic" = isPeriodicMerged && isPeriodicRole(file.role) ? "periodic" : file.role;
-    const key: string = `${groupName}/${getRunKey(file)}`;
-    const group: LogFile[] = groups.get(key) ?? [];
-    groups.set(key, [...group, file]);
-  }
-  return groups;
+    return `${groupName}/${getRunKey(file)}`;
+  });
 }
 
 function sortByPeriodicRole(files: readonly LogFile[]): LogFile[] {
@@ -95,11 +91,11 @@ function findStarted(headers: readonly LogHeader[], run: WorkflowRun | null): st
   return run === null ? "" : run.run_started_at;
 }
 
-function findRunState(headers: readonly LogHeader[], run: WorkflowRun | null, isRunStateFirst: boolean): LogRunState | null {
+function findRunState(headers: readonly LogHeader[], run: WorkflowRun | null, isRunStateFirst: boolean): LogRunState {
   if (run !== null && (isRunStateFirst || headers.length === 0)) {
     return run;
   }
-  return headers.length === 0 ? null : { status: "completed", conclusion: headers[0].status };
+  return headers.length === 0 ? { status: "", conclusion: "" } : { status: "completed", conclusion: headers[0].status };
 }
 
 function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
@@ -155,7 +151,7 @@ function compareNewestFirst(left: LogRow, right: LogRow): number {
 }
 
 export function isUnreadRow(row: LogRow): boolean {
-  return row.state === null;
+  return row.state.status === "";
 }
 
 export function filterRowsByTarget(rows: LogRow[], targetKey: string): LogRow[] {
@@ -185,26 +181,8 @@ export interface LogDay {
 }
 
 export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()): LogDay[] {
-  const rowsByLabel: Map<string, LogRow[]> = new Map<string, LogRow[]>();
-  const noTimeRows: LogRow[] = [];
-  for (const row of rows) {
-    if (row.started === "") {
-      noTimeRows.push(row);
-      continue;
-    }
-    const label: string = getDayLabel(row.started, now);
-    const dayRows: LogRow[] = rowsByLabel.get(label) ?? [];
-    rowsByLabel.set(label, [...dayRows, row]);
-  }
-
-  const days: LogDay[] = [];
-  for (const [label, dayRows] of rowsByLabel) {
-    days.push({ label, rows: dayRows });
-  }
-  if (noTimeRows.length > 0) {
-    days.push({ label: NO_DAY_LABEL, rows: noTimeRows });
-  }
-  return days;
+  const rowsByLabel: Map<string, LogRow[]> = Map.groupBy(rows, (row: LogRow): string => (row.started === "" ? NO_DAY_LABEL : getDayLabel(row.started, now)));
+  return [...rowsByLabel].map(([label, dayRows]: [string, LogRow[]]): LogDay => ({ label, rows: dayRows }));
 }
 
 export function getDayLabel(time: string, now: Date): string {

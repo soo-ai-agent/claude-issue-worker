@@ -32,7 +32,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
   const creation: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: createSkillsRepository,
-    onSettled: (_data: void | undefined, _error: Error | null, createdRepo: string): Promise<void> => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
+    onSettled: (_data: void, _error: Error | null, createdRepo: string): Promise<void> => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
   });
 
   function closeConfirm(): void {

@@ -111,17 +111,15 @@ export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: Map<num
   });
 }
 
-export function countVerdicts(rows: readonly TestRow[]): Record<TestVerdict, number> {
+export function countVerdicts(finishedRows: readonly TestRow[]): Record<TestVerdict, number> {
   const counts: Record<TestVerdict, number> = {
     [TestVerdict.PASSED]: 0,
     [TestVerdict.FAILED]: 0,
     [TestVerdict.BLOCKED]: 0,
     [TestVerdict.NONE]: 0,
   };
-  for (const row of rows) {
-    if (row.run.status === "completed") {
-      counts[row.verdict] += 1;
-    }
+  for (const row of finishedRows) {
+    counts[row.verdict] += 1;
   }
   return counts;
 }

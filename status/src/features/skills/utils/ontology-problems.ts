@@ -33,9 +33,7 @@ function findCycles(termById: Map<string, Term>): string[][] {
     }
     const parentIds: Set<string> = new Set(termById.get(id)?.parentIds);
     for (const parentId of parentIds) {
-      if (termById.has(parentId)) {
-        checkParents(parentId, [...trail, id]);
-      }
+      checkParents(parentId, [...trail, id]);
     }
     checkedIds.add(id);
   }
@@ -51,10 +49,9 @@ export function findAliasProblems(terms: readonly Term[]): string[] {
   const ownerIdByName: Map<string, string> = new Map(terms.map((term: Term): [string, string] => [term.id, term.id]));
   for (const term of terms) {
     for (const alias of term.aliases) {
-      const ownerId: string | undefined = ownerIdByName.get(alias);
-      if (ownerId === undefined) {
-        ownerIdByName.set(alias, term.id);
-      } else if (ownerId !== term.id) {
+      const ownerId: string = ownerIdByName.get(alias) ?? term.id;
+      ownerIdByName.set(alias, ownerId);
+      if (ownerId !== term.id) {
         problems.push(`용어 ${term.id} 의 alias ${alias} 가 용어 ${ownerId} 의 이름과 겹쳐요.`);
       }
     }

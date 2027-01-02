@@ -121,11 +121,14 @@ def is_bot_login(login: str) -> bool:
     return login.removesuffix("[bot]") == BOT_LOGIN.removesuffix("[bot]")
 
 
+# 지워진 계정은 None 으로 온다
+def is_bot(user: dict | None) -> bool:
+    return user is not None and is_bot_login(user["login"])
+
+
 def read_time(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def is_still_working(labeled_at: datetime | None, now: datetime) -> bool:
-    if labeled_at is None:
-        return False
+def is_still_working(labeled_at: datetime, now: datetime) -> bool:
     return now - labeled_at < WORKING_MAX_TIME

@@ -61,7 +61,7 @@ export interface LogRow {
   isLatestAttempt: boolean;
   isPeriodic: boolean;
   started: string;
-  state: LogRunState | null;
+  state: LogRunState;
   target: LogRowTarget | null;
   issue: number | null;
 }

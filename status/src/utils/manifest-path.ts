@@ -1,9 +1,5 @@
+const MANIFEST_PATHS: string[] = ["package.json", "pyproject.toml"];
+
 export function findManifestPath(paths: readonly string[]): string | null {
-  if (paths.includes("package.json")) {
-    return "package.json";
-  }
-  if (paths.includes("pyproject.toml")) {
-    return "pyproject.toml";
-  }
-  return null;
+  return MANIFEST_PATHS.find((path: string): boolean => paths.includes(path)) ?? null;
 }

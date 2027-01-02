@@ -24,12 +24,8 @@ function getTarget(call: ToolUsePart): string {
 }
 
 function printToolCall(call: ToolUsePart): void {
-  const target: string = getTarget(call);
-  if (target === "") {
-    console.log(`→ ${call.name}`);
-  } else {
-    console.log(`→ ${call.name}  ${shorten(target, 70)}`);
-  }
+  const target: string = shorten(getTarget(call), 70);
+  console.log(`→ ${call.name}  ${target}`.trimEnd());
 }
 
 function printClaudeMessage(parts: AssistantPart[]): void {

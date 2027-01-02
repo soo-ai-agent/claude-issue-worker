@@ -44,11 +44,8 @@ function getTopFolder(path: string): string {
 }
 
 function splitProperties(text: string): NoteParts {
-  const match: RegExpMatchArray | null = text.match(FRONTMATTER);
-  if (match === null) {
-    return { properties: {}, body: text };
-  }
-  return { properties: readProperties(match[1] ?? ""), body: text.slice(match[0].length) };
+  const [head = "", propertyText = ""]: string[] = text.match(FRONTMATTER) ?? [];
+  return { properties: readProperties(propertyText), body: text.slice(head.length) };
 }
 
 // 예: "repo: storefront-web"
@@ -118,15 +115,11 @@ export function splitWikilinks(text: string): LinkPart[] {
     if (target === "" || isAttachment(target)) {
       continue;
     }
-    if (match.index > textStart) {
-      parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, match.index) });
-    }
+    parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, match.index) });
     parts.push({ kind: LinkPartKind.LINK, target, label });
     textStart = match.index + match[0].length;
   }
-  if (textStart < text.length) {
-    parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart) });
-  }
+  parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart) });
   return parts;
 }
 
