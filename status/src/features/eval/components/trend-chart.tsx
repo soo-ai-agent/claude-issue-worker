@@ -49,7 +49,7 @@ export function TrendChart({ points }: { points: EvalPoint[] }): JSX.Element {
           ),
         )}
       </ul>
-      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
+      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 회차별 점수 표에 같은 값이 있어요">
         {GRID.map(
           (value: number): JSX.Element => (
             <GridLine key={value} value={value} />

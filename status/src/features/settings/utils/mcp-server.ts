@@ -12,10 +12,12 @@ export interface McpServerRow {
 }
 
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]: [string, McpServer]) => ({
-    name,
-    where: getCommandOrUrl(server),
-  }));
+  return Object.entries(servers).map(
+    ([name, server]: [string, McpServer]): McpServerRow => ({
+      name,
+      where: getCommandOrUrl(server),
+    }),
+  );
 }
 
 function getCommandOrUrl(server: McpServer): string {
@@ -31,7 +33,7 @@ export function checkMcpServerName(name: string, servers: McpServers): string {
   if (!SERVER_NAME.test(name)) {
     return "이름은 영문, 숫자, -, _ 로 지어 주세요.";
   }
-  if (servers[name] !== undefined) {
+  if (Object.hasOwn(servers, name)) {
     return "이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.";
   }
   return "";
@@ -42,12 +44,12 @@ export function addMcpServer(servers: McpServers, name: string, commandOrUrl: st
   if (WEB_ADDRESS.test(text)) {
     return { ...servers, [name]: { type: "http", url: text } };
   }
-  const [command, ...args] = text.split(SPACES);
+  const [command, ...args]: string[] = text.split(SPACES);
   return { ...servers, [name]: { command, args } };
 }
 
 export function removeMcpServer(servers: McpServers, name: string): McpServers {
-  const rest = { ...servers };
+  const rest: McpServers = { ...servers };
   delete rest[name];
   return rest;
 }

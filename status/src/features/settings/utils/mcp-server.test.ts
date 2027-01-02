@@ -26,5 +26,6 @@ describe("mcp-server", (): void => {
     expect(checkMcpServerName("한글", {})).toContain("영문");
     expect(checkMcpServerName("docs", { docs: {} })).toContain("이미 있는");
     expect(checkMcpServerName("docs", {})).toBe("");
+    expect(checkMcpServerName("constructor", {})).toBe("");
   });
 });
