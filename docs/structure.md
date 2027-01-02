@@ -12,7 +12,7 @@
 | `eval/`                                                        | 스킬을 평가 사례로 채점하는 프로그램               |
 | `status/`                                                      | 대시보드 화면(React, Vite 로 빌드한다)             |
 | `shared/`                                                      | 역할 프로그램이 함께 쓰는 셸 함수와 작은 프로그램  |
-| `tests/`                                                       | 역할 프로그램을 끝까지 돌려 보는 검사              |
+| `tests/`                                                       | 함께 쓰는 가짜 GitHub 과 가짜 Claude, 훅 검사      |
 | `.github/workflows/`                                           | 역할을 GitHub Actions 에서 돌리는 워크플로 아홉 개 |
 | `template/`                                                    | 작업 저장소에 복사할 파일                          |
 | `docs/`                                                        | 문서                                               |
@@ -154,11 +154,10 @@ flowchart LR
 ## 검사
 
 ```bash
-cd dispatch && python3 -m unittest discover -s tests
-cd cleanup && python3 -m unittest discover -s tests
-cd watch && python3 -m unittest discover -s tests
-cd test && python3 -m unittest discover -s tests
-python3 -m unittest discover -s tests # 역할 프로그램을 가짜 GitHub API 와 가짜 Claude 로 돌린다
+for folder in dispatch work test review watch cleanup workspace eval shared; do
+  (cd "$folder" && python3 -m unittest discover -s tests)
+done
+python3 -m unittest discover -s tests # 작업 저장소에 복사하는 훅(template/.claude/hooks)을 본다
 npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3
 node --test shared/*.test.ts          # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
 node --test eval/*.test.ts
@@ -171,6 +170,7 @@ npm ci --prefix status && status/node_modules/.bin/tsc -p . # 엔진 TypeScript 
 Node 22 는 TypeScript 파일을 빌드 없이 바로 돌린다.  
 돌릴 때는 자료형을 보지 않으므로 고친 뒤에는 `tsc` 를 돌린다.
 
-- `test/tests` 는 최종 판정만 본다.  
-  일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval 이 처음부터 끝까지 하는 일은 `tests/` 가 본다.
-- `tests/` 는 `/tmp` 의 정해진 파일을 쓰므로 한 번에 하나만 돌린다.
+- 역할의 검사는 그 역할 폴더의 `tests/` 에 둔다.
+- 일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval 은 프로그램을 처음부터 끝까지 돌려 본다.  
+  이때 쓰는 가짜 GitHub 과 가짜 Claude 는 맨 위 `tests/` 의 `role_case.py` 와 `bin/` 에 있다.
+- 검사는 `/tmp` 의 정해진 파일을 쓰므로 한 번에 하나만 돌린다.

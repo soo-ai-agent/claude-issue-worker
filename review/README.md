@@ -55,6 +55,7 @@ flowchart TD
 | `impact-prompt.md`                | 영향 범위를 계산했을 때 지시문에 끼우는 글      |
 | `../shared/fill-prompt.sh`        | 지시문의 `{{이름}}` 자리에 값을 채운다          |
 | `../shared/notify-failure review` | 리뷰가 끝까지 가지 못하면 PR 에 알린다          |
+| `tests/test_review.py`            | 리뷰어가 처음부터 끝까지 하는 일 검사           |
 | `../.github/workflows/review.yml` | 프로그램을 GitHub Actions 에서 돌린다           |
 
 ## 작업 저장소에서 부르기

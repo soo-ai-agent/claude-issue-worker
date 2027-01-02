@@ -80,6 +80,7 @@ flowchart TD
 | `../shared/fill-prompt.sh`      | 지시문의 `{{이름}}` 자리에 값을 채운다         |
 | `../shared/notify-failure test` | 테스트가 끝까지 가지 못하면 PR 에 알린다       |
 | `tests/test_verdict.py`         | 최종 판정(`get_final_verdict`) 검사            |
+| `tests/test_tester.py`          | 테스터가 처음부터 끝까지 하는 일 검사          |
 | `../.github/workflows/test.yml` | 프로그램을 GitHub Actions 에서 돌린다          |
 
 ## 작업 저장소에서 부르기

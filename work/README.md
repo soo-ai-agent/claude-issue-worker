@@ -83,6 +83,7 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.ts` �
 | `../shared/claude-log.ts`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                    |
 | `../shared/claude-result.ts`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                 |
 | `../shared/diff-report.ts`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                         |
+| `tests/test_work.py`            | 일꾼이 처음부터 끝까지 하는 일 검사                                          |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                                        |
 
 ## 작업 저장소에서 부르기
