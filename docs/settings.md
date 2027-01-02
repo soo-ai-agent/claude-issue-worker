@@ -23,7 +23,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   그래서 바꾼 설정이 열린 PR 에도 다음 실행부터 들고, PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓸 수 없다.
 
 복사해 쓸 설정 파일은 [shared/template/.github/claude.yml](../shared/template/.github/claude.yml)이다.  
-모든 항목이 예시 값과 함께 주석으로 꺼져 있다.
+자주 쓰는 항목이 예시 값과 함께 주석으로 꺼져 있다.  
+`CLAUDE_TEST_SKILLS`(`minimal-tests`)와 `CLAUDE_REVIEW_SKILLS`(`code-reviewer`)만 켜져 있다.
 
 ## 하고 싶은 일로 찾기
 
@@ -53,34 +54,34 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 
 ## 일꾼 항목
 
-| 항목                      | 뜻                                                          | 적지 않으면                                          |
-|---------------------------|-------------------------------------------------------------|------------------------------------------------------|
-| `CLAUDE_NODE_AGENTS`      | 노드가 쓸 역할(`"code=lead fix=lead"`)                      | 역할 없이 돈다                                       |
-| `CLAUDE_WORK_SKILLS`      | 늘 싣는 스킬 이름(쉼표로 나눈다)                            | 따로 싣지 않는다                                     |
-| `CLAUDE_NODE_CODE`        | 구현할 때 지시 앞에 붙는 글                                 | 붙이지 않는다                                        |
-| `CLAUDE_NODE_FIX`         | 리뷰 지적이나 테스트 실패를 고칠 때 지시 앞에 붙는 글       | "그 지적만 고친다"                                   |
-| `CLAUDE_COMMIT_RULE`      | 커밋 메시지 규칙                                            | `<type>:<제목>` 형식                                 |
-| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령(git 명령은 늘 허용된다)         | venv, pip, npm 설치와 빌드, Playwright 브라우저 설치 |
-| `CLAUDE_CONTRACT_PROJECT` | `CONTRACT.md` 를 받아 올 다른 저장소(`<소유자>/<저장소>`)   | 받지 않는다                                          |
-| `CLAUDE_DEV_MODE`         | 개발 방식(`sdd` 나 `tdd`, 고르는 법은 [하네스](harness.md)) | `sdd`                                                |
+| 항목                      | 뜻                                                                              | 적지 않으면                                                                       |
+|---------------------------|---------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| `CLAUDE_NODE_AGENTS`      | 노드가 쓸 역할(`"code=lead fix=lead"`)                                          | 역할 없이 돈다                                                                    |
+| `CLAUDE_WORK_SKILLS`      | 늘 싣는 스킬 이름(쉼표로 나눈다)                                                | `markdown-style` 만 싣는다                                                        |
+| `CLAUDE_NODE_CODE`        | 구현할 때 지시 앞에 붙는 글                                                     | 붙이지 않는다                                                                     |
+| `CLAUDE_NODE_FIX`         | 리뷰 지적, 테스트 실패, CI 실패를 고칠 때 지시 앞에 붙는 글                     | "그 지적만 고친다"                                                                |
+| `CLAUDE_COMMIT_RULE`      | 커밋 메시지 규칙                                                                | `<type>:<제목>` 형식                                                              |
+| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령(커밋과 `CLAUDE_TEST_COMMAND` 의 명령은 늘 허용된다) | venv, pip, npm 설치와 빌드, `npx tsc`, 파이썬 문법 검사, Playwright 브라우저 설치 |
+| `CLAUDE_CONTRACT_PROJECT` | `CONTRACT.md` 를 받아 올 다른 저장소(`<소유자>/<저장소>`)                       | 받지 않는다                                                                       |
+| `CLAUDE_DEV_MODE`         | 개발 방식(`sdd` 나 `tdd`, 고르는 법은 [하네스](harness.md))                     | `sdd`                                                                             |
 
 - `CLAUDE_BASE_BRANCH` 에 브랜치 이름(예: `develop`)을 적으면 일꾼이 그 브랜치에서 시작해 그 브랜치로 PR 을 연다.  
   적지 않으면 저장소의 기본 브랜치를 쓴다.  
   그 브랜치는 미리 만들어 둔다.
 - 노드는 일의 종류다.  
-  이슈에서 온 일은 `code`, 테스터나 리뷰어가 맡긴 재작업은 `fix` 다.
+  이슈에서 온 일은 `code`, 테스터, 리뷰어, 지켜보기가 다시 고치라고 맡긴 일은 `fix` 다.
 - 설정에 적은 역할 파일이 없으면 역할 없이 계속한다.
 
 ## 테스터 항목
 
 작업 저장소에 `claude-test.yml` 을 복사했을 때만 쓰인다.
 
-| 항목                  | 뜻                                                | 적지 않으면            |
-|-----------------------|---------------------------------------------------|------------------------|
-| `CLAUDE_TEST_AGENT`   | 테스터 역할                                       | 역할 없이 테스트한다   |
-| `CLAUDE_TEST_SKILLS`  | 늘 싣는 스킬 이름(쉼표로 나눈다)                  | 따로 싣지 않는다       |
-| `CLAUDE_TEST_COMMAND` | 테스터가 끝난 뒤 엔진이 돌려 통과를 판정하는 명령 | 테스트하지 않고 멈춘다 |
-| `CLAUDE_TEST_PATHS`   | 테스트 파일의 경로 패턴(공백으로 나눈다)          | 테스트하지 않고 멈춘다 |
+| 항목                  | 뜻                                                | 적지 않으면                |
+|-----------------------|---------------------------------------------------|----------------------------|
+| `CLAUDE_TEST_AGENT`   | 테스터 역할                                       | 역할 없이 테스트한다       |
+| `CLAUDE_TEST_SKILLS`  | 늘 싣는 스킬 이름(쉼표로 나눈다)                  | `markdown-style` 만 싣는다 |
+| `CLAUDE_TEST_COMMAND` | 테스터가 끝난 뒤 엔진이 돌려 통과를 판정하는 명령 | 테스트하지 않고 멈춘다     |
+| `CLAUDE_TEST_PATHS`   | 테스트 파일의 경로 패턴(공백으로 나눈다)          | 테스트하지 않고 멈춘다     |
 
 - 설정에 적은 역할 파일이 없으면 테스트하지 않고 실패로 끝난다.
 - `CLAUDE_TEST_COMMAND` 는 테스터를 쓰는 저장소에서 필수다.  
@@ -102,6 +103,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
   엔진은 보관만 한다.
 - 테스터는 끝날 때마다 결과를 브랜치 `claude-tests` 의 `tests/pr-번호/` 에 덮어 올린다.  
   `result.json`, `report.md`, `command.log`(마지막 400줄), `captures/`(그림만, 한 장 2MB, 40장까지)다.  
+  영향 범위를 계산했으면 `impact.json` 과 `graph.json` 도 올린다.  
   대시보드의 E2E 테스트 화면이 이것을 읽는다.  
   올리지 못해도 테스터는 멈추지 않는다.  
   캡처가 기록에 쌓이지 않게 이 브랜치는 늘 커밋 하나로 갈아 끼운다(force push).
@@ -119,7 +121,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 | 항목                      | 뜻                               | 적지 않으면                              |
 |---------------------------|----------------------------------|------------------------------------------|
 | `CLAUDE_REVIEW_AGENT`     | 리뷰어 역할                      | 역할 없이 리뷰한다                       |
-| `CLAUDE_REVIEW_SKILLS`    | 늘 싣는 스킬 이름(쉼표로 나눈다) | 따로 싣지 않는다                         |
+| `CLAUDE_REVIEW_SKILLS`    | 늘 싣는 스킬 이름(쉼표로 나눈다) | `markdown-style` 만 싣는다               |
 | `CLAUDE_REVIEW_RULES_DIR` | 리뷰 규칙 문서(`*.md`)가 든 폴더 | `CLAUDE.md` 와 저장소 스킬만으로 본다    |
 | `CLAUDE_REVIEW_BAR`       | 무엇이 통과인지 적은 글          | 고쳐야 할 지적이 한 건이라도 있으면 수정 |
 | `CLAUDE_REVIEW_CONTRACT`  | 판정 형식 문서                   | 엔진의 `review/review-contract.md`       |
@@ -172,15 +174,19 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 
 ## 일꾼, 테스터, 리뷰어가 함께 쓰는 항목
 
-| 항목                                                                                      | 뜻                                                                                 | 적지 않으면           |
-|-------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|-----------------------|
-| `CLAUDE_ADD_DIRS`                                                                         | `.claude/` 가 있는 하위 폴더(공백으로 나눈다)                                      | 저장소 맨 위만 본다   |
-| `CLAUDE_MAX_TURNS`                                                                        | Claude 한 번 실행의 턴 수 상한                                                     | 시간 제한만 적용된다  |
-| `CLAUDE_MODEL`                                                                            | 모든 역할의 모델(`opus`, `sonnet` 이나 모델 ID)                                    | Claude Code 기본 모델 |
-| `CLAUDE_WORK_MODEL`, `CLAUDE_TEST_MODEL`, `CLAUDE_REVIEW_MODEL`, `CLAUDE_WORKSPACE_MODEL` | 역할마다 다른 모델                                                                 | `CLAUDE_MODEL`        |
-| `CLAUDE_SUBAGENTS`                                                                        | `"on"` 이면 일꾼, 테스터, 새 이슈 대화가 서브 에이전트(`.claude/agents/`)를 부른다 | 부르지 않는다         |
+| 항목                                                                                      | 뜻                                                                                 | 적지 않으면                |
+|-------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|----------------------------|
+| `CLAUDE_ADD_DIRS`                                                                         | `.claude/` 가 있는 하위 폴더(공백으로 나눈다)                                      | 저장소 맨 위만 본다        |
+| `CLAUDE_ISSUE_SKILLS`                                                                     | 새 이슈 대화에 늘 싣는 스킬 이름(쉼표로 나눈다)                                    | `markdown-style` 만 싣는다 |
+| `CLAUDE_MAX_TURNS`                                                                        | Claude 한 번 실행의 턴 수 상한                                                     | 시간 제한만 적용된다       |
+| `CLAUDE_MODEL`                                                                            | 모든 역할의 모델(`opus`, `sonnet` 이나 모델 ID)                                    | Claude Code 기본 모델      |
+| `CLAUDE_WORK_MODEL`, `CLAUDE_TEST_MODEL`, `CLAUDE_REVIEW_MODEL`, `CLAUDE_WORKSPACE_MODEL` | 역할마다 다른 모델                                                                 | `CLAUDE_MODEL`             |
+| `CLAUDE_SUBAGENTS`                                                                        | `"on"` 이면 일꾼, 테스터, 새 이슈 대화가 서브 에이전트(`.claude/agents/`)를 부른다 | 부르지 않는다              |
 
-- 대시보드의 프롬프트 칸에서 고른 모델, 노력, 스킬은 그 요청에서 위 설정을 이긴다.  
+- `markdown-style` 스킬은 적지 않아도 모든 역할에 늘 싣는다.  
+  작업 저장소에 같은 이름의 스킬이 있으면 그것을 쓴다.
+- 대시보드의 프롬프트 칸에서 고른 모델은 그 요청에서 위 설정을 이긴다.  
+  노력은 그 요청에만 쓰이고, 스킬은 설정에 적은 스킬에 더해 읽는다.  
   글의 끝 줄 `<!-- claude-options model=opus effort=high skills=이름 -->` 로 오고, `default` 는 설정을 따른다는 뜻이다.  
   이슈에서는 쓰기 권한자가 가장 나중에 고른 모델과 노력을 따르고, 스킬은 이번에 함께 넘기는 글이 부른 것을 모두 읽는다.  
   테스트나 리뷰 뒤에 다시 고칠 때와 테스터, 리뷰어는 설정을 따른다.
@@ -227,19 +233,22 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 전후를 견주려면 아래 셋(모델, 채점 모델, 반복)을 고정한다.  
 바꾸면 그다음 한 번은 견주지 않고 알리기만 한다.
 
-| 항목                      | 뜻                                                            | 적지 않으면 |
-|---------------------------|---------------------------------------------------------------|-------------|
-| `CLAUDE_EVAL_MODEL`       | 스킬을 돌릴 모델                                              | `sonnet`    |
-| `CLAUDE_EVAL_JUDGE_MODEL` | LLM 채점기의 모델                                             | `haiku`     |
-| `CLAUDE_EVAL_RUNS`        | 사례당 반복 횟수                                              | `3`         |
-| `CLAUDE_EVAL_MARGIN`      | 기준 점수가 이전보다 이만큼(0~1)을 넘게 떨어지면 PR 을 막는다 | `0.1`       |
-| `CLAUDE_EVAL_MIN_SCORE`   | 전체 점수가 이보다 낮으면 막는다                              | `0`         |
-| `CLAUDE_EVAL_MAX_COST`    | 한 번 실행의 비용 상한(USD)이고, 넘으면 일부만 돌고 막는다    | 없음        |
-| `CLAUDE_EVAL_CONCURRENCY` | 동시에 돌릴 실행 수(1~8)                                      | `3`         |
+| 항목                      | 뜻                                                            | 적지 않으면       |
+|---------------------------|---------------------------------------------------------------|-------------------|
+| `CLAUDE_EVAL_MODEL`       | 스킬을 돌릴 모델                                              | `sonnet`          |
+| `CLAUDE_EVAL_JUDGE_MODEL` | LLM 채점기의 모델                                             | `haiku`           |
+| `CLAUDE_EVAL_RUNS`        | 사례당 반복 횟수                                              | `3`               |
+| `CLAUDE_EVAL_MARGIN`      | 기준 점수가 이전보다 이만큼(0~1)을 넘게 떨어지면 PR 을 막는다 | `0.1`             |
+| `CLAUDE_EVAL_MIN_SCORE`   | 전체 점수가 이보다 낮으면 막는다                              | `0`               |
+| `CLAUDE_EVAL_MAX_COST`    | 한 번 실행의 비용 상한(USD)이고, 넘으면 일부만 돌고 막는다    | 없음              |
+| `CLAUDE_EVAL_WORKFLOW`    | Eval 을 띄울 워크플로 파일 이름(`.github/workflows` 안)       | `claude-eval.yml` |
+| `CLAUDE_EVAL_CONCURRENCY` | 동시에 돌릴 실행 수(1~8)                                      | `3`               |
 
 ## 설정 파일을 다른 경로에 두기
 
-작업 저장소의 `claude-work.yml`, `claude-test.yml`, `claude-review.yml` 의 `with:` 에 한 줄을 더한다.
+작업 저장소의 워크플로마다 `with:` 에 한 줄을 더한다.  
+`claude-work.yml`, `claude-test.yml`, `claude-review.yml`, `claude-workspace.yml`, `claude-eval.yml` 이다.  
+`claude-dispatch.yml` 은 `watch` 잡에만 더하고, `with:` 가 없으므로 함께 적는다.
 
 ```yaml
     with:
@@ -254,7 +263,7 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 프로그램을 직접 실행할 때 `--agent` 와 `--skills` 를 주면 이번 실행에만 설정 파일의 값을 바꾼다.
 
 ```bash
-<받은 폴더>/work --prompt "..." --agent lead --skills agentic-coding,commit-convention
-<받은 폴더>/test --pr 17 --agent tester --skills minimal-tests
-<받은 폴더>/review --pr 17 --agent reviewer --skills code-reviewer
+<엔진 폴더>/work/work --prompt "..." --agent lead --skills agentic-coding,commit-convention
+<엔진 폴더>/test/test --pr 17 --agent tester --skills minimal-tests
+<엔진 폴더>/review/review --pr 17 --agent reviewer --skills code-reviewer
 ```

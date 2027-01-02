@@ -5,26 +5,45 @@
 
 ## 폴더
 
-| 폴더                                                           | 내용                                               |
-|----------------------------------------------------------------|----------------------------------------------------|
-| `dispatch/`, `work/`, `test/`, `review/`, `cleanup/`, `watch/` | 역할 하나의 프로그램과 README                      |
-| `workspace/`                                                   | 대시보드의 새 이슈 대화를 하는 프로그램            |
-| `eval/`                                                        | 스킬을 평가 사례로 채점하는 프로그램               |
-| `status/`                                                      | 대시보드 화면(React, Vite 로 빌드한다)             |
-| `shared/`                                                      | 역할 프로그램이 함께 쓰는 셸 함수와 작은 프로그램  |
-| `.github/workflows/`                                           | 역할을 GitHub Actions 에서 돌리는 워크플로 아홉 개 |
-| `<모듈>/template/`                                             | 작업 저장소에 복사할 파일                          |
-| `docs/`                                                        | 문서                                               |
-| `docs/e2e-screenshots/`                                        | 대시보드 화면 캡처(가짜 데이터로 찍는다)           |
+맨 위 폴더는 모듈과 나머지로 나뉜다.
+
+![사람이 일을 맡기면 착수, 일꾼, 테스터, 리뷰어, 지켜보기가 차례로 일하고 사람이 합친다. 정리, 새 이슈 대화, Eval 은 옆에서 돕는다](modules.svg)
+
+| 모듈         | 이름         | 하는 일                                             |
+|--------------|--------------|-----------------------------------------------------|
+| `dispatch/`  | 착수         | 새 이슈를 확인해 일꾼에게 맡긴다                    |
+| `work/`      | 일꾼         | 코드를 고치고 PR 을 올린다                          |
+| `test/`      | 테스터       | 일꾼이 올린 PR 을 테스트한다                        |
+| `review/`    | 리뷰어       | 코드를 읽고 통과나 수정 요청을 정한다               |
+| `watch/`     | 지켜보기     | 자동 검사를 지켜보고, 켜 두면 병합한다              |
+| `cleanup/`   | 정리         | 끝난 이슈, PR, 브랜치를 정리한다                    |
+| `workspace/` | 새 이슈 대화 | 대시보드에서 대화하며 이슈 초안을 쓴다              |
+| `eval/`      | Eval         | 스킬이 잘 지켜지는지 점수를 매긴다                  |
+| `shared/`    | 공용 코드    | 위 여덟 모듈이 함께 쓰는 코드(혼자서는 돌지 않는다) |
+
+| 모듈이 아닌 폴더     | 내용                                                                                    |
+|----------------------|-----------------------------------------------------------------------------------------|
+| `status/`            | 대시보드 화면(React, Vite 로 빌드한다)                                                  |
+| `.github/workflows/` | 모듈을 GitHub Actions 에서 돌리는 워크플로 여덟 개와 대시보드를 올리는 `status.yml`     |
+| `.claude/`           | 이 저장소를 고칠 때 Claude 가 따르는 스킬(서브모듈 `.claude/agent-skills` 로 가는 링크) |
+| `docs/`              | 문서와 대시보드 화면 캡처(`docs/e2e-screenshots/`, 가짜 데이터로 찍는다)                |
+
+모듈 안에는 아래 폴더가 있다.
+
+| 모듈 안의 폴더 | 내용                      | 있는 모듈                         |
+|----------------|---------------------------|-----------------------------------|
+| `tests/`       | 그 모듈의 검사            | 모두                              |
+| `template/`    | 작업 저장소에 복사할 파일 | `watch/` 와 `cleanup/` 을 뺀 모두 |
 
 역할 폴더끼리는 서로의 파일을 읽지 않는다.  
 함께 쓰는 것은 `shared/` 에만 둔다.
 
 ## shared 의 파일
 
-역할 프로그램은 `shared/lib.sh` 하나만 불러온다.  
+셸로 쓴 역할(일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval)은 `shared/lib.sh` 를 불러온다.  
 `lib.sh` 가 같은 폴더의 아래 셸 파일을 모두 불러온다.  
-일꾼은 `/tmp/agent-run/shared` 의 사본에서, 나머지는 엔진 폴더에서 돈다.
+일꾼은 `/tmp/agent-run/shared` 의 사본에서, 나머지는 엔진 폴더에서 돈다.  
+파이썬으로 쓴 착수, 정리, 지켜보기는 `shared/github.py` 와 `shared/issues.py` 를 불러온다.
 
 | 셸 파일              | 하는 일                                                                                      |
 |----------------------|----------------------------------------------------------------------------------------------|
@@ -68,7 +87,7 @@
 | `print-workflow-request.ts`, `add-comments-page.ts`, `print-earlier-fix-requests.ts` | `next-role.sh`    |
 | `read-issue-number.ts`, `print-did-field.ts`                                         | `save-run-log`    |
 
-여러 곳에서 쓰는 프로그램이다.
+Claude 의 실행 기록, 바뀐 코드, GitHub 을 다루는 프로그램이다.
 
 | 프로그램           | 하는 일                                                                                           |
 |--------------------|---------------------------------------------------------------------------------------------------|
@@ -84,56 +103,31 @@
 
 - `impact.ts` 는 대상 저장소의 코드를 실행하지 않는다.  
   계산은 단계마다 `impact/` 의 파일 하나로 나뉘어 있다.
-- 일꾼, 테스터, 리뷰어 다음의 순서는 `shared/next-role.sh` 에서 고친다.  
-  착수와 watch 도 역할을 띄우므로 순서를 바꾸기 전에 [동작 흐름](flow.md)의 「누가 누구를 띄우나」 표를 본다.
+- 일꾼 다음의 순서와 다시 고치기는 `shared/next-role.sh` 에서 고친다.  
+  테스트를 통과한 다음은 `test/test`, 리뷰를 통과한 다음은 `review/review` 에 있다.  
+  착수와 지켜보기도 역할을 띄우므로 순서를 바꾸기 전에 [동작 흐름](flow.md)의 「누가 누구를 띄우나」 표를 본다.
 - 테스트와 리뷰 코멘트의 제목도 `shared/next-role.sh` 에 있다.  
   대시보드가 이 제목으로 코멘트를 가리므로 제목을 바꾸면 대시보드(`status/src`)도 함께 고친다.
 
 GitHub 은 다른 저장소가 부르는 워크플로를 저장소 맨 위 `.github/workflows/` 에서만 찾는다.  
 그래서 워크플로는 역할 폴더가 아니라 맨 위에 모여 있다.
 
-## 역할끼리 이어지는 방법
-
-역할은 서로를 함수로 부르지 않는다.  
-작업 저장소의 워크플로를 GitHub API 로 띄운다.
+## 작업 저장소와 엔진이 이어지는 방법
 
 ```mermaid
 flowchart LR
-    subgraph task [작업 저장소]
-        d[claude-dispatch.yml]
-        w[claude-work.yml]
-        t[claude-test.yml]
-        r[claude-review.yml]
-        s[.github/claude.yml<br>설정]
-    end
-    subgraph engine [엔진 저장소]
-        ed[dispatch/, cleanup/, watch/]
-        ew[work/]
-        et[test/]
-        er[review/]
-    end
-    cron([이슈 이벤트, 10분마다]) --> d
-    d -->|"uses:"| ed
-    w -->|"uses:"| ew
-    t -->|"uses:"| et
-    r -->|"uses:"| er
-    ed -->|"띄운다"| w
-    ew -->|"테스터가 있으면 띄운다"| t
-    ew -->|"테스터가 없으면 띄운다"| r
-    et -->|"통과하면 띄운다"| r
-    et -->|"실패하면 띄운다"| w
-    er -->|"고칠 점이 있으면 띄운다"| w
-    w & t & r -->|"끝나면 띄운다"| d
-    ew -.->|"읽는다"| s
-    et -.->|"읽는다"| s
-    er -.->|"읽는다"| s
+    task[작업 저장소<br>언제 돌지 정한다] -->|부른다| engine[엔진 저장소<br>할 일을 한다]
+    engine -->|코드, 코멘트, 라벨을 남긴다| task
 ```
 
 - 작업 저장소의 워크플로는 `uses:` 한 줄로 엔진을 부른다.  
   언제 돌지와 권한만 정한다.
-- 엔진의 워크플로는 엔진 저장소를 `/tmp/engine` 에 받아, 작업 저장소의 맨 위 폴더에서 프로그램을 실행한다.
-- 워크플로 파일 이름(`claude-work.yml`, `claude-test.yml`, `claude-review.yml`)은 바꾸지 않는다.  
-  역할이 이 이름으로 서로를 띄운다.
+- 엔진의 워크플로는 엔진 저장소를 `/tmp/engine` 에 받아 프로그램을 실행한다.  
+  시작하는 순서는 [동작 흐름](flow.md)의 「실행 하나가 시작될 때」에 있다.
+- 작업 저장소의 워크플로 파일 이름(`claude-*.yml`)은 바꾸지 않는다.  
+  역할과 대시보드가 이 이름으로 워크플로를 띄운다.  
+  `claude-eval.yml` 만 설정 `CLAUDE_EVAL_WORKFLOW` 로 바꿀 수 있다.
+- 설정 파일(`.github/claude.yml`)은 작업 저장소에 있고, 착수와 정리를 뺀 역할이 읽는다.
 
 ## 누구의 글을 읽는가
 
@@ -157,9 +151,10 @@ for folder in dispatch work test review watch cleanup workspace eval shared; do
   (cd "$folder" && python3 -m unittest discover -s tests)
 done
 npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3
-node --test shared/*.test.ts          # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
+NODE_PATH=/tmp/node_modules node --test shared/*.test.ts # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
 node --test eval/*.test.ts
 npm ci --prefix status && status/node_modules/.bin/tsc -p . # 엔진 TypeScript 의 자료형을 본다
+npm test --prefix status # 대시보드 검사
 ```
 
 검사는 네트워크 없이 돈다.  

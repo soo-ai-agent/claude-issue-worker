@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title">
+  <title id="title">사람이 일을 맡기면 착수, 일꾼, 테스터, 리뷰어, 지켜보기가 차례로 일하고 사람이 합친다</title>
+  <style>
+    text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif; fill: #1f2937; }
+    .middle { text-anchor: middle; }
+    .icon { font-size: 46px; }
+    .name { font-size: 25px; font-weight: 700; }
+    .work { font-size: 19px; }
+    .section { font-size: 18px; font-weight: 700; }
+    .person { font-size: 18px; font-weight: 700; fill: #ffffff; }
+    .number { font-size: 16px; font-weight: 700; fill: #ffffff; }
+    .back { font-size: 18px; font-weight: 700; fill: #b91c1c; }
+    .card { fill: #ffffff; stroke: #d1d5db; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #4b5563; stroke-width: 2.5; marker-end: url(#head); }
+    .arrow-back { fill: none; stroke: #dc2626; stroke-width: 2.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker>
+    <marker id="head-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+  </defs>
+  <rect width="1000" height="560" rx="16" fill="#f3f4f6"/>
+  <rect x="20" y="20" width="196" height="48" rx="24" fill="#1f2937"/>
+  <text class="person middle" x="118" y="51">사람이 일을 맡긴다</text>
+  <rect x="784" y="20" width="196" height="48" rx="24" fill="#1f2937"/>
+  <text class="person middle" x="882" y="51">사람이 합친다</text>
+  <path class="arrow" d="M106 70V108"/>
+  <path class="arrow" d="M894 110V74"/>
+
+  <!-- 착수 -->
+  <rect class="card" x="20" y="112" width="172" height="196" rx="12"/>
+  <rect x="20" y="112" width="172" height="8" rx="4" fill="#2563eb"/>
+  <circle cx="45" cy="145" r="14" fill="#2563eb"/>
+  <text class="number middle" x="45" y="151">1</text>
+  <text class="icon middle" x="106" y="182">📋</text>
+  <text class="name middle" x="106" y="222">착수</text>
+  <text class="work middle" x="106" y="257">할 일을</text>
+  <text class="work middle" x="106" y="283">하나 고른다</text>
+  <path class="arrow" d="M195 210H214"/>
+
+  <!-- 일꾼 -->
+  <rect class="card" x="217" y="112" width="172" height="196" rx="12"/>
+  <rect x="217" y="112" width="172" height="8" rx="4" fill="#7c3aed"/>
+  <circle cx="242" cy="145" r="14" fill="#7c3aed"/>
+  <text class="number middle" x="242" y="151">2</text>
+  <text class="icon middle" x="303" y="182">🔧</text>
+  <text class="name middle" x="303" y="222">일꾼</text>
+  <text class="work middle" x="303" y="257">코드를</text>
+  <text class="work middle" x="303" y="283">고친다</text>
+  <path class="arrow" d="M392 210H411"/>
+
+  <!-- 테스터 -->
+  <rect class="card" x="414" y="112" width="172" height="196" rx="12"/>
+  <rect x="414" y="112" width="172" height="8" rx="4" fill="#059669"/>
+  <circle cx="439" cy="145" r="14" fill="#059669"/>
+  <text class="number middle" x="439" y="151">3</text>
+  <text class="icon middle" x="500" y="182">🧪</text>
+  <text class="name middle" x="500" y="222">테스터</text>
+  <text class="work middle" x="500" y="257">잘 되는지</text>
+  <text class="work middle" x="500" y="283">시험한다</text>
+  <path class="arrow" d="M589 210H608"/>
+
+  <!-- 리뷰어 -->
+  <rect class="card" x="611" y="112" width="172" height="196" rx="12"/>
+  <rect x="611" y="112" width="172" height="8" rx="4" fill="#d97706"/>
+  <circle cx="636" cy="145" r="14" fill="#d97706"/>
+  <text class="number middle" x="636" y="151">4</text>
+  <text class="icon middle" x="697" y="182">🔍</text>
+  <text class="name middle" x="697" y="222">리뷰어</text>
+  <text class="work middle" x="697" y="257">잘 고쳤는지</text>
+  <text class="work middle" x="697" y="283">읽어 본다</text>
+  <path class="arrow" d="M786 210H805"/>
+
+  <!-- 지켜보기 -->
+  <rect class="card" x="808" y="112" width="172" height="196" rx="12"/>
+  <rect x="808" y="112" width="172" height="8" rx="4" fill="#dc2626"/>
+  <circle cx="833" cy="145" r="14" fill="#dc2626"/>
+  <text class="number middle" x="833" y="151">5</text>
+  <text class="icon middle" x="894" y="182">🚦</text>
+  <text class="name middle" x="894" y="222">지켜보기</text>
+  <text class="work middle" x="894" y="257">합쳐도 되는지</text>
+  <text class="work middle" x="894" y="283">확인한다</text>
+
+  <!-- 문제가 있으면 일꾼에게 -->
+  <path class="arrow-back" d="M894 308V340H303V313" marker-end="url(#head-back)"/>
+  <path class="arrow-back" d="M500 308V340M697 308V340"/>
+  <text class="back middle" x="598.5" y="368">문제가 있으면 다시 고친다</text>
+
+  <text class="section" x="20" y="424">옆에서 돕는 역할</text>
+
+  <!-- 정리 -->
+  <rect class="card" x="20" y="440" width="306" height="98" rx="12"/>
+  <text class="icon" x="34" y="505">🧹</text>
+  <text class="name" x="98" y="483">정리</text>
+  <text class="work" x="98" y="515">끝난 일을 닫는다</text>
+
+  <!-- 새 이슈 대화 -->
+  <rect class="card" x="347" y="440" width="306" height="98" rx="12"/>
+  <text class="icon" x="361" y="505">💬</text>
+  <text class="name" x="425" y="483">새 이슈 대화</text>
+  <text class="work" x="425" y="515">할 일을 함께 적는다</text>
+
+  <!-- 채점(Eval) -->
+  <rect class="card" x="674" y="440" width="306" height="98" rx="12"/>
+  <text class="icon" x="688" y="505">💯</text>
+  <text class="name" x="752" y="483">채점(Eval)</text>
+  <text class="work" x="752" y="515">Claude 를 채점한다</text>
+</svg>
